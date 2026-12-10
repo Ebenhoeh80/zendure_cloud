@@ -2,6 +2,13 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## [0.4.1] - 2026-12-10
+
+Installable through HACS without enabling beta versions. Same functionality as 0.4.0-beta.1.
+
+- Release is published as a regular release, so HACS offers it by default.
+- Shared-access (guest) setup verified live with the guest account; the main account entry was replaced.
+
 ## [0.4.0-beta.1] - unreleased
 
 Guest and family access, protection against duplicate devices, a repair issue for new sign-in, the full account name in the title, and project quality tooling.

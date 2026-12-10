@@ -1,7 +1,9 @@
 {
   "domain": "zendure_cloud",
   "name": "Zendure Cloud (read-only)",
-  "codeowners": ["@Ebenhoeh80"],
+  "codeowners": [
+    "@Ebenhoeh80"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/Ebenhoeh80/zendure_cloud",
   "issue_tracker": "https://github.com/Ebenhoeh80/zendure_cloud/issues",
@@ -9,7 +11,5 @@
   "iot_class": "cloud_polling",
   "integration_type": "device",
   "requirements": [],
-  "version": "0.4.0-beta.1"
+  "version": "0.4.1"
 }
-
-

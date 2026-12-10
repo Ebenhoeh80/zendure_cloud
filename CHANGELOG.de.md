@@ -2,6 +2,13 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
+## [0.4.1] - 2026-12-10
+
+Installierbar über HACS, ohne Beta-Versionen zu aktivieren. Gleiche Funktionen wie 0.4.0-beta.1.
+
+- Das Release wird als reguläres Release veröffentlicht, daher bietet HACS es standardmäßig an.
+- Einrichtung mit geteiltem Zugang (Gast) live mit dem Gastkonto geprüft; der Eintrag des Hauptkontos wurde ersetzt.
+
 ## [0.4.0-beta.1] - unveröffentlicht
 
 Gastzugang und Familienfreigabe, Schutz vor doppelten Geräten, eine Reparatur-Meldung bei nötiger Neuanmeldung, der vollständige Kontoname im Titel sowie Qualitätswerkzeuge für das Projekt.
