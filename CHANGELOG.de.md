@@ -5,6 +5,7 @@
 ## Unveröffentlicht
 
 - Lizenz: Apache License 2.0 (`LICENSE`), mit Haftungs- und Markenhinweis in der README.
+- Marken-Symbol: eigenes, neutrales Blitz-Symbol in `custom_components/zendure_cloud/brand/` (kein Herstellerlogo).
 
 ## 0.1.0b1 - 2026-12-10
 
