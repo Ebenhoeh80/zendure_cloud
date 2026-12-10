@@ -60,7 +60,6 @@ class SolarflowMappingTest(unittest.TestCase):
             "sf_pv_power_w",
             "sf_battery_power_w",
             "sf_grid_input_w",
-            "sf_off_grid_w",
         ):
             self.assertEqual(self.values[key]["status"], "hypothesis", key)
 

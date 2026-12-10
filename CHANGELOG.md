@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+- Correction: the entity for a second off-grid outlet (`sf_off_grid_2_w`), added in 0.3.0b1, was wrong. The device has one off-grid outlet only. The entity is removed; the setup test now creates 40 entities instead of 41. An entity that was already created stays in the entity registry as unavailable and can be deleted there.
+- The off-grid outlet (`sf_off_grid_w`, "Off-grid outlet") is verified: the maintainer confirmed that the device has one off-grid outlet, and the app's daily energy total of 179.51 Wh on 2026-12-10 was recorded. A daily energy total is not a comparison of power values; that comparison is still open. For new installations the entity is enabled by default; existing registry entries keep their setting.
+
 ## [0.5.0] - 2026-12-10
 
 - Live values over the MQTT broker of the Zendure cloud for the smart meter and the SolarFlow, between the polls every 60 seconds. Read-only: the integration only subscribes and never publishes.

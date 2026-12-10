@@ -375,7 +375,6 @@ EXPECTED_UNIQUE_IDS = sorted(
         "2_sf_home_power_w",
         "2_sf_inverse_max_power_w",
         "2_sf_inverter_output_power_w",
-        "2_sf_off_grid_2_w",
         "2_sf_off_grid_w",
         "2_sf_output_limit_w",
         "2_sf_pack_input_power_w",
@@ -401,7 +400,7 @@ EXPECTED_UNIQUE_IDS = sorted(
 async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entries) == 41
+    assert len(entries) == 40
     assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
 
 

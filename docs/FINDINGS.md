@@ -24,7 +24,8 @@ This page records what the integration's data from the Zendure cloud shows, how 
 | Pack temperature (`pack.maxTemp`) | Open (`hypothesis`) | Unit disputed: Kelvin in the official documentation, offset formula in other projects. |
 | Energy of the day (`todayEnergy`) | Open (`hypothesis`) | Matches one app value. Constant during a discharge. App daily balance not reproduced. |
 | Remaining output time (`remainOutTime`) | Open (`hypothesis`) | Unit (minutes) named only by other projects. |
-| Grid, off-grid and AC/DC outputs | Open (`hypothesis`) | Zero in all readings. No grid charging or off-grid load observed. |
+| Grid and AC/DC outputs | Open (`hypothesis`) | Zero in all readings. No grid charging observed. |
+| Off-grid outlet (`gridOffPower`) | Sure (`verified`) | User confirmation; the device has one off-grid outlet. App daily total 179.51 Wh on 2026-12-10. See section 7. |
 | Limits and tariff (4 settings) | Sure (`verified`) | Same values in the app and in the cloud on 2026-12-10. |
 | Export switch "off" | Probable (`derived`) | Cloud values fit "off". The switch was not tested. |
 | Model name | Probable (`derived`) | Taken from the device name. The payload has no model field. |
@@ -145,8 +146,8 @@ All PV fields were zero in every reading, because there was no sunshine in the m
 | `outputHomePower` | output to the home | derived | Named in the cloud documentation. One sample of 799 W at 15:23:39, when the live output had read 800 W until 15:23:14 (the sample was taken 25 s after the live event ended). |
 | `outputLimit`, `inverseMaxPower` | output limit and maximum inverter power | derived | Same meaning in the cloud documentation and in other projects. Both 800 W, matching the discharge limit (section 9). |
 | `gridInputPower` | grid input (charging from the grid) | hypothesis | Zero in all readings, also during the discharge. The cloud documentation lists it only for other models. |
-| `gridOffPower` | output at the off-grid outlet | hypothesis | Zero in all readings. One other project assigns it to this device class. |
-| `gridOffPower2` | second off-grid output | hypothesis | One other project only. |
+| `gridOffPower` | output at the off-grid outlet | verified | User confirmation: the device has one off-grid outlet. App daily total 179.51 Wh on 2026-12-10. The entity shows power; the app value is a daily energy total, so a power comparison is still open. |
+| `gridOffPower2` | second off-grid output | not present on this device | The device has one off-grid outlet only (user confirmation). The field is always 0. Not mapped. |
 | `acOutputPower`, `dcOutputPower` | AC and DC output | hypothesis | The cloud documentation lists them for other models. Zero in all readings. |
 | `invOutputPower` | inverter output | hypothesis | One other project only. Assignment unclear. |
 | `chargeAvailPower`, `dischargeAvailPower` | available charge and discharge power | hypothesis | Appears only in test data of one other project. Not compared. |
@@ -238,7 +239,7 @@ Tests that change how the device operates are carried out by the owner of the sy
 | Pack temperature unit | Two readings at known temperatures, compared with the app. | Open. |
 | Energy of the day | Reproduce the app's daily balance in Wh over a defined window. Check whether `todayEnergy` follows any input. | Not reproduced. |
 | Remaining output time | Compare with the app's display during a discharge. Confirm the unit. | Open. |
-| Off-grid outlet | Off-grid load with a known wattage. | Not tested. |
+| Off-grid outlet | Off-grid load with a known wattage. | User-confirmed; device has one outlet. |
 | Live values `outputPower` and `chargePower` | Compare with the app during charge and discharge events. | Hypotheses. |
 | Export switch | Not part of these tests. Only with the explicit approval of the owner. | Not switched. |
 | Continuous recording | Evaluate after at least 60 minutes: changes per field and their times, aggregated only. | Running. Not yet evaluated. |

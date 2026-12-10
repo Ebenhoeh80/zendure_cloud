@@ -99,8 +99,8 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | Fluss A minus Fluss B | W. Positiv beim Laden. | `sf_battery_power_w` | Hypothese |
 | `gridInputPower` | W | `sf_grid_input_w` | Hypothese |
 | `outputHomePower` | W. Ausgang zum Haus. | `sf_home_power_w` | abgeleitet |
-| `gridOffPower` | W | `sf_off_grid_w` | Hypothese |
-| `gridOffPower2` | W | `sf_off_grid_2_w` | Hypothese |
+| `gridOffPower` | W | `sf_off_grid_w` | verifiziert (Nutzerbestätigung) |
+| `gridOffPower2` | W | nicht zugeordnet | am Gerät nicht vorhanden |
 | `acOutputPower` | W | `sf_ac_output_power_w` | Hypothese |
 | `dcOutputPower` | W | `sf_dc_output_power_w` | Hypothese |
 | `invOutputPower` | W | `sf_inverter_output_power_w` | Hypothese |

@@ -46,7 +46,6 @@ SOLARFLOW_MAPPED_FIELDS = frozenset(
         "outputHomePower",
         "gridInputPower",
         "gridOffPower",
-        "gridOffPower2",
         "acOutputPower",
         "dcOutputPower",
         "invOutputPower",
@@ -182,6 +181,8 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "heatState": REASON_FLAG,
     "reverseState": REASON_FLAG,
     "packNum": REASON_UNCLEAR,
+    # not present on this device
+    "gridOffPower2": "device has one off-grid outlet only; field always 0",
 }
 
 
@@ -430,15 +431,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_off_grid_w",
             _num(detail.get("gridOffPower")),
             "W",
-            HYPOTHESIS,
-            "label in app; zero during test",
-        ),
-        Measurement(
-            "sf_off_grid_2_w",
-            _num(detail.get("gridOffPower2")),
-            "W",
-            HYPOTHESIS,
-            "second off-grid field; meaning not validated",
+            VERIFIED,
+            "user confirmation (device has one off-grid outlet); app daily total 179.51 Wh on 2026-12-10",
         ),
         Measurement(
             "sf_ac_output_power_w",

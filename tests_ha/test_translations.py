@@ -15,8 +15,6 @@ UNVERIFIED_REASONS = {
     "sf_pv3_power_w": "PV channel 3: field present, zero in the test",
     "sf_pv4_power_w": "PV channel 4: field present, zero in the test",
     "sf_grid_input_w": "grid input: external support only from the generic table; zero in the test",
-    "sf_off_grid_w": "off-grid output: external sources agree, but not checkable in the test",
-    "sf_off_grid_2_w": "second off-grid output: one source only",
     "sf_ac_output_power_w": "AC output: cloud documentation for another model only",
     "sf_dc_output_power_w": "DC output: cloud documentation for another model only",
     "sf_inverter_output_power_w": "inverter output: one source only",

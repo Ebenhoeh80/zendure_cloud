@@ -99,8 +99,8 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | Flow A minus flow B | W. Positive while charging. | `sf_battery_power_w` | hypothesis |
 | `gridInputPower` | W | `sf_grid_input_w` | hypothesis |
 | `outputHomePower` | W. Output to the house. | `sf_home_power_w` | derived |
-| `gridOffPower` | W | `sf_off_grid_w` | hypothesis |
-| `gridOffPower2` | W | `sf_off_grid_2_w` | hypothesis |
+| `gridOffPower` | W | `sf_off_grid_w` | verified (user confirmation) |
+| `gridOffPower2` | W | not mapped | not present on this device |
 | `acOutputPower` | W | `sf_ac_output_power_w` | hypothesis |
 | `dcOutputPower` | W | `sf_dc_output_power_w` | hypothesis |
 | `invOutputPower` | W | `sf_inverter_output_power_w` | hypothesis |

@@ -29,7 +29,7 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 
 ## Ausgang, Netz und Grenzen
 
-`outputHomePower` (Entität „Ausgang zum Haus“) ist abgeleitet: Ein gemessenes Ereignis zeigte 799 W, das passt zum MQTT-Ausgang. Die übrigen Ausgangs- und Netzfelder (`gridInputPower`, `gridOffPower`, `gridOffPower2`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) sowie die verfügbaren Leistungen (`chargeAvailPower`, `dischargeAvailPower`) sind Hypothesen. `outputLimit` und `inverseMaxPower` sind abgeleitet.
+`outputHomePower` (Entität „Ausgang zum Haus“) ist abgeleitet: Ein gemessenes Ereignis zeigte 799 W, das passt zum MQTT-Ausgang. Die Off-Grid-Steckdose `gridOffPower` (Entität „Off-Grid-Steckdose“) ist durch die Nutzerbestätigung verifiziert: Das Gerät hat eine Off-Grid-Steckdose. `gridOffPower2` ist am Gerät nicht vorhanden und wird nicht zugeordnet. Die übrigen Ausgangs- und Netzfelder (`gridInputPower`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) sowie die verfügbaren Leistungen (`chargeAvailPower`, `dischargeAvailPower`) sind Hypothesen. `outputLimit` und `inverseMaxPower` sind abgeleitet.
 
 ## Energie und Zeit
 
@@ -65,6 +65,7 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 | Zeitstempel | `createTime`, `updateTime` | Noch nicht genutzt |
 | Doppelte Werte | Pack-`socLevel` (gleich wie `electricLevel`), Pack-`softVersion` (Firmware als Zahl, gleich wie die Zeichenkette `version`) | Gleiche Information |
 | Unklar | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Bedeutung nicht gesichert; im Test null oder ohne Aussage |
+| Am Gerät nicht vorhanden | `gridOffPower2` | Das Gerät hat nur eine Off-Grid-Steckdose; das Feld ist immer 0 |
 | Textfelder | Namen, Seriennummern, Netzwerkdaten | Keine Messwerte; werden nie als Entitäten gespeichert |
 
 `outputPower` und `chargePower` werden aus der HTTP-Detailabfrage nicht zugeordnet. Die MQTT-Energiemeldung mit denselben Feldnamen speist die beiden Live-Entitäten oben.

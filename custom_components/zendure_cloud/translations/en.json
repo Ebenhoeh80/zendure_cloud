@@ -135,7 +135,7 @@
         "name": "Output to home"
       },
       "sf_off_grid_w": {
-        "name": "Off-grid outlet (unverified)"
+        "name": "Off-grid outlet"
       },
       "sf_pv_num": {
         "name": "PV inputs (count)"
@@ -163,9 +163,6 @@
       },
       "sf_pack_output_power_w": {
         "name": "Battery charge power"
-      },
-      "sf_off_grid_2_w": {
-        "name": "Off-grid outlet 2 (unverified)"
       },
       "sf_ac_output_power_w": {
         "name": "AC output power (unverified)"

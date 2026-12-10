@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+- Korrektur: Die Entität für eine zweite Off-Grid-Steckdose (`sf_off_grid_2_w`), seit 0.3.0b1, war falsch. Das Gerät hat nur eine Off-Grid-Steckdose. Die Entität wird entfernt; der Setup-Test legt jetzt 40 statt 41 Entitäten an. Eine bereits angelegte Entität bleibt im Entitätenregister als nicht verfügbar stehen und kann dort gelöscht werden.
+- Die Off-Grid-Steckdose (`sf_off_grid_w`, „Off-Grid-Steckdose“) ist verifiziert: Der Betreuer hat bestätigt, dass das Gerät eine Off-Grid-Steckdose hat, und die Tagessumme der App von 179,51 Wh am 2026-12-10 ist festgehalten. Eine Tagessumme ist eine Energie, kein Vergleich von Leistungswerten; dieser Vergleich ist noch offen. Bei Neuinstallationen ist die Entität standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung.
+
 ## [0.5.0] - 2026-12-10
 
 - Live-Werte über den MQTT-Broker der Zendure-Cloud für Smart Meter und SolarFlow, zwischen den Abfragen alle 60 Sekunden. Nur lesend: Die Integration abonniert nur und veröffentlicht nichts.

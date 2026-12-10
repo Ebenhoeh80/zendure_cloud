@@ -135,7 +135,7 @@
         "name": "Ausgang zum Haus"
       },
       "sf_off_grid_w": {
-        "name": "Off-Grid-Steckdose (unbestätigt)"
+        "name": "Off-Grid-Steckdose"
       },
       "sf_pv_num": {
         "name": "Anzahl PV-Eingänge"
@@ -163,9 +163,6 @@
       },
       "sf_pack_output_power_w": {
         "name": "Akku-Ladeleistung"
-      },
-      "sf_off_grid_2_w": {
-        "name": "Off-Grid-Steckdose 2 (unbestätigt)"
       },
       "sf_ac_output_power_w": {
         "name": "AC-Ausgangsleistung (unbestätigt)"

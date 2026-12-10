@@ -29,7 +29,7 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 
 ## Output, grid and limits
 
-`outputHomePower` (entity "Output to home") is derived: one measured event showed 799 W, matching the MQTT output. The other output and grid fields (`gridInputPower`, `gridOffPower`, `gridOffPower2`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
+`outputHomePower` (entity "Output to home") is derived: one measured event showed 799 W, matching the MQTT output. The off-grid outlet `gridOffPower` (entity "Off-grid outlet") is verified by user confirmation: the device has one off-grid outlet. `gridOffPower2` is not present on this device and is not mapped. The other output and grid fields (`gridInputPower`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
 
 ## Energy and time
 
@@ -65,6 +65,7 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 | Timestamps | `createTime`, `updateTime` | Not used yet |
 | Duplicates | pack `socLevel` (same as `electricLevel`), pack `softVersion` (firmware as a number, same as the string `version`) | Same information |
 | Unclear | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Meaning not established; zero or without information in the tests |
+| Not present on this device | `gridOffPower2` | Device has one off-grid outlet only; field always 0 |
 | Text fields | names, serial numbers, network data | Not measurements; never stored as entities |
 
 `outputPower` and `chargePower` are not mapped from the HTTP detail. The MQTT energy message with the same field names feeds the two live entities above.

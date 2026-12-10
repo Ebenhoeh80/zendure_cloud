@@ -24,7 +24,8 @@ Diese Seite hält fest, was die Daten der Zendure-Cloud in der Integration zeige
 | Akku-Temperatur (`pack.maxTemp`) | Offen (`hypothesis`) | Einheit umstritten: Kelvin in der offiziellen Dokumentation, Offset-Formel in anderen Projekten. |
 | Energie heute (`todayEnergy`) | Offen (`hypothesis`) | Stimmt mit einem App-Wert überein. Bei einer Entladung konstant. App-Tagesbilanz nicht reproduziert. |
 | Verbleibende Ausgangszeit (`remainOutTime`) | Offen (`hypothesis`) | Einheit (Minuten) nur aus anderen Projekten. |
-| Netz-, Off-Grid- und AC/DC-Ausgänge | Offen (`hypothesis`) | In allen Ablesungen null. Kein Netzladen und keine Off-Grid-Last beobachtet. |
+| Netz- und AC/DC-Ausgänge | Offen (`hypothesis`) | In allen Ablesungen null. Kein Netzladen beobachtet. |
+| Off-Grid-Steckdose (`gridOffPower`) | Sicher (`verified`) | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Siehe Abschnitt 7. |
 | Grenzen und Tarif (4 Einstellungen) | Sicher (`verified`) | Gleiche Werte in App und Cloud am 2026-12-10. |
 | Exportschalter „Aus“ | Wahrscheinlich (`derived`) | Die Cloud-Werte passen zu „Aus“. Der Schalter wurde nicht getestet. |
 | Modellname | Wahrscheinlich (`derived`) | Aus dem Gerätenamen übernommen. Die Antwort enthält kein Modellfeld. |
@@ -145,8 +146,8 @@ Alle PV-Felder waren in jeder Ablesung null, weil im Messfenster keine Sonne sch
 | `outputHomePower` | Ausgang zum Haus | derived | In der Cloud-Dokumentation benannt. Eine Abfrage mit 799 W um 15:23:39, während der Live-Ausgang bis 15:23:14 bei 800 W gelegen hatte (die Abfrage wurde 25 s nach Ende des Live-Ereignisses genommen). |
 | `outputLimit`, `inverseMaxPower` | Ausgangsgrenze und maximale Wechselrichterleistung | derived | Gleiche Bedeutung in der Cloud-Dokumentation und in anderen Projekten. Beide 800 W, passend zur Entladegrenze (Abschnitt 9). |
 | `gridInputPower` | Netzeingang (Laden aus dem Netz) | hypothesis | In allen Ablesungen null, auch bei der Entladung. Die Cloud-Dokumentation führt es nur für andere Modelle. |
-| `gridOffPower` | Ausgang an der Off-Grid-Steckdose | hypothesis | In allen Ablesungen null. Ein anderes Projekt ordnet es dieser Geräteklasse zu. |
-| `gridOffPower2` | zweiter Off-Grid-Ausgang | hypothesis | Nur ein anderes Projekt. |
+| `gridOffPower` | Ausgang an der Off-Grid-Steckdose | verified | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Die Entität zeigt Leistung, der App-Wert ist eine Tagesenergie; ein Leistungsvergleich ist noch offen. |
+| `gridOffPower2` | zweiter Off-Grid-Ausgang | nicht am Gerät vorhanden | Das Gerät hat nur eine Off-Grid-Steckdose (Nutzerbestätigung). Das Feld ist immer 0. Nicht zugeordnet. |
 | `acOutputPower`, `dcOutputPower` | AC- und DC-Ausgang | hypothesis | Die Cloud-Dokumentation führt sie für andere Modelle. In allen Ablesungen null. |
 | `invOutputPower` | Wechselrichter-Ausgang | hypothesis | Nur ein anderes Projekt. Zuordnung unklar. |
 | `chargeAvailPower`, `dischargeAvailPower` | verfügbare Lade- und Entladeleistung | hypothesis | Nur in Testdaten eines anderen Projekts. Nicht verglichen. |
@@ -238,7 +239,7 @@ Tests, die den Betrieb des Geräts verändern, führt der Eigentümer der Anlage
 | Einheit der Akku-Temperatur | Zwei Ablesungen bei bekannten Temperaturen, mit der App verglichen. | Offen. |
 | Energie heute | Die Tagesbilanz der App in Wh über ein festes Fenster nachbilden. Prüfen, ob `todayEnergy` einem Eingang folgt. | Nicht nachgebildet. |
 | Verbleibende Ausgangszeit | Mit der Anzeige der App während einer Entladung vergleichen. Die Einheit bestätigen. | Offen. |
-| Off-Grid-Steckdose | Off-Grid-Last mit bekannter Leistung. | Nicht getestet. |
+| Off-Grid-Steckdose | Off-Grid-Last mit bekannter Leistung. | Nutzerbestätigt; Gerät hat eine Steckdose. |
 | Live-Werte `outputPower` und `chargePower` | Mit der App bei Lade- und Entladeereignissen vergleichen. | Hypothesen. |
 | Exportschalter | Nicht Teil dieser Tests. Nur mit ausdrücklicher Freigabe des Eigentümers. | Nicht umgeschaltet. |
 | Dauermitschnitt | Nach mindestens 60 Minuten auswerten: Änderungen je Feld und ihre Zeitpunkte, nur aggregiert. | Läuft. Noch nicht ausgewertet. |

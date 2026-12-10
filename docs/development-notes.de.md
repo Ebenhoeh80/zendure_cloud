@@ -75,7 +75,7 @@ Die Integrationstests nutzen das Testwerkzeug von Home Assistant (`pytest-homeas
 ## 3. Bekannte Grenzen
 
 - **Tageszähler:** Der Reset der Tageszähler des Zählers (Energie heute, Einspeisung heute) wurde noch nicht beobachtet.
-- **Ungeprüfte Werte:** PV-Eingänge, die Akku-Leistung (Summe), Netz- und Off-Grid-Werte sowie die Energie heute sind nicht mit der App abgeglichen. Ihr Status ist `hypothesis`. Die Akku-Entladeleistung und der Ausgang zum Haus sind `derived`. Die Akku-Ladeleistung ist gegen einen App-Wert (11 W beim Laden) `verified`.
+- **Ungeprüfte Werte:** PV-Eingänge, die Akku-Leistung (Summe), Netzwerte sowie die Energie heute sind nicht mit der App abgeglichen. Ihr Status ist `hypothesis`. Die Akku-Entladeleistung und der Ausgang zum Haus sind `derived`. Die Akku-Ladeleistung ist gegen einen App-Wert (11 W beim Laden) `verified`.
 - **Ausgangsgrenze:** Der Wert der Ausgangsgrenze änderte sich zwischen den Tests. Die Ursache ist nicht bekannt.
 - **Eine Sitzung:** In unseren Tests meldete die Anmeldung der Integration die Zendure-App auf dem Smartphone ab.
 - **Nicht dokumentierte Endpunkte:** Zendure dokumentiert die Endpunkte und das Signaturverfahren nicht. Eine serverseitige Änderung kann die Integration ohne Ankündigung brechen.

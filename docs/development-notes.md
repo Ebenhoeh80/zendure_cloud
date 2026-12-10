@@ -73,7 +73,7 @@ The integration tests use the Home Assistant test harness (`pytest-homeassistant
 ## 3. Known limits
 
 - **Daily counters:** the reset of the meter's daily counters (energy today, export today) has not yet been observed.
-- **Unvalidated values:** PV inputs, the battery power sum, grid and off-grid values and the energy of the day are not validated against the app. Their status is `hypothesis`. The battery discharge power and the output to home are `derived`. The battery charge power is `verified` against one app value (11 W while charging).
+- **Unvalidated values:** PV inputs, the battery power sum, grid values and the energy of the day are not validated against the app. Their status is `hypothesis`. The battery discharge power and the output to home are `derived`. The battery charge power is `verified` against one app value (11 W while charging).
 - **Output limit:** the value of the output limit changed between tests. The cause is not known.
 - **Single session:** in our tests, signing in with the integration logged the Zendure app out on the phone.
 - **Undocumented endpoints:** Zendure does not document the endpoints or the signature scheme. A server-side change can break the integration without notice.
