@@ -37,9 +37,9 @@ in Home Assistant selbst. Melde sie bitte dem jeweiligen Hersteller oder Projekt
 - Passwörter, Tokens, Kontodaten und Geräte-Kennungen dürfen nie in Logs oder Diagnosen erscheinen.
   Der Diagnose-Download schwärzt sie. Wenn du eine findest, die nicht geschwärzt ist, ist das eine
   Schwachstelle: bitte privat melden.
-- Die MQTT-Live-Verbindung führt zum Broker der Cloud als unverschlüsseltes TCP (Port 1883). Die Cloud
-  stellt diese Verbindung bereit, und die Integration kann dafür kein TLS verwenden. Broker-Passwort
-  und Sitzungs-Token gehen daher unverschlüsselt über das Netz; das Token dient als MQTT-Client-ID.
-  Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann beides
-  lesen. Das ist ein Risiko der Cloud-Anbindung, das die Integration allein nicht beheben kann.
+- Die MQTT-Live-Verbindung führt als unverschlüsseltes TCP (Port 1883) zum Broker der Cloud. Der Code
+  verwendet kein TLS. Ob der Broker TLS anbietet, ist nicht geprüft. Broker-Passwort und
+  Sitzungs-Token gehen daher unverschlüsselt über das Netz; das Token dient als MQTT-Client-ID. Wer
+  den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann beides
+  lesen. Ob die Integration das beheben kann, hängt davon ab, ob der Broker TLS anbietet.
 - Veröffentliche den App-Public-Key und Geräte-Kennungen nicht in Issues oder Pull Requests.

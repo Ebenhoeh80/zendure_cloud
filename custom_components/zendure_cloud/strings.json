@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Zendure account",
-        "description": "Enter the login of your Zendure app account and the public app key. **Warning:** Zendure allows only one active app session per account. Signing in here logs out the Zendure app on your smartphone, so you have to sign in there again.",
+        "description": "Enter the login of your Zendure app account and the public app key. **Warning:** Zendure allows only one active app session per account. In our tests, signing in here logged out the Zendure app on your smartphone, so you have to sign in there again.",
         "data": {
           "account": "Account",
           "password": "Password",
@@ -17,7 +17,7 @@
       },
       "reauth_confirm": {
         "title": "Sign in to Zendure again",
-        "description": "The Zendure cloud rejected the stored password for {account}. Enter the current password. Signing in here logs out the Zendure app on your smartphone.",
+        "description": "The Zendure cloud rejected the stored password for {account}. Enter the current password. In our tests, signing in here logged out the Zendure app on your smartphone.",
         "data": {
           "password": "Password"
         },
@@ -27,7 +27,7 @@
       },
       "reconfigure": {
         "title": "Change Zendure connection",
-        "description": "Change the login or the app key. The entry is checked before the change is saved. Signing in here logs out the Zendure app on your smartphone.",
+        "description": "Change the login or the app key. The entry is checked before the change is saved. In our tests, signing in here logged out the Zendure app on your smartphone.",
         "data": {
           "account": "Account",
           "password": "Password",
@@ -58,12 +58,12 @@
   "issues": {
     "reauth_required": {
       "title": "Zendure sign-in required",
-      "description": "The Zendure cloud rejected the stored sign-in for {account}. Please sign in again; signing in logs out the Zendure app on your smartphone.",
+      "description": "The Zendure cloud rejected the stored sign-in for {account}. Please sign in again; in our tests, signing in logged out the Zendure app on your smartphone.",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Sign in to Zendure again",
-            "description": "Submit to continue. You will then be asked for the current password. Signing in logs out the Zendure app on your smartphone, so you have to sign in there again."
+            "description": "Submit to continue. You will then be asked for the current password. In our tests, signing in logged out the Zendure app on your smartphone, so you have to sign in there again."
           }
         },
         "abort": {
@@ -126,13 +126,13 @@
         "name": "PV2 power (unverified)"
       },
       "sf_battery_power_w": {
-        "name": "Battery power, A minus B (direction unverified)"
+        "name": "Battery power (positive = charging)"
       },
       "sf_grid_input_w": {
         "name": "AC total input power (unverified)"
       },
       "sf_home_power_w": {
-        "name": "Home usage (unverified)"
+        "name": "Output to home"
       },
       "sf_off_grid_w": {
         "name": "Off-grid outlet (unverified)"
@@ -159,10 +159,10 @@
         "name": "PV4 power (unverified)"
       },
       "sf_pack_input_power_w": {
-        "name": "Battery flow B, packInputPower (unverified)"
+        "name": "Battery discharge power"
       },
       "sf_pack_output_power_w": {
-        "name": "Battery flow A, outputPackPower (unverified)"
+        "name": "Battery charge power"
       },
       "sf_off_grid_2_w": {
         "name": "Off-grid outlet 2 (unverified)"
@@ -183,7 +183,7 @@
         "name": "Maximum discharge power (unverified)"
       },
       "sf_today_energy_kwh": {
-        "name": "Energy today, SolarFlow"
+        "name": "Today's energy (Wh) (unverified)"
       },
       "sf_remaining_output_min": {
         "name": "Remaining output time (unverified)"

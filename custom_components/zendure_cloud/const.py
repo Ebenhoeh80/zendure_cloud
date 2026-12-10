@@ -14,4 +14,4 @@ VALIDATE_TIMEOUT_S: Final = 65
 
 MANUFACTURER: Final = "Zendure"
 MODEL_METER: Final = "Smart Meter D0"
-MODEL_SOLARFLOW: Final = "SolarFlow 800 Pro"
+MODEL_SOLARFLOW: Final = "SolarFlow 800 Pro2"

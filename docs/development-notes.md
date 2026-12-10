@@ -12,7 +12,7 @@ The repository has two layers.
 - `api.py`: HTTP client (`ZendureApi`), session handling, device discovery, error types `ApiError` and `AuthError`.
 - `mapping.py`: turns raw cloud payloads into `Measurement` objects with a key, value, unit, evidence status and a short evidence note.
 - `mqtt_feed.py`: parser for live `/report` and energy messages, and the topic routing. Covered by tests.
-- `mqtt_live.py`: live feed over the cloud MQTT broker (paho-mqtt). It only subscribes and never publishes.
+- `mqtt_live.py`: live feed over the cloud MQTT broker (paho-mqtt), plain TCP on port 1883, without TLS. It only subscribes and never publishes.
 
 The client package does not import Home Assistant. This is what allows the library tests to run without Home Assistant (see section 2).
 
@@ -24,8 +24,11 @@ The client package does not import Home Assistant. This is what allows the libra
   - If the cloud rejects the session (`AuthError`), the coordinator logs in once more and retries the fetch.
   - If the second attempt is also rejected, it raises `ConfigEntryAuthFailed`. Home Assistant then starts the reauthentication flow.
   - Other API errors and network errors raise `UpdateFailed`, so the entities become unavailable until the next successful poll.
+  - A rejected sign-in stops the MQTT feed (`_auth_failed`), because the feed still uses the rejected token. The reauthentication reloads the entry.
+  - Errors are isolated per device. An API error or unexpected data in the answer for one device does not stop the other devices. Unexpected data is logged once per device.
+  - Shared (guest or family) devices: a failure is logged once, at information level. The shared part is not requested again for 10 minutes (`SHARED_RETRY_S` in `client/api.py`). The shared devices of the last success are kept for at most 3600 seconds (`SHARED_CACHE_MAX_S`).
 - `config_flow.py`: asks for account, password and app public key. Before saving, it checks the key, the sign-in and the device list. It also contains the reauthentication step for a changed password.
-- `sensor.py`: one sensor per measurement key. Each sensor carries the `evidence_status` attribute.
+- `sensor.py`: one sensor per measurement key. Each sensor carries the `evidence_status` attribute. The platform remembers the unique IDs it has created. An entity removed from the entity registry is created again at the next update, as long as the device delivers its value. `PARALLEL_UPDATES = 0`, because the entities only read coordinator data.
 - `translations/`, `strings.json`: UI texts in English and German.
 
 ### Evidence status
@@ -60,7 +63,7 @@ python -m pytest tests
 The integration tests use the Home Assistant test harness (`pytest-homeassistant-custom-component`). This harness needs Linux because it uses `fcntl`. On Windows, use WSL or a Linux machine.
 
 - The requirement is pinned to `pytest-homeassistant-custom-component>=0.13.375,<0.14`.
-- Version 0.13.375 supports Home Assistant up to 2026.10.4. Newer Home Assistant versions may not work with it yet. If a newer Home Assistant is installed, check the harness version first.
+- Version 0.13.375 was used for the tests. The claim that it supports Home Assistant up to 2026.10.4 is not verified in this repository. Newer Home Assistant versions may not work with it yet. If a newer Home Assistant is installed, check the harness version first.
 
 ### Continuous integration
 
@@ -70,9 +73,9 @@ The integration tests use the Home Assistant test harness (`pytest-homeassistant
 ## 3. Known limits
 
 - **Daily counters:** the reset of the meter's daily counters (energy today, export today) has not yet been observed.
-- **Unvalidated values:** PV, battery, grid, home usage and off-grid values are not validated against the app. Their status is `hypothesis` or `derived`.
+- **Unvalidated values:** PV inputs, the battery power sum, grid and off-grid values and the energy of the day are not validated against the app. Their status is `hypothesis`. The battery discharge power and the output to home are `derived`. The battery charge power is `verified` against one app value (11 W while charging).
 - **Output limit:** the value of the output limit changed between tests. The cause is not known.
-- **Single session:** the cloud allows only one active app session per account. Signing in with the integration logs out the Zendure app on the phone.
+- **Single session:** in our tests, signing in with the integration logged the Zendure app out on the phone.
 - **Undocumented endpoints:** Zendure does not document the endpoints or the signature scheme. A server-side change can break the integration without notice.
 
 ## 4. Lessons learned

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -20,14 +19,14 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import ZendureConfigEntry
 from .client import DERIVED, HYPOTHESIS, VERIFIED
-from .const import DOMAIN, MANUFACTURER
 from .coordinator import KIND_METER, KIND_SOLARFLOW, DeviceData, ZendureCoordinator
+from .entity import ZendureEntity, make_unique_id
+
+PARALLEL_UPDATES = 0
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -153,17 +152,17 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     _voltage("sf_pack_voltage_v", KIND_SOLARFLOW, DERIVED),
     _voltage("sf_cell_max_voltage_v", KIND_SOLARFLOW, DERIVED, DIAG),
     _voltage("sf_cell_min_voltage_v", KIND_SOLARFLOW, DERIVED, DIAG),
-    # Hypotheses: created disabled until validated against the app.
+    # Mostly hypotheses: created disabled until validated against the app.
     _power("sf_pv_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv1_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv2_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv3_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv4_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_battery_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
-    _power("sf_pack_input_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
-    _power("sf_pack_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pack_input_power_w", KIND_SOLARFLOW, DERIVED, DIAG),
+    _power("sf_pack_output_power_w", KIND_SOLARFLOW, VERIFIED, DIAG),
     _power("sf_grid_input_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
-    _power("sf_home_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_home_power_w", KIND_SOLARFLOW, DERIVED, DIAG),
     _power("sf_off_grid_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_off_grid_2_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_ac_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
@@ -174,7 +173,7 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     ZendureSensorDescription(
         key="sf_today_energy_kwh",
         kind=KIND_SOLARFLOW,
-        status_default=VERIFIED,
+        status_default=HYPOTHESIS,
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
         state_class=SensorStateClass.TOTAL,
@@ -208,7 +207,7 @@ async def async_setup_entry(
         new: list[ZendureSensor] = []
         for device in (coordinator.data or {}).values():
             for description in SENSORS:
-                unique_id = f"{device.device_id}_{description.key}"
+                unique_id = make_unique_id(device.device_id, description.key)
                 if (
                     description.kind != device.kind
                     or description.key not in device.values
@@ -216,7 +215,7 @@ async def async_setup_entry(
                 ):
                     continue
                 known.add(unique_id)
-                new.append(ZendureSensor(coordinator, device, description))
+                new.append(ZendureSensor(coordinator, device, description, known))
         if new:
             async_add_entities(new)
 
@@ -224,10 +223,9 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(_add_new_entities))
 
 
-class ZendureSensor(CoordinatorEntity[ZendureCoordinator], SensorEntity):
+class ZendureSensor(ZendureEntity, SensorEntity):
     """One measurement of one device."""
 
-    _attr_has_entity_name = True
     entity_description: ZendureSensorDescription
 
     def __init__(
@@ -235,28 +233,12 @@ class ZendureSensor(CoordinatorEntity[ZendureCoordinator], SensorEntity):
         coordinator: ZendureCoordinator,
         device: DeviceData,
         description: ZendureSensorDescription,
+        known: set[str],
     ) -> None:
-        super().__init__(coordinator)
+        super().__init__(coordinator, device, description.key, known)
         self.entity_description = description
-        self._device_id = device.device_id
-        self._attr_unique_id = f"{device.device_id}_{description.key}"
         self._attr_translation_key = description.key
         self._attr_entity_registry_enabled_default = description.status_default != HYPOTHESIS
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, str(device.device_id))},
-            manufacturer=MANUFACTURER,
-            model=device.model,
-            name=device.name,
-        )
-
-    @property
-    def _measurement(self) -> Any:
-        device = (self.coordinator.data or {}).get(self._device_id)
-        return device.values.get(self.entity_description.key) if device else None
-
-    @property
-    def available(self) -> bool:
-        return super().available and self._measurement is not None
 
     @property
     def native_value(self) -> float | str | None:

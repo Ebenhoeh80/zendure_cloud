@@ -1,6 +1,6 @@
 # Zendure Cloud (read-only) for Home Assistant
 
-A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and SolarFlow 800 Pro.
+A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and SolarFlow 800 Pro2.
 
 **Language:** **English** · [Deutsch](README.de.md)
 
@@ -11,7 +11,7 @@ A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and
 
 ## Status
 
-**Beta.** Version 0.4.1 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The Zendure cloud interface is not officially documented, so the integration stays in beta. Version 0.5.0 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
 
 Domain: `zendure_cloud`.
 
@@ -20,7 +20,7 @@ Domain: `zendure_cloud`.
 - **Read-only.** The integration only reads data. It cannot change settings or control devices.
 - **Supported devices:**
   - Smart Meter D0 (product type 25)
-  - SolarFlow 800 Pro (product type 22)
+  - SolarFlow 800 Pro2 (product type 22)
 - **Own and shared devices.** Devices of your account and devices shared with it (guest or family access through the home system) are found. Both accounts show the same system.
 - **Live values.** The MQTT broker of the Zendure cloud delivers live values for the smart meter and the SolarFlow. The cloud is also polled every 60 seconds.
 - **Evidence status.** Each sensor has the attribute `evidence_status`:
@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
 | `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
 
-- **Hypotheses are disabled by default.** Hypotheses and the unverified power flows (PV, battery, grid, home usage, off-grid outlet) are created, but disabled.
+- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV inputs, the battery power sum, the grid and off-grid values, the energy of the day and the two live SolarFlow values.
 
 Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
 
@@ -74,9 +74,9 @@ Entity names come from the integration's translations. The full list is in [docs
 | Group | Examples | Status | Enabled by default |
 |---|---|---|---|
 | Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `verified`, `derived` | yes |
-| SolarFlow battery | State of charge, minimum and target state of charge, temperature, battery voltage, cell voltages, firmware | `verified`, `derived` | yes |
-| SolarFlow output, limits and energy | Output limit, maximum inverter power, number of PV inputs, energy today | `derived`, `verified` | yes |
-| SolarFlow, unverified | PV inputs, battery flows, grid, home usage, off-grid outlets, AC and DC output, remaining output time, state codes | `hypothesis` | no |
+| SolarFlow battery | State of charge, minimum and target state of charge, temperature, battery voltage, cell voltages, charge and discharge power, firmware | `verified`, `derived` | yes |
+| SolarFlow output and limits | Output limit, maximum inverter power, output to home, number of PV inputs | `derived` | yes |
+| SolarFlow, unverified | PV inputs, battery power (sum), grid, off-grid outlets, AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `verified`, `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
@@ -93,7 +93,7 @@ The two SolarFlow MQTT entities appear after the first live message. See [Data s
 ## Security and privacy
 
 - **Stored in plain text.** The account password and the app public key are stored in plain text in the configuration entry of Home Assistant. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or to a backup can read them.
-- **MQTT is not encrypted.** The cloud provides the live connection as plain TCP on port 1883. The integration cannot use TLS. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over the network. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
+- **MQTT is not encrypted.** The integration connects to the MQTT broker of the cloud as plain TCP on port 1883. The code does not use TLS. Whether the broker offers TLS has not been checked. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over this connection. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
 - **Logs.** The integration does not write the password or tokens to the Home Assistant log.
 - **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
 - **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to the MQTT broker.
@@ -102,12 +102,14 @@ The two SolarFlow MQTT entities appear after the first live message. See [Data s
 
 - **Undocumented interfaces.** Zendure does not document the cloud interfaces. They can change without notice. Then the integration stops working.
 - **Request signature from the app.** The request signature comes from the Zendure app. A change on the server side breaks the integration.
-- **One session per account.** Zendure allows only one active app session. Signing in here logs out the Zendure app on your smartphone. Sign in there again afterwards.
-- **Terms of use.** The terms of use of the Zendure website forbid automated access. Whether they apply to the app interface is not clear. Use at your own risk.
+- **One session per account.** In our tests, signing in here logged the Zendure app out on your smartphone. Sign in there again afterwards.
+- **Terms of use.** The project does not check whether the terms of use of Zendure allow automated access. You decide for yourself whether to use the integration.
 - **No local access.** The integration only talks to the Zendure cloud. It does not reach the devices in your network.
 - **Not calibrated.** Values are not calibrated. Do not use them for billing.
 - **Unconfirmed:**
-  - the direction of the battery flows, including the live output power and charge power,
+  - the direction of the battery flows. The charge flow matched the app once (11 W while charging). Charging from PV surplus or from the grid has not been checked. The discharge flow is derived from external sources and one measured event, and has not been compared with the app,
+  - the battery power (sum, positive = charging) and the live output and charge values, which are still hypotheses,
+  - the energy of the day in Wh: the app's daily balance was not reproduced,
   - the assignment of the PV channels,
   - the daily reset of the meter's daily counters,
   - the units of individual fields.

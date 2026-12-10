@@ -23,6 +23,7 @@ DEFAULT_BASE = "https://app.zendure.tech/v2/"
 APP_VERSION = "7.2.0"
 REQUEST_TIMEOUT_S = 30
 SHARED_RETRY_S = 600
+SHARED_CACHE_MAX_S = 3600
 
 PATH_LOGIN = "auth/app/token"
 PATH_DEVICE_LIST = "productModule/device/queryDeviceListByConsumerId"
@@ -133,6 +134,8 @@ class ZendureApi:
         self._session: Session | None = None
         self._shared_failed = False
         self._shared_retry_at = 0.0
+        self._shared_cache: list[DeviceRef] = []
+        self._shared_cached_at: float | None = None
 
     async def _post(
         self, path: str, body: Any | None, token: str | None, base: str | None = None
@@ -223,19 +226,14 @@ class ZendureApi:
         payload = await self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
         for ref in _parse_devices(payload.get("data"), id_key="id"):
             found.setdefault(ref.device_id, ref)
+        shared = self._cached_shared_devices()
         if time.monotonic() >= self._shared_retry_at:
             try:
-                for system_id in await self._home_system_ids(session):
-                    detail = await self._post(
-                        PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
-                    )
-                    for ref in _parse_devices(
-                        _detail_data(detail).get("deviceList"), id_key="deviceId"
-                    ):
-                        found.setdefault(ref.device_id, ref)
+                shared = await self._shared_devices(session)
             except ApiError as err:
                 # Shared devices are optional: the own devices stay available, and the shared
-                # part is not asked again until the retry time has passed.
+                # part is not asked again until the retry time has passed. Until the cache
+                # expires, the last successful list of shared devices is kept.
                 self._shared_retry_at = time.monotonic() + SHARED_RETRY_S
                 if not self._shared_failed:
                     _LOGGER.info(
@@ -248,7 +246,29 @@ class ZendureApi:
                 if self._shared_failed:
                     _LOGGER.info("Shared devices available again")
                 self._shared_failed = False
+                self._shared_cache = shared
+                self._shared_cached_at = time.monotonic()
+        for ref in shared:
+            found.setdefault(ref.device_id, ref)
         return list(found.values())
+
+    async def _shared_devices(self, session: Session) -> list[DeviceRef]:
+        refs: dict[int, DeviceRef] = {}
+        for system_id in await self._home_system_ids(session):
+            detail = await self._post(
+                PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+            )
+            for ref in _parse_devices(_detail_data(detail).get("deviceList"), id_key="deviceId"):
+                refs.setdefault(ref.device_id, ref)
+        return list(refs.values())
+
+    def _cached_shared_devices(self) -> list[DeviceRef]:
+        if (
+            self._shared_cached_at is None
+            or time.monotonic() - self._shared_cached_at > SHARED_CACHE_MAX_S
+        ):
+            return []
+        return self._shared_cache
 
     async def _home_system_ids(self, session: Session) -> list[Any]:
         payload = await self._post(

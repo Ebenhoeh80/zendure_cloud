@@ -16,7 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
-from custom_components.zendure_cloud.client import DeviceRef, Session
+from custom_components.zendure_cloud.client import AuthError, DeviceRef, Session
 from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
 from custom_components.zendure_cloud.coordinator import MQTT_MAX_AGE_S
 from tests.test_crypto import D, E, N, build_spki_base64
@@ -240,3 +240,19 @@ async def test_unload_stops_the_feed(hass, enable_custom_integrations):
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert feed.stopped
+
+
+async def test_rejected_sign_in_stops_the_live_feed(hass, enable_custom_integrations):
+    entry = await _setup(hass)
+    feed = FakeFeed.created[0]
+    api = entry.runtime_data._api
+
+    async def rejected(*args, **kwargs):
+        raise AuthError(401, "session not accepted")
+
+    with patch.object(api, "list_devices", rejected), patch.object(api, "login", rejected):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert feed.stopped
+    assert entry.runtime_data._live_feed is None
+    assert not entry.runtime_data.last_update_success

@@ -68,7 +68,7 @@ run that the release is marked as pre-release. If it is not, set it with
 
 Take a Home Assistant backup first. Then update through HACS and restart Home Assistant. Check that
 the entities are available and that the diagnostics download shows the new version. Signing in
-logs the Zendure app out; sign in there again afterwards (see the README).
+logged the Zendure app out in our tests; sign in there again afterwards (see the README).
 
 ## 8. After the release
 

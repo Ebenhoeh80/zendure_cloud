@@ -32,7 +32,7 @@ Thank you for wanting to improve this Home Assistant integration. Contributions 
 ## Quality bar
 
 - Follow the [Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-- Never log or store passwords or tokens. Never commit the app public key or device identifiers.
+- Never log passwords or tokens. Never commit the app public key or device identifiers. The config entry stores the password by design (see [SECURITY.md](SECURITY.md)); do not add further storage of passwords or tokens.
 - Keep dependencies out of `manifest.json` that Home Assistant already provides.
 
 ## AI-assisted contributions

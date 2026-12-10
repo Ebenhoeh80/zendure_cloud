@@ -14,7 +14,7 @@ Das Repository hat zwei Schichten.
 - `api.py`: HTTP-Client (`ZendureApi`), Sitzungsverwaltung, Gerätesuche, Fehlertypen `ApiError` und `AuthError`.
 - `mapping.py`: wandelt Rohdaten der Cloud in `Measurement`-Objekte mit Schlüssel, Wert, Einheit, Evidenzstatus und einem kurzen Herkunftshinweis.
 - `mqtt_feed.py`: Parser für Live-`/report`- und Energie-Nachrichten sowie das Routing der Themen. Durch Tests abgedeckt.
-- `mqtt_live.py`: Live-Verbindung über den MQTT-Broker der Cloud (paho-mqtt). Sie abonniert nur und veröffentlicht nichts.
+- `mqtt_live.py`: Live-Verbindung über den MQTT-Broker der Cloud (paho-mqtt), als unverschlüsseltes TCP auf Port 1883, ohne TLS. Sie abonniert nur und veröffentlicht nichts.
 
 Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests ohne Home Assistant (siehe Abschnitt 2).
 
@@ -26,8 +26,11 @@ Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests
   - Lehnt die Cloud die Sitzung ab (`AuthError`), meldet sich der Koordinator einmal neu an und wiederholt die Abfrage.
   - Lehnt auch der zweite Versuch ab, löst er `ConfigEntryAuthFailed` aus. Home Assistant startet dann die Neuanmeldung.
   - Andere API- und Netzwerkfehler lösen `UpdateFailed` aus. Die Entitäten sind dann bis zur nächsten erfolgreichen Abfrage nicht verfügbar.
+  - Eine abgelehnte Anmeldung stoppt den MQTT-Feed (`_auth_failed`), weil der Feed noch das abgelehnte Token nutzt. Die Neuanmeldung lädt den Eintrag neu.
+  - Fehler sind pro Gerät isoliert. Ein API-Fehler oder unerwartete Daten in der Antwort für ein Gerät stoppen die anderen Geräte nicht. Unerwartete Daten werden einmal pro Gerät protokolliert.
+  - Geteilte Geräte (Gast- oder Familienzugang): Ein Ausfall wird einmal auf Informationsebene protokolliert. Der geteilte Teil wird 10 Minuten lang nicht erneut angefragt (`SHARED_RETRY_S` in `client/api.py`). Die geteilten Geräte des letzten Erfolgs bleiben höchstens 3600 Sekunden erhalten (`SHARED_CACHE_MAX_S`).
 - `config_flow.py`: fragt Konto, Passwort und den öffentlichen App-Schlüssel ab. Vor dem Speichern prüft er Schlüssel, Anmeldung und Geräteliste. Außerdem enthält er den Schritt zur Neuanmeldung bei geändertem Passwort.
-- `sensor.py`: ein Sensor pro Messschlüssel. Jeder Sensor trägt das Attribut `evidence_status`.
+- `sensor.py`: ein Sensor pro Messschlüssel. Jeder Sensor trägt das Attribut `evidence_status`. Die Plattform merkt sich die eindeutigen IDs, die sie angelegt hat. Eine aus dem Entitätenregister entfernte Entität wird beim nächsten Update wieder angelegt, solange das Gerät ihren Wert liefert. `PARALLEL_UPDATES = 0`, weil die Entitäten nur Koordinatordaten lesen.
 - `translations/`, `strings.json`: Oberflächentexte auf Englisch und Deutsch.
 
 ### Evidenzstatus
@@ -62,7 +65,7 @@ python -m pytest tests
 Die Integrationstests nutzen das Testwerkzeug von Home Assistant (`pytest-homeassistant-custom-component`). Es braucht Linux, weil es `fcntl` verwendet. Unter Windows nutzt man WSL oder eine Linux-Maschine.
 
 - Die Abhängigkeit ist auf `pytest-homeassistant-custom-component>=0.13.375,<0.14` festgelegt.
-- Version 0.13.375 unterstützt Home Assistant bis einschließlich 2026.10.4. Neuere Home-Assistant-Versionen funktionieren damit möglicherweise noch nicht. Ist eine neuere Version installiert, prüfe zuerst die Version des Testwerkzeugs.
+- Version 0.13.375 wurde für die Tests verwendet. Die Angabe, sie unterstütze Home Assistant bis einschließlich 2026.10.4, ist in diesem Repository nicht belegt. Neuere Home-Assistant-Versionen funktionieren damit möglicherweise noch nicht. Ist eine neuere Version installiert, prüfe zuerst die Version des Testwerkzeugs.
 
 ### Kontinuierliche Integration
 
@@ -72,9 +75,9 @@ Die Integrationstests nutzen das Testwerkzeug von Home Assistant (`pytest-homeas
 ## 3. Bekannte Grenzen
 
 - **Tageszähler:** Der Reset der Tageszähler des Zählers (Energie heute, Einspeisung heute) wurde noch nicht beobachtet.
-- **Ungeprüfte Werte:** PV-, Akku-, Netz-, Hausverbrauchs- und Off-Grid-Werte sind nicht mit der App abgeglichen. Ihr Status ist `hypothesis` oder `derived`.
+- **Ungeprüfte Werte:** PV-Eingänge, die Akku-Leistung (Summe), Netz- und Off-Grid-Werte sowie die Energie heute sind nicht mit der App abgeglichen. Ihr Status ist `hypothesis`. Die Akku-Entladeleistung und der Ausgang zum Haus sind `derived`. Die Akku-Ladeleistung ist gegen einen App-Wert (11 W beim Laden) `verified`.
 - **Ausgangsgrenze:** Der Wert der Ausgangsgrenze änderte sich zwischen den Tests. Die Ursache ist nicht bekannt.
-- **Eine Sitzung:** Die Cloud erlaubt pro Konto nur eine aktive App-Sitzung. Die Anmeldung der Integration meldet die Zendure-App auf dem Smartphone ab.
+- **Eine Sitzung:** In unseren Tests meldete die Anmeldung der Integration die Zendure-App auf dem Smartphone ab.
 - **Nicht dokumentierte Endpunkte:** Zendure dokumentiert die Endpunkte und das Signaturverfahren nicht. Eine serverseitige Änderung kann die Integration ohne Ankündigung brechen.
 
 ## 4. Lehren aus der Entwicklung

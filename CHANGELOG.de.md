@@ -4,13 +4,26 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 - Live-Werte über den MQTT-Broker der Zendure-Cloud für Smart Meter und SolarFlow, zwischen den Abfragen alle 60 Sekunden. Nur lesend: Die Integration abonniert nur und veröffentlicht nichts.
-- Geteilter Zugang (Gast oder Familie) über das Home-System: Der geteilte Teil ist optional. Schlägt er fehl, funktionieren die eigenen Geräte weiter, und es wird eine Warnung ohne Werte oder Kennungen protokolliert. Die Einrichtung mit einem Gastkonto wurde gegen eine laufende Home-Assistant-Instanz geprüft.
+- Geteilter Zugang (Gast oder Familie) über das Home-System: Der geteilte Teil ist optional. Schlägt er fehl, funktionieren die eigenen Geräte weiter, und es wird eine Informationsmeldung ohne Werte oder Kennungen protokolliert. Die Einrichtung mit einem Gastkonto wurde vom Betreuer auf einer laufenden Home-Assistant-Instanz geprüft; im Repository ist das nicht nachvollziehbar.
 - Korrektur: Die Einrichtungsmeldung „keine Geräte gefunden“ sagt nicht mehr, dass Gastzugänge nicht unterstützt werden. Sie bittet, den Zugriff auf die Anlage zu prüfen.
 - Korrektur: Die Reparatur für eine neue Anmeldung wird entfernt, wenn ihr Konfigurationseintrag entfernt wird.
 - Robustheit: Unerwartete Antworten der Cloud (zum Beispiel eine Liste oder eine Zahl, wo ein Objekt erwartet wird) werden als API-Fehler behandelt und stoppen die Aktualisierung nicht mehr.
 - Geteilter Zugang: Ein Ausfall wird einmal als Information protokolliert und nicht bei jeder Abfrage, und der geteilte Teil wird erst nach 10 Minuten erneut abgefragt. Die eigenen Geräte aktualisieren sich weiterhin alle 60 Sekunden.
 - Schlägt die Detailabfrage eines Geräts fehl, behält es seine letzten Werte höchstens 120 Sekunden. Danach zeigen seine Entitäten „nicht verfügbar“ statt veralteter Werte.
+- Akkuflüsse nach Richtung benannt und begründet. Die Ladeleistung (`outputPackPower`) ist gegen einen App-Wert bestätigt (11 W beim Laden) und stimmt mit externen Projekten überein. Die Entladeleistung (`packInputPower`) ist aus externen Projekten und einem gemessenen Entladeereignis abgeleitet, nicht mit der App verglichen. Die Akku-Leistung (Summe, positiv = Laden) bleibt eine Hypothese. Damit werden die früheren Aussagen zur Akkurichtung in 0.3.0b2 und 0.3.0b3 korrigiert. Das Laden aus PV-Überschuss oder aus dem Netz ist noch nicht geprüft.
+- Die Entitätsnamen „Akku-Ladeleistung“, „Akku-Entladeleistung“ und „Ausgang zum Haus“ tragen keinen Marker „(unbestätigt)“, weil ihr Status verified bzw. derived ist.
+- Korrektur: Die Energie des Tages (`todayEnergy`, Wh) ist nicht bestätigt (Hypothese) und standardmäßig deaktiviert. Der Status „verifiziert“ aus 0.3.0b3 war falsch: Die Tagesbilanz der App wurde nicht reproduziert.
+- Modell: „SolarFlow 800 Pro2“, passend zum Gerätenamen in Home Assistant (vorher „SolarFlow 800 Pro“).
+- Aus dem Entitätenregister entfernte Entitäten werden beim nächsten Update wieder angelegt, solange das Gerät ihren Wert liefert. Vorher kamen sie erst nach einem Neustart zurück.
+- Die Sensor-Plattform setzt `PARALLEL_UPDATES = 0`.
+- Geteilter Zugang: Die zuletzt erfolgreich abgerufene Liste der geteilten Geräte bleibt höchstens 3600 Sekunden erhalten (`SHARED_CACHE_MAX_S`). Während der Wartezeit von 10 Minuten wird der geteilte Teil nicht angefragt.
+- Fehler sind pro Gerät isoliert: Ein API-Fehler oder unerwartete Daten für ein Gerät stoppen die Aktualisierung der anderen Geräte nicht.
+- Eine abgelehnte Anmeldung stoppt den MQTT-Live-Feed.
+- Abhängigkeit und Verbindung: neue Abhängigkeit `paho-mqtt` 2.1.0. Die Integration öffnet eine ausgehende TCP-Verbindung zum MQTT-Broker der Cloud auf Port 1883, ohne TLS. Die IoT-Klasse ist jetzt `cloud_push` (vorher `cloud_polling`).
+- Dokumentation: Aussagen zur App-Sitzung und zu den Nutzungsbedingungen sind als Beobachtung bzw. als nicht geprüft gekennzeichnet. `info.md` enthält Sicherheitshinweise. Die Passwort-Regel in `CONTRIBUTING.de.md` stimmt mit dem Code überein.
 
 ## [0.4.1] - 2026-12-10
 
@@ -28,6 +41,7 @@ Gastzugang und Familienfreigabe, Schutz vor doppelten Geräten, eine Reparatur-M
 - Ein Konto, dessen Geräte bereits über einen anderen Eintrag eingerichtet sind, wird mit einem klaren Hinweis abgelehnt.
 - Der Eintragstitel zeigt den vollständigen Kontonamen. Bestehende Einträge werden beim nächsten Start aktualisiert.
 - Projektqualität: Lint- und Format-Prüfung, Release-Workflow, Gemeinschaftsdokumente, Issue-Vorlagen.
+
 ## [0.3.0b3] - unveröffentlicht
 
 - Korrektur: Die Richtung der Akkufelder ist nicht bestätigt. Die Vertauschung aus v0.3.0b2 ist zurückgenommen, beide Akkuflüsse heißen neutral (Fluss A, Fluss B). Entitäts-IDs unverändert.

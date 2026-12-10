@@ -1,6 +1,6 @@
 # Zendure Cloud (nur lesend) für Home Assistant
 
-Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter D0 und SolarFlow 800 Pro.
+Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter D0 und SolarFlow 800 Pro2.
 
 **Sprache:** [English](README.md) · **Deutsch**
 
@@ -11,7 +11,7 @@ Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter 
 
 ## Status
 
-**Beta.** Version 0.4.1 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Schnittstelle der Zendure-Cloud ist nicht offiziell dokumentiert, deshalb bleibt die Integration in der Beta-Phase. Version 0.5.0 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 Domain: `zendure_cloud`.
 
@@ -20,7 +20,7 @@ Domain: `zendure_cloud`.
 - **Nur lesend.** Die Integration liest nur Daten. Sie kann keine Einstellungen ändern und keine Geräte steuern.
 - **Unterstützte Geräte:**
   - Smart Meter D0 (Produkttyp 25)
-  - SolarFlow 800 Pro (Produkttyp 22)
+  - SolarFlow 800 Pro2 (Produkttyp 22)
 - **Eigene und freigegebene Geräte.** Geräte deines Kontos und Geräte, die für dein Konto freigegeben sind (Gast- oder Familienzugang über das Home-System), werden gefunden. Beide Konten zeigen dieselbe Anlage.
 - **Live-Werte.** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für den Smart Meter und den SolarFlow. Zusätzlich wird die Cloud alle 60 Sekunden abgefragt.
 - **Status je Messwert.** Jeder Sensor hat das Attribut `evidence_status`:
@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung. Nicht mit der App verglichen. |
 | `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel. Nicht geprüft. Nicht für Automationen verwenden. |
 
-- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen und die nicht bestätigten Leistungsflüsse (PV, Akku, Netz, Hausverbrauch, Off-Grid-Steckdose) werden angelegt, sind aber deaktiviert.
+- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die PV-Eingänge, die Akku-Leistung (Summe), die Netz- und Off-Grid-Werte, die Energie heute und die beiden Live-Werte des SolarFlow.
 
 Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
 
@@ -74,9 +74,9 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | Gruppe | Beispiele | Status | Standardmäßig aktiv |
 |---|---|---|---|
 | Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `verified`, `derived` | ja |
-| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Temperatur, Akku-Spannung, Zellspannungen, Firmware | `verified`, `derived` | ja |
-| SolarFlow-Ausgang, Grenzen und Energie | Ausgangsgrenze, maximale Wechselrichterleistung, Anzahl PV-Eingänge, Energie heute | `derived`, `verified` | ja |
-| SolarFlow, nicht bestätigt | PV-Eingänge, Akkuflüsse, Netz, Hausverbrauch, Off-Grid-Steckdosen, AC- und DC-Ausgang, verbleibende Ausgangszeit, Zustandscodes | `hypothesis` | nein |
+| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Temperatur, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Firmware | `verified`, `derived` | ja |
+| SolarFlow-Ausgang und Grenzen | Ausgangsgrenze, maximale Wechselrichterleistung, Ausgang zum Haus, Anzahl PV-Eingänge | `derived` | ja |
+| SolarFlow, nicht bestätigt | PV-Eingänge, Akku-Leistung (Summe), Netz, Off-Grid-Steckdosen, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
 | Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `verified`, `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
@@ -93,7 +93,7 @@ Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Me
 ## Sicherheit und Datenschutz
 
 - **Im Klartext gespeichert.** Das Konto-Passwort und der öffentliche App-Schlüssel liegen im Klartext im Konfigurationseintrag von Home Assistant. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann beides lesen.
-- **MQTT ohne Verschlüsselung.** Die Cloud stellt die Live-Verbindung als unverschlüsseltes TCP auf Port 1883 bereit. Die Integration kann kein TLS verwenden. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über das Netz. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
+- **MQTT ohne Verschlüsselung.** Die Integration verbindet sich als unverschlüsseltes TCP auf Port 1883 mit dem MQTT-Broker der Cloud. Der Code verwendet kein TLS. Ob der Broker TLS anbietet, ist nicht geprüft. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über diese Verbindung. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
 - **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
 - **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
 - **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts am MQTT-Broker.
@@ -102,12 +102,14 @@ Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Me
 
 - **Nicht dokumentierte Schnittstellen.** Zendure dokumentiert die Schnittstellen der Cloud nicht. Sie können sich ohne Ankündigung ändern. Dann funktioniert die Integration nicht mehr.
 - **Signatur aus der App.** Die Anfragesignatur stammt aus der Zendure-App. Eine Änderung auf Serverseite bricht die Integration.
-- **Eine Sitzung pro Konto.** Zendure erlaubt nur eine aktive App-Sitzung. Die Anmeldung hier meldet die Zendure-App auf deinem Smartphone ab. Dort danach erneut anmelden.
-- **Nutzungsbedingungen.** Die Nutzungsbedingungen der Zendure-Website untersagen automatisierte Zugriffe. Ob sie für die App-Schnittstelle gelten, ist nicht geklärt. Nutzung auf eigene Verantwortung.
+- **Eine Sitzung pro Konto.** In unseren Tests meldete die Anmeldung hier die Zendure-App auf deinem Smartphone ab. Dort danach erneut anmelden.
+- **Nutzungsbedingungen.** Das Projekt prüft nicht, ob die Nutzungsbedingungen von Zendure automatisierte Zugriffe erlauben. Du entscheidest selbst, ob du die Integration nutzt.
 - **Kein lokaler Zugriff.** Die Integration spricht ausschließlich die Zendure-Cloud an. Sie greift nicht auf die Geräte in deinem Netzwerk zu.
 - **Nicht kalibriert.** Die Werte sind nicht kalibriert. Nicht zur Abrechnung verwenden.
 - **Nicht bestätigt:**
-  - die Richtung der Akkuflüsse, einschließlich der Live-Werte für Ausgangs- und Ladeleistung,
+  - die Richtung der Akkuflüsse. Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Ein Laden aus PV-Überschuss oder aus dem Netz ist nicht geprüft. Der Entladefluss ist aus externen Quellen und einem gemessenen Ereignis abgeleitet und nicht mit der App verglichen,
+  - die Akku-Leistung (Summe, positiv = Laden) und die Live-Werte für Ausgangs- und Ladeleistung; sie sind noch Hypothesen,
+  - die Energie heute in Wh: Die Tagesbilanz der App wurde nicht reproduziert,
   - die Zuordnung der PV-Kanäle,
   - der Tagesreset der Zählerwerte,
   - die Einheiten einzelner Felder.

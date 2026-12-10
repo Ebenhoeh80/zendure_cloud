@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Zendure-Konto verbinden",
-        "description": "Gib die Anmeldedaten deines Zendure-App-Kontos und den öffentlichen App-Schlüssel ein. **Warnung:** Zendure erlaubt pro Konto nur eine aktive App-Sitzung. Die Anmeldung hier meldet die Zendure-App auf deinem Smartphone ab, dort musst du dich danach erneut anmelden.",
+        "description": "Gib die Anmeldedaten deines Zendure-App-Kontos und den öffentlichen App-Schlüssel ein. **Warnung:** Zendure erlaubt pro Konto nur eine aktive App-Sitzung. In unseren Tests meldete die Anmeldung hier die Zendure-App auf deinem Smartphone ab; dort musst du dich danach erneut anmelden.",
         "data": {
           "account": "Konto",
           "password": "Passwort",
@@ -17,7 +17,7 @@
       },
       "reauth_confirm": {
         "title": "Erneut bei Zendure anmelden",
-        "description": "Die Zendure-Cloud hat das gespeicherte Passwort für {account} abgelehnt. Gib das aktuelle Passwort ein. Die Anmeldung meldet die Zendure-App auf deinem Smartphone ab.",
+        "description": "Die Zendure-Cloud hat das gespeicherte Passwort für {account} abgelehnt. Gib das aktuelle Passwort ein. In unseren Tests meldete die Anmeldung die Zendure-App auf deinem Smartphone ab.",
         "data": {
           "password": "Passwort"
         },
@@ -27,7 +27,7 @@
       },
       "reconfigure": {
         "title": "Zendure-Verbindung ändern",
-        "description": "Ändere Anmeldename oder App-Schlüssel. Der Eintrag wird vor dem Speichern geprüft. Die Anmeldung meldet die Zendure-App auf deinem Smartphone ab.",
+        "description": "Ändere Anmeldename oder App-Schlüssel. Der Eintrag wird vor dem Speichern geprüft. In unseren Tests meldete die Anmeldung die Zendure-App auf deinem Smartphone ab.",
         "data": {
           "account": "Konto",
           "password": "Passwort",
@@ -58,12 +58,12 @@
   "issues": {
     "reauth_required": {
       "title": "Zendure-Anmeldung erforderlich",
-      "description": "Die Zendure-Cloud hat die gespeicherte Anmeldung für {account} abgelehnt. Bitte neu anmelden; die Anmeldung meldet die Zendure-App auf dem Smartphone ab.",
+      "description": "Die Zendure-Cloud hat die gespeicherte Anmeldung für {account} abgelehnt. Bitte neu anmelden; in unseren Tests meldete die Anmeldung die Zendure-App auf dem Smartphone ab.",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Erneut bei Zendure anmelden",
-            "description": "Mit Absenden geht es weiter, danach wirst du nach dem aktuellen Passwort gefragt. Die Anmeldung meldet die Zendure-App auf deinem Smartphone ab, dort musst du dich danach erneut anmelden."
+            "description": "Mit Absenden geht es weiter, danach wirst du nach dem aktuellen Passwort gefragt. In unseren Tests meldete die Anmeldung die Zendure-App auf deinem Smartphone ab, dort musst du dich danach erneut anmelden."
           }
         },
         "abort": {
@@ -126,13 +126,13 @@
         "name": "PV2-Leistung (unbestätigt)"
       },
       "sf_battery_power_w": {
-        "name": "Akku-Leistung A minus B (Richtung ungeklärt)"
+        "name": "Akku-Leistung (positiv = Laden)"
       },
       "sf_grid_input_w": {
         "name": "AC-Gesamteingangsleistung (unbestätigt)"
       },
       "sf_home_power_w": {
-        "name": "Hausverbrauch (unbestätigt)"
+        "name": "Ausgang zum Haus"
       },
       "sf_off_grid_w": {
         "name": "Off-Grid-Steckdose (unbestätigt)"
@@ -159,10 +159,10 @@
         "name": "PV4-Leistung (unbestätigt)"
       },
       "sf_pack_input_power_w": {
-        "name": "Akku-Fluss B, packInputPower (unbestätigt)"
+        "name": "Akku-Entladeleistung"
       },
       "sf_pack_output_power_w": {
-        "name": "Akku-Fluss A, outputPackPower (unbestätigt)"
+        "name": "Akku-Ladeleistung"
       },
       "sf_off_grid_2_w": {
         "name": "Off-Grid-Steckdose 2 (unbestätigt)"
@@ -183,7 +183,7 @@
         "name": "Maximale Entladeleistung (unbestätigt)"
       },
       "sf_today_energy_kwh": {
-        "name": "Energie heute, SolarFlow"
+        "name": "Tagesenergie (Wh) (unbestätigt)"
       },
       "sf_remaining_output_min": {
         "name": "Verbleibende Ausgangszeit (unbestätigt)"

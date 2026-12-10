@@ -1,8 +1,8 @@
-# Entitätenübersicht: SolarFlow 800 Pro
+# Entitätenübersicht: SolarFlow 800 Pro2
 
 > English primary version: [entity-catalog.md](entity-catalog.md)
 
-Diese Seite erklärt, welche Felder der Zendure-Cloud für den SolarFlow 800 Pro zu Entitäten werden und warum die übrigen nicht. Die maßgebliche Zuordnung steht in `custom_components/zendure_cloud/client/mapping.py`. Ein Test (`tests/test_mapping.py`, Klasse `FieldCoverageTest`) schlägt fehl, wenn ein neues Cloud-Feld auftaucht, das weder zugeordnet noch mit Begründung ausgelassen ist. Live-Werte vom MQTT-Broker stehen in einem eigenen Abschnitt weiter unten.
+Diese Seite erklärt, welche Felder der Zendure-Cloud für den SolarFlow 800 Pro2 zu Entitäten werden und warum die übrigen nicht. Die maßgebliche Zuordnung steht in `custom_components/zendure_cloud/client/mapping.py`. Ein Test (`tests/test_mapping.py`, Klasse `FieldCoverageTest`) schlägt fehl, wenn ein neues Cloud-Feld auftaucht, das weder zugeordnet noch mit Begründung ausgelassen ist. Live-Werte vom MQTT-Broker stehen in einem eigenen Abschnitt weiter unten.
 
 ## Statuswerte
 
@@ -10,27 +10,30 @@ Diese Seite erklärt, welche Felder der Zendure-Cloud für den SolarFlow 800 Pro
 |---|---|---|
 | `verified` | Mit dem Wert verglichen, den die Zendure-App anzeigt | ja |
 | `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung | ja |
-| `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel, nicht geprüft | nein (Diagnose-Kategorie) |
+| `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel, nicht geprüft | nein |
+
+Endet der Name einer Entität auf „(unbestätigt)“, ist die Bedeutung noch nicht gegen die App bestätigt. Namen sind nur Anzeigenamen: Entitätsschlüssel und Unique IDs ändern sich nicht.
 
 ## PV-Eingänge
 
-Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind jetzt Entitäten. Ihre Werte waren im letzten Test null, deshalb ist die Zuordnung der Kanäle nicht geprüft.
+Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind jetzt Entitäten. Ihre Werte waren in allen bisherigen Abrufen null (ohne Sonne im Dezember), deshalb ist die Zuordnung der Kanäle nicht geprüft.
 
 ## Akku
 
 - Ladestand und Grenzen: `electricLevel`, `minSoc`, `socSet` (gegen die App geprüft).
 - Temperatur: `maxTemp` des Akku-Packs (abgeleitet).
 - Spannung: `totalVol` des Packs in 0,01 V (abgeleitet; passt zu den Zellspannungen `maxVol` und `minVol`, die ebenfalls in 0,01 V vorliegen).
-- Lade- und Entladeleistung: Die Richtung der beiden Akkufelder ist **noch nicht bestätigt**. Die Entitäten heißen deshalb neutral (Fluss A = `outputPackPower`, Fluss B = `packInputPower`). Die Tagesansicht der App nennt Laden „Eingang“ und Entladen „Ausgang“, die Live-Ansicht und die Cloud-Werte stimmten aber nicht zu jedem geprüften Zeitpunkt überein.
+- Lade- und Entladeleistung: Fluss A (`outputPackPower`) ist die Ladeleistung, Fluss B (`packInputPower`) die Entladeleistung. Externe Projekte stimmen dieser Richtung zu; die Cloud-Dokumentation nennt die Felder ohne Richtung. Die App zeigte beim Laden 11 W, das passt zu Fluss A. Das eine gemessene Entladeereignis passte zu Fluss B (799 W mit Spannungseinbruch), aber der Ladestand stieg in derselben Minute und Fluss A zeigte dort 0 W. Die Entladerichtung ist also gestützt, aber **noch nicht vollständig bestätigt**.
+- `sf_battery_power_w` ist Fluss A minus Fluss B: positiv beim Laden, negativ beim Entladen. Das ist das umgekehrte Vorzeichen des Akkuwerts in der Zendure-Home-Assistant-Integration.
 - Firmware: die Versionszeichenkette `version` des Packs (abgeleitet).
 
 ## Ausgang, Netz und Grenzen
 
-Ausgangs- und Netzfelder (`outputHomePower`, `gridInputPower`, `gridOffPower`, `gridOffPower2`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) sowie die verfügbaren Leistungen (`chargeAvailPower`, `dischargeAvailPower`) sind Hypothesen. `outputLimit` und `inverseMaxPower` sind abgeleitet.
+`outputHomePower` (Entität „Ausgang zum Haus“) ist abgeleitet: Ein gemessenes Ereignis zeigte 799 W, das passt zum MQTT-Ausgang. Die übrigen Ausgangs- und Netzfelder (`gridInputPower`, `gridOffPower`, `gridOffPower2`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) sowie die verfügbaren Leistungen (`chargeAvailPower`, `dischargeAvailPower`) sind Hypothesen. `outputLimit` und `inverseMaxPower` sind abgeleitet.
 
 ## Energie und Zeit
 
-- `todayEnergy`: Energie des Tages in Wh, durch die Tagesansicht der App bestätigt (verifiziert).
+- `todayEnergy`: Energie des Tages in Wh (Hypothese, nicht verifiziert). Der Wert blieb bei einer 10-minütigen Entladung bei 0,57 Wh und passt nicht zur Tagesbilanz der App (239 Wh Eingang, 77 Wh Ausgang). Die Entität ist standardmäßig deaktiviert. Frühere Fassungen dieser Seite führten ihn als verifiziert; das war falsch.
 - `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
 
 ## Zustände und Fehler
@@ -72,4 +75,7 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 
 - Die Werte der PV-Eingänge, der Akkuleistung und der Ausgangsfelder müssen bei Tageslicht und während des Ladens und Entladens gegen die App geprüft werden.
 - Die Richtung der Live-Werte `sf_output_power_w` und `sf_charge_power_w` muss gegen die App geprüft werden.
+- `sf_output_power_w`: Ein gemessenes Ereignis (800 W) deutet auf Ausgang ins Haus. Der Status bleibt vorerst `hypothesis`, weil die Umstellung auf `derived` die Entität auch standardmäßig aktivieren würde. Das ist eine eigene Entscheidung.
+- Entladerichtung: bestätigen durch eine Entladung unter bekannter Last, bei gleichzeitiger Aufzeichnung des Ladestands.
+- `todayEnergy`: die Tagesbilanz der App in Wh nachvollziehen.
 - Die MQTT-Meldungen enthalten eventuell Felder, die noch nicht genutzt werden. Genutzt werden nur die oben aufgeführten Felder.

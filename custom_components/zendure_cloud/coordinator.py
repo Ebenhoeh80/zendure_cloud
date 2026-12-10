@@ -86,6 +86,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._live_signature: tuple[int, tuple[int, ...]] | None = None
         self._live: dict[int, tuple[float, dict[str, Measurement]]] = {}
         self._detail_seen: dict[int, float] = {}
+        self._malformed_devices: set[int] = set()
         entry.async_on_unload(self._async_stop_live)
 
     async def _async_update_data(self) -> dict[int, DeviceData]:
@@ -110,6 +111,8 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
     def _auth_failed(self) -> ConfigEntryAuthFailed:
         """Show a repair issue so the user sees that a new sign-in is needed, then start the flow."""
         async_create_reauth_issue(self.hass, self.config_entry)
+        # The live feed still uses the rejected token. Stop it; the reauth reloads the entry.
+        self.hass.async_create_task(self._async_stop_live())
         return ConfigEntryAuthFailed("Zendure rejected the stored credentials")
 
     async def _async_login(self) -> None:
@@ -145,29 +148,41 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 _LOGGER.debug("Skipping unsupported device type %s", device.product_type)
                 continue
             try:
-                measurements = mapper(await load(device))
+                values = {m.key: m for m in mapper(await load(device))}
             except AuthError:
                 raise
             except ApiError as err:
                 # One failing device keeps its last values for a short time; the others still update.
                 _LOGGER.debug("Detail request for one device failed (code %s)", err.code)
-                seen = self._detail_seen.get(device.device_id)
-                if (
-                    device.device_id in previous
-                    and seen is not None
-                    and monotonic() - seen <= DETAIL_MAX_AGE_S
-                ):
-                    result[device.device_id] = previous[device.device_id]
+                self._keep_held_values(device.device_id, previous, result)
                 continue
+            except (AttributeError, IndexError, KeyError, TypeError, ValueError) as err:
+                # An unexpected structure in one device's answer must not stop the other devices.
+                if device.device_id not in self._malformed_devices:
+                    self._malformed_devices.add(device.device_id)
+                    _LOGGER.warning(
+                        "Unexpected data for one device (%s), other devices keep updating",
+                        type(err).__name__,
+                    )
+                self._keep_held_values(device.device_id, previous, result)
+                continue
+            self._malformed_devices.discard(device.device_id)
             self._detail_seen[device.device_id] = monotonic()
             result[device.device_id] = DeviceData(
                 device_id=device.device_id,
                 kind=kind,
                 model=model,
                 name=device.name or model,
-                values={m.key: m for m in measurements},
+                values=values,
             )
         return self._with_live_values(result)
+
+    def _keep_held_values(
+        self, device_id: int, previous: dict[int, DeviceData], result: dict[int, DeviceData]
+    ) -> None:
+        seen = self._detail_seen.get(device_id)
+        if device_id in previous and seen is not None and monotonic() - seen <= DETAIL_MAX_AGE_S:
+            result[device_id] = previous[device_id]
 
     async def _async_sync_live(self, devices: list[DeviceRef]) -> None:
         """Start or restart the live feed after a sign-in or a device change. Never raises."""

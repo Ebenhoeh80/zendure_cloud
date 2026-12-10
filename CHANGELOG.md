@@ -4,13 +4,26 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 - Live values over the MQTT broker of the Zendure cloud for the smart meter and the SolarFlow, between the polls every 60 seconds. Read-only: the integration only subscribes and never publishes.
-- Shared access (guest or family) through the home system: the shared part is optional. If it fails, the own devices keep working and a warning is logged without values or IDs. Setup with a guest account was checked against a live Home Assistant instance.
+- Shared access (guest or family) through the home system: the shared part is optional. If it fails, the own devices keep working and an information message is logged without values or IDs. Setup with a guest account was checked by the maintainer on a live Home Assistant instance; this cannot be reproduced from the repository.
 - Fix: the setup message for "no devices found" no longer says that guest access is not supported. It asks to check the access to the system.
 - Fix: the repair for a new sign-in is removed when its config entry is removed.
 - Robustness: unexpected answers from the cloud (for example a list or a number where an object is expected) are reported as API errors instead of stopping the update.
 - Shared access: a failure is logged once as information, not on every poll, and the shared part is retried after 10 minutes. The own devices keep updating every 60 seconds.
 - A device whose cloud detail request fails keeps its last values for at most 120 seconds. After that its entities show "unavailable" instead of old values.
+- Battery flows are named by direction and justified. Charge power (`outputPackPower`) is verified against one app value (11 W while charging) and agrees with external projects. Discharge power (`packInputPower`) is derived from external projects and one measured discharge event, not compared with the app. The battery power sum (positive = charging) remains a hypothesis. This corrects the earlier statements on the battery direction in 0.3.0b2 and 0.3.0b3. Charging from PV surplus or from the grid has not been checked yet.
+- Entity names "Battery charge power", "Battery discharge power" and "Output to home" carry no "(unverified)" marker, because their status is verified or derived.
+- Correction: energy of the day (`todayEnergy`, Wh) is unverified (hypothesis) and disabled by default. The status "verified" in 0.3.0b3 was wrong: the app's daily balance was not reproduced.
+- Model: "SolarFlow 800 Pro2", matching the device name in Home Assistant (was "SolarFlow 800 Pro").
+- Entities removed from the entity registry are created again at the next update, as long as the device delivers their value. Before, they came back only after a restart.
+- The sensor platform sets `PARALLEL_UPDATES = 0`.
+- Shared access: the last successful list of shared devices is kept for at most 3600 seconds (`SHARED_CACHE_MAX_S`). During the 10-minute wait, the shared part is not requested.
+- Errors are isolated per device: an API error or unexpected data for one device does not stop the other devices from updating.
+- A rejected sign-in stops the live MQTT feed.
+- Dependency and connection: new dependency `paho-mqtt` 2.1.0. The integration opens an outgoing TCP connection to the cloud's MQTT broker on port 1883, without TLS. The IoT class is now `cloud_push` (was `cloud_polling`).
+- Documentation: statements about the app session and the terms of use are marked as observations or as not checked. `info.md` has security notes. The password rule in `CONTRIBUTING.md` matches the code.
 
 ## [0.4.1] - 2026-12-10
 
@@ -28,6 +41,7 @@ Guest and family access, protection against duplicate devices, a repair issue fo
 - Adding an account whose devices are already set up through another entry is refused with a clear message.
 - The entry title shows the full account name. Existing entries are updated on the next start.
 - Project quality: lint and format checks, release workflow, community documents, issue templates.
+
 ## [0.3.0b3] - unreleased
 
 - Correction: the battery flow direction is not validated. The v0.3.0b2 swap was reverted; both battery flows are named neutrally (flow A, flow B). Entity IDs are unchanged.

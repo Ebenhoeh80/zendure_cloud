@@ -33,8 +33,9 @@ Danke, dass du diese Home-Assistant-Integration verbessern möchtest. Beiträge 
 ## Qualitätsanspruch
 
 - Orientiere dich an der [Qualitätsskala für Home-Assistant-Integrationen](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-- Speichere oder protokolliere niemals Passwörter oder Tokens. Committe nie den App-Public-Key
-  oder Geräte-Kennungen.
+- Protokolliere niemals Passwörter oder Tokens. Committe nie den App-Public-Key oder Geräte-Kennungen.
+  Der Konfigurationseintrag speichert das Passwort bewusst (siehe [SECURITY.de.md](SECURITY.de.md));
+  füge keine weitere Speicherung von Passwörtern oder Tokens hinzu.
 - Keine Abhängigkeiten in `manifest.json`, die Home Assistant ohnehin mitbringt.
 
 ## KI-gestützte Beiträge

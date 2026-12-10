@@ -1,8 +1,8 @@
-# Entity catalog: SolarFlow 800 Pro
+# Entity catalog: SolarFlow 800 Pro2
 
 > Deutsche Fassung: [entity-catalog.de.md](entity-catalog.de.md)
 
-This page explains which fields of the Zendure cloud answer for the SolarFlow 800 Pro become entities, and why the others do not. The authoritative mapping is in `custom_components/zendure_cloud/client/mapping.py`. A test (`tests/test_mapping.py`, class `FieldCoverageTest`) fails if a new cloud field appears that is neither mapped nor listed with a reason. Live values from the MQTT broker have their own section below.
+This page explains which fields of the Zendure cloud answer for the SolarFlow 800 Pro2 become entities, and why the others do not. The authoritative mapping is in `custom_components/zendure_cloud/client/mapping.py`. A test (`tests/test_mapping.py`, class `FieldCoverageTest`) fails if a new cloud field appears that is neither mapped nor listed with a reason. Live values from the MQTT broker have their own section below.
 
 ## Status values
 
@@ -10,27 +10,30 @@ This page explains which fields of the Zendure cloud answer for the SolarFlow 80
 |---|---|---|
 | `verified` | Compared with the value shown in the Zendure app | yes |
 | `derived` | Follows from the payload structure or a consistent measurement | yes |
-| `hypothesis` | Plausible from the field name or label, not validated | no (diagnostic category) |
+| `hypothesis` | Plausible from the field name or label, not validated | no |
+
+An entity name that ends in "(unverified)" marks a meaning that is not confirmed against the app yet. Names are display names only: entity keys and unique IDs do not change.
 
 ## Photovoltaic inputs
 
-The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities now. Their values were zero in the last test, so the channel assignment is not validated.
+The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities now. Their values were zero in all polls so far (no sunshine in December), so the channel assignment is not validated.
 
 ## Battery
 
 - State of charge and limits: `electricLevel`, `minSoc`, `socSet` (verified against the app).
 - Temperature: `maxTemp` of the battery pack (derived).
 - Voltage: `totalVol` of the pack in 0.01 V (derived; consistent with the cell voltages `maxVol` and `minVol`, which are also 0.01 V).
-- Charge and discharge: the direction of the two battery fields is **not validated yet**. The entities are named neutrally (flow A = `outputPackPower`, flow B = `packInputPower`). The app's daily view labels charge as "Eingang" and discharge as "Ausgang", but the live view and the cloud values did not agree at every moment checked.
+- Charge and discharge: flow A (`outputPackPower`) is the charging power and flow B (`packInputPower`) the discharging power. External projects agree on this direction; the cloud documentation names the fields without a direction. The app showed 11 W while charging, which matches flow A. The one measured discharge event matched flow B (799 W with a voltage drop), but the state of charge rose in the same minute and flow A read 0 W there. The discharge direction is therefore supported, but **not fully confirmed yet**.
+- `sf_battery_power_w` is flow A minus flow B: positive while charging, negative while discharging. This is the opposite sign of the battery value in the Zendure Home Assistant integration.
 - Firmware: the pack's `version` string (derived).
 
 ## Output, grid and limits
 
-Output and grid fields (`outputHomePower`, `gridInputPower`, `gridOffPower`, `gridOffPower2`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
+`outputHomePower` (entity "Output to home") is derived: one measured event showed 799 W, matching the MQTT output. The other output and grid fields (`gridInputPower`, `gridOffPower`, `gridOffPower2`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
 
 ## Energy and time
 
-- `todayEnergy`: energy of the day in Wh, confirmed by the app's daily view (verified).
+- `todayEnergy`: energy of the day in Wh (hypothesis, not verified). The value stayed at 0.57 Wh during a 10-minute discharge and does not match the app's daily balance (239 Wh in, 77 Wh out). The entity is disabled by default. Earlier versions of this page listed it as verified; that was wrong.
 - `remainOutTime`: remaining output time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
 
 ## States and faults
@@ -72,4 +75,7 @@ Serial numbers, device keys and network addresses are never exposed as entities.
 
 - The values of the PV inputs, the battery power and the output fields must be compared with the app during daylight and while the battery charges and discharges.
 - The direction of the live values `sf_output_power_w` and `sf_charge_power_w` must be compared with the app.
+- `sf_output_power_w`: one measured event (800 W) points to output to the house. The status stays `hypothesis` for now, because changing it to `derived` would also enable the entity by default. That is a separate decision.
+- Discharge direction: confirm with a discharge under a known load while the state of charge is recorded.
+- `todayEnergy`: reproduce the app's daily balance in Wh.
 - The MQTT messages may carry fields that are not used yet. Only the fields listed above are used.

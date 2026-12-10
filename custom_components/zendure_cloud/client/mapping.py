@@ -289,14 +289,14 @@ def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
 
 
 def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
-    """SolarFlow 800 Pro (productType 22, standard O) from device/solarFlow/detail."""
+    """SolarFlow 800 Pro2 (productType 22, standard O) from device/solarFlow/detail."""
     pack_list = [p for p in detail.get("packDataList") or [] if isinstance(p, dict)]
     pack = pack_list[0] if pack_list else {}
     pack_temp = max(
         (_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None),
         default=None,
     )
-    # Direction of the two battery fields is not validated: flow A and flow B are kept neutral.
+    # Flow A is charging power, flow B discharging power: battery_w is positive while charging.
     flow_a_w = _num(detail.get("outputPackPower"))
     flow_b_w = _num(detail.get("packInputPower"))
     battery_w = None
@@ -388,21 +388,21 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             battery_w,
             "W",
             HYPOTHESIS,
-            "flow A minus flow B; direction not validated",
+            "flow A minus flow B; positive while charging",
         ),
         Measurement(
             "sf_pack_input_power_w",
             flow_b_w,
             "W",
-            HYPOTHESIS,
-            "flow B (packInputPower); direction not validated",
+            DERIVED,
+            "discharge power (packInputPower); external sources and one measured discharge event, not compared with the app",
         ),
         Measurement(
             "sf_pack_output_power_w",
             flow_a_w,
             "W",
-            HYPOTHESIS,
-            "flow A (outputPackPower); direction not validated",
+            VERIFIED,
+            "charge power (outputPackPower); external sources and app comparison (11 W while charging)",
         ),
         Measurement(
             "sf_grid_input_w",
@@ -415,8 +415,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_home_power_w",
             _num(detail.get("outputHomePower")),
             "W",
-            HYPOTHESIS,
-            "label in app; zero during test",
+            DERIVED,
+            "output to the house; consistent with one measured event (799 W)",
         ),
         Measurement(
             "sf_off_grid_w",
@@ -471,8 +471,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_today_energy_kwh",
             _num(detail.get("todayEnergy")),
             "Wh",
-            VERIFIED,
-            "app shows the value in Wh (0.57 Wh earlier, 1 Wh at 12:23)",
+            HYPOTHESIS,
+            "not reproduced: app daily balance differs (239 Wh in, 77 Wh out); constant during a discharge",
         ),
         Measurement(
             "sf_remaining_output_min",

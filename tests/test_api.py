@@ -1,5 +1,8 @@
 import asyncio
 import json
+from contextlib import contextmanager
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import aiohttp
 import pytest
@@ -7,7 +10,15 @@ import pytest_socket
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 from tests import _client  # noqa: F401  (loads the library)
-from zendure_client.api import DEFAULT_BASE, ApiError, AuthError, DeviceRef, ZendureApi
+from zendure_client.api import (
+    DEFAULT_BASE,
+    SHARED_CACHE_MAX_S,
+    SHARED_RETRY_S,
+    ApiError,
+    AuthError,
+    DeviceRef,
+    ZendureApi,
+)
 from zendure_client.crypto import parse_spki_base64
 from zendure_client.mqtt_feed import is_report_topic, parse_report
 
@@ -359,3 +370,118 @@ async def test_shared_devices_are_asked_again_after_backoff_and_recovery_is_logg
     assert sorted(d.device_id for d in second) == [7, 9]
     assert len(asked) == 2
     assert "available again" in caplog.text
+
+
+@contextmanager
+def _clock(start: float):
+    """Controls the clock of the client only; the event loop keeps the real monotonic clock."""
+    now = [start]
+    fake = SimpleNamespace(monotonic=lambda: now[0], time=lambda: now[0])
+    with patch("zendure_client.api.time", fake):
+        yield now
+
+
+def _guest_list(device_ids):
+    return {
+        "code": 200,
+        "data": {
+            "deviceList": [
+                {
+                    "deviceId": device_id,
+                    "productType": 22,
+                    "standard": "O",
+                    "productKey": "p",
+                    "deviceKey": "d",
+                    "name": "SolarFlow",
+                }
+                for device_id in device_ids
+            ]
+        },
+    }
+
+
+def _guest_routes(state: dict, asked: list) -> dict:
+    own = {"code": 200, "data": [{"id": 7, "productType": 25, "standard": "D", "name": "Zähler"}]}
+
+    async def shared_list(request: web.Request) -> web.Response:
+        asked.append(1)
+        if state["fail"]:
+            return web.json_response({"code": 500, "msg": "x"})
+        return web.json_response({"code": 200, "data": [{"id": "home-1"}]})
+
+    async def shared_detail(request: web.Request) -> web.Response:
+        return web.json_response(state["detail"])
+
+    return {
+        "productModule/device/queryDeviceListByConsumerId": _json(own),
+        "hems/system/list": shared_list,
+        "hems/system/detail": shared_detail,
+        "device/solarFlow/detail": _json({"code": 200, "data": {"packDataList": []}}),
+    }
+
+
+async def test_guest_devices_stay_listed_during_a_failure_and_keep_their_detail(caplog):
+    state = {"fail": False, "detail": _guest_list([9])}
+    asked = []
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app(_guest_routes(state, asked))) as server,
+    ):
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with _clock(1000.0), caplog.at_level("INFO"):
+            first = await api.list_devices()
+            state["fail"] = True
+            second = await api.list_devices()
+            third = await api.list_devices()
+        guest = next(d for d in second if d.device_id == 9)
+        detail = await api.solarflow_detail(guest)
+    assert sorted(d.device_id for d in first) == [7, 9]
+    assert sorted(d.device_id for d in second) == [7, 9]
+    assert sorted(d.device_id for d in third) == [7, 9]
+    assert len(asked) == 2
+    assert caplog.text.count("Shared devices unavailable") == 1
+    assert detail == {"packDataList": []}
+
+
+async def test_guest_devices_are_dropped_after_the_cache_limit():
+    state = {"fail": False, "detail": _guest_list([9])}
+    asked = []
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app(_guest_routes(state, asked))) as server,
+    ):
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with _clock(1000.0) as now:
+            assert sorted(d.device_id for d in await api.list_devices()) == [7, 9]
+            state["fail"] = True
+            now[0] = 1000.0 + SHARED_CACHE_MAX_S + 1
+            expired = await api.list_devices()
+    assert [d.device_id for d in expired] == [7]
+    assert len(asked) == 2
+
+
+async def test_recovered_guest_list_replaces_the_cache():
+    state = {"fail": False, "detail": _guest_list([9])}
+    asked = []
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app(_guest_routes(state, asked))) as server,
+    ):
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with _clock(1000.0) as now:
+            await api.list_devices()
+            state["fail"] = True
+            await api.list_devices()
+            now[0] = 1000.0 + SHARED_RETRY_S
+            state["fail"] = False
+            state["detail"] = _guest_list([11])
+            recovered = await api.list_devices()
+            now[0] = 1000.0 + SHARED_RETRY_S + 1
+            state["fail"] = True
+            after = await api.list_devices()
+    assert sorted(d.device_id for d in recovered) == [7, 11]
+    assert sorted(d.device_id for d in after) == [7, 11]
+    assert len(asked) == 4

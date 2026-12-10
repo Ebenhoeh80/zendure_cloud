@@ -8,6 +8,7 @@ import json
 import pathlib
 from unittest.mock import patch
 
+import pytest
 from homeassistant import config_entries
 from homeassistant.const import STATE_UNAVAILABLE, EntityCategory
 from homeassistant.helpers import device_registry as dr
@@ -209,7 +210,7 @@ async def test_devices_are_registered_with_model(hass, enable_custom_integration
     meter = devices.async_get_device_by_identifier((DOMAIN, "1"), entry.entry_id)
     solar = devices.async_get_device_by_identifier((DOMAIN, "2"), entry.entry_id)
     assert meter is not None and meter.model == "Smart Meter D0"
-    assert solar is not None and solar.model == "SolarFlow 800 Pro"
+    assert solar is not None and solar.model == "SolarFlow 800 Pro2"
 
 
 async def test_hypothesis_entities_are_disabled_and_diagnostic(hass, enable_custom_integrations):
@@ -348,3 +349,98 @@ async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):
     assert APP_KEY_TEXT not in dumped
     assert diagnostics["devices"]["device_1"]["model"] == "Smart Meter D0"
     assert diagnostics["devices"]["device_1"]["values"]["meter_power_w"]["value"] == 177.0
+
+
+EXPECTED_UNIQUE_IDS = sorted(
+    [
+        "1_meter_energy_today_kwh",
+        "1_meter_energy_total_kwh",
+        "1_meter_export_today_kwh",
+        "1_meter_export_total_kwh",
+        "1_meter_phase1_w",
+        "1_meter_phase2_w",
+        "1_meter_phase3_w",
+        "1_meter_power_w",
+        "2_sf_ac_output_power_w",
+        "2_sf_battery_firmware",
+        "2_sf_battery_power_w",
+        "2_sf_cell_max_voltage_v",
+        "2_sf_cell_min_voltage_v",
+        "2_sf_charge_available_w",
+        "2_sf_dc_output_power_w",
+        "2_sf_discharge_available_w",
+        "2_sf_fault_level",
+        "2_sf_grid_input_w",
+        "2_sf_grid_state",
+        "2_sf_home_power_w",
+        "2_sf_inverse_max_power_w",
+        "2_sf_inverter_output_power_w",
+        "2_sf_off_grid_2_w",
+        "2_sf_off_grid_w",
+        "2_sf_output_limit_w",
+        "2_sf_pack_input_power_w",
+        "2_sf_pack_output_power_w",
+        "2_sf_pack_state",
+        "2_sf_pack_temperature_c",
+        "2_sf_pack_voltage_v",
+        "2_sf_pv1_power_w",
+        "2_sf_pv2_power_w",
+        "2_sf_pv3_power_w",
+        "2_sf_pv4_power_w",
+        "2_sf_pv_num",
+        "2_sf_pv_power_w",
+        "2_sf_remaining_output_min",
+        "2_sf_soc_min_percent",
+        "2_sf_soc_percent",
+        "2_sf_soc_set_percent",
+        "2_sf_today_energy_kwh",
+    ]
+)
+
+
+async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+    entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    assert len(entries) == 41
+    assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
+
+
+async def test_rejected_sign_in_during_polling_starts_reauth(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+
+    async def rejected(self, device):
+        raise AuthError(401, "session not accepted")
+
+    with patch.object(FakeApi, "solarflow_detail", rejected):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert not entry.runtime_data.last_update_success
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert any(flow["context"]["source"] == config_entries.SOURCE_REAUTH for flow in flows)
+
+
+@pytest.mark.parametrize("error", [AttributeError, IndexError, KeyError, TypeError, ValueError])
+async def test_unexpected_structure_of_one_device_keeps_the_others_updating(
+    hass, enable_custom_integrations, caplog, error
+):
+    entry = await _setup_entry(hass)
+    registry = er.async_get(hass)
+    meter_power = registry.async_get_entity_id("sensor", DOMAIN, "1_meter_power_w")
+    soc = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_soc_percent")
+
+    def broken_mapper(detail):
+        raise error("unexpected structure")
+
+    async def changed_meter(self, device):
+        return {**METER_DETAIL, "totalPower": 250}
+
+    with (
+        patch.object(FakeApi, "meter_detail", changed_meter),
+        patch.object(coordinator_module, "map_solarflow", broken_mapper),
+    ):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert entry.runtime_data.last_update_success
+    assert float(hass.states.get(meter_power).state) == 250.0
+    assert float(hass.states.get(soc).state) == 10.0
+    assert f"({error.__name__})" in caplog.text

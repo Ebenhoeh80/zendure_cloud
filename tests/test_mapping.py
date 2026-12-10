@@ -60,10 +60,16 @@ class SolarflowMappingTest(unittest.TestCase):
             "sf_pv_power_w",
             "sf_battery_power_w",
             "sf_grid_input_w",
-            "sf_home_power_w",
             "sf_off_grid_w",
         ):
             self.assertEqual(self.values[key]["status"], "hypothesis", key)
+
+    def test_output_to_home_is_derived(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["outputHomePower"] = 799
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_home_power_w"]["value"], 799.0)
+        self.assertEqual(values["sf_home_power_w"]["status"], "derived")
 
     def test_all_four_pv_inputs_are_mapped(self):
         self.assertEqual(self.values["sf_pv_num"]["value"], 4)
@@ -112,14 +118,35 @@ class SolarflowMappingTest(unittest.TestCase):
         values = as_dict(map_solarflow(detail))
         self.assertEqual(values["sf_battery_power_w"]["value"], -25.0)
 
+    def test_discharge_event_is_flow_b_and_negative_battery_power(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["outputPackPower"] = 0
+        detail["packInputPower"] = 799
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_pack_input_power_w"]["value"], 799.0)
+        self.assertEqual(values["sf_pack_input_power_w"]["status"], "derived")
+        self.assertEqual(values["sf_battery_power_w"]["value"], -799.0)
+
+    def test_charging_is_flow_a_and_positive_battery_power(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["outputPackPower"] = 11
+        detail["packInputPower"] = 0
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_pack_output_power_w"]["value"], 11.0)
+        self.assertEqual(values["sf_pack_output_power_w"]["status"], "verified")
+        self.assertEqual(values["sf_battery_power_w"]["value"], 11.0)
+
     def test_battery_firmware_is_the_pack_version_string(self):
         self.assertEqual(self.values["sf_battery_firmware"]["value"], "1.1.2")
 
-    def test_today_energy_and_remaining_time_are_mapped_as_hypotheses(self):
+    def test_today_energy_is_an_unverified_hypothesis_in_wh(self):
         self.assertAlmostEqual(self.values["sf_today_energy_kwh"]["value"], 0.57, places=2)
         self.assertEqual(self.values["sf_today_energy_kwh"]["unit"], "Wh")
-        self.assertEqual(self.values["sf_today_energy_kwh"]["status"], "verified")
+        self.assertEqual(self.values["sf_today_energy_kwh"]["status"], "hypothesis")
+
+    def test_remaining_time_is_mapped_as_hypothesis(self):
         self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
+        self.assertEqual(self.values["sf_remaining_output_min"]["status"], "hypothesis")
 
 
 class FieldCoverageTest(unittest.TestCase):

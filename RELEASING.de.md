@@ -73,7 +73,7 @@ deshalb nach jedem Lauf, ob das Release als Pre-Release markiert ist. Falls nich
 
 Mache zuerst ein Backup von Home Assistant. Aktualisiere dann über HACS und starte Home Assistant
 neu. Prüfe, dass die Entitäten verfügbar sind und der Diagnose-Download die neue Version zeigt.
-Die Anmeldung meldet die Zendure-App ab; melde dich dort danach wieder an (siehe README).
+In unseren Tests meldete die Anmeldung die Zendure-App ab; melde dich dort danach wieder an (siehe README).
 
 ## 8. Nach der Veröffentlichung
 
