@@ -1,0 +1,109 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zendure-Konto verbinden",
+        "description": "Gib dein Zendure-Cloud-Konto und den öffentlichen App-Schlüssel ein. **Warnung:** Zendure erlaubt pro Konto nur eine aktive App-Sitzung. Die Anmeldung hier meldet die Zendure-App auf deinem Smartphone ab, dort musst du dich danach erneut anmelden.",
+        "data": {
+          "account": "Konto",
+          "password": "Passwort",
+          "app_public_key": "Öffentlicher App-Schlüssel"
+        },
+        "data_description": {
+          "account": "Anmeldename deines Zendure-App-Kontos.",
+          "password": "Passwort deines Zendure-App-Kontos.",
+          "app_public_key": "Öffentlicher Schlüssel der Zendure-App im Base64-Format (SPKI)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Bei Zendure erneut anmelden",
+        "description": "Gib das aktuelle Passwort deines Zendure-Kontos ein. Die Anmeldung hier meldet die Zendure-App auf deinem Smartphone ab, dort musst du dich danach erneut anmelden.",
+        "data": {
+          "password": "Passwort"
+        },
+        "data_description": {
+          "password": "Aktuelles Passwort deines Zendure-App-Kontos."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Der öffentliche App-Schlüssel konnte nicht gelesen werden. Prüfe, ob er vollständig ist und im Base64-Format (SPKI) vorliegt.",
+      "invalid_auth": "Die Anmeldung wurde abgelehnt. Prüfe Konto und Passwort.",
+      "cannot_connect": "Die Zendure-Cloud ist nicht erreichbar. Versuche es später erneut.",
+      "no_devices": "Für dieses Konto wurden keine unterstützten SolarFlow- oder Smart-Meter-Geräte gefunden.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "abort": {
+      "already_configured": "Dieses Zendure-Konto ist bereits konfiguriert.",
+      "reauth_successful": "Die erneute Anmeldung war erfolgreich.",
+      "reauth_failed": "Der Integrationseintrag existiert nicht mehr. Füge das Konto erneut hinzu."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_power_w": {
+        "name": "Gesamtleistung"
+      },
+      "meter_phase1_w": {
+        "name": "Leistung Phase 1"
+      },
+      "meter_phase2_w": {
+        "name": "Leistung Phase 2"
+      },
+      "meter_phase3_w": {
+        "name": "Leistung Phase 3"
+      },
+      "meter_energy_total_kwh": {
+        "name": "Gesamtenergie (Zähler)"
+      },
+      "meter_export_total_kwh": {
+        "name": "Gesamteinspeisung (Zähler)"
+      },
+      "meter_energy_today_kwh": {
+        "name": "Verbrauch heute"
+      },
+      "meter_export_today_kwh": {
+        "name": "Einspeisung heute"
+      },
+      "sf_soc_percent": {
+        "name": "Akku-Ladestand"
+      },
+      "sf_soc_min_percent": {
+        "name": "Mindest-Ladestand"
+      },
+      "sf_soc_set_percent": {
+        "name": "Ladestand-Einstellung"
+      },
+      "sf_pack_temperature_c": {
+        "name": "Akku-Temperatur"
+      },
+      "sf_output_limit_w": {
+        "name": "Ausgangsgrenze"
+      },
+      "sf_inverse_max_power_w": {
+        "name": "Maximale Wechselrichterleistung"
+      },
+      "sf_pv_power_w": {
+        "name": "PV-Leistung (nicht bestätigt)"
+      },
+      "sf_pv1_power_w": {
+        "name": "PV1-Leistung (nicht bestätigt)"
+      },
+      "sf_pv2_power_w": {
+        "name": "PV2-Leistung (nicht bestätigt)"
+      },
+      "sf_battery_power_w": {
+        "name": "Akku-Leistung (nicht bestätigt)"
+      },
+      "sf_grid_input_w": {
+        "name": "Netzbezug (nicht bestätigt)"
+      },
+      "sf_home_power_w": {
+        "name": "Hausverbrauch (nicht bestätigt)"
+      },
+      "sf_off_grid_w": {
+        "name": "Off-Grid-Steckdose (nicht bestätigt)"
+      }
+    }
+  }
+}

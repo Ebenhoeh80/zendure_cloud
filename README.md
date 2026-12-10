@@ -1,0 +1,72 @@
+# Zendure Cloud (read-only) for Home Assistant
+
+> Deutsche Fassung: [README.de.md](README.de.md)
+
+Status: **beta (0.1.0b1)**. Read-only. Not affiliated with Zendure.
+
+Domain: `zendure_cloud`.
+
+## What it does
+
+Signs in with the account's username and password (the same way the Zendure app does), finds the devices on the account, and creates Home Assistant entities for:
+
+- **Smart Meter D0:** total power, power per phase (1 to 3), total energy, total export, energy today, export today.
+- **SolarFlow 800 Pro:** battery state of charge, minimum and target state of charge, battery temperature, output limit, maximum inverter power.
+- **Unverified power flows** (PV, battery, grid, home usage, off-grid outlet): created, but disabled by default.
+
+Each sensor has the attribute `evidence_status`:
+
+| Value | Meaning |
+|---|---|
+| `verified` | Compared with the value shown in the Zendure app. |
+| `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
+| `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
+
+## Installation
+
+### HACS (custom repository)
+
+1. In HACS, open the menu, choose **Custom repositories**, and add this repository as category **Integration**.
+2. Install **Zendure Cloud (read-only)** and restart Home Assistant.
+
+### Manual
+
+1. Copy `custom_components/zendure_cloud/` into the `custom_components` folder of your Home Assistant configuration.
+2. Restart Home Assistant.
+
+### Setup
+
+1. Settings, Devices and services, **Add integration**, search for "Zendure Cloud (read-only)".
+2. Enter the account, the password and the app public key (see below).
+
+## App public key
+
+The cloud requires a signed request header. The signature uses a public key that is part of the Zendure app. The key is not included in this repository. Enter it in the setup form as Base64 text (SPKI format). Home Assistant stores it with the account and password.
+
+## Important behaviour
+
+- **One session per account.** Zendure allows only one active app session. Signing in here logs out the Zendure app on your smartphone. Sign in there again afterwards.
+- **Polling.** Every 60 seconds, using one session. A new sign-in happens only when the cloud rejects the session.
+- **Reauthentication.** If the password changes, Home Assistant asks for it again.
+- **No writes.** The integration sends only read requests. It cannot change settings or control devices.
+
+## Tests
+
+```
+pip install -r requirements-test.txt
+python -m pytest
+```
+
+Library tests run without Home Assistant. The integration tests use the Home Assistant test harness, which needs Linux (it uses `fcntl`).
+
+## Limits and risks
+
+- The endpoints are not documented by Zendure. They can change without notice, and then the integration stops working.
+- The request signature is taken from the app. A change on the server side breaks the integration.
+- Zendure's website terms forbid automated access. Whether they apply to the app API is not clear. Use at your own risk.
+- Values are not calibrated. Do not use them for billing.
+- The password is stored in plain text in the Home Assistant configuration storage.
+
+## Licence
+
+Not yet decided. Until a licence is added, all rights are reserved by the author.

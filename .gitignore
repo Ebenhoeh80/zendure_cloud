@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.coverage
+htmlcov/
+# Never commit credentials, keys or device data
+*.key
+app_public_key*
+*.local.json

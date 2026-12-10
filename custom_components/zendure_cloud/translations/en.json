@@ -1,0 +1,109 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Zendure account",
+        "description": "Enter your Zendure cloud account and the public app key. **Warning:** Zendure allows only one active app session per account. Signing in here logs out the Zendure app on your smartphone, so you will have to sign in there again.",
+        "data": {
+          "account": "Account",
+          "password": "Password",
+          "app_public_key": "App public key"
+        },
+        "data_description": {
+          "account": "Login of your Zendure app account.",
+          "password": "Password of your Zendure app account.",
+          "app_public_key": "Public key of the Zendure app in Base64 (SPKI) format."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Zendure again",
+        "description": "Enter the current password of your Zendure account. Signing in here logs out the Zendure app on your smartphone, so you will have to sign in there again.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Current password of your Zendure app account."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "The app public key could not be read. Check that it is complete and in Base64 (SPKI) format.",
+      "invalid_auth": "Sign-in was rejected. Check the account and password.",
+      "cannot_connect": "Could not reach the Zendure cloud. Try again later.",
+      "no_devices": "No supported SolarFlow or smart meter devices were found for this account.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Zendure account is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reauth_failed": "The integration entry no longer exists. Add the account again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_power_w": {
+        "name": "Total power"
+      },
+      "meter_phase1_w": {
+        "name": "Phase 1 power"
+      },
+      "meter_phase2_w": {
+        "name": "Phase 2 power"
+      },
+      "meter_phase3_w": {
+        "name": "Phase 3 power"
+      },
+      "meter_energy_total_kwh": {
+        "name": "Total energy (meter)"
+      },
+      "meter_export_total_kwh": {
+        "name": "Total export (meter)"
+      },
+      "meter_energy_today_kwh": {
+        "name": "Energy today"
+      },
+      "meter_export_today_kwh": {
+        "name": "Export today"
+      },
+      "sf_soc_percent": {
+        "name": "Battery state of charge"
+      },
+      "sf_soc_min_percent": {
+        "name": "Minimum state of charge"
+      },
+      "sf_soc_set_percent": {
+        "name": "State of charge setting"
+      },
+      "sf_pack_temperature_c": {
+        "name": "Battery temperature"
+      },
+      "sf_output_limit_w": {
+        "name": "Output limit"
+      },
+      "sf_inverse_max_power_w": {
+        "name": "Maximum inverter power"
+      },
+      "sf_pv_power_w": {
+        "name": "PV power (unverified)"
+      },
+      "sf_pv1_power_w": {
+        "name": "PV1 power (unverified)"
+      },
+      "sf_pv2_power_w": {
+        "name": "PV2 power (unverified)"
+      },
+      "sf_battery_power_w": {
+        "name": "Battery power (unverified)"
+      },
+      "sf_grid_input_w": {
+        "name": "Grid input (unverified)"
+      },
+      "sf_home_power_w": {
+        "name": "Home usage (unverified)"
+      },
+      "sf_off_grid_w": {
+        "name": "Off-grid outlet (unverified)"
+      }
+    }
+  }
+}
