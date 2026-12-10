@@ -41,7 +41,7 @@ Each sensor has the attribute `evidence_status`:
 
 ## App public key
 
-The cloud requires a signed request header. The signature uses a public key that is part of the Zendure app. The key is not included in this repository. Enter it in the setup form as Base64 text (SPKI format). Home Assistant stores it with the account and password.
+The cloud requires a signed request header. The signature uses a public key that is part of the Zendure app. The key is not included in this repository and this project does not provide it. You need the public key of the Zendure app. Enter it in the setup form as Base64 text (SPKI format). Home Assistant stores it with the account and password.
 
 ## Important behaviour
 

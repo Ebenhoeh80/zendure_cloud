@@ -41,7 +41,7 @@ Jeder Sensor hat das Attribut `evidence_status`:
 
 ## Öffentlicher App-Schlüssel
 
-Die Cloud verlangt einen signierten Anfrage-Header. Die Signatur nutzt einen öffentlichen Schlüssel, der Teil der Zendure-App ist. Der Schlüssel liegt nicht in diesem Repository. Im Formular als Base64-Text (SPKI-Format) eintragen. Home Assistant speichert ihn zusammen mit Konto und Passwort.
+Die Cloud verlangt einen signierten Anfrage-Header. Die Signatur nutzt einen öffentlichen Schlüssel, der Teil der Zendure-App ist. Der Schlüssel liegt nicht in diesem Repository, und das Projekt stellt ihn nicht bereit. Du brauchst den öffentlichen Schlüssel der Zendure-App. Im Formular als Base64-Text (SPKI-Format) eintragen. Home Assistant speichert ihn zusammen mit Konto und Passwort.
 
 ## Wichtiges Verhalten
 

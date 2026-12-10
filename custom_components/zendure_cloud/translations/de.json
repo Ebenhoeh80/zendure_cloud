@@ -12,7 +12,7 @@
         "data_description": {
           "account": "Anmeldename deines Zendure-App-Kontos.",
           "password": "Passwort deines Zendure-App-Kontos.",
-          "app_public_key": "Öffentlicher Schlüssel der Zendure-App im Base64-Format (SPKI). Die README beschreibt, wo du ihn findest."
+          "app_public_key": "Öffentlicher Schlüssel der Zendure-App im Base64-Format (SPKI). Das Projekt stellt ihn nicht bereit."
         }
       },
       "reauth_confirm": {
