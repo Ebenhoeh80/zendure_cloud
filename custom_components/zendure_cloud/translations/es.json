@@ -1,0 +1,205 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar cuenta de Zendure",
+        "description": "Introduce el inicio de sesión de tu cuenta de la app de Zendure y la clave pública de la app. **Advertencia:** Zendure solo permite una sesión activa de la app por cuenta. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone, así que tienes que volver a iniciar sesión allí.",
+        "data": {
+          "account": "Cuenta",
+          "password": "Contraseña",
+          "app_public_key": "Clave pública de la app"
+        },
+        "data_description": {
+          "account": "Nombre de inicio de sesión de tu cuenta de la app de Zendure.",
+          "password": "Contraseña de tu cuenta de la app de Zendure.",
+          "app_public_key": "Clave pública de la app de Zendure en formato Base64 (SPKI). Este proyecto no la proporciona."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a iniciar sesión en Zendure",
+        "description": "La nube de Zendure rechazó la contraseña guardada para {account}. Introduce la contraseña actual. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone.",
+        "data": {
+          "password": "Contraseña"
+        },
+        "data_description": {
+          "password": "Contraseña actual de tu cuenta de la app de Zendure."
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar conexión con Zendure",
+        "description": "Cambia el nombre de inicio de sesión o la clave de la app. La entrada se comprueba antes de guardar el cambio. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone.",
+        "data": {
+          "account": "Cuenta",
+          "password": "Contraseña",
+          "app_public_key": "Clave pública de la app"
+        },
+        "data_description": {
+          "account": "Nombre de inicio de sesión de tu cuenta de la app de Zendure.",
+          "password": "Contraseña de tu cuenta de la app de Zendure.",
+          "app_public_key": "Clave pública de la app de Zendure en formato Base64 (SPKI)."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "No se pudo leer la clave pública de la app. Comprueba que la has copiado completa (Base64, formato SPKI).",
+      "invalid_auth": "El inicio de sesión fue rechazado. Comprueba la cuenta y la contraseña.",
+      "cannot_connect": "La nube de Zendure no respondió a tiempo. Comprueba la conexión a internet de tu equipo con Home Assistant e inténtalo de nuevo.",
+      "no_devices": "No se encontraron dispositivos para esta cuenta. Comprueba que la cuenta tiene acceso al sistema, como propietario o mediante acceso de invitado compartido.",
+      "unknown": "Respuesta inesperada de la nube de Zendure. El registro de Home Assistant contiene los detalles."
+    },
+    "abort": {
+      "device_already_configured": "Estos dispositivos ya están configurados a través de otra entrada. Elimina la otra entrada si quieres usar esta.",
+      "already_configured": "Esta cuenta de Zendure ya está configurada.",
+      "reauth_successful": "Sesión iniciada de nuevo.",
+      "reconfigure_successful": "Conexión actualizada.",
+      "wrong_account": "Este inicio de sesión pertenece a una cuenta de Zendure distinta de la configurada. Usa la cuenta original, o elimina esta entrada y añade la otra cuenta."
+    }
+  },
+  "issues": {
+    "reauth_required": {
+      "title": "Se requiere iniciar sesión en Zendure",
+      "description": "La nube de Zendure rechazó el inicio de sesión guardado para {account}. Vuelve a iniciar sesión; en nuestras pruebas, el inicio de sesión cerró la sesión de la app de Zendure en el smartphone.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Volver a iniciar sesión en Zendure",
+            "description": "Envía para continuar. Después se te pedirá la contraseña actual. En nuestras pruebas, el inicio de sesión cerró la sesión de la app de Zendure en tu smartphone, así que tienes que volver a iniciar sesión allí."
+          }
+        },
+        "abort": {
+          "entry_missing": "La entrada de Zendure ya no existe, así que no hay nada en lo que iniciar sesión. Esta reparación se ha eliminado."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_power_w": {
+        "name": "Potencia total"
+      },
+      "meter_phase1_w": {
+        "name": "Potencia fase 1"
+      },
+      "meter_phase2_w": {
+        "name": "Potencia fase 2"
+      },
+      "meter_phase3_w": {
+        "name": "Potencia fase 3"
+      },
+      "meter_energy_total_kwh": {
+        "name": "Energía total (contador)"
+      },
+      "meter_export_total_kwh": {
+        "name": "Exportación total (contador)"
+      },
+      "meter_energy_today_kwh": {
+        "name": "Energía de hoy"
+      },
+      "meter_export_today_kwh": {
+        "name": "Exportación de hoy"
+      },
+      "sf_soc_percent": {
+        "name": "Estado de carga de la batería"
+      },
+      "sf_soc_min_percent": {
+        "name": "Estado de carga mínimo"
+      },
+      "sf_soc_set_percent": {
+        "name": "Ajuste del estado de carga"
+      },
+      "sf_pack_temperature_c": {
+        "name": "Temperatura de la batería (no verificado)"
+      },
+      "sf_output_limit_w": {
+        "name": "Límite de salida"
+      },
+      "sf_inverse_max_power_w": {
+        "name": "Potencia máxima del inversor"
+      },
+      "sf_pv_power_w": {
+        "name": "Potencia FV (no verificado)"
+      },
+      "sf_pv1_power_w": {
+        "name": "Potencia FV1 (no verificado)"
+      },
+      "sf_pv2_power_w": {
+        "name": "Potencia FV2 (no verificado)"
+      },
+      "sf_battery_power_w": {
+        "name": "Potencia de la batería (positiva = carga)"
+      },
+      "sf_grid_input_w": {
+        "name": "Potencia total de entrada CA (no verificado)"
+      },
+      "sf_home_power_w": {
+        "name": "Salida a la casa"
+      },
+      "sf_off_grid_w": {
+        "name": "Toma fuera de red"
+      },
+      "sf_pv_num": {
+        "name": "Número de entradas FV"
+      },
+      "sf_battery_firmware": {
+        "name": "Firmware de la batería"
+      },
+      "sf_pack_voltage_v": {
+        "name": "Voltaje de la batería"
+      },
+      "sf_cell_max_voltage_v": {
+        "name": "Voltaje de celda más alto"
+      },
+      "sf_cell_min_voltage_v": {
+        "name": "Voltaje de celda más bajo"
+      },
+      "sf_pv3_power_w": {
+        "name": "Potencia FV3 (no verificado)"
+      },
+      "sf_pv4_power_w": {
+        "name": "Potencia FV4 (no verificado)"
+      },
+      "sf_pack_input_power_w": {
+        "name": "Potencia de descarga de la batería"
+      },
+      "sf_pack_output_power_w": {
+        "name": "Potencia de carga de la batería"
+      },
+      "sf_ac_output_power_w": {
+        "name": "Potencia de salida CA (no verificado)"
+      },
+      "sf_dc_output_power_w": {
+        "name": "Potencia de salida CC (no verificado)"
+      },
+      "sf_inverter_output_power_w": {
+        "name": "Potencia de salida del inversor (no verificado)"
+      },
+      "sf_charge_available_w": {
+        "name": "Potencia máxima de carga (no verificado)"
+      },
+      "sf_discharge_available_w": {
+        "name": "Potencia máxima de descarga (no verificado)"
+      },
+      "sf_today_energy_kwh": {
+        "name": "Energía de hoy (Wh) (no verificado)"
+      },
+      "sf_remaining_output_min": {
+        "name": "Tiempo de salida restante (no verificado)"
+      },
+      "sf_pack_state": {
+        "name": "Código de estado de la batería (no verificado)"
+      },
+      "sf_grid_state": {
+        "name": "Código de estado de la red (no verificado)"
+      },
+      "sf_fault_level": {
+        "name": "Nivel de fallo (no verificado)"
+      },
+      "sf_output_power_w": {
+        "name": "Potencia de salida, MQTT (no verificado)"
+      },
+      "sf_charge_power_w": {
+        "name": "Potencia de carga, MQTT (no verificado)"
+      }
+    }
+  }
+}

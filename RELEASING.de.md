@@ -1,6 +1,6 @@
 # Veröffentlichung von Zendure Cloud (nur lesend)
 
-> English primary version: [RELEASING.md](RELEASING.md)
+> English primary version: [RELEASING.md](RELEASING.md) · Deutsche Fassung: [RELEASING.de.md](RELEASING.de.md) · Version française: [RELEASING.fr.md](RELEASING.fr.md) · Versión en español: [RELEASING.es.md](RELEASING.es.md)
 
 So entsteht eine Veröffentlichung Schritt für Schritt, damit sie nicht vom Gedächtnis einzelner
 Personen abhängt. Versionen folgen [Semantic Versioning](https://semver.org/): eine inkompatible
@@ -10,7 +10,7 @@ Patch-Version. Beta-Versionen tragen ein Suffix wie `0.3.0b3`.
 ## 1. Vorbereiten
 
 1. Prüfe, dass alles für die Veröffentlichung in `main` zusammengeführt und die CI grün ist.
-2. Gib in `CHANGELOG.md` **und** `CHANGELOG.de.md` dem Abschnitt der neuen Version die
+2. Gib in `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` und `CHANGELOG.es.md` dem Abschnitt der neuen Version die
    Überschrift `## [x.y.z] - JJJJ-MM-TT` (eckige Klammern und Datum sind Pflicht: der
    Release-Workflow sucht genau diese Überschrift) und stelle darüber einen neuen, leeren
    Abschnitt `## [Unreleased]`. Beide Abschnitte werden die zweisprachigen Release-Notizen.

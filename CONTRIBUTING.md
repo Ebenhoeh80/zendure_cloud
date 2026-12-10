@@ -1,6 +1,6 @@
 # Contributing
 
-> Deutsche Fassung: [CONTRIBUTING.de.md](CONTRIBUTING.de.md)
+> English primary version: [CONTRIBUTING.md](CONTRIBUTING.md) · Deutsche Fassung: [CONTRIBUTING.de.md](CONTRIBUTING.de.md) · Version française: [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) · Versión en español: [CONTRIBUTING.es.md](CONTRIBUTING.es.md)
 
 Thank you for wanting to improve this Home Assistant integration. Contributions are welcome.
 

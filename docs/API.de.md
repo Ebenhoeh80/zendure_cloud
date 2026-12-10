@@ -1,6 +1,8 @@
 # Zendure-Cloud-API, wie sie die Integration nutzt
 
-Englische Fassung: [API.md](API.md). Architektur und Fehlerbehandlung: [ENGINEERING.de.md](ENGINEERING.de.md).
+> English primary version: [API.md](API.md) · Deutsche Fassung: [API.de.md](API.de.md) · Version française: [API.fr.md](API.fr.md) · Versión en español: [API.es.md](API.es.md)
+
+Architektur und Fehlerbehandlung: [ENGINEERING.de.md](ENGINEERING.de.md).
 
 Diese Seite beschreibt den Teil der Zendure-Cloud-Schnittstelle, den die Integration nutzt. Sie richtet sich an Nutzerinnen und Nutzer, die wissen wollen, was ihre Home-Assistant-Instanz verlässt, und an Mitwirkende am Client. Sie ist keine Spezifikation des Zendure-Dienstes.
 

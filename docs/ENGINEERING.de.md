@@ -1,8 +1,10 @@
 # Entwicklungsnotizen: Architektur, Datenfluss, Fehlerbilder, Qualitätsprüfungen
 
-Englische Fassung: [ENGINEERING.md](ENGINEERING.md). Cloud-Schnittstelle: [API.de.md](API.de.md).
+> English primary version: [ENGINEERING.md](ENGINEERING.md) · Deutsche Fassung: [ENGINEERING.de.md](ENGINEERING.de.md) · Version française: [ENGINEERING.fr.md](ENGINEERING.fr.md) · Versión en español: [ENGINEERING.es.md](ENGINEERING.es.md)
 
-Diese Seite beschreibt, wie die Integration arbeitet: Komponenten und Datenfluss, Zeitkonstanten, Threads, was ausfallen kann und wie sie sich erholt, wie Daten eingestuft werden, welche Prüfungen laufen und welche Optionen abgelehnt wurden. Das Verhalten stammt aus dem Quellcode am Commit `bd87792` (zuletzt aktualisiert 2026-12-10). Messungen tragen ein Datum. Alles ohne Beleg im Code oder in einer datierten Messung ist als *unbestätigt* markiert.
+Cloud-Schnittstelle: [API.de.md](API.de.md).
+
+Diese Seite beschreibt, wie die Integration arbeitet: Komponenten und Datenfluss, Zeitkonstanten, Threads, was ausfallen kann und wie sie sich erholt, wie Daten eingestuft werden, welche Prüfungen laufen und welche Optionen abgelehnt wurden. Das Verhalten stammt aus dem Quellcode im Quellcode von Release 0.5.1 (zuletzt aktualisiert 2026-12-10). Messungen tragen ein Datum. Alles ohne Beleg im Code oder in einer datierten Messung ist als *unbestätigt* markiert.
 
 ## 1. Architektur und Datenfluss
 
@@ -118,7 +120,7 @@ Jeder Messwert hat einen von drei Belegstatus. Der Status wird je Feld in `clien
 Regeln:
 
 - Der Status steht im Entitäts-Attribut `evidence_status`.
-- Hypothesen-Entitäten werden deaktiviert angelegt (`entity_registry_enabled_default`, `sensor.py`). Ihr Anzeigename trägt die Markierung „(unbestätigt)“ (englisch: „(unverified)“). Die Summe der Akkuleistung ist die einzige Ausnahme: ihr Name nennt die Vorzeichenregel („Akku-Leistung (positiv = Laden)“) und trägt keine Markierung.
+- Hypothesen-Entitäten werden deaktiviert angelegt (`entity_registry_enabled_default`, `sensor.py`). Ihr Anzeigename trägt die Markierung „(unbestätigt)“ (englisch: „(unverified)“, französisch: „(non vérifié)“, spanisch: „(no verificado)“). Die Summe der Akkuleistung ist die einzige Ausnahme: ihr Name nennt die Vorzeichenregel („Akku-Leistung (positiv = Laden)“) und trägt keine Markierung.
 - Entitäten behalten Schlüssel und eindeutige ID (`<deviceId>_<key>`), wenn sich ein Anzeigename ändert.
 - Ein Messwert mit dem Wert `None` macht die Entität verfügbar mit dem Zustand „unbekannt“. Fehlt der Messwert, ist die Entität nicht verfügbar.
 - Akkurichtung: Fluss A (`outputPackPower`) ist die Ladeleistung und gegen einen App-Wert geprüft. Fluss B (`packInputPower`) ist die Entladeleistung, abgeleitet. Ihre Differenz ist eine Hypothese. Details: [entity-catalog.de.md](entity-catalog.de.md).

@@ -1,6 +1,8 @@
 # Zendure cloud API as used by the integration
 
-German version: [API.de.md](API.de.md). Architecture and failure handling: [ENGINEERING.md](ENGINEERING.md).
+> English primary version: [API.md](API.md) · Deutsche Fassung: [API.de.md](API.de.md) · Version française: [API.fr.md](API.fr.md) · Versión en español: [API.es.md](API.es.md)
+
+Architecture and failure handling: [ENGINEERING.md](ENGINEERING.md).
 
 This page describes the part of the Zendure cloud interface that the integration uses. It is written for users who want to know what leaves their Home Assistant instance and for contributors who work on the client. It is not a specification of the Zendure service.
 

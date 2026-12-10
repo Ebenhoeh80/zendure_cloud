@@ -1,5 +1,7 @@
 # Zendure Cloud (read-only)
 
+> English primary version: **English** · Deutsche Fassung: [Deutsch](info.de.md) · Version française: [Français](info.fr.md) · Versión en español: [Español](info.es.md)
+
 Read-only Home Assistant integration for Zendure devices on your Zendure account. It uses the same
 cloud service as the Zendure app. Status: beta, because the cloud interface is not officially documented. Not affiliated with Zendure.
 
@@ -34,46 +36,3 @@ cloud service as the Zendure app. Status: beta, because the cloud interface is n
   the session token travel unencrypted. The session token is used as the MQTT client ID.
 
 Full documentation, troubleshooting and risks: [README](https://github.com/Ebenhoeh80/zendure_cloud/blob/main/README.md).
-
-<details>
-<summary>Deutsch</summary>
-
-## Zendure Cloud (nur lesend)
-
-Home-Assistant-Integration nur zum Lesen für Zendure-Geräte im Zendure-Konto. Sie nutzt denselben
-Cloud-Dienst wie die Zendure-App. Status: Beta, weil die Cloud-Schnittstelle nicht offiziell dokumentiert ist. Keine Zugehörigkeit zu Zendure.
-
-### Funktion
-
-- **Smart Meter D0:** Gesamtleistung, Leistung je Phase, Gesamtenergie und Einspeisung, Energie heute.
-- **SolarFlow 800 Pro2:** Akku-Ladestand und Grenzen, Akku-Temperatur, Ausgangsgrenze, maximale
-  Wechselrichterleistung.
-- **Eigene und freigegebene Geräte:** Geräte, die für dein Konto freigegeben sind (Gast- oder
-  Familienzugang über das Home-System), werden ebenfalls gefunden. Ein Gastkonto funktioniert, wenn
-  die Anlage ihm freigegeben ist.
-- **Live-Werte:** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für Smart Meter und SolarFlow,
-  zwischen den Abfragen alle 60 Sekunden. Die Integration liest sie nur.
-- Nicht bestätigte Werte (Hypothesen) werden angelegt, sind aber standardmäßig deaktiviert. Jeder
-  Sensor hat das Attribut `evidence_status` (`verified`, `derived` oder `hypothesis`).
-
-### Einrichtung
-
-1. Einstellungen, Geräte und Dienste, **Integration hinzufügen**, nach „Zendure Cloud (read-only)“ suchen.
-2. Konto, Passwort und den App-Public-Key der Zendure-App eingeben. Der Schlüssel ist nicht Teil
-   dieses Projekts; du musst ihn selbst beschaffen.
-
-### Grenzen
-
-- Nur lesend: Die Integration kann keine Einstellungen ändern und keine Geräte steuern.
-- Eine aktive Sitzung pro Konto: In unseren Tests meldete die Anmeldung hier die Zendure-App ab.
-- Zendure dokumentiert diese Cloud-Schnittstelle nicht. Sie kann sich ohne Ankündigung ändern, dann
-  funktioniert die Integration nicht mehr.
-- Die Werte sind nicht kalibriert. Nicht für Abrechnungen verwenden.
-- Sicherheit: Das Konto-Passwort und der App-Public-Key liegen im Klartext im Konfigurationseintrag
-  von Home Assistant.
-- Sicherheit: Die Live-Verbindung über MQTT läuft als TCP auf Port 1883, ohne TLS. Broker-Passwort
-  und Sitzungs-Token gehen unverschlüsselt über das Netz. Das Sitzungs-Token dient als MQTT-Client-ID.
-
-Vollständige Dokumentation, Fehlersuche und Risiken: [README](https://github.com/Ebenhoeh80/zendure_cloud/blob/main/README.de.md).
-
-</details>

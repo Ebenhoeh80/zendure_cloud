@@ -1,8 +1,13 @@
 # Changelog
 
-> English primary version: [CHANGELOG.md](CHANGELOG.md)
+> English primary version: [CHANGELOG.md](CHANGELOG.md) · Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md) · Version française: [CHANGELOG.fr.md](CHANGELOG.fr.md) · Versión en español: [CHANGELOG.es.md](CHANGELOG.es.md)
 
 ## [Unreleased]
+
+## [0.6.0] - 2026-12-10
+
+- Französisch und Spanisch für die Oberfläche der Integration (Einrichtung, Entitäten, Reparaturen, Fehlermeldungen) und für alle öffentlichen Dokumente. Englisch bleibt die Primärfassung; Deutsch, Französisch und Spanisch haben gleichwertigen Inhalt. Die Übersetzungen sind maschinell erstellt und noch nicht von Muttersprachlern geprüft.
+- Ein Übersetzungstest prüft, dass jede Sprache dieselben Schlüssel hat wie Englisch.
 
 ## [0.5.1] - 2026-12-10
 

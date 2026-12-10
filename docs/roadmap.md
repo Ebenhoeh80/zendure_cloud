@@ -1,6 +1,6 @@
 # Roadmap
 
-> Deutsche Fassung: [roadmap.de.md](roadmap.de.md)
+> English primary version: [roadmap.md](roadmap.md) · Deutsche Fassung: [roadmap.de.md](roadmap.de.md) · Version française: [roadmap.fr.md](roadmap.fr.md) · Versión en español: [roadmap.es.md](roadmap.es.md)
 
 Goal: the most reliable read-only Zendure cloud integration for Home Assistant. Every item states what is done and how it was checked.
 

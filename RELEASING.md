@@ -1,6 +1,6 @@
 # Releasing Zendure Cloud (read-only)
 
-> Deutsche Fassung: [RELEASING.de.md](RELEASING.de.md)
+> English primary version: [RELEASING.md](RELEASING.md) · Deutsche Fassung: [RELEASING.de.md](RELEASING.de.md) · Version française: [RELEASING.fr.md](RELEASING.fr.md) · Versión en español: [RELEASING.es.md](RELEASING.es.md)
 
 How a release is made, step by step, so it does not depend on anyone's memory. Versions follow
 [Semantic Versioning](https://semver.org/): a breaking change raises the major version, a new
@@ -9,7 +9,7 @@ feature the minor version, a fix the patch version. Beta builds carry a suffix s
 ## 1. Prepare
 
 1. Check that everything meant for the release is merged to `main` and CI is green.
-2. In `CHANGELOG.md` **and** `CHANGELOG.de.md`, give the section of the new version the heading
+2. In `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` and `CHANGELOG.es.md`, give the section of the new version the heading
    `## [x.y.z] - YYYY-MM-DD` (square brackets and date are required: the release workflow looks
    for exactly this heading), and start a new empty `## [Unreleased]` section above it. Both
    sections become the bilingual release notes.

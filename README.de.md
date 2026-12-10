@@ -2,7 +2,7 @@
 
 Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter D0 und SolarFlow 800 Pro2.
 
-**Sprache:** [English](README.md) · **Deutsch**
+> English primary version: [English](README.md) · Deutsche Fassung: **Deutsch** · Version française: [Français](README.fr.md) · Versión en español: [Español](README.es.md)
 
 [![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
 [![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)

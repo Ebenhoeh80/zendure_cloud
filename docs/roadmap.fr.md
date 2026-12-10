@@ -1,0 +1,30 @@
+# Feuille de route
+
+> English primary version: [roadmap.md](roadmap.md) · Deutsche Fassung: [roadmap.de.md](roadmap.de.md) · Version française: [roadmap.fr.md](roadmap.fr.md) · Versión en español: [roadmap.es.md](roadmap.es.md)
+
+Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Home Assistant. Chaque point indique ce qui est terminé et comment cela a été vérifié.
+
+## Terminé dans 0.4.0-beta.1
+
+- **Appareils propres et partagés.** Les appareils qu'un compte voit via son installation (accès invité ou famille) sont trouvés et fusionnés avec les appareils propres grâce à l'identifiant d'appareil. Test du mainteneur sur une instance en fonctionnement (non reproductible depuis le dépôt) : le compte invité et le compte principal reçoivent la même installation et les mêmes identifiants d'appareil.
+- **Protection contre les doublons.** Une seconde entrée pour des appareils déjà configurés est refusée avec un message clair. Test du mainteneur avec le compte invité sur une instance en fonctionnement.
+- **Réparation en cas de nouvelle connexion nécessaire.** Si le cloud refuse le mot de passe enregistré, une réparation apparaît dans Home Assistant. Avec elle, vous lancez la connexion. Couvert par des tests.
+- **Nom complet du compte.** Le titre de l'entrée affiche le nom complet du compte, y compris pour les entrées créées précédemment.
+- **Lint et version.** Les contrôles Ruff et le formatage passent ; le workflow de version construit le ZIP à partir de la section du changelog.
+
+## Terminé depuis 0.4.1 (dans 0.5.0)
+
+- **Mises à jour en direct via MQTT (lecture seule).** Le broker MQTT du cloud fournit des valeurs en direct pour le Smart Meter et le SolarFlow entre les interrogations toutes les 60 secondes. L'intégration ne fait que s'abonner et ne publie rien. Vérifié : couvert par des tests unitaires et d'intégration (`tests/test_mqtt_live.py`, `tests_ha/test_mqtt_integration.py`). Ce dépôt ne documente aucune comparaison des valeurs en direct avec l'application.
+- **Flux de la batterie nommés selon leur sens.** `outputPackPower` est la puissance de charge : confirmée par rapport à une valeur de l'application (11 W en charge), et des projets externes concordent. `packInputPower` est la puissance de décharge : déduite de projets externes et d'un événement de décharge mesuré, non comparée à l'application. La somme de puissance de la batterie (positive = charge) reste une hypothèse.
+- **Entités supprimées de retour sans redémarrage.** Une entité retirée du registre des entités est de nouveau créée à la mise à jour suivante, tant que l'appareil fournit sa valeur. Couvert par `tests_ha/test_sensor_platform.py`.
+
+## Ensuite
+
+1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). La charge à partir du surplus PV ou du réseau n'a pas été vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. Les deux points sont ouverts.
+2. **Vérification des canaux PV.** Dans les données récupérées, PV1 à PV4 étaient à 0 (pas de soleil, décembre). L'affectation des canaux n'a pas été vérifiée. Une mesure en plein jour, comparée à l'application, permettra de savoir si les valeurs des canaux sont réelles.
+3. **Configuration en invité seul.** Le compte invité fonctionne, mais une seconde entrée pour les mêmes appareils est refusée. Supprimer d'abord l'entrée du compte principal permettrait une configuration avec le compte invité seul. Cette décision revient au propriétaire de l'installation.
+
+## Hors périmètre
+
+- Écriture sur l'appareil ou modification des réglages. L'intégration reste en lecture seule.
+- Contrôle local sur le réseau. Cela relève d'un autre projet.

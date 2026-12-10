@@ -1,0 +1,205 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecter le compte Zendure",
+        "description": "Saisissez l'identifiant de connexion de votre compte de l'application Zendure ainsi que la clé publique de l'application. **Avertissement :** Zendure n'autorise qu'une seule session d'application active par compte. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone ; vous devez donc vous reconnecter dans l'application.",
+        "data": {
+          "account": "Compte",
+          "password": "Mot de passe",
+          "app_public_key": "Clé publique de l'application"
+        },
+        "data_description": {
+          "account": "Identifiant de connexion de votre compte de l'application Zendure.",
+          "password": "Mot de passe de votre compte de l'application Zendure.",
+          "app_public_key": "Clé publique de l'application Zendure au format Base64 (SPKI). Ce projet ne la fournit pas."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Se reconnecter à Zendure",
+        "description": "Le cloud Zendure a rejeté le mot de passe enregistré pour {account}. Saisissez le mot de passe actuel. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone.",
+        "data": {
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "password": "Mot de passe actuel de votre compte de l'application Zendure."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier la connexion Zendure",
+        "description": "Modifiez l'identifiant de connexion ou la clé de l'application. L'entrée est vérifiée avant l'enregistrement de la modification. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone.",
+        "data": {
+          "account": "Compte",
+          "password": "Mot de passe",
+          "app_public_key": "Clé publique de l'application"
+        },
+        "data_description": {
+          "account": "Identifiant de connexion de votre compte de l'application Zendure.",
+          "password": "Mot de passe de votre compte de l'application Zendure.",
+          "app_public_key": "Clé publique de l'application Zendure au format Base64 (SPKI)."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "La clé publique de l'application n'a pas pu être lue. Vérifiez que vous l'avez copiée en entier (Base64, format SPKI).",
+      "invalid_auth": "La connexion a été refusée. Vérifiez le compte et le mot de passe.",
+      "cannot_connect": "Le cloud Zendure n'a pas répondu à temps. Vérifiez la connexion Internet de votre hôte Home Assistant et réessayez.",
+      "no_devices": "Aucun appareil n'a été trouvé pour ce compte. Vérifiez que le compte a accès à l'installation, en tant que propriétaire ou via un accès invité partagé.",
+      "unknown": "Réponse inattendue du cloud Zendure. Le journal de Home Assistant contient les détails."
+    },
+    "abort": {
+      "device_already_configured": "Ces appareils sont déjà configurés via une autre entrée. Supprimez l'autre entrée si vous voulez utiliser celle-ci.",
+      "already_configured": "Ce compte Zendure est déjà configuré.",
+      "reauth_successful": "Reconnecté.",
+      "reconfigure_successful": "Connexion mise à jour.",
+      "wrong_account": "Cette connexion appartient à un autre compte Zendure que celui configuré. Utilisez le compte d'origine, ou supprimez cette entrée et ajoutez l'autre compte."
+    }
+  },
+  "issues": {
+    "reauth_required": {
+      "title": "Connexion Zendure requise",
+      "description": "Le cloud Zendure a rejeté la connexion enregistrée pour {account}. Veuillez vous reconnecter ; dans nos tests, la connexion a déconnecté l'application Zendure du smartphone.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Se reconnecter à Zendure",
+            "description": "Validez pour continuer. Vous serez ensuite invité à saisir le mot de passe actuel. Dans nos tests, la connexion a déconnecté l'application Zendure de votre smartphone ; vous devez donc vous reconnecter dans l'application."
+          }
+        },
+        "abort": {
+          "entry_missing": "L'entrée Zendure n'existe plus, il n'y a donc aucune connexion à rétablir. Cette réparation a été supprimée."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "meter_power_w": {
+        "name": "Puissance totale"
+      },
+      "meter_phase1_w": {
+        "name": "Puissance phase 1"
+      },
+      "meter_phase2_w": {
+        "name": "Puissance phase 2"
+      },
+      "meter_phase3_w": {
+        "name": "Puissance phase 3"
+      },
+      "meter_energy_total_kwh": {
+        "name": "Énergie totale (compteur)"
+      },
+      "meter_export_total_kwh": {
+        "name": "Injection totale (compteur)"
+      },
+      "meter_energy_today_kwh": {
+        "name": "Énergie aujourd'hui"
+      },
+      "meter_export_today_kwh": {
+        "name": "Injection aujourd'hui"
+      },
+      "sf_soc_percent": {
+        "name": "État de charge de la batterie"
+      },
+      "sf_soc_min_percent": {
+        "name": "État de charge minimal"
+      },
+      "sf_soc_set_percent": {
+        "name": "Consigne d'état de charge"
+      },
+      "sf_pack_temperature_c": {
+        "name": "Température de la batterie (non vérifié)"
+      },
+      "sf_output_limit_w": {
+        "name": "Limite de sortie"
+      },
+      "sf_inverse_max_power_w": {
+        "name": "Puissance maximale de l'onduleur"
+      },
+      "sf_pv_power_w": {
+        "name": "Puissance PV (non vérifié)"
+      },
+      "sf_pv1_power_w": {
+        "name": "Puissance PV1 (non vérifié)"
+      },
+      "sf_pv2_power_w": {
+        "name": "Puissance PV2 (non vérifié)"
+      },
+      "sf_battery_power_w": {
+        "name": "Puissance de la batterie (positive = charge)"
+      },
+      "sf_grid_input_w": {
+        "name": "Puissance d'entrée CA totale (non vérifié)"
+      },
+      "sf_home_power_w": {
+        "name": "Sortie vers la maison"
+      },
+      "sf_off_grid_w": {
+        "name": "Prise hors réseau"
+      },
+      "sf_pv_num": {
+        "name": "Nombre d'entrées PV"
+      },
+      "sf_battery_firmware": {
+        "name": "Firmware de la batterie"
+      },
+      "sf_pack_voltage_v": {
+        "name": "Tension de la batterie"
+      },
+      "sf_cell_max_voltage_v": {
+        "name": "Tension de cellule la plus haute"
+      },
+      "sf_cell_min_voltage_v": {
+        "name": "Tension de cellule la plus basse"
+      },
+      "sf_pv3_power_w": {
+        "name": "Puissance PV3 (non vérifié)"
+      },
+      "sf_pv4_power_w": {
+        "name": "Puissance PV4 (non vérifié)"
+      },
+      "sf_pack_input_power_w": {
+        "name": "Puissance de décharge de la batterie"
+      },
+      "sf_pack_output_power_w": {
+        "name": "Puissance de charge de la batterie"
+      },
+      "sf_ac_output_power_w": {
+        "name": "Puissance de sortie CA (non vérifié)"
+      },
+      "sf_dc_output_power_w": {
+        "name": "Puissance de sortie CC (non vérifié)"
+      },
+      "sf_inverter_output_power_w": {
+        "name": "Puissance de sortie de l'onduleur (non vérifié)"
+      },
+      "sf_charge_available_w": {
+        "name": "Puissance de charge maximale (non vérifié)"
+      },
+      "sf_discharge_available_w": {
+        "name": "Puissance de décharge maximale (non vérifié)"
+      },
+      "sf_today_energy_kwh": {
+        "name": "Énergie du jour (Wh) (non vérifié)"
+      },
+      "sf_remaining_output_min": {
+        "name": "Durée de sortie restante (non vérifié)"
+      },
+      "sf_pack_state": {
+        "name": "Code d'état de la batterie (non vérifié)"
+      },
+      "sf_grid_state": {
+        "name": "Code d'état du réseau (non vérifié)"
+      },
+      "sf_fault_level": {
+        "name": "Niveau de défaut (non vérifié)"
+      },
+      "sf_output_power_w": {
+        "name": "Puissance de sortie, MQTT (non vérifié)"
+      },
+      "sf_charge_power_w": {
+        "name": "Puissance de charge, MQTT (non vérifié)"
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+# Catálogo de entidades: SolarFlow 800 Pro2
+
+> English primary version: [entity-catalog.md](entity-catalog.md) · Deutsche Fassung: [entity-catalog.de.md](entity-catalog.de.md) · Version française: [entity-catalog.fr.md](entity-catalog.fr.md) · Versión en español: this page
+
+Esta página explica qué campos de la cloud de Zendure para el SolarFlow 800 Pro2 se convierten en entidades, y por qué los demás no. La asignación de referencia está en `custom_components/zendure_cloud/client/mapping.py`. Una prueba (`tests/test_mapping.py`, clase `FieldCoverageTest`) falla si aparece un campo nuevo de la cloud que no está asignado ni listado con un motivo. Los valores en vivo del broker MQTT tienen su propia sección más abajo.
+
+## Valores de estado
+
+| Estado | Significado | Activada por defecto |
+|---|---|---|
+| `verified` (verificado) | Comparado con el valor que muestra la app de Zendure | sí |
+| `derived` (derivado) | Se deduce de la estructura de la respuesta o de una medición coherente | sí |
+| `hypothesis` (hipótesis) | Plausible según el nombre del campo o la etiqueta, no validado | no |
+
+Un nombre de entidad que termina en «(unverified)» indica un significado que todavía no está confirmado con la app. Los nombres son solo nombres para mostrar: las claves de entidad y los IDs únicos no cambian.
+
+## Entradas PV
+
+La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a `pvPower4`, y del total `solarInputPower`. Todas son ahora entidades. Sus valores fueron cero en todas las consultas hasta ahora (sin sol en diciembre), por lo que la asignación de canales no está validada.
+
+## Batería
+
+- Estado de carga y límites: `electricLevel`, `minSoc`, `socSet` (`derived` (derivado): coherentes con la tensión de la batería y los límites; aún no comparados con la app).
+- Temperatura: `maxTemp` del pack de la batería (`hypothesis` (hipótesis): la unidad está en disputa. La documentación de la cloud indica kelvin, otros proyectos usan la fórmula con desfase).
+- Tensión: `totalVol` del pack en 0,01 V (`derived` (derivado); coherente con las tensiones de celda `maxVol` y `minVol`, que también están en 0,01 V).
+- Carga y descarga: el flujo A (`outputPackPower`) es la potencia de carga y el flujo B (`packInputPower`) la potencia de descarga. Otros proyectos externos coinciden en este sentido; la documentación de la cloud nombra los campos sin indicar dirección. La app mostró 11 W durante la carga, lo que coincide con el flujo A. El único evento de descarga medido coincidió con el flujo B (799 W con caída de tensión), pero el estado de carga subió en el mismo minuto y el flujo A marcó 0 W allí. Por tanto, el sentido de descarga está respaldado, pero **todavía no confirmado del todo**.
+- `sf_battery_power_w` es el flujo A menos el flujo B: positivo durante la carga, negativo durante la descarga. Es el signo opuesto al valor de batería de la integración de Zendure para Home Assistant.
+- Firmware: la cadena de versión `version` del pack (`derived` (derivado)).
+
+## Salida, red y límites
+
+`outputHomePower` (entidad «Output to home») es `derived` (derivado): un evento medido mostró 799 W, que coincide con la salida MQTT. La toma fuera de red `gridOffPower` (entidad «Off-grid outlet») está `verified` (verificado) por confirmación del usuario: el equipo tiene una toma fuera de red. `gridOffPower2` no está presente en este equipo y no se asigna. Los demás campos de salida y red (`gridInputPower`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) y las potencias disponibles (`chargeAvailPower`, `dischargeAvailPower`) son `hypothesis` (hipótesis). `outputLimit` e `inverseMaxPower` son `derived` (derivados).
+
+## Energía y tiempo
+
+- `todayEnergy`: energía del día en Wh; `hypothesis` (hipótesis), no verificado. El valor se mantuvo en 0,57 Wh durante una descarga de 10 minutos y no coincide con el balance diario de la app (239 Wh de entrada, 77 Wh de salida). La entidad está desactivada por defecto. Las versiones anteriores de esta página lo listaban como `verified` (verificado); eso era un error.
+- `remainOutTime`: tiempo de salida restante, unidad minutos supuesta; `hypothesis` (hipótesis). El valor 59940 (999 horas) es un valor de sustitución para «sin estimación» y se muestra como no disponible.
+
+## Estados y fallos
+
+`packState`, `gridState`, `faultLevel`: códigos de estado, significado no establecido (`hypothesis` (hipótesis), categoría de diagnóstico).
+
+## Valores en vivo por MQTT
+
+El broker MQTT de la cloud envía mensajes en vivo para el smart meter y para el SolarFlow. La integración solo se suscribe a ellos y nunca publica nada. La asignación está en `map_mqtt_report` y `map_mqtt_energy` en `mapping.py`.
+
+| Mensaje | Entidad | Estado | Activada por defecto |
+|---|---|---|---|
+| Informe del smart meter | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` a `meter_phase3_w` | como los valores consultados: `derived` (derivado) | sí. Sin entidades nuevas. |
+| Energía del SolarFlow | `sf_output_power_w` (campo MQTT `outputPower`) | `hypothesis` (hipótesis) | no |
+| Energía del SolarFlow | `sf_charge_power_w` (campo MQTT `chargePower`) | `hypothesis` (hipótesis) | no |
+
+- Las entidades del smart meter son las mismas entidades que las consultadas. Un valor en vivo reemplaza al valor consultado mientras tenga como máximo 120 segundos.
+- Las dos entidades SolarFlow se crean cuando llega el primer mensaje en vivo, no durante la configuración. No tienen valor consultado. Tras 120 segundos sin mensaje en vivo, muestran «unavailable».
+- El sentido de ambos valores **todavía no está validado**.
+- La consulta HTTP de detalle no asigna `outputPower` ni `chargePower`. Solo aparecen aquí, a partir del mensaje de energía MQTT.
+
+## No asignados, con motivo
+
+| Grupo | Campos (ejemplos) | Motivo |
+|---|---|---|
+| Promedios de ciclo | `solarInputPowerCycle`, `packInputPowerCycle`, `gridInputPowerCycle` | Promedios; se usan los valores instantáneos |
+| Configuración | `smartMode`, `acMode`, `socLimit`, `panelNums`, `acCoupling` | Ajustes, no mediciones |
+| Identificadores y metadatos | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Identificadores o contadores |
+| Marcas de tiempo | `createTime`, `updateTime` | Todavía no se usan |
+| Duplicados | pack `socLevel` (igual que `electricLevel`), pack `softVersion` (firmware como número, igual que la cadena `version`) | Misma información |
+| Inciertos | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Significado no establecido; cero o sin información en las pruebas |
+| No presente en este equipo | `gridOffPower2` | El equipo solo tiene una toma fuera de red; el campo siempre es 0 |
+| Campos de texto | nombres, números de serie, datos de red | No son mediciones; nunca se guardan como entidades |
+
+`outputPower` y `chargePower` no se asignan desde el detalle HTTP. El mensaje de energía MQTT con los mismos nombres de campo alimenta las dos entidades en vivo de arriba.
+
+Los números de serie, las claves del equipo y las direcciones de red nunca se muestran como entidades.
+
+## Puntos abiertos
+
+- Los valores de las entradas PV, de la potencia de la batería y de los campos de salida deben compararse con la app con luz de día y mientras la batería se carga y se descarga.
+- El sentido de los valores en vivo `sf_output_power_w` y `sf_charge_power_w` debe compararse con la app.
+- `sf_output_power_w`: un evento medido (800 W) apunta a salida hacia la casa. El estado sigue siendo `hypothesis` (hipótesis) por ahora, porque cambiarlo a `derived` (derivado) activaría también la entidad por defecto. Es una decisión aparte.
+- Sentido de la descarga: confírmelo con una descarga con carga conocida mientras se registra el estado de carga.
+- `todayEnergy`: reproduzca el balance diario de la app en Wh.
+- Los mensajes MQTT pueden incluir campos que todavía no se usan. Solo se usan los campos listados arriba.

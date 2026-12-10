@@ -1,6 +1,6 @@
 # Entwicklungsnotizen
 
-> English primary version: [development-notes.md](development-notes.md)
+> English primary version: [development-notes.md](development-notes.md) · Deutsche Fassung: [development-notes.de.md](development-notes.de.md) · Version française: [development-notes.fr.md](development-notes.fr.md) · Versión en español: [development-notes.es.md](development-notes.es.md)
 
 Diese Notizen richten sich an Mitwirkende und Betreuer. Für Nutzer siehe die [README.de.md](../README.de.md).
 

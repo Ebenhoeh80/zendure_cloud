@@ -1,0 +1,181 @@
+# API cloud de Zendure, telle qu'utilisée par l'intégration
+
+> English primary version: [API.md](API.md) · Deutsche Fassung: [API.de.md](API.de.md) · Version française: [API.fr.md](API.fr.md) · Versión en español: [API.es.md](API.es.md)
+
+Architecture et gestion des défaillances : [ENGINEERING.fr.md](ENGINEERING.fr.md).
+
+Cette page décrit la partie de l'interface cloud de Zendure que l'intégration utilise. Elle s'adresse aux utilisateurs qui veulent savoir ce qui quitte leur instance Home Assistant, et aux contributeurs qui travaillent sur le client. Ce n'est pas une spécification du service Zendure.
+
+## 1. Périmètre
+
+- L'intégration ne communique qu'avec le cloud Zendure : HTTPS pour les données de compte et d'appareils, et le broker MQTT du cloud pour les valeurs en direct.
+- L'interface cloud n'est **pas documentée officiellement** par Zendure. Elle peut changer sans préavis, et un changement peut casser l'intégration.
+- Le client suit la structure des requêtes de l'application Android de Zendure. L'intégration n'utilise pas l'application elle-même.
+- **L'intégration n'appelle que des points de terminaison en lecture.** Les autres points de terminaison, y compris ceux qui modifient des réglages, ne sont pas documentés ici.
+- Ce projet ne vérifie pas si les conditions d'utilisation autorisent les accès automatisés.
+
+## 2. Transport et URL de base
+
+- Toutes les requêtes HTTP utilisent HTTPS et la méthode POST, avec un corps vide ou un corps JSON.
+- URL de base par défaut : `https://app.zendure.tech/v2/`. Le chemin de chaque point de terminaison y est ajouté.
+- La réponse de connexion peut désigner un serveur régional (`serverNodeUrl`). L'intégration ne l'utilise que si elle commence par `https://`. Sinon, l'URL de base par défaut est conservée.
+- Délai : 30 s par requête (`REQUEST_TIMEOUT_S`).
+- Les réponses sont lues en UTF-8 et doivent être un objet JSON.
+
+## 3. Conventions des requêtes
+
+### En-têtes
+
+Seuls les noms d'en-têtes sont listés ici. Les valeurs sont définies par le client.
+
+| En-tête | Rôle |
+|---|---|
+| `Accept-Language` | Langue des messages du serveur. |
+| `appVersion` | Version de l'application déclarée par la requête. Fait partie des données signées. |
+| `timestamps` | Heure de la requête en temps Unix, en secondes. Fait partie des données signées. |
+| `sign` | Signature de la requête. Elle est dérivée de la version de l'application, du chemin et de l'horodatage. La procédure n'est pas documentée ici. |
+| `style` | Valeur fixe envoyée avec chaque requête. Rôle non établi. |
+| `Blade-Auth` | Jeton de session en tant que jeton porteur. Envoyé avec chaque requête, sauf la connexion. |
+| `Content-Type` | JSON, uniquement lorsqu'un corps est envoyé. |
+
+### Enveloppe de réponse
+
+Chaque réponse est un objet JSON avec les champs `code`, `msg` et `data`.
+
+| Condition | Comportement du client |
+|---|---|
+| HTTP 401, ou `code` 401 | Session non acceptée. Le client lève une erreur d'authentification. |
+| Autre statut HTTP 400 ou plus | Erreur avec le statut HTTP. |
+| `code` 200 | Succès. `data` est utilisé. |
+| Tout autre `code` | Erreur avec le code. Le message du serveur n'est pas journalisé. |
+| Pas du JSON, ou pas un objet JSON | Erreur sans code. |
+| Délai d'attente dépassé ou erreur réseau | Erreur sans code. |
+
+## 4. Points de terminaison utilisés
+
+Les chemins sont relatifs à l'URL de base. Les champs lus sont listés dans cette section et dans les sections 5 et 6.
+
+| Chemin | Rôle | Requête | Champs de réponse utilisés | Comptes invités et partagés |
+|---|---|---|---|---|
+| `auth/app/token` | Connexion avec le compte et le mot de passe. | Compte, mot de passe, type d'application `Android`, type de grant `password`, locataire vide. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Même requête pour chaque type de compte. Aucun chemin de code distinct. |
+| `productModule/device/queryDeviceListByConsumerId` | Appareils du compte. | Aucun corps. | Éléments de la liste : `id`, `productType`, `standard`, `productKey`, `deviceKey`, et l'un de `name`, `deviceName`, `productName`. | Non observé séparément. Les résultats sont fusionnés avec le chemin partagé par identifiant d'appareil. |
+| `hems/system/list` | Systèmes domestiques, première page. | `pageNum` 1, `pageSize` 50. | `records` (ou la liste elle-même) : `id` de chaque système. | Trouve les systèmes partagés avec le compte. Test du mainteneur sur une instance en service : le compte invité et le compte principal voient le même système. Non reproductible à partir du dépôt. |
+| `hems/system/detail` | Appareils d'un système domestique. | `id` (identifiant du système). | `deviceList` : `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` et champs de nom. | Comme ci-dessus : mêmes identifiants d'appareils dans le test du mainteneur. |
+| `device/solarFlow/detail` | Valeurs d'un appareil SolarFlow. | `deviceId`. | Champs de la section 5. | Demandé avec l'identifiant d'appareil, pour les appareils partagés comme pour les appareils propres. Signalé comme fonctionnel pour les appareils partagés dans un test du mainteneur. Aucune réponse n'est consignée dans le dépôt (non vérifié). |
+| `device/ct/circuit/detail` | Valeurs d'un smart meter. | `deviceId`. | `totalPower`, `totalActiveEnergy`, `totalReverseEnergy`, `circuits` (section 5). | Comme ci-dessus (non vérifié). |
+
+La réponse de connexion fournit aussi `userId`. L'intégration l'utilise comme identifiant unique de l'entrée de configuration.
+
+La réponse de connexion contient `accessToken` (le jeton de session) et `iotPassword`. Le mot de passe du broker MQTT est renvoyé chiffré. L'intégration le déchiffre avec la clé publique de l'application que l'utilisateur saisit pendant la configuration. La méthode de déchiffrement n'est pas documentée ici.
+
+## 5. Référence des champs
+
+Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `client/mapping.py`. « Brut » désigne la valeur telle qu'envoyée par le cloud. Les unités des valeurs brutes sont déduites de la mise à l'échelle dans le code, sauf indication contraire.
+
+### Smart meter (`device/ct/circuit/detail`, et le rapport MQTT)
+
+| Champ | Unité brute et mise à l'échelle | Clé d'entité | Statut |
+|---|---|---|---|
+| `totalPower` | W | `meter_power_w` | dérivé |
+| `totalActiveEnergy` | Divisé par 1000, affiché en kWh | `meter_energy_total_kwh` | dérivé |
+| `totalReverseEnergy` | Divisé par 1000, affiché en kWh | `meter_export_total_kwh` | dérivé |
+| `circuits[].circuitNo` avec `circuits[].gridPower` | W, par circuit de 1 à 3 | `meter_phase1_w` à `meter_phase3_w` | dérivé |
+| `circuits[].gridEnergy` (somme de tous les circuits) | Divisé par 1000, affiché en kWh | `meter_energy_today_kwh` | dérivé. Remise à zéro journalière non observée. |
+| `circuits[].reverseEnergy` (somme de tous les circuits) | Divisé par 1000, affiché en kWh | `meter_export_today_kwh` | dérivé. Remise à zéro journalière non observée. |
+
+### SolarFlow (`device/solarFlow/detail`)
+
+| Champ | Unité brute et mise à l'échelle | Clé d'entité | Statut |
+|---|---|---|---|
+| `electricLevel` | % | `sf_soc_percent` | dérivé |
+| `minSoc` | Divisé par 10, affiché en % | `sf_soc_min_percent` | dérivé |
+| `socSet` | Divisé par 10, affiché en % | `sf_soc_set_percent` | dérivé |
+| `packDataList[].maxTemp` | Divisé par 10, affiché en °C. Valeur la plus élevée de tous les packs. | `sf_pack_temperature_c` | hypothèse (unité non résolue) |
+| `outputLimit` | W | `sf_output_limit_w` | dérivé |
+| `inverseMaxPower` | W | `sf_inverse_max_power_w` | dérivé |
+| `pvNum` | Nombre | `sf_pv_num` | dérivé |
+| `solarInputPower` | W | `sf_pv_power_w` | hypothèse |
+| `pvPower1` à `pvPower4` | W | `sf_pv1_power_w` à `sf_pv4_power_w` | hypothèse |
+| `outputPackPower` (flux A) | W. Puissance de charge. | `sf_pack_output_power_w` | vérifié (une comparaison avec l'application) |
+| `packInputPower` (flux B) | W. Puissance de décharge. | `sf_pack_input_power_w` | dérivé |
+| Flux A moins flux B | W. Positive pendant la charge. | `sf_battery_power_w` | hypothèse |
+| `gridInputPower` | W | `sf_grid_input_w` | hypothèse |
+| `outputHomePower` | W. Sortie vers la maison. | `sf_home_power_w` | dérivé |
+| `gridOffPower` | W | `sf_off_grid_w` | vérifié (confirmation de l'utilisateur) |
+| `gridOffPower2` | W | non attribué | absent de cet appareil |
+| `acOutputPower` | W | `sf_ac_output_power_w` | hypothèse |
+| `dcOutputPower` | W | `sf_dc_output_power_w` | hypothèse |
+| `invOutputPower` | W | `sf_inverter_output_power_w` | hypothèse |
+| `chargeAvailPower` | W | `sf_charge_available_w` | hypothèse |
+| `dischargeAvailPower` | W | `sf_discharge_available_w` | hypothèse |
+| `todayEnergy` | Wh | `sf_today_energy_kwh` | hypothèse |
+| `remainOutTime` | Minutes supposées. 59940 signifie aucune estimation. | `sf_remaining_output_min` | hypothèse |
+| `packState` | Code, signification non établie | `sf_pack_state` | hypothèse |
+| `gridState` | Code, signification non établie | `sf_grid_state` | hypothèse |
+| `faultLevel` | Code, signification non établie | `sf_fault_level` | hypothèse |
+| `packDataList[0].totalVol` | Divisé par 100, affiché en V | `sf_pack_voltage_v` | dérivé |
+| `packDataList[0].maxVol` | Divisé par 100, affiché en V par cellule | `sf_cell_max_voltage_v` | dérivé |
+| `packDataList[0].minVol` | Divisé par 100, affiché en V par cellule | `sf_cell_min_voltage_v` | dérivé |
+| `packDataList[0].version` | Texte | `sf_battery_firmware` | dérivé |
+
+Les tensions ne sont lues que dans le premier pack. Tout autre champ numérique ou booléen de la réponse SolarFlow figure dans ce tableau ou est listé avec sa justification dans [entity-catalog.md](entity-catalog.fr.md). Un test impose cela pour chaque nouveau champ.
+
+Les numéros de série, les clés d'appareil et les adresses réseau ne sont jamais enregistrés comme entités.
+
+## 6. Broker MQTT
+
+- **Liaison.** Hôte issu de `iotUrl`, port 1883, TCP en clair, tel qu'implémenté dans le code. Le code n'utilise pas TLS. La question de savoir si le broker propose aussi TLS n'a pas été vérifiée.
+- **Identifiants.** Nom d'utilisateur issu de `iotUserName`. Mot de passe issu de `iotPassword`, déchiffré comme décrit à la section 4. L'identifiant client est le jeton de session. Le jeton est donc transmis en clair avec la connexion. Le fait que le broker le journalise n'est pas vérifié.
+- **Keepalive et reconnexion.** Keepalive de 30 s. Après une perte de connexion, paho attend entre 1 s et 300 s avant de réessayer.
+- **Sens.** L'intégration ne fait que s'abonner. Elle ne publie jamais.
+- **Topics.** Construits à partir de la clé de produit et de la clé d'appareil de chaque appareil pris en charge dans la liste d'appareils :
+  - Smart meter : `/<productKey>/<deviceKey>/properties/report`
+  - SolarFlow : `/<productKey>/<deviceKey>/properties/energy`
+- **Charge utile.** Un objet JSON. L'intégration lit deux clés :
+  - `properties` : un objet avec les valeurs. Smart meter : `totalPower`, `totalActiveEnergy`. Topic énergie de SolarFlow : `outputPower`, `chargePower`.
+  - `circuits` : une liste d'objets avec `phase` et `p` (rapport du smart meter uniquement). Les autres entrées sont ignorées.
+  - Les autres clés d'un message sont ignorées.
+- **Échec.** Un message qui n'est pas du JSON ou pas un objet JSON est ignoré.
+
+## 7. Sessions
+
+- Le client se connecte une fois par session et réutilise le jeton de session pour toutes les requêtes.
+- Une nouvelle connexion n'a lieu que lorsque la session est refusée (HTTP ou code 401). Le coordinateur relance l'interrogation une fois après une nouvelle connexion. Si elle est aussi refusée, le mot de passe enregistré est considéré comme invalide et le flux de réauthentification démarre.
+- **Observé :** lors des tests, la connexion via l'intégration a déconnecté l'application Zendure du téléphone. Cela suggère une session active par compte. Non vérifié indépendamment. Le cloud ne le documente pas.
+- Le jeton de session est conservé en mémoire. Le mot de passe et la clé publique de l'application sont enregistrés dans l'entrée de configuration. [SECURITY.md](../SECURITY.fr.md) décrit ce point.
+
+## 8. Accès partagé
+
+- Les appareils propres proviennent de la liste d'appareils du consommateur.
+- Les appareils partagés proviennent des systèmes domestiques : la liste des systèmes (première page) et, pour chaque système, la liste des appareils de son détail. Les appareils partagés sont fusionnés avec les appareils propres par identifiant d'appareil. La première occurrence l'emporte, et les appareils propres viennent en premier.
+- **Test du mainteneur (non reproductible à partir du dépôt) :** le compte invité et le compte principal voient le même système domestique et les mêmes identifiants d'appareils.
+- **Échec du chemin partagé :** une erreur d'authentification sur le chemin partagé est traitée comme un échec de ce chemin. Elle ne déclenche pas de connexion. Détails dans [ENGINEERING.fr.md](ENGINEERING.fr.md), section 4.
+- **Protection contre les doublons :** le flux de configuration refuse une seconde entrée pour des appareils déjà utilisés par une autre entrée. La vérification n'a lieu que dans l'étape utilisateur.
+
+## 9. Limites et comportement
+
+| Élément | Valeur |
+|---|---|
+| Intervalle d'interrogation du cloud | 60 s (`UPDATE_INTERVAL`) |
+| Requêtes par interrogation | Normalement 2 + S + D. S est le nombre de systèmes domestiques de la première page, D le nombre d'appareils pris en charge. Pendant la pause du chemin partagé : 1 + D. |
+| Délai par requête | 30 s |
+| Durée totale de la validation de la configuration | 65 s |
+| Pause du chemin partagé après un échec | 600 s |
+| Cache des appareils partagés après un échec | 3600 s au plus |
+| Conservation des valeurs d'un appareil en échec | 120 s au plus |
+| Limite d'âge des valeurs MQTT en direct | 120 s |
+| Délai de reconnexion MQTT | Entre 1 s et 300 s |
+
+L'interrogation n'a pas de backoff propre. Après une interrogation échouée, la suivante suit l'intervalle habituel. Les nombres de requêtes sont déduits du code et non mesurés.
+
+## 10. Volontairement non documenté
+
+- **Autres points de terminaison.** L'intégration n'appelle que des points de terminaison en lecture. Les points de terminaison qui modifient les réglages des appareils ou servent à d'autres actions ne sont pas documentés.
+- **Signature et gestion des clés.** La procédure de signature, le déchiffrement du mot de passe du broker et la gestion de la clé d'application ne sont pas documentés.
+- **Commande des appareils.** La commande des appareils ne fait pas partie de cette intégration et n'est pas décrite.
+
+## Documents associés
+
+- [ENGINEERING.fr.md](ENGINEERING.fr.md) : architecture, temporisation, modes de défaillance, contrôles qualité.
+- [entity-catalog.md](entity-catalog.fr.md) : statut et justification de chaque champ, et points ouverts.
+- [FINDINGS.md](FINDINGS.fr.md) : journal des preuves et des mesures pour les données.

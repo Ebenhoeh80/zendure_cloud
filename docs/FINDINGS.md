@@ -1,6 +1,6 @@
 # Findings: what the Zendure cloud data shows
 
-> German version: [FINDINGS.de.md](FINDINGS.de.md)
+> English primary version: this page · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: [FINDINGS.es.md](FINDINGS.es.md)
 
 Status: 2026-12-10. Measurements are from 2026-12-10 unless a date is given. They come from one installation: one SolarFlow 800 Pro2 and one Smart Meter D0. Related: [ENGINEERING.md](ENGINEERING.md), [API.md](API.md), [entity-catalog.md](entity-catalog.md), [CHANGELOG.md](../CHANGELOG.md).
 

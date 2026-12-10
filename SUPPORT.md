@@ -1,6 +1,6 @@
 # Getting help
 
-> Deutsche Fassung: [SUPPORT.de.md](SUPPORT.de.md)
+> English primary version: [SUPPORT.md](SUPPORT.md) · Deutsche Fassung: [SUPPORT.de.md](SUPPORT.de.md) · Version française: [SUPPORT.fr.md](SUPPORT.fr.md) · Versión en español: [SUPPORT.es.md](SUPPORT.es.md)
 
 I maintain this integration in my free time. Help is **voluntary and best effort**: there is no
 guaranteed response time.
@@ -16,7 +16,7 @@ guaranteed response time.
 | You want to… | Use |
 | :--- | :--- |
 | Ask a question or describe a setup | **Issues** (a blank issue is allowed; describe your setup briefly) |
-| Suggest a feature | **Issues**, using the *Feature Request* form |
+| Suggest a feature | **Issues**, using the *Feature request* form |
 | Report a bug | **Issues**, using the *Bug report* form |
 | Report a security problem | **Security → Report a vulnerability** (never a public issue) |
 

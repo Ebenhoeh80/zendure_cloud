@@ -1,6 +1,6 @@
 # Entity catalog: SolarFlow 800 Pro2
 
-> Deutsche Fassung: [entity-catalog.de.md](entity-catalog.de.md)
+> English primary version: this page · Deutsche Fassung: [entity-catalog.de.md](entity-catalog.de.md) · Version française: [entity-catalog.fr.md](entity-catalog.fr.md) · Versión en español: [entity-catalog.es.md](entity-catalog.es.md)
 
 This page explains which fields of the Zendure cloud answer for the SolarFlow 800 Pro2 become entities, and why the others do not. The authoritative mapping is in `custom_components/zendure_cloud/client/mapping.py`. A test (`tests/test_mapping.py`, class `FieldCoverageTest`) fails if a new cloud field appears that is neither mapped nor listed with a reason. Live values from the MQTT broker have their own section below.
 

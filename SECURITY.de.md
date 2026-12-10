@@ -1,6 +1,6 @@
 # Sicherheitsrichtlinie
 
-> English primary version: [SECURITY.md](SECURITY.md)
+> English primary version: [SECURITY.md](SECURITY.md) · Deutsche Fassung: [SECURITY.de.md](SECURITY.de.md) · Version française: [SECURITY.fr.md](SECURITY.fr.md) · Versión en español: [SECURITY.es.md](SECURITY.es.md)
 
 Diese Richtlinie gilt für dieses Repository.
 

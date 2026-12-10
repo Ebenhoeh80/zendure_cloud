@@ -1,8 +1,10 @@
 # Engineering notes: architecture, data flow, failure modes, quality gates
 
-German version: [ENGINEERING.de.md](ENGINEERING.de.md). Cloud interface: [API.md](API.md).
+> English primary version: [ENGINEERING.md](ENGINEERING.md) · Deutsche Fassung: [ENGINEERING.de.md](ENGINEERING.de.md) · Version française: [ENGINEERING.fr.md](ENGINEERING.fr.md) · Versión en español: [ENGINEERING.es.md](ENGINEERING.es.md)
 
-This page describes how the integration works: its components and data flow, its timing constants, its threads, what can fail and how it recovers, how data is classified, which checks run, and which options were rejected. Behaviour is taken from the source code at commit `bd87792` (last updated 2026-12-10). Measurements carry a date. Anything without a source in the code or in a dated measurement is marked *unverified*.
+Cloud interface: [API.md](API.md).
+
+This page describes how the integration works: its components and data flow, its timing constants, its threads, what can fail and how it recovers, how data is classified, which checks run, and which options were rejected. Behaviour is taken from the source code of release 0.5.1 (last updated 2026-12-10). Measurements carry a date. Anything without a source in the code or in a dated measurement is marked *unverified*.
 
 ## 1. Architecture and data flow
 
@@ -118,7 +120,7 @@ Each measurement has one of three evidence statuses. The status is set per field
 Rules:
 
 - The status is exposed as the entity attribute `evidence_status`.
-- Hypothesis entities are created disabled (`entity_registry_enabled_default`, `sensor.py`). Their display name carries an "(unverified)" marker (German: "(unbestätigt)"). The battery power sum is the one exception: its name states the sign convention ("positive = charging") and has no marker.
+- Hypothesis entities are created disabled (`entity_registry_enabled_default`, `sensor.py`). Their display name carries an unverified marker in each language: "(unverified)", "(unbestätigt)", "(non vérifié)" or "(no verificado)". The battery power sum is the one exception: its name states the sign convention ("positive = charging") and has no marker.
 - Entities keep their key and unique ID (`<deviceId>_<key>`) when a display name changes.
 - A measurement whose value is `None` makes the entity available with the state "unknown". A missing measurement makes it unavailable.
 - Battery direction: flow A (`outputPackPower`) is charge power, verified against one app value. Flow B (`packInputPower`) is discharge power, derived. Their difference is a hypothesis. Details: [entity-catalog.md](entity-catalog.md).

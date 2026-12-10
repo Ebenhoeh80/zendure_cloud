@@ -7,6 +7,17 @@ from custom_components.zendure_cloud.sensor import PARALLEL_UPDATES, SENSORS
 
 COMPONENT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "zendure_cloud"
 
+LANGUAGES = ("en", "de", "fr", "es")
+SHIPPED = ("strings.json", *(f"translations/{language}.json" for language in LANGUAGES))
+
+# Marker that the name of every unverified sensor carries, per language.
+UNVERIFIED_MARKERS = {
+    "en": "(unverified)",
+    "de": "(unbestätigt)",
+    "fr": "(non vérifié)",
+    "es": "(no verificado)",
+}
+
 # Sensors whose name carries an "unverified" marker, with the reason (kept in English).
 UNVERIFIED_REASONS = {
     "sf_pv_power_w": "total PV: external meaning, but zero and inconsistent values in the test",
@@ -39,8 +50,17 @@ def _sensor_names(language: str) -> dict:
     return _load(COMPONENT / language)["entity"]["sensor"]
 
 
+def _key_paths(node, prefix=()) -> set:
+    if not isinstance(node, dict):
+        return {prefix}
+    paths = set()
+    for key, value in node.items():
+        paths |= _key_paths(value, (*prefix, key))
+    return paths
+
+
 def test_every_sensor_has_a_name_in_every_language():
-    for language in ("strings.json", "translations/en.json", "translations/de.json"):
+    for language in SHIPPED:
         names = _load(COMPONENT / language)["entity"]["sensor"]
         missing = sorted(d.key for d in SENSORS if d.key not in names)
         assert missing == [], f"{language} lacks names for {missing}"
@@ -48,18 +68,27 @@ def test_every_sensor_has_a_name_in_every_language():
 
 def test_no_orphaned_sensor_names():
     keys = {d.key for d in SENSORS}
-    for language in ("strings.json", "translations/en.json", "translations/de.json"):
+    for language in SHIPPED:
         names = _load(COMPONENT / language)["entity"]["sensor"]
         assert sorted(set(names) - keys) == [], language
 
 
+def test_config_entity_and_issue_keys_match_english_in_every_language():
+    reference = _load(COMPONENT / "translations/en.json")
+    for language in LANGUAGES:
+        translated = _load(COMPONENT / f"translations/{language}.json")
+        for section in ("config", "entity", "issues"):
+            expected = _key_paths(reference[section])
+            actual = _key_paths(translated[section])
+            assert actual == expected, f"{language} {section}: {sorted(expected ^ actual)}"
+
+
 def test_unverified_names_match_the_reasons_list():
-    de = _sensor_names("translations/de.json")
-    en = _sensor_names("translations/en.json")
-    marked_de = {key for key, entry in de.items() if "(unbestätigt)" in entry["name"]}
-    marked_en = {key for key, entry in en.items() if "(unverified)" in entry["name"]}
-    assert marked_de == set(UNVERIFIED_REASONS)
-    assert marked_en == set(UNVERIFIED_REASONS)
+    for language in LANGUAGES:
+        names = _sensor_names(f"translations/{language}.json")
+        marker = UNVERIFIED_MARKERS[language]
+        marked = {key for key, entry in names.items() if marker in entry["name"]}
+        assert marked == set(UNVERIFIED_REASONS), language
     assert all(UNVERIFIED_REASONS.values())
 
 

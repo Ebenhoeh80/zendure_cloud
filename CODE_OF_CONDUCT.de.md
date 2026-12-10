@@ -1,6 +1,6 @@
 # Verhaltenskodex (Contributor Covenant)
 
-> English primary version: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+> English primary version: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · Deutsche Fassung: [CODE_OF_CONDUCT.de.md](CODE_OF_CONDUCT.de.md) · Version française: [CODE_OF_CONDUCT.fr.md](CODE_OF_CONDUCT.fr.md) · Versión en español: [CODE_OF_CONDUCT.es.md](CODE_OF_CONDUCT.es.md)
 
 ## Unser Versprechen
 

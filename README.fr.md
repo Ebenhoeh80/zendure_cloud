@@ -1,0 +1,220 @@
+# Zendure Cloud (lecture seule) pour Home Assistant
+
+Une intégration Home Assistant en lecture seule pour le cloud Zendure : Smart Meter D0 et SolarFlow 800 Pro2.
+
+> English primary version: [English](README.md) · Deutsche Fassung: [Deutsch](README.de.md) · Version française: **Français** · Versión en español: [Español](README.es.md)
+
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
+[![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)
+[![Tests](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml/badge.svg)](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml)
+[![Licence](https://img.shields.io/badge/Licence-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
+
+## Statut
+
+**Bêta.** L'interface du cloud Zendure n'est pas documentée officiellement, donc l'intégration reste en bêta. Version 0.5.1 (depuis [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence : Apache License 2.0. Non affiliée à Zendure.
+
+Domaine : `zendure_cloud`.
+
+## Fonctions
+
+- **Lecture seule.** L'intégration ne fait que lire les données. Elle ne peut ni modifier les réglages, ni commander les appareils.
+- **Appareils pris en charge :**
+  - Smart Meter D0 (type de produit 25)
+  - SolarFlow 800 Pro2 (type de produit 22)
+- **Appareils propres et partagés.** Les appareils de votre compte et les appareils partagés avec lui (accès invité ou accès famille via le système domestique) sont trouvés. Les deux comptes affichent le même système.
+- **Valeurs en direct.** Le broker MQTT du cloud Zendure fournit les valeurs en direct du Smart Meter et du SolarFlow. Le cloud est en outre interrogé toutes les 60 secondes.
+- **Statut de preuve.** Chaque capteur possède l'attribut `evidence_status` :
+
+| Valeur | Signification |
+|---|---|
+| `verified` | Comparée à la valeur affichée dans l'application Zendure. |
+| `derived` | Découle de la structure des données ou d'une mesure cohérente. Non comparée à l'application. |
+| `hypothesis` | Plausible d'après les noms ou libellés des champs. Non validée. Ne pas utiliser pour les automatisations. |
+
+- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : les entrées PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour et les deux valeurs en direct du SolarFlow.
+
+Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en deviennent pas, est décrit dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
+
+## Prérequis
+
+- Un compte Zendure : le compte principal qui possède le système, ou un compte invité auquel le système est partagé.
+- La **clé publique de l'application** Zendure, au format Base64 (SPKI). **Ce projet n'inclut ni ne publie cette clé.** Vous avez besoin de la clé publique de l'application Zendure.
+- Home Assistant 2026.10.0 ou plus récent, comme déclaré dans [`hacs.json`](hacs.json).
+
+## Installation
+
+### HACS (dépôt personnalisé)
+
+1. Dans HACS, ouvrez le menu, choisissez **Dépôts personnalisés** et ajoutez ce dépôt avec la catégorie **Intégration**.
+2. Installez **Zendure Cloud (read-only)** et redémarrez Home Assistant.
+
+### Manuelle
+
+1. Copiez `custom_components/zendure_cloud/` dans le dossier `custom_components` de votre configuration Home Assistant.
+2. Redémarrez Home Assistant.
+
+## Configuration
+
+1. Allez dans **Paramètres, Appareils et services**, sélectionnez **Ajouter une intégration** et recherchez « Zendure Cloud (read-only) ».
+2. Saisissez le compte, le mot de passe et la clé publique de l'application.
+3. Avant que l'entrée ne soit enregistrée, l'intégration vérifie la connexion, la clé de l'application et la liste des appareils.
+
+**Compte invité.** Le système doit être partagé avec le compte invité. Le compte invité voit alors les mêmes appareils que le compte principal.
+
+**Une entrée par ensemble d'appareils.** Une seconde entrée pour les mêmes appareils est refusée avec un message. Utilisez l'entrée existante, ou supprimez-la d'abord.
+
+**Modifier les identifiants de connexion ou la clé de l'application.** Paramètres, Appareils et services, Zendure Cloud, les trois points, **Reconfigurer**. Les nouvelles valeurs sont vérifiées avant d'être enregistrées.
+
+**Se reconnecter.** Si le cloud refuse le mot de passe enregistré, Home Assistant crée la réparation "Zendure sign-in required" et demande à nouveau le mot de passe. Ouvrez la réparation et reconnectez-vous. La réparation disparaît après une connexion réussie.
+
+## Comptes et application Zendure
+
+Lisez ceci avant de configurer l'intégration. Cela explique ce qui se passe avec l'application Zendure sur votre téléphone.
+
+### Ce que nous avons observé
+
+- **Une seule connexion à la fois.** Dans nos tests, la connexion à un compte Zendure avec l'intégration **a déconnecté l'application Zendure** du téléphone qui utilisait le même compte. Vous devez alors vous reconnecter à l'application.
+- **Pourquoi c'est important.** L'intégration se connecte une fois au démarrage, et à nouveau seulement lorsque le cloud n'accepte plus la session, par exemple après un changement de mot de passe. Toutes les autres mises à jour utilisent la même session. La déconnexion de l'application a donc lieu à la configuration et à chaque nouvelle connexion, pas toutes les minutes.
+- **Non vérifié par ce projet :** si Zendure n'autorise qu'une seule session par compte dans tous les cas. Nous ne rapportons que ce que nous avons observé.
+
+### Option 1 : utiliser votre compte principal
+
+C'est la configuration la plus simple. Saisissez le compte principal dans l'intégration.
+
+- L'intégration voit votre système et tous ses appareils.
+- À chaque connexion de l'intégration, l'application Zendure de votre téléphone est déconnectée. Reconnectez-vous ensuite à l'application.
+
+Utilisez cette option si vous ne voyez pas d'inconvénient à vous reconnecter de temps en temps à l'application.
+
+### Option 2 : un second compte avec accès partagé (idée recommandée)
+
+L'idée : l'intégration utilise un **second compte Zendure**, et votre compte principal partage le système avec lui. Vous continuez à utiliser l'application avec votre compte principal, et l'intégration utilise le second compte.
+
+Étapes (les noms exacts des menus dépendent de la version de l'application, donc cherchez « share » ou « family » dans l'application) :
+
+1. **Créez un second compte.** Utilisez une seconde adresse e-mail. Un alias de votre propre adresse (par exemple `you+zendure@example.com`) fonctionne généralement, si votre fournisseur de messagerie le prend en charge.
+2. **Partagez le système.** Dans l'application Zendure, connecté avec votre compte **principal**, ouvrez le système et partagez-le avec le second compte. L'application peut appeler cela accès famille ou accès invité.
+3. **Vérifiez le partage.** Connectez-vous une fois à l'application Zendure avec le second compte et vérifiez qu'elle affiche les mêmes appareils. Vous pouvez ensuite vous déconnecter de l'application avec le second compte.
+4. **Ajoutez l'intégration avec le second compte.** Saisissez, lors de la configuration, le second compte, son mot de passe et la clé publique de l'application.
+
+Ce que cela vous apporte :
+
+- Votre compte principal reste connecté sur votre téléphone. L'intégration ne se connecte pas au compte principal.
+- Le second compte n'est utilisé que par Home Assistant. Si l'intégration s'y connecte, seule la session d'application du second compte est concernée.
+- L'intégration ne fait que lire les données. Elle ne modifie jamais votre système.
+
+Points à connaître avant de vous y fier :
+
+- **Pas encore vérifié sur un téléphone :** si votre application principale reste connectée pendant que l'intégration utilise le second compte. Testez-le une fois après la configuration, et signalez le résultat dans une issue si c'est différent.
+- **L'accès est accordé au second compte.** Quiconque connaît le mot de passe du second compte peut voir le système partagé. Utilisez un mot de passe fort et unique pour ce compte.
+- **Vous pouvez révoquer le partage à tout moment** dans l'application Zendure. L'intégration perd alors l'accès aux appareils.
+- **Le partage est configuré par le propriétaire.** Le second compte ne peut pas partager le système avec lui-même.
+
+Si le partage n'est pas possible pour votre système ou votre version de l'application, utilisez l'option 1.
+
+### Résumé
+
+| Configuration | Application sur le téléphone | Ce que vous faites |
+| :--- | :--- | :--- |
+| Compte principal | Déconnectée lorsque l'intégration se connecte | Reconnectez-vous à l'application après la configuration et après chaque nouvelle connexion |
+| Second compte avec accès partagé | Le compte principal reste connecté (à tester) | Configurez le partage une fois, puis utilisez l'intégration avec le second compte |
+
+## Entités
+
+Les noms des entités proviennent des traductions de l'intégration. La liste complète se trouve dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
+
+| Groupe | Exemples | Statut | Activée par défaut |
+|---|---|---|---|
+| Smart Meter D0 | Puissance totale, puissance par phase (1 à 3), énergie totale, injection totale, énergie du jour, injection du jour | `derived` | oui |
+| Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, firmware | `verified`, `derived` | oui |
+| Sortie et limites SolarFlow | Limite de sortie, puissance maximale de l'onduleur, sortie vers la maison, nombre d'entrées PV | `derived` | oui |
+| SolarFlow, vérifié | Prise hors réseau | `verified` | oui |
+| SolarFlow, non vérifié | Entrées PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
+| Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
+
+Les deux entités MQTT du SolarFlow apparaissent après le premier message en direct. Voir [Sources de données et fraîcheur](#sources-de-données-et-fraîcheur).
+
+## Sources de données et fraîcheur
+
+- **Interrogation du cloud.** Toutes les 60 secondes, avec une session par compte. Une nouvelle connexion n'a lieu que lorsque le cloud rejette la session.
+- **Valeurs en direct via MQTT.** Après la connexion, l'intégration se connecte au broker MQTT du cloud, si la réponse de connexion contient les données du broker. Elle s'abonne aux messages du Smart Meter et du SolarFlow. Elle ne fait que s'abonner et ne publie jamais rien.
+- Les valeurs en direct mettent à jour les entités entre deux interrogations. Une valeur en direct de plus de 120 secondes n'est plus utilisée. Les entités qui proviennent aussi de l'interrogation affichent alors à nouveau la valeur interrogée. Les deux entités MQTT du SolarFlow n'ont pas de valeur interrogée et affichent "unavailable" à la place. Si la requête de détail du cloud pour un appareil échoue, ses dernières valeurs restent au maximum 120 secondes, puis ses entités affichent "unavailable".
+
+- Sans données de broker dans la réponse de connexion, ou si le broker refuse la connexion, seule l'interrogation fonctionne. La connexion MQTT se rétablit automatiquement, avec des attentes allant jusqu'à 5 minutes.
+- La configuration est limitée à 65 secondes au total. Chaque requête vers le cloud est limitée à 30 secondes.
+
+## Sécurité et confidentialité
+
+- **Stockés en clair.** Le mot de passe du compte et la clé publique de l'application sont stockés en clair dans l'entrée de configuration de Home Assistant. Le stockage est local, mais non chiffré. Toute personne ayant accès à votre configuration Home Assistant ou à une sauvegarde peut les lire.
+- **MQTT n'est pas chiffré.** L'intégration se connecte au broker MQTT du cloud en TCP simple, sur le port 1883. Le code n'utilise pas TLS. La question de savoir si le broker propose TLS n'a pas été vérifiée. Le nom d'utilisateur du broker, le mot de passe du broker (déchiffré à partir de la réponse de connexion) et le jeton de session (utilisé comme ID client) transitent non chiffrés sur cette connexion. Toute personne pouvant lire le trafic entre votre hôte Home Assistant et le broker peut les lire.
+- **Journaux.** L'intégration n'écrit ni le mot de passe ni les jetons dans le journal de Home Assistant.
+- **Diagnostics.** Le téléchargement des diagnostics masque le compte, le mot de passe, la clé de l'application ainsi que l'identifiant et le titre de l'entrée. Les appareils n'apparaissent que sous les noms `device_1`, `device_2` etc., sans identifiants ni noms d'appareils.
+- **Aucune commande, rien n'est publié.** L'intégration n'envoie au cloud que des requêtes de lecture. Elle ne publie rien sur le broker MQTT.
+
+## Limites et risques
+
+- **Interfaces non documentées.** Zendure ne documente pas les interfaces du cloud. Elles peuvent changer sans préavis. L'intégration cesse alors de fonctionner.
+- **Signature des requêtes issue de l'application.** La signature des requêtes provient de l'application Zendure. Un changement côté serveur casse l'intégration.
+- **Une session par compte.** Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone. Reconnectez-vous ensuite à l'application.
+- **Conditions d'utilisation.** Le projet ne vérifie pas si les conditions d'utilisation de Zendure autorisent l'accès automatisé. Vous décidez vous-même d'utiliser ou non l'intégration.
+- **Pas d'accès local.** L'intégration ne communique qu'avec le cloud Zendure. Elle n'atteint pas les appareils de votre réseau.
+- **Non étalonnées.** Les valeurs ne sont pas étalonnées. Ne les utilisez pas pour la facturation.
+- **Non confirmé :**
+  - le sens des flux de la batterie. Le flux de charge a correspondu une fois à l'application (11 W pendant la charge). La charge à partir du surplus PV ou du réseau n'a pas été vérifiée. Le flux de décharge est dérivé de sources externes et d'un événement mesuré, et n'a pas été comparé à l'application,
+  - la puissance de la batterie (somme, positive = charge) et les valeurs en direct de sortie et de charge, qui restent des hypothèses,
+  - l'énergie du jour en Wh : le bilan quotidien de l'application n'a pas été reproduit,
+  - l'affectation des canaux PV,
+  - la remise à zéro quotidienne des compteurs journaliers du Smart Meter,
+  - les unités de certains champs.
+
+## Dépannage
+
+| Ce que vous voyez | Que faire |
+|---|---|
+| "These devices are already set up through another entry." | Utilisez cette entrée, ou supprimez-la d'abord. |
+| Réparation "Zendure sign-in required" | Ouvrez la réparation et reconnectez-vous. La réparation disparaît après une connexion réussie. |
+| "The Zendure cloud did not answer in time." | Vérifiez que votre hôte Home Assistant a accès à Internet et peut résoudre `app.zendure.tech`. Réessayez ensuite. |
+| "Sign-in was rejected. Check the account and the password." | Utilisez le même compte et le même mot de passe que dans l'application Zendure. |
+| "The app public key could not be read." | Copiez à nouveau la clé entière. C'est un long texte Base64. |
+| "No devices were found for this account." | Vérifiez que les appareils sont attribués au compte dans l'application Zendure. Un compte invité a besoin que le système lui soit partagé. |
+| "This login belongs to a different Zendure account than the one set up." | Utilisez le compte d'origine, ou supprimez cette entrée et configurez l'autre compte. |
+| Les entités affichent "unavailable" | Téléchargez les diagnostics (menu de l'entrée, Télécharger les diagnostics). Ils affichent les dernières valeurs et le statut de chacune, sans identifiants. |
+
+## Documentation
+
+- [Notes d'ingénierie](docs/ENGINEERING.fr.md) : architecture, modes de défaillance et contrôles qualité.
+- [Notes sur l'API](docs/API.fr.md) : les interfaces du cloud que l'intégration lit, en lecture seule.
+- [Constats](docs/FINDINGS.fr.md) : quels champs du cloud sont vérifiés, dérivés ou ouverts, avec les preuves pour chacun.
+- [Catalogue des entités](docs/entity-catalog.fr.md) : quel champ du cloud devient quelle entité, et pourquoi d'autres ne le font pas.
+- [Publier une version](RELEASING.fr.md) : étapes pour publier une version.
+- [Feuille de route](docs/roadmap.fr.md) : travaux prévus.
+
+## Développement
+
+```
+pip install -r requirements-test.txt
+python -m pytest
+python -m ruff check custom_components tests tests_ha
+python -m ruff format --check custom_components tests tests_ha
+```
+
+- Les tests dans `tests/` s'exécutent sans Home Assistant.
+- Les tests dans `tests_ha/` utilisent le harnais de test de Home Assistant, qui nécessite Linux (il utilise `fcntl`).
+- Les modifications sont listées dans [CHANGELOG.md](CHANGELOG.fr.md). Les étapes de publication se trouvent dans [RELEASING.md](RELEASING.fr.md). Le travail prévu se trouve dans [docs/roadmap.md](docs/roadmap.fr.md).
+
+## Contribution, sécurité et support
+
+- Contribution : [CONTRIBUTING.md](CONTRIBUTING.fr.md)
+- Problèmes de sécurité : merci de les signaler de manière confidentielle, voir [SECURITY.md](SECURITY.fr.md)
+- Support : [SUPPORT.md](SUPPORT.fr.md)
+- Code de conduite : [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.fr.md)
+
+## Licence
+
+Apache License 2.0. Voir [LICENSE](LICENSE).
+
+## Avertissement et marques
+
+- Ce projet est une intégration indépendante et non officielle. Il n'est ni affilié à Zendure, ni approuvé ou soutenu par Zendure.
+- « Zendure » et les noms de produits sont des marques de leurs titulaires. Ils ne servent qu'à décrire la compatibilité.
+- Le logiciel est fourni « en l'état », sans garantie. Utilisez-le à vos propres risques. La licence Apache 2.0 exclut la garantie et la responsabilité dans la mesure permise par la loi. La responsabilité pour faute intentionnelle, négligence grave et dommages corporels ne peut pas être exclue dans toutes les juridictions.

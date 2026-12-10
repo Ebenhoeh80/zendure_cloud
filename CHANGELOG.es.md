@@ -1,0 +1,101 @@
+# Registro de cambios
+
+> English primary version: [CHANGELOG.md](CHANGELOG.md) · Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md) · Version française: [CHANGELOG.fr.md](CHANGELOG.fr.md) · Versión en español: [CHANGELOG.es.md](CHANGELOG.es.md)
+
+## [Unreleased]
+
+## [0.6.0] - 2026-12-10
+
+- Francés y español para la interfaz de la integración (configuración, entidades, reparaciones, mensajes de error) y para todos los documentos públicos. El inglés sigue siendo la versión principal; el alemán, el francés y el español tienen contenido equivalente. Las traducciones son automáticas y aún no han sido revisadas por hablantes nativos.
+- Una prueba de traducciones comprueba que cada idioma tiene las mismas claves que el inglés.
+
+## [0.5.1] - 2026-12-10
+
+- Corrección: la entidad de una segunda toma fuera de red (`sf_off_grid_2_w`), añadida en 0.3.0b1, era incorrecta. El dispositivo tiene una sola toma fuera de red. La entidad se elimina; la prueba de configuración crea ahora 40 entidades en lugar de 41. Una entidad que ya se había creado permanece en el registro de entidades como no disponible y se puede eliminar allí.
+- La toma fuera de red (`sf_off_grid_w`, «Off-grid outlet») está verificada: el mantenedor confirmó que el dispositivo tiene una sola toma fuera de red, y se registró el total diario de energía de 179,51 Wh de la aplicación del 2026-12-10. Un total diario de energía no es una comparación de valores de potencia; esa comparación sigue abierta. En instalaciones nuevas la entidad viene activada de forma predeterminada; las entradas existentes del registro conservan su configuración.
+
+## [0.5.0] - 2026-12-10
+
+- Valores en directo a través del bróker MQTT de la nube de Zendure para el Smart Meter y el SolarFlow, entre las consultas cada 60 segundos. Solo lectura: la integración solo se suscribe y nunca publica nada.
+- Acceso compartido (invitado o familiar) a través del sistema doméstico: la parte compartida es opcional. Si falla, los dispositivos propios siguen funcionando y se registra un mensaje informativo sin valores ni identificadores. La configuración con una cuenta de invitado la verificó el mantenedor en una instancia de Home Assistant en funcionamiento; esto no se puede reproducir desde el repositorio.
+- Corrección: el mensaje de configuración «no se han encontrado dispositivos» ya no indica que el acceso de invitado no esté admitido. Pide comprobar el acceso al sistema.
+- Corrección: el aviso de reparación para un nuevo inicio de sesión se elimina cuando se elimina su entrada de configuración.
+- Robustez: las respuestas inesperadas de la nube (por ejemplo, una lista o un número donde se espera un objeto) se registran como errores de API en lugar de detener la actualización.
+- Acceso compartido: un fallo se registra una sola vez como información, no en cada consulta, y la parte compartida se vuelve a intentar después de 10 minutos. Los dispositivos propios siguen actualizándose cada 60 segundos.
+- Un dispositivo cuya solicitud de detalle a la nube falla conserva sus últimos valores durante 120 segundos como máximo. Después, sus entidades muestran «no disponible» en lugar de valores antiguos.
+- Los flujos de la batería se nombran según su dirección y están justificados. La potencia de carga (`outputPackPower`) está verificada frente a un valor de la aplicación (11 W al cargar) y coincide con proyectos externos. La potencia de descarga (`packInputPower`) se deriva de proyectos externos y de un evento de descarga medido, no se ha comparado con la aplicación. La suma de potencia de la batería (positiva = carga) sigue siendo una hipótesis. Esto corrige las afirmaciones anteriores sobre la dirección de la batería en 0.3.0b2 y 0.3.0b3. La carga desde el excedente fotovoltaico o desde la red aún no se ha comprobado.
+- Los nombres de entidad «Battery charge power», «Battery discharge power» y «Output to home» no llevan la marca «(no verificado)», porque su estado es verificado o derivado.
+- Estado alineado con las pruebas: los valores del contador y los valores de estado de carga son `derived`, porque no hay ninguna comparación documentada con la aplicación para ellos. La temperatura de la batería es `hypothesis` (unidad sin resolver) y está desactivada de forma predeterminada en instalaciones nuevas. La potencia de carga sigue siendo `verified` (una comparación con la aplicación).
+- Corrección: la energía del día (`todayEnergy`, Wh) no está verificada (hipótesis) y está desactivada de forma predeterminada. El estado «verificado» de 0.3.0b3 era incorrecto: el balance diario de la aplicación no se reprodujo.
+- Modelo: «SolarFlow 800 Pro2», igual que el nombre del dispositivo en Home Assistant (antes «SolarFlow 800 Pro»).
+- Las entidades eliminadas del registro de entidades se vuelven a crear en la siguiente actualización, siempre que el dispositivo siga entregando su valor. Antes solo volvían tras un reinicio.
+- La plataforma de sensores establece `PARALLEL_UPDATES = 0`.
+- Acceso compartido: la última lista correcta de dispositivos compartidos se conserva durante 3600 segundos como máximo (`SHARED_CACHE_MAX_S`). Durante la espera de 10 minutos, la parte compartida no se solicita.
+- Los errores se aíslan por dispositivo: un error de API o datos inesperados de un dispositivo no impide que los demás dispositivos se actualicen.
+- Un inicio de sesión rechazado detiene el flujo MQTT en directo.
+- Dependencia y conexión: nueva dependencia `paho-mqtt` 2.1.0. La integración abre una conexión TCP saliente al bróker MQTT de la nube en el puerto 1883, sin TLS. La clase IoT pasa a ser `cloud_push` (antes `cloud_polling`).
+- Documentación: las afirmaciones sobre la sesión de la aplicación y las condiciones de uso se marcan como observaciones o como no comprobadas. `info.md` contiene notas de seguridad. La regla de contraseñas en `CONTRIBUTING.md` coincide con el código.
+
+## [0.4.1] - 2026-12-10
+
+Instalable mediante HACS sin activar las versiones beta. Mismas funciones que 0.4.0-beta.1.
+
+- La versión se publica como versión normal, por lo que HACS la ofrece de forma predeterminada.
+- Configuración con acceso compartido (invitado) verificada en directo con la cuenta de invitado; la entrada de la cuenta principal se sustituyó.
+
+## [0.4.0-beta.1] - unreleased
+
+Acceso de invitado y acceso familiar, protección contra dispositivos duplicados, un aviso de reparación para un nuevo inicio de sesión, el nombre completo de la cuenta en el título y herramientas de calidad del proyecto.
+
+- Los dispositivos compartidos con una cuenta se encuentran a través del sistema doméstico (acceso de invitado y acceso familiar). Los dispositivos propios y compartidos se fusionan por ID de dispositivo.
+- Aparece un aviso de reparación cuando se necesita un nuevo inicio de sesión. Al resolverlo se abre el inicio de sesión.
+- Se rechaza con un mensaje claro añadir una cuenta cuyos dispositivos ya están configurados mediante otra entrada.
+- El título de la entrada muestra el nombre completo de la cuenta. Las entradas existentes se actualizan en el próximo inicio.
+- Calidad del proyecto: comprobaciones de lint y formato, flujo de trabajo de publicación de versiones, documentos de la comunidad, plantillas de incidencias.
+
+## [0.3.0b3] - unreleased
+
+- Corrección: el sentido de los flujos de la batería no está validado. Se revirtió el intercambio de la v0.3.0b2; ambos flujos de la batería tienen nombres neutros (flujo A, flujo B). Los ID de entidad no cambian.
+- Corrección: la entidad de entrada de red se llama «AC total input power», como en la aplicación.
+- Corrección: la energía del día está en Wh (verificada con la aplicación).
+- El título de la entrada muestra el nombre completo de la cuenta.
+
+## [0.3.0b2] - unreleased
+
+- Corrección: la carga y la descarga de la batería estaban intercambiadas. `outputPackPower` es la carga, `packInputPower` la descarga. La potencia de la batería es positiva durante la carga. Los ID de entidad no cambian; los nombres se han actualizado.
+
+## [0.3.0b1] - 2026-12-10
+
+Uso completo de los datos de la nube del SolarFlow. Todas las entidades que existían antes conservan sus ID.
+
+- Nuevas entidades: potencia PV3 y PV4 (la nube informa de cuatro entradas PV, `pvNum` = 4), número de entradas PV, potencia de carga y descarga de la batería, salida de CA, CC y del inversor, segunda toma fuera de red, potencia máxima de carga y descarga, energía del día, tiempo de salida restante, tensión de la batería, tensión de celda más alta y más baja, firmware de la batería, y códigos de estado y de error.
+- Cada campo de la respuesta del SolarFlow está asignado o aparece listado con un motivo en `mapping.py`. Una prueba lo exige, así que los nuevos campos de la nube se detectan.
+- Documentado en `docs/entity-catalog.md`.
+
+## [0.2.0b1] - 2026-12-10
+
+Reescritura según las prácticas actuales de Home Assistant.
+
+- El cliente usa la sesión aiohttp compartida de Home Assistant con un tiempo de espera por solicitud. Esto corrige el bloqueo de la configuración cuando se atasca la resolución de nombres o la red.
+- Configuración, nuevo inicio de sesión y reconfiguración (Settings, Devices and services, Zendure Cloud, Reconfigure) con mensajes de error claros.
+- Los dispositivos aparecen en el registro de dispositivos con su modelo. Las entidades usan claves de traducción y categorías de entidad. Se añaden nuevos dispositivos mientras Home Assistant está en funcionamiento.
+- Descarga de diagnósticos con las credenciales y los identificadores de dispositivo ocultos.
+- Los ID únicos ahora se basan en el dispositivo. Las entidades de las versiones preliminares anteriores no se migran; vuelve a configurar la integración si probaste la 0.1.0b1.
+
+- Licencia: Apache License 2.0 (`LICENSE`), con un aviso de exención de responsabilidad y una nota sobre marcas en el README.
+- Icono de marca: símbolo de rayo neutro propio en `custom_components/zendure_cloud/brand/` (sin logotipo del fabricante).
+- El inicio de sesión durante la configuración y las consultas se interrumpe ahora tras un límite de tiempo (65 s la configuración, 30 s por solicitud), en lugar de esperar indefinidamente. La configuración muestra «no se pudo acceder a la nube de Zendure» y el registro indica la fase que se bloqueó.
+
+## [0.1.0b1] - 2026-12-10
+
+Primera beta.
+
+- Flujo de configuración: cuenta, contraseña y clave pública de la aplicación. Comprueba la clave, el inicio de sesión y la lista de dispositivos antes de guardar.
+- Nuevo inicio de sesión cuando cambia la contraseña.
+- Detección de dispositivos Smart Meter D0 y SolarFlow 800 Pro.
+- 21 sensores con un atributo `evidence_status` (`verified`, `derived`, `hypothesis`). Los flujos de potencia no verificados están desactivados de forma predeterminada.
+- Consulta cada 60 segundos con una sesión por cuenta.
+- Solo lectura: ninguna solicitud de escritura o control.
+- Pruebas: biblioteca cliente (criptografía, mapeo, rutas de error de la API, analizador MQTT) y pruebas de integración de Home Assistant (flujo de configuración, configuración, hipótesis desactivadas, nuevo inicio de sesión).
+- Límites conocidos: el reinicio diario de los contadores diarios del medidor aún no se ha observado. Los valores de FV, batería, red y hogar no están validados.
+</content>

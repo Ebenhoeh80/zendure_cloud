@@ -1,5 +1,7 @@
 # Development notes
 
+> English primary version: [development-notes.md](development-notes.md) · Deutsche Fassung: [development-notes.de.md](development-notes.de.md) · Version française: [development-notes.fr.md](development-notes.fr.md) · Versión en español: [development-notes.es.md](development-notes.es.md)
+
 These notes are for contributors and maintainers. For users, see the [README](../README.md).
 
 ## 1. Architecture

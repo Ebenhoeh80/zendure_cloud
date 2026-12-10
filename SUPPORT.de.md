@@ -1,6 +1,6 @@
 # Hilfe bekommen
 
-> English primary version: [SUPPORT.md](SUPPORT.md)
+> English primary version: [SUPPORT.md](SUPPORT.md) · Deutsche Fassung: [SUPPORT.de.md](SUPPORT.de.md) · Version française: [SUPPORT.fr.md](SUPPORT.fr.md) · Versión en español: [SUPPORT.es.md](SUPPORT.es.md)
 
 Ich pflege diese Integration in meiner Freizeit. Hilfe ist **freiwillig und nach bestem
 Bemühen**: Es gibt keine garantierte Antwortzeit.
@@ -17,7 +17,7 @@ Bemühen**: Es gibt keine garantierte Antwortzeit.
 | Du möchtest… | Nutze |
 | :--- | :--- |
 | eine Frage stellen oder ein Setup beschreiben | **Issues** (ein leeres Issue ist erlaubt; beschreibe dein Setup kurz) |
-| ein Feature vorschlagen | **Issues** mit dem Formular *Feature Request* |
+| ein Feature vorschlagen | **Issues** mit dem Formular *Feature request* |
 | einen Fehler melden | **Issues** mit dem Formular *Bug report* |
 | ein Sicherheitsproblem melden | **Security → Report a vulnerability** (nie als öffentliches Issue) |
 

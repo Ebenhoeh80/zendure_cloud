@@ -1,0 +1,262 @@
+# Hallazgos: lo que muestran los datos de la cloud de Zendure
+
+> English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: this page
+
+Estado: 2026-12-10. Las mediciones son del 2026-12-10, salvo que se indique otra fecha. Proceden de una sola instalación: un SolarFlow 800 Pro2 y un Smart Meter D0. Relacionados: [ENGINEERING.md](ENGINEERING.es.md), [API.md](API.es.md), [entity-catalog.es.md](entity-catalog.es.md), [CHANGELOG.md](../CHANGELOG.es.md).
+
+Esta página recoge lo que muestran los datos de la cloud de Zendure en la integración, cómo lo sabemos y qué sigue abierto. Cada campo lleva el mismo estado que en la integración (`evidence_status`). La sección 3 define los estados.
+
+> **Advertencia.** Nada de esta página está calibrado. No utilice valores `hypothesis` (hipótesis) en automatizaciones.
+
+## 1. Resumen
+
+| Área | Nivel | Base en breve |
+|---|---|---|
+| Carga de la batería (`outputPackPower`) | Seguro: `verified` (verificado) | Una lectura de la app de 11 W durante la carga. Otros nueve proyectos coinciden en el sentido. |
+| Descarga de la batería (`packInputPower`) | Probable: `derived` (derivado) | Otros siete proyectos coinciden en el sentido. Un evento medido de 799 W. Sin comparación con la app. |
+| Potencia neta de la batería (suma) | Abierto: `hypothesis` (hipótesis) | Convención de signo no confirmada. |
+| Estado de carga, mínimo y objetivo | Probable: `derived` (derivado) | Escala de 0,1 % coherente con los datos. No hay comparación documentada con la app. |
+| Tensión de la batería (`totalVol`) | Probable: `derived` (derivado) | Escala de 0,01 V. Coherente con los valores de celda y con la caída de tensión durante el evento de descarga. |
+| Salida a la casa (`outputHomePower`) | Probable: `derived` (derivado) | Nombrada en la documentación oficial de la cloud. 799 W en un evento, coincidente con la salida en vivo. |
+| Integral del contador (smart meter) | Probable: `derived` (derivado) | La integral durante unos 10 minutos está dentro de -5 % del contador de energía. |
+| Número de entradas PV (`pvNum`) | Probable: `derived` (derivado) | Constante en 4 en todas las lecturas. Ninguna otra fuente nombra la clave. |
+| Valores de canal PV | Abierto: `hypothesis` (hipótesis) | Cero en todas las lecturas (sin sol). Asignación de canales no comprobada. |
+| Temperatura del pack (`pack.maxTemp`) | Abierto: `hypothesis` (hipótesis) | Unidad discutida: kelvin en la documentación oficial, fórmula con desfase en otros proyectos. |
+| Energía del día (`todayEnergy`) | Abierto: `hypothesis` (hipótesis) | Coincide con un valor de la app. Constante durante una descarga. El balance diario de la app no se reproduce. |
+| Tiempo de salida restante (`remainOutTime`) | Abierto: `hypothesis` (hipótesis) | Unidad (minutos) indicada solo por otros proyectos. |
+| Salidas de red y AC/DC | Abierto: `hypothesis` (hipótesis) | Cero en todas las lecturas. No se observó carga desde la red. |
+| Toma fuera de red (`gridOffPower`) | Seguro: `verified` (verificado) | Confirmación del usuario; el equipo tiene una sola toma fuera de red. Total diario de la app: 179,51 Wh el 2026-12-10. Véase la sección 7. |
+| Límites y tarifa (4 ajustes) | Seguro: `verified` (verificado) | Mismos valores en la app y en la cloud el 2026-12-10. |
+| Interruptor de exportación «off» | Probable: `derived` (derivado) | Los valores de la cloud encajan con «off». El interruptor no se probó. |
+| Nombre del modelo | Probable: `derived` (derivado) | Tomado del nombre del equipo. La respuesta no tiene campo de modelo. |
+
+## 2. Método
+
+### Fuentes
+
+| Fuente | Utilizada para |
+|---|---|
+| Cloud HTTP, solo lectura | Detalles del equipo, una petición por minuto (el mismo intervalo que la integración) |
+| Cloud MQTT, solo lectura | Mensajes de energía en vivo del SolarFlow e informes en vivo del contador. La integración solo se suscribe. |
+| Proyectos y documentos públicos | Nombres de campos, unidades, escalado y convenciones de signo (lista abajo) |
+| Lecturas de la app por el titular de la cuenta | Balance diario y ajustes, anotados a mano con fecha y hora aproximada |
+| Análisis estático de la app de Zendure | No utilizado como prueba en este documento |
+
+Proyectos y documentos públicos:
+
+| Proyecto | Utilizado para |
+|---|---|
+| [Zendure/developer-device-data-report](https://github.com/Zendure/developer-device-data-report) | Documentación oficial del MQTT de la cloud: nombres de campos y unidades |
+| [Zendure/Zendure-HA](https://github.com/Zendure/Zendure-HA) | Integración oficial de Home Assistant: asignación de campos y signo del valor neto |
+| [PHPGangsta/zendure-exporter](https://github.com/PHPGangsta/zendure-exporter) | Lista de propiedades (copia de un documento del fabricante de fecha 2026-01-04) y especificación de métricas |
+| [epicRE/zendure_ble](https://github.com/epicRE/zendure_ble) | Documentación del protocolo: significado y escalado de los campos |
+| [Gielz1986/Zendure-HA-zenSDK](https://github.com/Gielz1986/Zendure-HA-zenSDK) | Paquete de Home Assistant: escalado de campos |
+| [nograx/ioBroker.zendure-solarflow](https://github.com/nograx/ioBroker.zendure-solarflow) | Adaptador de ioBroker: nombres de campos, escalado y valores de control |
+| [arselzer/solarflow-homeassistant](https://github.com/arselzer/solarflow-homeassistant) | Configuración de Home Assistant para el 800 Pro: significado de los campos. Una afirmación se trata en la sección 11. |
+| [JVmaisGpeur/ha-zendure-solarflow-local](https://github.com/JVmaisGpeur/ha-zendure-solarflow-local) | Sensores de Home Assistant: significado y escalado de los campos |
+| [Schwippser/Solarflow-mqtt-HA](https://github.com/Schwippser/Solarflow-mqtt-HA) | Configuración MQTT: nombres de campos y escalado |
+| [windsurf/hassio-zendure-restapi](https://github.com/windsurf/hassio-zendure-restapi) | Integración REST: nombres de campos |
+| [Utini2000/Zendure-Solarflow-Local-HomeAssistant](https://github.com/Utini2000/Zendure-Solarflow-Local-HomeAssistant) | Changelog y configuración para el 800 Pro |
+| [reinhard-brandstaedter/solarflow](https://github.com/reinhard-brandstaedter/solarflow) | Script de control: significado de los campos de la batería |
+| [frankherchet/zendure-mqtt-hacs-integration](https://github.com/frankherchet/zendure-mqtt-hacs-integration) | Integración MQTT: nombres de campos |
+| [jknofe/zendure-mqtt-viewer](https://github.com/jknofe/zendure-mqtt-viewer) | Visor MQTT: significado de los campos |
+
+Varias de estas fuentes describen los mismos nombres de campos para otros productos o versiones de firmware. Su significado se traslada al nombre de campo de la cloud. Este traslado es un riesgo. La sección 11 indica dónde entra en conflicto.
+
+### Límites
+
+- Las mediciones proceden de una sola instalación y sobre todo de un día de diciembre.
+- Todas las mediciones son de solo lectura. No se escribió ni se controló nada.
+- No se observó carga durante las ventanas de medición, ni con excedente FV ni desde la red. El sentido de carga se basa en un valor de la app.
+- No hubo sol en las ventanas, por lo que todos los valores PV fueron cero.
+- Hubo un evento de descarga: unos 27 segundos de salida a 800 W.
+- Las lecturas de la app se tomaron a mano. Sus horas son aproximadas.
+
+## 3. Leyenda de estados
+
+| Estado | Significado | Activada por defecto |
+|---|---|---|
+| `verified` (verificado) | Comparado con el valor que muestra la app, o varias mediciones independientes coinciden. | sí |
+| `derived` (derivado) | Se deduce de la estructura de los datos o de un cálculo coherente. Sin comparación directa con la app. | sí |
+| `hypothesis` (hipótesis) | No comprobada, o la evidencia la contradice. | no |
+
+Una afirmación sin fuente en este documento se marca como **unverified** (no verificado).
+
+## 4. Flujos de la batería
+
+Dos campos de la cloud describen el flujo de potencia entre el equipo y la batería. Aquí los llamamos flujo A (`outputPackPower`) y flujo B (`packInputPower`). La documentación oficial de la cloud los denomina «output to pack power» y «pack input power». Leído literalmente, el flujo A es la potencia que entra en el pack (carga) y el flujo B la que sale del pack (descarga). La documentación no indica explícitamente el sentido.
+
+| Magnitud | Campo | Estado | Base |
+|---|---|---|---|
+| Potencia de carga | `outputPackPower` (flujo A) | `verified` (verificado) | Una lectura de la app de 11 W durante la carga (hora no registrada). Una instantánea del 2026-12-10 hacia las 12:07 también marcó 11 W en este campo. Otros nueve proyectos coinciden en el sentido. |
+| Potencia de descarga | `packInputPower` (flujo B) | `derived` (derivado) | Otros siete proyectos coinciden en el sentido. El 2026-12-10 hacia las 15:23 una muestra marcó 799 W en este campo. A la vez, la tensión de la batería bajó de 47,7 V a 46,0 V y la potencia tomada de la red por el contador bajó unos 1,4 kW. Sin comparación con la app. |
+| Potencia neta de la batería | `outputPackPower` menos `packInputPower` | `hypothesis` (hipótesis) | Positiva durante la carga. El signo no está confirmado. Otra integración usa el signo opuesto (sección 11). |
+
+> **Advertencia.** El sentido de descarga no está confirmado con la app. En el mismo minuto, el estado de carga subió del 10 % al 11 %. La descarga movió solo unos 5,7 Wh, muy poco para verse en pasos de 1 %. Los datos no confirman ni refutan el sentido en este punto. El flujo A marcó 0 W durante la descarga, que es lo que predice la lectura de carga.
+
+### Afirmaciones anteriores
+
+Versiones anteriores de la integración indicaron el sentido de la batería más de una vez. Los cambios figuran en [CHANGELOG.md](../CHANGELOG.es.md).
+
+| Versión | Afirmación | Resultado |
+|---|---|---|
+| 0.3.0b2 | Flujos intercambiados: `outputPackPower` carga, `packInputPower` descarga | Afirmado sin comparación con la app. |
+| 0.3.0b3 | Intercambio retirado. Sentido «no validado». Ambos flujos nombrados de forma neutral (flujo A, flujo B). | La afirmación anterior fue retirada. |
+| 0.5.0 | `outputPackPower` carga: `verified` (verificado); `packInputPower` descarga: `derived` (derivado) | Estado actual, como en la tabla anterior. |
+
+El changelog de 0.3.0b2 indicaba «flujo A = carga» sin comparación con la app. La versión 0.3.0b3 retiró esa afirmación. La versión 0.5.0 restableció el sentido de carga sobre la base de un valor de la app y de fuentes externas. El sentido de descarga sigue con menos respaldo. Las entradas antiguas del changelog no se reescriben.
+
+## 5. Totales diarios y comparación con la app
+
+La app muestra totales diarios de entrada y salida de la batería, de entrada y salida de la casa y otros valores. La cloud tiene `todayEnergy` (en Wh) y un conjunto de campos `...Cycle`.
+
+**Lecturas de la app (anotadas a mano, no exportadas):**
+
+| Lectura | Fecha y hora | Entrada batería (Wh) | Salida batería (Wh) | Input PC, etiqueta de la app (Wh) | Salida a la casa (Wh) | Toma fuera de red (Wh) | Entrada de red y PV de tejado (Wh) |
+|---|---|---|---|---|---|---|---|
+| A | antes, preliminar; hora no registrada | 239 | 77 | - | - | - | - |
+| B | 2026-12-10, hacia las 16:30 | 249,09 | 144,35 | 0,57 | 140,35 | 179,51 | 413,96 |
+
+**Valores de la cloud en el momento de la lectura B** (una instantánea a las 16:29:42): `todayEnergy` 0,57 Wh, todos los campos `...Cycle` a 0, flujos de batería a 0 W.
+
+- `todayEnergy` coincide con el valor «Input PC» de la app en la lectura B (0,57 Wh). Es un único valor coincidente. Durante la ventana de medición de 10 minutos, que incluía la descarga de unos 5,7 Wh, `todayEnergy` se mantuvo en 0,57 Wh. Por tanto, no sigue el flujo de la batería. Quizá siga solo una entrada. Estado: `hypothesis` (hipótesis).
+- Los campos `...Cycle` estaban a 0 mientras la app mostraba totales diarios positivos. Eso va en contra de que sean los totales diarios. Es una sola instantánea, así que no es concluyente. Estado: `hypothesis` (hipótesis).
+- Hasta ahora ningún campo de la cloud reproduce los totales diarios de la app. Por eso la integración no usa los campos de ciclo como totales.
+
+**Grabación continua:** el 2026-12-10 a las 16:30 se inició una grabación de los campos de la cloud a intervalos de un minuto. Cuando se escribió esta página, no llevaba 60 minutos en marcha, así que todavía no se ha evaluado.
+
+## 6. Entradas PV
+
+| Campo | Nombrado en la documentación de la cloud | Integración | Estado | Base |
+|---|---|---|---|---|
+| `pvNum` | no | número de entradas PV | `derived` (derivado) | 4 en cada lectura. Ninguna otra fuente nombra la clave. |
+| `solarInputPower` | sí, «solar input power» (total) | total PV | `hypothesis` (hipótesis) | Cero en todas las lecturas (sin sol). |
+| `solarPower1`, `solarPower2` | sí, «Solar1 / Solar2 input power» | no asignados, listados como inciertos | `hypothesis` (hipótesis) | Nombrados en la documentación de la cloud. Cero en todas las lecturas. |
+| `pvPower1` a `pvPower4` | no | una entidad por entrada | `hypothesis` (hipótesis) | Nombrados solo por otro proyecto. Ninguna fuente los vincula con `solarPower1` a `solarPower4`. |
+| `solarPower3`, `solarPower4` | no | no asignados | `hypothesis` (hipótesis) | Nombrados en listas de propiedades de otros proyectos. |
+
+> **Advertencia.** La integración asigna `pvPower1` a `pvPower4`, cuyos nombres proceden de un único otro proyecto. La documentación de la cloud nombra en cambio `solarPower1` y `solarPower2`, y la integración no los asigna. No está decidido qué campos llevan los valores reales de canal. No utilice las entidades PV en automatizaciones.
+
+Todos los campos PV fueron cero en todas las lecturas, porque no hubo sol en las ventanas de medición. En una instantánea, `solarInputPower` marcó 11 W mientras los cuatro campos `pvPower` marcaron 0 (sección 11). Hace falta una prueba con luz de día: lea todos los campos PV y el valor de la app de cada entrada al mismo tiempo (sección 12).
+
+## 7. Red, fuera de red y salida a la casa
+
+| Campo | Significado | Estado | Base |
+|---|---|---|---|
+| `outputHomePower` | salida a la casa | `derived` (derivado) | Nombrada en la documentación de la cloud. Una muestra de 799 W a las 15:23:39, mientras la salida en vivo había marcado 800 W hasta las 15:23:14 (la muestra se tomó 25 s después de terminar el evento en vivo). |
+| `outputLimit`, `inverseMaxPower` | límite de salida y potencia máxima del inversor | `derived` (derivado) | Mismo significado en la documentación de la cloud y en otros proyectos. Ambos a 800 W, coincidiendo con el límite de descarga (sección 9). |
+| `gridInputPower` | entrada de red (carga desde la red) | `hypothesis` (hipótesis) | Cero en todas las lecturas, también durante la descarga. La documentación de la cloud lo lista solo para otros modelos. |
+| `gridOffPower` | salida en la toma fuera de red | `verified` (verificado) | Confirmación del usuario: el equipo tiene una toma fuera de red. Total diario de la app: 179,51 Wh el 2026-12-10. La entidad muestra potencia; el valor de la app es un total de energía diaria, así que una comparación de potencia sigue abierta. |
+| `gridOffPower2` | segunda salida fuera de red | no presente en este equipo | El equipo solo tiene una toma fuera de red (confirmación del usuario). El campo siempre es 0. No asignado. |
+| `acOutputPower`, `dcOutputPower` | salida AC y DC | `hypothesis` (hipótesis) | La documentación de la cloud los lista para otros modelos. Cero en todas las lecturas. |
+| `invOutputPower` | salida del inversor | `hypothesis` (hipótesis) | Solo otro proyecto. Asignación incierta. |
+| `chargeAvailPower`, `dischargeAvailPower` | potencia de carga y descarga disponible | `hypothesis` (hipótesis) | Aparece solo en datos de prueba de otro proyecto. No comparado. |
+
+**Integral del contador (smart meter) (2026-12-10, 15:14 a 15:25).** Once muestras de la potencia total del contador, tomadas con un minuto de diferencia e integradas con la regla del trapecio, dan 2255 Wh. El contador de energía del smart meter subió 2141 Wh en los mismos 603 segundos. La diferencia es de -5 %. El muestreo de un minuto es grueso para el cambio de 1,4 kW durante la descarga, lo que puede explicar parte de la diferencia. Estado: `derived` (derivado).
+
+## 8. Otros campos
+
+| Campo | Significado | Estado | Base y notas |
+|---|---|---|---|
+| `electricLevel` | estado de carga | `derived` (derivado) | Estado de carga de la batería en porcentaje. La documentación de la cloud y otros proyectos coinciden en el significado. Coherente con la tensión de las mediciones. No hay comparación documentada con la app (sección 11). |
+| `socSet` | estado de carga objetivo | `derived` (derivado) | Valor bruto en pasos de 0,1 % (1000 = 100 %), constante en todas las lecturas. Otros cuatro proyectos usan la misma escala. |
+| `minSoc` | estado de carga mínimo | `derived` (derivado) | Valor bruto en pasos de 0,1 % (100 = 10 %), constante. El evento de descarga transcurrió entre 10 % y 11 %, así que el valor no lo detuvo. No se ha probado si es un límite duro. |
+| `totalVol` | tensión de la batería | `derived` (derivado) | Pasos de 0,01 V (documentación de la cloud y tres otros proyectos). 47,70 V en la instantánea, 46,0 V en el punto más bajo del evento de descarga, 47,5 V tras la recuperación. |
+| `pack.maxTemp` | temperatura de la batería | `hypothesis` (hipótesis) | Unidad discutida (véase abajo). |
+| `remainOutTime` | tiempo de salida restante | `hypothesis` (hipótesis) | Otros proyectos dan minutos. No comprobado frente a la cloud ni a la app. 59940 es un valor de sustitución para «sin estimación». Valores vistos en la ventana: 16, 35, 645, 1290 y 59940, que cambian sin motivo visible. |
+| `todayEnergy` | energía del día (Wh) | `hypothesis` (hipótesis) | Véase la sección 5. |
+| `chargePower` (en vivo) | potencia de carga en vivo | `hypothesis` (hipótesis) | Un pico de 1084 W durante 3 s sin cambios en los campos de la batería. Integral de 0,90 Wh en 10 minutos. No identificado. |
+| `outputPower` (en vivo) | potencia de salida en vivo | `hypothesis` (hipótesis) | Un evento de 800 W durante unos 27 s, coincidente con la salida a la casa. Integral de 5,66 Wh. Se mantiene como hipótesis (sección 12). |
+| `packState` | código de estado de la batería | `hypothesis` (hipótesis) | Documentación de la cloud: 0 reposo, 1 entrada, 2 salida. Otras fuentes coinciden. Coherente con la sección 4. No comparado con la app. |
+| `gridState` | estado de la conexión a la red | `hypothesis` (hipótesis) | Nombrado como estado de conexión. La correspondencia de 1 con «conectado» es solo indirecta. |
+| `faultLevel` | gravedad del fallo | `hypothesis` (hipótesis) | Una fuente lo nombra. Niveles desconocidos. Cero en todas las lecturas. |
+| `mode`, `chargeMode`, `LCNState` | no asignados | `hypothesis` (hipótesis) | Vistos en los mensajes MQTT, no en el fixture de prueba. Constantes en la ventana (0, 0, 1). Significado desconocido. |
+| `acMode` | no asignado (configuración) | `hypothesis` (hipótesis) | Constante en 2 en la ventana. Significado desconocido. |
+| `hyperTmp` | no asignado | `hypothesis` (hipótesis) | Otros proyectos leen una temperatura en pasos de 0,1 K. La documentación de la cloud no lista el campo. |
+| `batcur` | no asignado | `hypothesis` (hipótesis) | Ninguna fuente define el signo. Una vez conocido, podría servir de comprobación independiente del sentido de los flujos. |
+
+### Temperatura del pack
+
+Circulan tres lecturas del mismo valor bruto:
+
+| Fuente | Fórmula | El valor bruto 284,1 resulta en |
+|---|---|---|
+| Documentación oficial de la cloud | valor en kelvin | 10,95 °C |
+| Otros proyectos (ocho referencias) | (valor - 2731) / 10 °C, unidad bruta 0,1 K | -244,7 °C |
+| La integración | valor / 10 °C, sin desfase | 28,41 °C |
+
+La prueba de la integración usa 284,1 y espera 28,41 °C. Las fuentes no deciden cuál lectura es la correcta. La cloud envía decimales (284,1), mientras que los otros proyectos usan enteros, lo que hace dudoso el traslado.
+
+> **Advertencia.** No lea la temperatura del pack como °C hasta que se haya comparado con la app a una temperatura conocida. La integración la marca como `hypothesis` (hipótesis) desde la 0.5.0. Esta página no respalda ese estado para la unidad (sección 11).
+
+## 9. Ajustes: app y cloud
+
+El 2026-12-10 hacia las 16:31, los ajustes mostrados en la app se compararon a mano con los valores de la cloud. Los ajustes solo se leyeron, no se cambiaron.
+
+| Ajuste en la app | Campo de la cloud | Valor en la cloud | Resultado |
+|---|---|---|---|
+| Límite máximo de descarga, 800 W | `dischargeLimit` | 800 | coincide: `verified` (verificado) |
+| Límite máximo de carga, 1200 W | `chargeLimit` | 1200 | coincide: `verified` (verificado) |
+| Corriente máxima, 63 A | `currentLimit` | 63 | coincide: `verified` (verificado) |
+| Tarifa fija, 0,30 € por kWh | `fixPrice` | 0,3 | coincide: `verified` (verificado) |
+| Exportar energía sobrante: desactivado | `energyExport`, `exportLimit` | 2 y 0 | probablemente desactivado: `derived` (derivado). No se cambió. |
+
+- La integración no lee estos ajustes como entidades.
+- En el equipo, `outputLimit` e `inverseMaxPower` son ambos 800 W, coincidiendo con el límite de descarga.
+- **Advertencia:** el `inputLimit` del equipo es 0. No es el límite de carga. El límite de carga es `chargeLimit`.
+
+## 10. Nombre del modelo
+
+La integración denomina el equipo **SolarFlow 800 Pro2**. El nombre es una constante fija. El nombre del equipo que se muestra en Home Assistant procede de la cloud. La carga de prueba no tiene campo de modelo, así que el modelo no está confirmado por ningún campo. Otro proyecto llama a su equipo «SolarFlow 800 Pro» (sin el 2) y afirma que solo probó ese modelo. Estado: `derived` (derivado) a partir del nombre del equipo.
+
+## 11. Contradicciones y cómo se tratan
+
+| N.º | Tema | Qué dicen las fuentes | Tratamiento |
+|---|---|---|---|
+| 1 | Historial del sentido de la batería | 0.3.0b2 intercambió los flujos. 0.3.0b3 lo retiró. 0.5.0 restableció el sentido de carga. | Resuelto como en la sección 4. El sentido de descarga sigue como `derived` (derivado). |
+| 2 | Intercambio «verificado» afirmado | Otro proyecto afirma que los dos campos de la batería están intercambiados en este modelo y que lo verificó. Sus propios comentarios de configuración usan los nombres oficiales. | No aceptado como prueba. Si el intercambio fuera real, el sentido de la sección 4 sería incorrecto. Lo decide una comparación con la app. |
+| 3 | Signo del valor neto | Otra integración usa positivo para descarga. Esta integración usa positivo para carga. | Esta página usa el signo de la integración. Compruebe el signo antes de comparar valores. |
+| 4 | Unidad de la temperatura del pack | Tres lecturas (sección 8). | Abierto. Hace falta una comparación con la app. |
+| 5 | Estado de los campos de estado de carga | La integración y el catálogo de entidades califican `electricLevel`, `minSoc` y `socSet` de `verified` (verificado) frente a la app. No hay comparación documentada de estos campos con la app. | Resuelto en 0.5.0: la integración ahora los clasifica como `derived` (derivado), como esta página. |
+| 6 | Nombres de los campos PV | La documentación de la cloud nombra `solarPower1` y `solarPower2`. La integración asigna `pvPower1` a `pvPower4` (otro proyecto) y lista `solarPower1` y `solarPower2` como inciertos. | Abierto. La asignación necesita revisión. Esta página no cambia nada. |
+| 7 | Estado de los valores del contador | La integración clasifica los valores del contador como `verified` (verificado). Esta página tiene una comprobación por integral (-5 %), pero no hay comparación documentada de los valores del contador con la app. | Resuelto en 0.5.0: la integración ahora clasifica los valores del contador como `derived` (derivado), como sugiere la comprobación por integral. |
+| 8 | Energía del día | Versiones anteriores la clasificaron como `verified` (verificado). Corregido en 0.5.0. La clave de la entidad contiene «kWh», pero la unidad es Wh. | `hypothesis` (hipótesis). Las claves no se renombran, porque eso cambiaría los IDs de las entidades. |
+| 9 | Flujo A durante la descarga | El flujo A marcó 0 W durante el evento de descarga. | No es una contradicción. La lectura de carga predice 0 W durante una descarga. |
+| 10 | Valor de carga único | La lectura de 11 W llegó con una caída de tensión de 0,10 V en la misma instantánea. La hora de la lectura de la app no está registrada. | Se mantiene `verified` (verificado) según la regla (una comparación con la app). Débil hasta que haya más datos de carga. |
+| 11 | PV en una instantánea | `solarInputPower` marcó 11 W mientras todos los campos `pvPower` marcaron 0. | No resuelto. |
+| 12 | Estado de carga durante la descarga | El estado de carga subió un paso en el minuto del evento. | Abierto. Un paso es más grueso que la energía del evento (sección 4). |
+
+## 12. Puntos abiertos
+
+Las pruebas que cambian el funcionamiento del equipo las realiza el propietario de la instalación y necesitan su aprobación explícita. Todo lo demás es de solo lectura.
+
+| Punto | Condición para la prueba | Estado |
+|---|---|---|
+| Sentido y valor de carga | Cargar desde excedente FV o desde la red. Leer el valor de carga de la app al inicio y al final. Registrar `outputPackPower`, `electricLevel` y `todayEnergy`. | No observado. |
+| Descarga con carga conocida | Encender un consumidor conocido de potencia conocida mientras la batería lo alimenta. Leer la app y la cloud a la vez. | Solo un evento. |
+| Signo del valor neto de la batería | Se deduce de las dos pruebas anteriores. | Abierto. |
+| Entradas PV | Luz de día. Leer `solarInputPower`, `pvPower1` a `pvPower4`, `solarPower1` y `solarPower2`, y el valor de la app de cada entrada al mismo tiempo. | No comprobable en diciembre sin sol. |
+| Unidad de la temperatura del pack | Dos lecturas a temperaturas conocidas, comparadas con la app. | Abierto. |
+| Energía del día | Reproducir el balance diario de la app en Wh durante una ventana definida. Comprobar si `todayEnergy` sigue alguna entrada. | No reproducido. |
+| Tiempo de salida restante | Comparar con la pantalla de la app durante una descarga. Confirmar la unidad. | Abierto. |
+| Toma fuera de red | Carga fuera de red de potencia conocida. | Confirmado por el usuario; el equipo tiene una toma. |
+| Valores en vivo `outputPower` y `chargePower` | Comparar con la app durante eventos de carga y descarga. | `hypothesis` (hipótesis). |
+| Interruptor de exportación | No forma parte de estas pruebas. Solo con la aprobación explícita del propietario. | No conmutado. |
+| Grabación continua | Evaluar tras al menos 60 minutos: cambios por campo y sus horas, solo de forma agregada. | En curso. Aún no evaluado. |
+
+## 13. Reproducibilidad
+
+**En el repositorio.** `custom_components/zendure_cloud/client/mapping.py` contiene la asignación y el estado de cada campo. `tests/test_mapping.py` falla cuando un campo de la cloud no está asignado ni listado con un motivo. `tests/fixtures/snapshot.json` es una carga de prueba. [entity-catalog.es.md](entity-catalog.es.md) indica qué campo se convierte en qué entidad, y por qué los demás no.
+
+**Fuera del repositorio.** Los scripts de grabación y evaluación no se publican, porque necesitan la cuenta. Hacen tres cosas: muestrear el detalle de la cloud una vez por minuto y guardar la hora y los valores, grabar los mensajes de energía MQTT con sus marcas de tiempo, y calcular los cambios por campo y las integrales. Los pasos siguientes describen el método para que pueda repetirse.
+
+**Pasos.**
+
+1. Solo lectura. Sin peticiones de escritura. Utilice solo la petición de detalle y la suscripción pasiva a MQTT.
+2. Muestree el detalle del equipo una vez por minuto, con el mismo intervalo que la integración. Guarde la marca de tiempo y los campos de las secciones 4, 6, 7 y 8.
+3. Registre los mensajes de energía MQTT con sus marcas de tiempo. En la ventana del 2026-12-10 hubo unos siete por minuto.
+4. Anote los valores de la app al inicio y al final de una ventana, con fecha, hora y las etiquetas de la app. No registre nombres de cuenta.
+5. Evalúe: cambios por campo y sus horas. Integrales de potencia (regla del trapecio para las muestras, mantener el último valor para los mensajes MQTT). Compare los totales de energía con el contador de energía del smart meter.
+6. Publique solo resultados agregados. Sin volcados en bruto con identificadores.
+
+**Límites.** Una muestra de un minuto no puede fechar eventos más cortos que un minuto. La hora de los eventos cortos solo procede de los mensajes MQTT.
