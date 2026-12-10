@@ -2,18 +2,27 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## 0.3.0b3 - unreleased
+## [0.4.0-beta.1] - unreleased
+
+Guest and family access, protection against duplicate devices, a repair issue for new sign-in, the full account name in the title, and project quality tooling.
+
+- Devices shared with an account are found through the home system (guest and family access). Own and shared devices are merged by device id.
+- A repair issue appears when a new sign-in is needed. Fixing it opens the sign-in.
+- Adding an account whose devices are already set up through another entry is refused with a clear message.
+- The entry title shows the full account name. Existing entries are updated on the next start.
+- Project quality: lint and format checks, release workflow, community documents, issue templates.
+## [0.3.0b3] - unreleased
 
 - Correction: the battery flow direction is not validated. The v0.3.0b2 swap was reverted; both battery flows are named neutrally (flow A, flow B). Entity IDs are unchanged.
 - Fix: the grid input entity is named "AC total input power", as in the app.
 - Fix: energy of the day is in Wh (verified against the app).
 - The entry title shows the full account name.
 
-## 0.3.0b2 - unreleased
+## [0.3.0b2] - unreleased
 
 - Fix: battery charge and discharge were swapped. `outputPackPower` is charging, `packInputPower` discharging. Battery power is positive while charging. Entity IDs are unchanged, names updated.
 
-## 0.3.0b1 - 2026-12-10
+## [0.3.0b1] - 2026-12-10
 
 Complete use of the SolarFlow cloud data. All entities that existed before keep their IDs.
 
@@ -21,7 +30,7 @@ Complete use of the SolarFlow cloud data. All entities that existed before keep 
 - Every field of the SolarFlow payload is either mapped or listed with a reason in `mapping.py`. A test enforces this, so new cloud fields are noticed.
 - Documented in `docs/entity-catalog.md`.
 
-## 0.2.0b1 - 2026-12-10
+## [0.2.0b1] - 2026-12-10
 
 Rewrite for current Home Assistant practice.
 
@@ -35,7 +44,7 @@ Rewrite for current Home Assistant practice.
 - Brand icon: own neutral lightning symbol in `custom_components/zendure_cloud/brand/` (no manufacturer logo).
 - Sign-in during setup and polling now stop after a time limit (65 s setup, 30 s per request) instead of waiting indefinitely. Setup shows "could not reach the Zendure cloud" and the log names the stage that stalled.
 
-## 0.1.0b1 - 2026-12-10
+## [0.1.0b1] - 2026-12-10
 
 First beta.
 

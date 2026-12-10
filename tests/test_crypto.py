@@ -1,10 +1,15 @@
 import base64
 import random
-from tests import _client  # noqa: F401  (loads the library)
 import unittest
 
-from zendure_client.crypto import (RsaPublicKey, parse_spki_base64, pkcs1_encrypt,
-                               pkcs1_public_decrypt, signature_header)
+from tests import _client  # noqa: F401  (loads the library)
+from zendure_client.crypto import (
+    RsaPublicKey,
+    parse_spki_base64,
+    pkcs1_encrypt,
+    pkcs1_public_decrypt,
+    signature_header,
+)
 
 # Test-only RSA key built from two Mersenne primes (2^521-1, 2^607-1). Not a secret.
 P = 2**521 - 1
@@ -45,11 +50,11 @@ class CryptoTest(unittest.TestCase):
         self.assertEqual(parsed, PUB)
 
     def test_encrypt_then_private_decrypt(self):
-        message = b"7.2.0./device/solarFlow/detail/1765350000"[:PUB.size - 11]
+        message = b"7.2.0./device/solarFlow/detail/1765350000"[: PUB.size - 11]
         cipher = pkcs1_encrypt(PUB, message, random.Random(1))
         em = pow(int.from_bytes(cipher, "big"), D, N).to_bytes(PUB.size, "big")
         self.assertEqual(em[:2], b"\x00\x02")
-        self.assertEqual(em[em.index(b"\x00", 2) + 1:], message)
+        self.assertEqual(em[em.index(b"\x00", 2) + 1 :], message)
 
     def test_public_decrypt_of_type1_block(self):
         message = b"secret-ish"
@@ -70,4 +75,3 @@ class CryptoTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

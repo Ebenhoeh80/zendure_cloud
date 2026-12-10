@@ -48,10 +48,28 @@
       "unknown": "Unerwartete Antwort der Zendure-Cloud. Details stehen im Home-Assistant-Log."
     },
     "abort": {
+      "device_already_configured": "Diese Geräte sind bereits über einen anderen Eintrag eingerichtet. Entferne den anderen Eintrag, wenn du diesen verwenden möchtest.",
       "already_configured": "Dieses Zendure-Konto ist bereits eingerichtet.",
       "reauth_successful": "Erneut angemeldet.",
       "reconfigure_successful": "Verbindung aktualisiert.",
       "wrong_account": "Diese Anmeldung gehört zu einem anderen Zendure-Konto als das eingerichtete. Verwende das ursprüngliche Konto oder entferne diesen Eintrag und richte das andere Konto ein."
+    }
+  },
+  "issues": {
+    "reauth_required": {
+      "title": "Zendure-Anmeldung erforderlich",
+      "description": "Die Zendure-Cloud hat die gespeicherte Anmeldung für {account} abgelehnt. Bitte neu anmelden; die Anmeldung meldet die Zendure-App auf dem Smartphone ab.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Erneut bei Zendure anmelden",
+            "description": "Mit Absenden geht es weiter, danach wirst du nach dem aktuellen Passwort gefragt. Die Anmeldung meldet die Zendure-App auf deinem Smartphone ab, dort musst du dich danach erneut anmelden."
+          }
+        },
+        "abort": {
+          "entry_missing": "Der Zendure-Eintrag existiert nicht mehr, es gibt also nichts, bei dem du dich anmelden kannst. Diese Reparatur wurde entfernt."
+        }
+      }
     }
   },
   "entity": {

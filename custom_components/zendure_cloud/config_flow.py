@@ -12,6 +12,7 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
@@ -42,6 +43,8 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    _device_ids: set[int] = set()
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for account, password and app key, then validate them."""
         errors: dict[str, str] = {}
@@ -52,6 +55,8 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 await self.async_set_unique_id(user_id)
                 self._abort_if_unique_id_configured()
+                if self._devices_owned_by_other_entry():
+                    return self.async_abort(reason="device_already_configured")
                 return self.async_create_entry(
                     title=_title_for(user_input[CONF_ACCOUNT]),
                     data={
@@ -60,7 +65,9 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_APP_KEY: user_input[CONF_APP_KEY],
                     },
                 )
-        suggested = {key: value for key, value in (user_input or {}).items() if key != CONF_PASSWORD}
+        suggested = {
+            key: value for key, value in (user_input or {}).items() if key != CONF_PASSWORD
+        }
         return self.async_show_form(
             step_id="user",
             data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, suggested),
@@ -71,7 +78,9 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start re-authentication after the stored login was rejected."""
         return await self.async_step_reauth_confirm()
 
-    async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Ask only for the password and update the existing entry."""
         entry = self._get_reauth_entry()
         errors: dict[str, str] = {}
@@ -92,7 +101,9 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Change account, password or app key of the existing entry."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
@@ -120,7 +131,9 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def _async_validate(self, account: str, password: str, app_key: str) -> tuple[str, dict[str, str]]:
+    async def _async_validate(
+        self, account: str, password: str, app_key: str
+    ) -> tuple[str, dict[str, str]]:
         """Check key, sign-in and device list. Returns the user id and the errors."""
         try:
             key = parse_spki_base64(app_key)
@@ -137,7 +150,9 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
         except AuthError:
             return "", {"base": "invalid_auth"}
         except TimeoutError:
-            _LOGGER.warning("Zendure did not answer within %s s (stage: %s)", VALIDATE_TIMEOUT_S, stage)
+            _LOGGER.warning(
+                "Zendure did not answer within %s s (stage: %s)", VALIDATE_TIMEOUT_S, stage
+            )
             return "", {"base": "cannot_connect"}
         except ApiError as err:
             if err.code is None:
@@ -148,6 +163,21 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if not session.user_id:
             return "", {"base": "unknown"}
-        if not any(device.is_meter or device.is_solarflow for device in devices):
+        supported = {
+            device.device_id for device in devices if device.is_meter or device.is_solarflow
+        }
+        if not supported:
             return "", {"base": "no_devices"}
+        self._device_ids = supported
         return session.user_id, {}
+
+    def _devices_owned_by_other_entry(self) -> bool:
+        """True if one of the validated devices is already set up through another config entry."""
+        registry = dr.async_get(self.hass)
+        for entry in self._async_current_entries():
+            for device_id in self._device_ids:
+                if registry.async_get_device_by_identifier(
+                    (DOMAIN, str(device_id)), entry.entry_id
+                ):
+                    return True
+        return False

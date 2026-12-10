@@ -7,7 +7,8 @@ package paho-mqtt and is imported lazily.
 from __future__ import annotations
 
 import json
-from typing import Any, Callable, Mapping
+from collections.abc import Callable
+from typing import Any
 
 
 def parse_report(payload: bytes | str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -32,8 +33,16 @@ def is_report_topic(topic: str) -> bool:
 class LiveFeed:
     """Subscribes to /{productKey}/{deviceKey}/# and forwards parsed reports to a callback."""
 
-    def __init__(self, host: str, port: int, username: str, password: str, client_id: str,
-                 topics: list[str], on_report: Callable[[dict[str, Any], list[dict[str, Any]]], None]) -> None:
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        username: str,
+        password: str,
+        client_id: str,
+        topics: list[str],
+        on_report: Callable[[dict[str, Any], list[dict[str, Any]]], None],
+    ) -> None:
         self._host = host
         self._port = port
         self._username = username
@@ -46,7 +55,9 @@ class LiveFeed:
     def start(self) -> None:
         import paho.mqtt.client as mqtt  # optional dependency
 
-        client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=self._client_id, protocol=mqtt.MQTTv311)
+        client = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2, client_id=self._client_id, protocol=mqtt.MQTTv311
+        )
         client.username_pw_set(self._username, self._password)
         client.on_connect = self._on_connect
         client.on_message = self._on_message
@@ -60,7 +71,9 @@ class LiveFeed:
             self._client.disconnect()
             self._client = None
 
-    def _on_connect(self, client: Any, userdata: Any, flags: Any, reason_code: Any, properties: Any = None) -> None:
+    def _on_connect(
+        self, client: Any, userdata: Any, flags: Any, reason_code: Any, properties: Any = None
+    ) -> None:
         for topic in self._topics:
             client.subscribe(topic)
 

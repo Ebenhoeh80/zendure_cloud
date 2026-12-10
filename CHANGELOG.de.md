@@ -2,18 +2,27 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.3.0b3 - unveröffentlicht
+## [0.4.0-beta.1] - unveröffentlicht
+
+Gastzugang und Familienfreigabe, Schutz vor doppelten Geräten, eine Reparatur-Meldung bei nötiger Neuanmeldung, der vollständige Kontoname im Titel sowie Qualitätswerkzeuge für das Projekt.
+
+- Geräte, die für ein Konto freigegeben sind, werden über die Anlage gefunden (Gast- und Familienzugang). Eigene und freigegebene Geräte werden über die Geräte-ID zusammengeführt.
+- Wenn eine Neuanmeldung nötig ist, erscheint eine Reparatur-Meldung. Mit ihr startest du die Anmeldung.
+- Ein Konto, dessen Geräte bereits über einen anderen Eintrag eingerichtet sind, wird mit einem klaren Hinweis abgelehnt.
+- Der Eintragstitel zeigt den vollständigen Kontonamen. Bestehende Einträge werden beim nächsten Start aktualisiert.
+- Projektqualität: Lint- und Format-Prüfung, Release-Workflow, Gemeinschaftsdokumente, Issue-Vorlagen.
+## [0.3.0b3] - unveröffentlicht
 
 - Korrektur: Die Richtung der Akkufelder ist nicht bestätigt. Die Vertauschung aus v0.3.0b2 ist zurückgenommen, beide Akkuflüsse heißen neutral (Fluss A, Fluss B). Entitäts-IDs unverändert.
 - Korrektur: Die Netz-Entität heißt „AC-Gesamteingangsleistung“, wie in der App.
 - Korrektur: Die Energie des Tages ist in Wh (gegen die App geprüft).
 - Der Eintragstitel zeigt den vollständigen Kontonamen.
 
-## 0.3.0b2 - unveröffentlicht
+## [0.3.0b2] - unveröffentlicht
 
 - Korrektur: Lade- und Entladeleistung des Akkus waren vertauscht. `outputPackPower` ist Laden, `packInputPower` Entladen. Die Akkuleistung ist positiv beim Laden. Entitäts-IDs unverändert, Namen angepasst.
 
-## 0.3.0b1 - 2026-12-10
+## [0.3.0b1] - 2026-12-10
 
 Vollständige Nutzung der SolarFlow-Cloud-Daten. Alle bisherigen Entitäten behalten ihre IDs.
 
@@ -21,7 +30,7 @@ Vollständige Nutzung der SolarFlow-Cloud-Daten. Alle bisherigen Entitäten beha
 - Jedes Feld der SolarFlow-Antwort ist entweder zugeordnet oder mit Begründung in `mapping.py` aufgeführt. Ein Test erzwingt das, neue Cloud-Felder fallen also auf.
 - Dokumentiert in `docs/entity-catalog.de.md`.
 
-## 0.2.0b1 - 2026-12-10
+## [0.2.0b1] - 2026-12-10
 
 Umbau nach aktuellen Home-Assistant-Standards.
 
@@ -35,7 +44,7 @@ Umbau nach aktuellen Home-Assistant-Standards.
 - Marken-Symbol: eigenes, neutrales Blitz-Symbol in `custom_components/zendure_cloud/brand/` (kein Herstellerlogo).
 - Anmeldung bei der Einrichtung und Abfrage brechen nach einer Zeitgrenze ab (65 s Einrichtung, 30 s je Anfrage), statt unbegrenzt zu warten. Die Einrichtung meldet „Zendure-Cloud nicht erreichbar“, der Log nennt die Stufe, die hängen blieb.
 
-## 0.1.0b1 - 2026-12-10
+## [0.1.0b1] - 2026-12-10
 
 Erste Beta.
 

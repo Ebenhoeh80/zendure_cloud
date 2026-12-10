@@ -22,6 +22,8 @@ REQUEST_TIMEOUT_S = 30
 
 PATH_LOGIN = "auth/app/token"
 PATH_DEVICE_LIST = "productModule/device/queryDeviceListByConsumerId"
+PATH_HEMS_SYSTEM_LIST = "hems/system/list"
+PATH_HEMS_SYSTEM_DETAIL = "hems/system/detail"
 PATH_SOLARFLOW_DETAIL = "device/solarFlow/detail"
 PATH_METER_DETAIL = "device/ct/circuit/detail"
 
@@ -52,7 +54,7 @@ class Session:
 
 @dataclass(frozen=True)
 class DeviceRef:
-    """Minimal device identity from the device list. Keys are kept in memory only."""
+    """Minimal device identity from the device lists. Keys are kept in memory only."""
 
     device_id: int
     product_type: int
@@ -63,11 +65,11 @@ class DeviceRef:
 
     @property
     def is_meter(self) -> bool:
-        return self.product_type == 25 and self.standard == "D"
+        return self.product_type == 25 and self.standard in ("D", "")
 
     @property
     def is_solarflow(self) -> bool:
-        return self.product_type == 22 and self.standard == "O"
+        return self.product_type == 22 and self.standard in ("O", "")
 
 
 def _region_base(login_data: dict[str, Any]) -> str:
@@ -76,6 +78,31 @@ def _region_base(login_data: dict[str, Any]) -> str:
     if not url.startswith("https://"):
         url = DEFAULT_BASE
     return url if url.endswith("/") else url + "/"
+
+
+def _parse_devices(items: Any, id_key: str) -> list[DeviceRef]:
+    refs: list[DeviceRef] = []
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            device_id = int(item[id_key])
+            product_type = int(item["productType"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        refs.append(
+            DeviceRef(
+                device_id=device_id,
+                product_type=product_type,
+                standard=str(item.get("standard") or ""),
+                product_key=str(item.get("productKey") or ""),
+                device_key=str(item.get("deviceKey") or ""),
+                name=str(
+                    item.get("name") or item.get("deviceName") or item.get("productName") or ""
+                ),
+            )
+        )
+    return refs
 
 
 class ZendureApi:
@@ -94,7 +121,9 @@ class ZendureApi:
         self._timeout = aiohttp.ClientTimeout(total=timeout_s)
         self._session: Session | None = None
 
-    async def _post(self, path: str, body: Any | None, token: str | None, base: str | None = None) -> dict[str, Any]:
+    async def _post(
+        self, path: str, body: Any | None, token: str | None, base: str | None = None
+    ) -> dict[str, Any]:
         ts = int(time.time())
         headers = {
             "Accept-Language": "de",
@@ -111,7 +140,9 @@ class ZendureApi:
             headers["Blade-Auth"] = f"bearer {token}"
         url = (base or self._base) + path
         try:
-            async with self._http.post(url, data=data, headers=headers, timeout=self._timeout) as response:
+            async with self._http.post(
+                url, data=data, headers=headers, timeout=self._timeout
+            ) as response:
                 status = response.status
                 raw = (await response.read()).decode("utf-8", "replace")
         except TimeoutError:
@@ -135,13 +166,17 @@ class ZendureApi:
 
     async def login(self, account: str, password: str) -> Session:
         """Password login. The server returns the region, the session token and the IoT credentials."""
-        payload = await self._post(PATH_LOGIN, {
-            "account": account,
-            "appType": "Android",
-            "grantType": "password",
-            "password": password,
-            "tenantId": "",
-        }, token=None)
+        payload = await self._post(
+            PATH_LOGIN,
+            {
+                "account": account,
+                "appType": "Android",
+                "grantType": "password",
+                "password": password,
+                "tenantId": "",
+            },
+            token=None,
+        )
         data = payload.get("data")
         if not isinstance(data, dict) or not data.get("accessToken"):
             raise ApiError(200, "unexpected login response")
@@ -163,33 +198,47 @@ class ZendureApi:
         return self._session
 
     async def list_devices(self) -> list[DeviceRef]:
+        """Devices of the account: its own devices and devices shared with it (family or guest access).
+
+        The consumer list shows the own devices. Devices shared with an account appear in the
+        device list of the home system. Both sources are merged by device id.
+        """
         session = self._require()
+        found: dict[int, DeviceRef] = {}
         payload = await self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
-        refs: list[DeviceRef] = []
-        items = payload.get("data")
-        for item in items if isinstance(items, list) else []:
-            if not isinstance(item, dict):
-                continue
-            try:
-                device_id, product_type = int(item["id"]), int(item["productType"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            refs.append(DeviceRef(
-                device_id=device_id,
-                product_type=product_type,
-                standard=str(item.get("standard") or ""),
-                product_key=str(item.get("productKey") or ""),
-                device_key=str(item.get("deviceKey") or ""),
-                name=str(item.get("name") or item.get("productName") or ""),
-            ))
-        return refs
+        for ref in _parse_devices(payload.get("data"), id_key="id"):
+            found.setdefault(ref.device_id, ref)
+        for system_id in await self._home_system_ids(session):
+            detail = await self._post(
+                PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+            )
+            data = detail.get("data") if isinstance(detail.get("data"), dict) else {}
+            for ref in _parse_devices(data.get("deviceList"), id_key="deviceId"):
+                found.setdefault(ref.device_id, ref)
+        return list(found.values())
+
+    async def _home_system_ids(self, session: Session) -> list[Any]:
+        payload = await self._post(
+            PATH_HEMS_SYSTEM_LIST, {"pageNum": 1, "pageSize": 50}, session.token, session.base_url
+        )
+        data = payload.get("data")
+        systems = (
+            data
+            if isinstance(data, list)
+            else (data.get("records") if isinstance(data, dict) else None)
+        )
+        return [s["id"] for s in systems or [] if isinstance(s, dict) and s.get("id") is not None]
 
     async def solarflow_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
-        payload = await self._post(PATH_SOLARFLOW_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url)
+        payload = await self._post(
+            PATH_SOLARFLOW_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url
+        )
         return payload.get("data") or {}
 
     async def meter_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
-        payload = await self._post(PATH_METER_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url)
+        payload = await self._post(
+            PATH_METER_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url
+        )
         return payload.get("data") or {}

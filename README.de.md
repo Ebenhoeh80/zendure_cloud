@@ -12,6 +12,7 @@ Meldet sich mit Benutzername und Passwort an (wie die Zendure-App), findet die G
 
 - **Smart Meter D0:** Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute.
 - **SolarFlow 800 Pro:** Akku-Ladestand, Mindest- und Ziel-Ladestand, Akku-Temperatur, Ausgangsgrenze, maximale Wechselrichterleistung.
+- Geräte, die für dein Konto freigegeben sind (Gast- oder Familienzugang), werden ebenfalls gefunden. Beide Konten zeigen dieselbe Anlage.
 - **Nicht bestätigte Leistungsflüsse** (PV, Akku, Netz, Hausverbrauch, Off-Grid-Steckdose): werden angelegt, sind aber standardmäßig deaktiviert.
 
 Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
@@ -60,6 +61,8 @@ Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfig
 
 | Was du siehst | Was zu tun ist |
 |---|---|
+| „Dieselben Geräte sind bereits über einen anderen Eintrag eingerichtet“ | Verwende diesen Eintrag oder entferne ihn zuerst. |
+| Eine Reparatur erscheint: „Neuanmeldung nötig“ | Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung. |
 | „Die Zendure-Cloud hat nicht rechtzeitig geantwortet“ | Prüfe, ob dein Home-Assistant-System Internetzugang hat und `app.zendure.tech` auflösen kann. Dann erneut versuchen. |
 | „Die Anmeldung wurde abgelehnt“ | Prüfe Konto und Passwort, dieselben, die du in der Zendure-App verwendest. |
 | „Der öffentliche App-Schlüssel konnte nicht gelesen werden“ | Kopiere den gesamten Schlüssel erneut. Es ist ein langer Base64-Text. |

@@ -11,8 +11,25 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .client import ApiError, AuthError, Measurement, ZendureApi, map_meter, map_solarflow, parse_spki_base64
-from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN, MODEL_METER, MODEL_SOLARFLOW, UPDATE_INTERVAL
+from .client import (
+    ApiError,
+    AuthError,
+    Measurement,
+    ZendureApi,
+    map_meter,
+    map_solarflow,
+    parse_spki_base64,
+)
+from .const import (
+    CONF_ACCOUNT,
+    CONF_APP_KEY,
+    CONF_PASSWORD,
+    DOMAIN,
+    MODEL_METER,
+    MODEL_SOLARFLOW,
+    UPDATE_INTERVAL,
+)
+from .repairs import async_create_reauth_issue
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,11 +50,15 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
     """Fetches all supported devices of the account once per interval."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
-        super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL)
+        super().__init__(
+            hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL
+        )
         try:
             key = parse_spki_base64(entry.data[CONF_APP_KEY])
         except (ValueError, IndexError, KeyError, TypeError) as err:
-            raise ConfigEntryError("The stored app public key is invalid. Reconfigure the integration.") from err
+            raise ConfigEntryError(
+                "The stored app public key is invalid. Reconfigure the integration."
+            ) from err
         self._api = ZendureApi(async_get_clientsession(hass), key)
         self._account: str = entry.data[CONF_ACCOUNT]
         self._password: str = entry.data[CONF_PASSWORD]
@@ -56,17 +77,22 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 await self._async_login()
                 return await self._async_fetch()
             except AuthError as err:
-                raise ConfigEntryAuthFailed("Zendure rejected the stored credentials") from err
+                raise self._auth_failed() from err
             except ApiError as err:
                 raise _update_failed(err) from err
         except ApiError as err:
             raise _update_failed(err) from err
 
+    def _auth_failed(self) -> ConfigEntryAuthFailed:
+        """Show a repair issue so the user sees that a new sign-in is needed, then start the flow."""
+        async_create_reauth_issue(self.hass, self.config_entry)
+        return ConfigEntryAuthFailed("Zendure rejected the stored credentials")
+
     async def _async_login(self) -> None:
         try:
             await self._api.login(self._account, self._password)
         except AuthError as err:
-            raise ConfigEntryAuthFailed("Zendure rejected the stored credentials") from err
+            raise self._auth_failed() from err
         self._logged_in = True
 
     async def _async_fetch(self) -> dict[int, DeviceData]:
@@ -74,9 +100,19 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         result: dict[int, DeviceData] = {}
         for device in await self._api.list_devices():
             if device.is_meter:
-                kind, model, load, mapper = KIND_METER, MODEL_METER, self._api.meter_detail, map_meter
+                kind, model, load, mapper = (
+                    KIND_METER,
+                    MODEL_METER,
+                    self._api.meter_detail,
+                    map_meter,
+                )
             elif device.is_solarflow:
-                kind, model, load, mapper = KIND_SOLARFLOW, MODEL_SOLARFLOW, self._api.solarflow_detail, map_solarflow
+                kind, model, load, mapper = (
+                    KIND_SOLARFLOW,
+                    MODEL_SOLARFLOW,
+                    self._api.solarflow_detail,
+                    map_solarflow,
+                )
             else:
                 _LOGGER.debug("Skipping unsupported device type %s", device.product_type)
                 continue

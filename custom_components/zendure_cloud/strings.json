@@ -48,10 +48,28 @@
       "unknown": "Unexpected answer from the Zendure cloud. The Home Assistant log has details."
     },
     "abort": {
+      "device_already_configured": "These devices are already set up through another entry. Remove the other entry if you want to use this one.",
       "already_configured": "This Zendure account is already set up.",
       "reauth_successful": "Signed in again.",
       "reconfigure_successful": "Connection updated.",
       "wrong_account": "This login belongs to a different Zendure account than the one set up. Use the original account, or remove this entry and add the other account."
+    }
+  },
+  "issues": {
+    "reauth_required": {
+      "title": "Zendure sign-in required",
+      "description": "The Zendure cloud rejected the stored sign-in for {account}. Please sign in again; signing in logs out the Zendure app on your smartphone.",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Sign in to Zendure again",
+            "description": "Submit to continue. You will then be asked for the current password. Signing in logs out the Zendure app on your smartphone, so you have to sign in there again."
+          }
+        },
+        "abort": {
+          "entry_missing": "The Zendure entry no longer exists, so there is nothing to sign in to. This repair has been removed."
+        }
+      }
     }
   },
   "entity": {

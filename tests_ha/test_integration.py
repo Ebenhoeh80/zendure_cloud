@@ -41,8 +41,14 @@ class FakeApi:
     async def login(self, account, password):
         if password != FakeApi.accepted_password:
             raise AuthError(401, "session not accepted")
-        return Session(token="fake-token", base_url="https://fake.invalid/v2/", user_id=FakeApi.user_id,
-                       iot_url="", iot_user="", iot_password_enc="")
+        return Session(
+            token="fake-token",
+            base_url="https://fake.invalid/v2/",
+            user_id=FakeApi.user_id,
+            iot_url="",
+            iot_user="",
+            iot_password_enc="",
+        )
 
     async def list_devices(self):
         return [DeviceRef(1, 25, "D", "pk1", "dk1", ""), DeviceRef(2, 22, "O", "pk2", "dk2", "")]
@@ -89,7 +95,9 @@ async def _setup_entry(hass, data=CONFIG, unique_id="user-1") -> MockConfigEntry
 
 async def test_user_flow_creates_entry(hass, enable_custom_integrations):
     with _patch_api():
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
         assert result["type"] == "form"
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] == "create_entry"
@@ -97,18 +105,43 @@ async def test_user_flow_creates_entry(hass, enable_custom_integrations):
     assert result["title"] == ACCOUNT
 
 
+async def test_user_flow_aborts_when_devices_belong_to_another_entry(
+    hass, enable_custom_integrations
+):
+    other = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="other-user")
+    other.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={(DOMAIN, "1")}, name="Smart Meter D0"
+    )
+    with _patch_api():
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+    assert result["type"] == "abort"
+    assert result["reason"] == "device_already_configured"
+
+
 async def test_user_flow_wrong_password_shows_error(hass, enable_custom_integrations):
     with _patch_api():
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {**CONFIG, CONF_PASSWORD: "wrong"})
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**CONFIG, CONF_PASSWORD: "wrong"}
+        )
     assert result["type"] == "form"
     assert result["errors"] == {"base": "invalid_auth"}
 
 
 async def test_user_flow_invalid_key_shows_error(hass, enable_custom_integrations):
     with _patch_api():
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {**CONFIG, CONF_APP_KEY: "not-base64!!"})
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**CONFIG, CONF_APP_KEY: "not-base64!!"}
+        )
     assert result["errors"] == {"base": "invalid_key"}
 
 
@@ -118,7 +151,9 @@ async def test_user_flow_network_error_shows_cannot_connect(hass, enable_custom_
             raise ApiError(None, "network error")
 
     with _patch_api(Unreachable):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["errors"] == {"base": "cannot_connect"}
 
@@ -129,8 +164,13 @@ async def test_user_flow_times_out_instead_of_hanging(hass, enable_custom_integr
             await asyncio.sleep(10)
             return await super().login(account, password)
 
-    with _patch_api(Hanging), patch("custom_components.zendure_cloud.config_flow.VALIDATE_TIMEOUT_S", 0.1):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    with (
+        _patch_api(Hanging),
+        patch("custom_components.zendure_cloud.config_flow.VALIDATE_TIMEOUT_S", 0.1),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] == "form"
     assert result["errors"] == {"base": "cannot_connect"}
@@ -142,7 +182,9 @@ async def test_user_flow_without_devices_shows_error(hass, enable_custom_integra
             return []
 
     with _patch_api(NoDevices):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["errors"] == {"base": "no_devices"}
 
@@ -179,7 +221,9 @@ async def test_hypothesis_entities_are_disabled_and_diagnostic(hass, enable_cust
 
 
 async def test_rejected_login_starts_reauth(hass, enable_custom_integrations):
-    entry = MockConfigEntry(domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-1")
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-1"
+    )
     entry.add_to_hass(hass)
     with _patch_api():
         await hass.config_entries.async_setup(entry.entry_id)
@@ -190,14 +234,21 @@ async def test_rejected_login_starts_reauth(hass, enable_custom_integrations):
 
 
 async def test_reauth_with_new_password_reloads_entry(hass, enable_custom_integrations):
-    entry = MockConfigEntry(domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-1")
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-1"
+    )
     entry.add_to_hass(hass)
     with _patch_api():
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-        flow = next(f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-                    if f["context"]["source"] == config_entries.SOURCE_REAUTH)
-        result = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD})
+        flow = next(
+            f
+            for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+            if f["context"]["source"] == config_entries.SOURCE_REAUTH
+        )
+        result = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD}
+        )
         await hass.async_block_till_done()
     assert result["type"] == "abort"
     assert result["reason"] == "reauth_successful"
@@ -206,14 +257,21 @@ async def test_reauth_with_new_password_reloads_entry(hass, enable_custom_integr
 
 
 async def test_reauth_with_other_account_is_refused(hass, enable_custom_integrations):
-    entry = MockConfigEntry(domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-0")
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-0"
+    )
     entry.add_to_hass(hass)
     with _patch_api():
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-        flow = next(f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-                    if f["context"]["source"] == config_entries.SOURCE_REAUTH)
-        result = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD})
+        flow = next(
+            f
+            for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+            if f["context"]["source"] == config_entries.SOURCE_REAUTH
+        )
+        result = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD}
+        )
     assert result["type"] == "abort"
     assert result["reason"] == "wrong_account"
 
@@ -222,7 +280,9 @@ async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     with _patch_api():
         result = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id})
+            DOMAIN,
+            context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+        )
         assert result["type"] == "form"
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
         await hass.async_block_till_done()
@@ -245,7 +305,12 @@ async def test_failing_device_keeps_last_values_of_all_devices(hass, enable_cust
         FakeApi.fail_solarflow = False
     assert entry.runtime_data.last_update_success
     assert float(hass.states.get(soc).state) == 10.0
-    assert float(hass.states.get(registry.async_get_entity_id("sensor", DOMAIN, "1_meter_power_w")).state) == 177.0
+    assert (
+        float(
+            hass.states.get(registry.async_get_entity_id("sensor", DOMAIN, "1_meter_power_w")).state
+        )
+        == 177.0
+    )
 
 
 async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):

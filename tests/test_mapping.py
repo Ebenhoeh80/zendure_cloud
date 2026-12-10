@@ -1,8 +1,8 @@
 import json
 import pathlib
-from tests import _client  # noqa: F401  (loads the library)
 import unittest
 
+from tests import _client  # noqa: F401  (loads the library)
 from zendure_client.mapping import as_dict, map_meter, map_mqtt_report, map_solarflow
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "snapshot.json"
@@ -56,7 +56,13 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertAlmostEqual(self.values["sf_pack_temperature_c"]["value"], 28.41, places=2)
 
     def test_unverified_flows_are_marked_as_hypothesis(self):
-        for key in ("sf_pv_power_w", "sf_battery_power_w", "sf_grid_input_w", "sf_home_power_w", "sf_off_grid_w"):
+        for key in (
+            "sf_pv_power_w",
+            "sf_battery_power_w",
+            "sf_grid_input_w",
+            "sf_home_power_w",
+            "sf_off_grid_w",
+        ):
             self.assertEqual(self.values[key]["status"], "hypothesis", key)
 
     def test_all_four_pv_inputs_are_mapped(self):
@@ -109,6 +115,7 @@ class FieldCoverageTest(unittest.TestCase):
 
     def setUp(self):
         from zendure_client.mapping import SOLARFLOW_IGNORED_FIELDS, SOLARFLOW_MAPPED_FIELDS
+
         self.mapped = SOLARFLOW_MAPPED_FIELDS
         self.ignored = SOLARFLOW_IGNORED_FIELDS
         self.detail = _load()["solarflow_detail"]
@@ -132,7 +139,6 @@ class FieldCoverageTest(unittest.TestCase):
         self.assertEqual(sorted(self.mapped & set(self.ignored)), [])
 
 
-
 class MqttMappingTest(unittest.TestCase):
     def test_report_maps_power_energy_and_phases(self):
         props = {"totalPower": 303, "totalActiveEnergy": 19666287}
@@ -145,4 +151,3 @@ class MqttMappingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -6,12 +6,13 @@ import pytest
 import pytest_socket
 from aiohttp import web
 from aiohttp.test_utils import TestServer
-
 from tests import _client  # noqa: F401  (loads the library)
-from tests.test_crypto import PUB, build_spki_base64
 from zendure_client.api import DEFAULT_BASE, ApiError, AuthError, DeviceRef, ZendureApi
 from zendure_client.crypto import parse_spki_base64
 from zendure_client.mqtt_feed import is_report_topic, parse_report
+
+from tests.test_crypto import PUB, build_spki_base64
+
 
 @pytest.fixture(autouse=True)
 def _loopback_sockets():
@@ -31,14 +32,27 @@ def _app(routes: dict[str, object]) -> web.Application:
 def _json(payload, status: int = 200):
     async def handler(request: web.Request) -> web.Response:
         return web.json_response(payload, status=status)
+
     return handler
 
 
 async def test_login_keeps_region_and_hides_token_from_repr():
-    payload = {"code": 200, "data": {
-        "accessToken": "t0k3n", "userId": "u1", "serverNodeUrl": "https://region.invalid/v2",
-        "iotUrl": "mq.invalid", "iotUserName": "user", "iotPassword": "enc", "country": "DE"}}
-    async with aiohttp.ClientSession() as http, TestServer(_app({"auth/app/token": _json(payload)})) as server:
+    payload = {
+        "code": 200,
+        "data": {
+            "accessToken": "t0k3n",
+            "userId": "u1",
+            "serverNodeUrl": "https://region.invalid/v2",
+            "iotUrl": "mq.invalid",
+            "iotUserName": "user",
+            "iotPassword": "enc",
+            "country": "DE",
+        },
+    }
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": _json(payload)})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         session = await api.login("a@example.invalid", "pw")
     assert session.base_url == "https://region.invalid/v2/"
@@ -47,16 +61,20 @@ async def test_login_keeps_region_and_hides_token_from_repr():
 
 
 async def test_401_in_body_raises_auth_error():
-    async with aiohttp.ClientSession() as http, TestServer(
-            _app({"auth/app/token": _json({"code": 401, "msg": "x"})})) as server:
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": _json({"code": 401, "msg": "x"})})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         with pytest.raises(AuthError):
             await api.login("a", "b")
 
 
 async def test_other_error_code_raises_api_error():
-    async with aiohttp.ClientSession() as http, TestServer(
-            _app({"auth/app/token": _json({"code": 500, "msg": "server"})})) as server:
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": _json({"code": 500, "msg": "server"})})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         with pytest.raises(ApiError) as ctx:
             await api.login("a", "b")
@@ -67,7 +85,10 @@ async def test_http_error_does_not_leak_body():
     async def forbidden(request: web.Request) -> web.Response:
         return web.Response(status=403, text="secret body")
 
-    async with aiohttp.ClientSession() as http, TestServer(_app({"auth/app/token": forbidden})) as server:
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": forbidden})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         with pytest.raises(ApiError) as ctx:
             await api.login("a", "b")
@@ -80,7 +101,10 @@ async def test_slow_server_hits_request_timeout():
         await asyncio.sleep(1)
         return web.json_response({"code": 200, "data": {}})
 
-    async with aiohttp.ClientSession() as http, TestServer(_app({"auth/app/token": slow})) as server:
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": slow})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")), timeout_s=0.1)
         with pytest.raises(ApiError) as ctx:
             await api.login("a", "b")
@@ -97,18 +121,57 @@ async def test_unreachable_host_raises_network_error():
 
 
 async def test_device_list_keeps_only_complete_entries():
-    payload = {"code": 200, "data": [
-        {"id": 7, "productType": 25, "standard": "D", "productKey": "p", "deviceKey": "d", "name": "Zähler"},
-        {"productType": 22},
-        "not-a-dict",
-    ]}
-    async with aiohttp.ClientSession() as http, TestServer(_app({"productModule/device/queryDeviceListByConsumerId": _json(payload)})) as server:
+    payload = {
+        "code": 200,
+        "data": [
+            {
+                "id": 7,
+                "productType": 25,
+                "standard": "D",
+                "productKey": "p",
+                "deviceKey": "d",
+                "name": "Zähler",
+            },
+            {"productType": 22},
+            "not-a-dict",
+        ],
+    }
+    routes = {
+        "productModule/device/queryDeviceListByConsumerId": _json(payload),
+        "hems/system/list": _json({"code": 200, "data": []}),
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
         devices = await api.list_devices()
     assert len(devices) == 1
     assert devices[0].is_meter
     assert not devices[0].is_solarflow
+
+
+async def test_guest_sees_devices_of_shared_home_and_duplicates_are_merged():
+    own = {"code": 200, "data": [{"id": 7, "productType": 25, "standard": "D", "name": "Zähler"}]}
+    systems = {"code": 200, "data": [{"id": "home-1"}]}
+    detail = {
+        "code": 200,
+        "data": {
+            "deviceList": [
+                {"deviceId": 7, "productType": 25, "deviceName": "Zähler"},
+                {"deviceId": 9, "productType": 22, "standard": "", "deviceName": "SolarFlow"},
+            ]
+        },
+    }
+    routes = {
+        "productModule/device/queryDeviceListByConsumerId": _json(own),
+        "hems/system/list": _json(systems),
+        "hems/system/detail": _json(detail),
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        devices = await api.list_devices()
+    assert sorted(d.device_id for d in devices) == [7, 9]
+    assert {d.device_id: d.is_meter or d.is_solarflow for d in devices} == {7: True, 9: True}
 
 
 def test_device_ref_classification():
@@ -137,16 +200,24 @@ def test_parse_report_rejects_non_json():
 
 
 async def test_region_without_https_falls_back_to_default():
-    payload = {"code": 200, "data": {"accessToken": "t", "serverNodeUrl": "http://insecure.invalid/v2"}}
-    async with aiohttp.ClientSession() as http, TestServer(_app({"auth/app/token": _json(payload)})) as server:
+    payload = {
+        "code": 200,
+        "data": {"accessToken": "t", "serverNodeUrl": "http://insecure.invalid/v2"},
+    }
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": _json(payload)})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         session = await api.login("a", "b")
     assert session.base_url == DEFAULT_BASE
 
 
 async def test_login_without_token_is_unexpected_response():
-    async with aiohttp.ClientSession() as http, TestServer(
-            _app({"auth/app/token": _json({"code": 200, "data": {}})})) as server:
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": _json({"code": 200, "data": {}})})) as server,
+    ):
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         with pytest.raises(ApiError) as ctx:
             await api.login("a", "b")
@@ -155,4 +226,4 @@ async def test_login_without_token_is_unexpected_response():
 
 def test_key_with_short_modulus_is_rejected():
     with pytest.raises(ValueError):
-        parse_spki_base64(build_spki_base64(2 ** 100 + 1, 65537))
+        parse_spki_base64(build_spki_base64(2**100 + 1, 65537))

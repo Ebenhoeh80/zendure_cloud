@@ -6,6 +6,10 @@ venv/
 *.egg-info/
 .coverage
 htmlcov/
+.ruff_cache/
+.mypy_cache/
+dist/
+*.zip
 # Never commit credentials, keys or device data
 *.key
 app_public_key*

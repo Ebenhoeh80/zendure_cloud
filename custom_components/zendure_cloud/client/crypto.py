@@ -29,7 +29,7 @@ def _read_tlv(buf: bytes, pos: int) -> tuple[int, int, int]:
     start = pos + 2
     if length & 0x80:
         count = length & 0x7F
-        length = int.from_bytes(buf[start:start + count], "big")
+        length = int.from_bytes(buf[start : start + count], "big")
         start += count
     return tag, start, start + length
 
@@ -46,7 +46,7 @@ def parse_spki_base64(text: str) -> RsaPublicKey:
     tag, bit_start, bit_end = _read_tlv(der, alg_end)  # BIT STRING
     if tag != 0x03:
         raise ValueError("missing BIT STRING")
-    inner = der[bit_start + 1:bit_end]  # skip unused-bits byte
+    inner = der[bit_start + 1 : bit_end]  # skip unused-bits byte
     tag, seq_start, _ = _read_tlv(inner, 0)  # RSAPublicKey
     if tag != 0x30:
         raise ValueError("missing RSAPublicKey")
@@ -83,11 +83,12 @@ def pkcs1_public_decrypt(key: RsaPublicKey, ciphertext: bytes) -> bytes:
     if em[0] != 0x00 or em[1] != 0x01:
         raise ValueError("unexpected padding")
     separator = em.index(b"\x00", 2)
-    return em[separator + 1:]
+    return em[separator + 1 :]
 
 
-def signature_header(key: RsaPublicKey, app_version: str, path: str, timestamp: int,
-                     rng: random.Random | None = None) -> str:
+def signature_header(
+    key: RsaPublicKey, app_version: str, path: str, timestamp: int, rng: random.Random | None = None
+) -> str:
     """Build the `sign` header value: RSA over "<version>./<path>/<timestamp>", base64 without line breaks."""
-    plain = f"{app_version}./{path}/{timestamp}".encode("utf-8")
+    plain = f"{app_version}./{path}/{timestamp}".encode()
     return base64.b64encode(pkcs1_encrypt(key, plain, rng)).decode("ascii")

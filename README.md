@@ -12,6 +12,7 @@ Signs in with the account's username and password (the same way the Zendure app 
 
 - **Smart Meter D0:** total power, power per phase (1 to 3), total energy, total export, energy today, export today.
 - **SolarFlow 800 Pro:** battery state of charge, minimum and target state of charge, battery temperature, output limit, maximum inverter power.
+- Devices shared with your account (guest or family access) are found as well. Both accounts show the same system.
 - **Unverified power flows** (PV, battery, grid, home usage, off-grid outlet): created, but disabled by default.
 
 Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
@@ -60,6 +61,8 @@ Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. 
 
 | What you see | What to do |
 |---|---|
+| "The same devices are already set up through another entry" | Use that entry, or remove it first. |
+| A repair appears: "Sign-in needed" | Open the repair and sign in again. The repair disappears after a successful sign-in. |
 | "The Zendure cloud did not answer in time" | Check that your Home Assistant host has internet access and can resolve `app.zendure.tech`. Then try again. |
 | "Sign-in was rejected" | Check the account and password, the same ones you use in the Zendure app. |
 | "The app public key could not be read" | Copy the whole key again. It is one long Base64 text. |

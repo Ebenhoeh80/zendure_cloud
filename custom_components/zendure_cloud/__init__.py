@@ -6,7 +6,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_ACCOUNT
 from .coordinator import ZendureCoordinator
+from .repairs import async_delete_reauth_issue
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
@@ -14,8 +16,11 @@ type ZendureConfigEntry = ConfigEntry[ZendureCoordinator]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> bool:
+    if entry.title != entry.data[CONF_ACCOUNT]:
+        hass.config_entries.async_update_entry(entry, title=entry.data[CONF_ACCOUNT])
     coordinator = ZendureCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
+    async_delete_reauth_issue(hass, entry)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
