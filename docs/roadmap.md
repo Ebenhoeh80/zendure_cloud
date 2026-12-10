@@ -12,12 +12,15 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 - **Full account name.** The entry title shows the complete account name, also for entries created earlier.
 - **Lint and release.** Ruff checks and formatting pass; the release workflow builds the zip from the changelog section.
 
+## Done since 0.4.1 (Unreleased)
+
+- **Live updates through MQTT (read-only).** The cloud's MQTT broker delivers live values for the smart meter and the SolarFlow between the polls every 60 seconds. The integration only subscribes and never publishes. Checked: covered by unit and integration tests (`tests/test_mqtt_live.py`, `tests_ha/test_mqtt_integration.py`). This repository does not document a comparison of the live values with the app.
+
 ## Next
 
-1. **Live updates through MQTT.** The cloud also publishes live values over MQTT. Polling every 60 seconds is the main reason values look late. Prerequisite: a short analysis of the topics (already partly known) and a test on a device.
-2. **Verification of the battery direction.** Two battery flows are named neutrally until the app and the cloud agree on a clear test (charging from PV on a sunny day).
-3. **Verification of the PV channels.** PV1 to PV4 reported zero in all tests. A daylight measurement against the app decides whether the channel values are real.
-4. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
+1. **Verification of the battery direction.** Two battery flows are named neutrally until the app and the cloud agree on a clear test (charging from PV on a sunny day).
+2. **Verification of the PV channels.** PV1 to PV4 reported zero in all tests. A daylight measurement against the app decides whether the channel values are real.
+3. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
 
 ## Out of scope
 

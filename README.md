@@ -1,29 +1,45 @@
 # Zendure Cloud (read-only) for Home Assistant
 
-> Deutsche Fassung: [README.de.md](README.de.md)
+A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and SolarFlow 800 Pro.
 
-Status: **beta (0.1.0b1)**. Read-only. Not affiliated with Zendure.
+**Language:** **English** · [Deutsch](README.de.md)
+
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
+[![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)
+[![Tests](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml/badge.svg)](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
+
+## Status
+
+**Beta.** Version 0.4.1 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
 
 Domain: `zendure_cloud`.
 
-## What it does
+## Features
 
-Signs in with the account's username and password (the same way the Zendure app does), finds the devices on the account, and creates Home Assistant entities for:
-
-- **Smart Meter D0:** total power, power per phase (1 to 3), total energy, total export, energy today, export today.
-- **SolarFlow 800 Pro:** battery state of charge, minimum and target state of charge, battery temperature, output limit, maximum inverter power.
-- Devices shared with your account (guest or family access) are found as well. Both accounts show the same system.
-- **Unverified power flows** (PV, battery, grid, home usage, off-grid outlet): created, but disabled by default.
-
-Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
-
-Each sensor has the attribute `evidence_status`:
+- **Read-only.** The integration only reads data. It cannot change settings or control devices.
+- **Supported devices:**
+  - Smart Meter D0 (product type 25)
+  - SolarFlow 800 Pro (product type 22)
+- **Own and shared devices.** Devices of your account and devices shared with it (guest or family access through the home system) are found. Both accounts show the same system.
+- **Live values.** The MQTT broker of the Zendure cloud delivers live values for the smart meter and the SolarFlow. The cloud is also polled every 60 seconds.
+- **Evidence status.** Each sensor has the attribute `evidence_status`:
 
 | Value | Meaning |
 |---|---|
 | `verified` | Compared with the value shown in the Zendure app. |
 | `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
 | `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
+
+- **Hypotheses are disabled by default.** Hypotheses and the unverified power flows (PV, battery, grid, home usage, off-grid outlet) are created, but disabled.
+
+Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
+
+## Requirements
+
+- A Zendure account: the main account that owns the system, or a guest account to which the system is shared.
+- The **public app key** of the Zendure app, in Base64 (SPKI) format. **This project does not include or publish this key.** You need the public key of the Zendure app.
+- Home Assistant 2026.10.0 or newer, as declared in [`hacs.json`](hacs.json).
 
 ## Installation
 
@@ -37,54 +53,97 @@ Each sensor has the attribute `evidence_status`:
 1. Copy `custom_components/zendure_cloud/` into the `custom_components` folder of your Home Assistant configuration.
 2. Restart Home Assistant.
 
-### Setup
+## Setup
 
-1. Settings, Devices and services, **Add integration**, search for "Zendure Cloud (read-only)".
-2. Enter the account, the password and the app public key (see below).
+1. Go to **Settings, Devices and services**, select **Add integration**, and search for "Zendure Cloud (read-only)".
+2. Enter the account, the password and the app public key.
+3. Before the entry is saved, the integration checks the sign-in, the app key and the device list.
 
-## App public key
+**Guest account.** The system must be shared with the guest account. The guest account then sees the same devices as the main account.
 
-The cloud requires a signed request header. The signature uses a public key that is part of the Zendure app. The key is not included in this repository and this project does not provide it. You need the public key of the Zendure app. Enter it in the setup form as Base64 text (SPKI format). Home Assistant stores it with the account and password.
+**One entry per device set.** A second entry for the same devices is refused with a message. Use the existing entry, or remove it first.
 
-## Important behaviour
+**Changing the login or the app key.** Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. The new values are checked before they are saved.
 
+**Signing in again.** If the cloud rejects the stored password, Home Assistant creates the repair "Zendure sign-in required" and asks for the password again. Open the repair and sign in again. The repair disappears after a successful sign-in.
+
+## Entities
+
+Entity names come from the integration's translations. The full list is in [docs/entity-catalog.md](docs/entity-catalog.md).
+
+| Group | Examples | Status | Enabled by default |
+|---|---|---|---|
+| Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `verified`, `derived` | yes |
+| SolarFlow battery | State of charge, minimum and target state of charge, temperature, battery voltage, cell voltages, firmware | `verified`, `derived` | yes |
+| SolarFlow output, limits and energy | Output limit, maximum inverter power, number of PV inputs, energy today | `derived`, `verified` | yes |
+| SolarFlow, unverified | PV inputs, battery flows, grid, home usage, off-grid outlets, AC and DC output, remaining output time, state codes | `hypothesis` | no |
+| Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `verified`, `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
+
+The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
+
+## Data sources and freshness
+
+- **Cloud polling.** Every 60 seconds, using one session per account. A new sign-in happens only when the cloud rejects the session.
+- **Live values over MQTT.** After sign-in, the integration connects to the MQTT broker of the cloud, if the sign-in answer contains the broker data. It subscribes to the messages of the smart meter and the SolarFlow. It only subscribes and never publishes.
+- Live values update the entities between two polls. A live value older than 120 seconds is no longer used. Entities that also come from polling then show the polled value again. The two SolarFlow MQTT entities have no polled value and show "unavailable" instead.
+
+- Without broker data in the sign-in answer, or when the broker refuses the connection, only polling runs. The MQTT connection reconnects automatically, with waits of up to 5 minutes.
+- Setup is limited to 65 seconds in total. Each request to the cloud is limited to 30 seconds.
+
+## Security and privacy
+
+- **Stored in plain text.** The account password and the app public key are stored in plain text in the configuration entry of Home Assistant. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or to a backup can read them.
+- **MQTT is not encrypted.** The cloud provides the live connection as plain TCP on port 1883. The integration cannot use TLS. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over the network. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
+- **Logs.** The integration does not write the password or tokens to the Home Assistant log.
+- **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
+- **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to the MQTT broker.
+
+## Limits and risks
+
+- **Undocumented interfaces.** Zendure does not document the cloud interfaces. They can change without notice. Then the integration stops working.
+- **Request signature from the app.** The request signature comes from the Zendure app. A change on the server side breaks the integration.
 - **One session per account.** Zendure allows only one active app session. Signing in here logs out the Zendure app on your smartphone. Sign in there again afterwards.
-- **Polling.** Every 60 seconds, using one session. A new sign-in happens only when the cloud rejects the session.
-- **Reauthentication.** If the password changes, Home Assistant asks for it again.
-- **No writes.** The integration sends only read requests. It cannot change settings or control devices.
-
-## Changing the login or the app key
-
-Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. The new values are checked before they are saved.
+- **Terms of use.** The terms of use of the Zendure website forbid automated access. Whether they apply to the app interface is not clear. Use at your own risk.
+- **No local access.** The integration only talks to the Zendure cloud. It does not reach the devices in your network.
+- **Not calibrated.** Values are not calibrated. Do not use them for billing.
+- **Unconfirmed:**
+  - the direction of the battery flows, including the live output power and charge power,
+  - the assignment of the PV channels,
+  - the daily reset of the meter's daily counters,
+  - the units of individual fields.
 
 ## Troubleshooting
 
 | What you see | What to do |
 |---|---|
-| "The same devices are already set up through another entry" | Use that entry, or remove it first. |
-| A repair appears: "Sign-in needed" | Open the repair and sign in again. The repair disappears after a successful sign-in. |
-| "The Zendure cloud did not answer in time" | Check that your Home Assistant host has internet access and can resolve `app.zendure.tech`. Then try again. |
-| "Sign-in was rejected" | Check the account and password, the same ones you use in the Zendure app. |
-| "The app public key could not be read" | Copy the whole key again. It is one long Base64 text. |
-| "No SolarFlow or smart meter devices were found" | Check that the devices are added to the account in the Zendure app. |
+| "These devices are already set up through another entry." | Use that entry, or remove it first. |
+| Repair "Zendure sign-in required" | Open the repair and sign in again. The repair disappears after a successful sign-in. |
+| "The Zendure cloud did not answer in time." | Check that your Home Assistant host has internet access and can resolve `app.zendure.tech`. Then try again. |
+| "Sign-in was rejected. Check the account and the password." | Use the same account and password as in the Zendure app. |
+| "The app public key could not be read." | Copy the whole key again. It is one long Base64 text. |
+| "No devices were found for this account." | Check that the devices are assigned to the account in the Zendure app. A guest account needs the system shared with it. |
+| "This login belongs to a different Zendure account than the one set up." | Use the original account, or remove this entry and set up the other account. |
 | Entities show "unavailable" | Download the diagnostics (entry menu, Download diagnostics). It shows the last values and the status of each one, without credentials. |
 
-## Tests
+## Development
 
 ```
 pip install -r requirements-test.txt
 python -m pytest
+python -m ruff check custom_components tests tests_ha
+python -m ruff format --check custom_components tests tests_ha
 ```
 
-Library tests run without Home Assistant. The integration tests use the Home Assistant test harness, which needs Linux (it uses `fcntl`).
+- The tests in `tests/` run without Home Assistant.
+- The tests in `tests_ha/` use the Home Assistant test harness, which needs Linux (it uses `fcntl`).
+- Changes are listed in [CHANGELOG.md](CHANGELOG.md). The release steps are in [RELEASING.md](RELEASING.md). Planned work is in [docs/roadmap.md](docs/roadmap.md).
 
-## Limits and risks
+## Contributing, security and support
 
-- The endpoints are not documented by Zendure. They can change without notice, and then the integration stops working.
-- The request signature is taken from the app. A change on the server side breaks the integration.
-- Zendure's website terms forbid automated access. Whether they apply to the app API is not clear. Use at your own risk.
-- Values are not calibrated. Do not use them for billing.
-- The password is stored in plain text in the Home Assistant configuration storage.
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security issues: please report them confidentially, see [SECURITY.md](SECURITY.md)
+- Support: [SUPPORT.md](SUPPORT.md)
+- Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Licence
 

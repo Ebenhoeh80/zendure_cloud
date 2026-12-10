@@ -72,4 +72,11 @@ logs the Zendure app out; sign in there again afterwards (see the README).
 
 ## 8. After the release
 
-- Check that the README, `info.md`, the translations and `docs/` still match the release.
+- **Check the README on every release** (`README.md` and `README.de.md`), and adapt it where needed:
+  - It describes the release: features, limits, supported devices, version statements, and setup steps.
+  - English is the primary text. German is complete and equivalent: same sections, same numbering of
+    the `##` headings, same warnings.
+  - No internal IDs, personal paths, account names, or secrets. Values that are not confirmed are
+    marked as unconfirmed.
+  - Every link resolves. Every statement about timing or limits can be traced to code or a test.
+- Then check `info.md`, the translations, and `docs/` against the release.

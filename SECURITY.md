@@ -35,4 +35,9 @@ Assistant itself. Please report those to the respective vendor or project.
 - Passwords, tokens, account data and device identifiers must never appear in logs or
   diagnostics. The diagnostics download redacts them. If you find one that does not, that is a
   vulnerability: please report it privately.
+- The live MQTT connection goes to the cloud's broker over plain TCP (port 1883). The cloud provides
+  this connection, and the integration cannot use TLS for it. The broker password and the session
+  token therefore travel unencrypted over the network, and the token is used as the MQTT client ID.
+  Anyone who can read the traffic between your Home Assistant host and the broker can read both.
+  This is a risk of the cloud connection that the integration cannot fix alone.
 - Do not post the app public key or device identifiers in issues or pull requests.

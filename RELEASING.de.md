@@ -77,4 +77,13 @@ Die Anmeldung meldet die Zendure-App ab; melde dich dort danach wieder an (siehe
 
 ## 8. Nach der Veröffentlichung
 
-- Prüfe, ob README, `info.md`, die Übersetzungen und `docs/` noch zur Veröffentlichung passen.
+- **Prüfe die README bei jedem Release** (`README.md` und `README.de.md`) und passe sie bei Bedarf an:
+  - Sie beschreibt das Release: Funktionen, Grenzen, unterstützte Geräte, Versionsangaben und
+    Einrichtungsschritte.
+  - Englisch ist die Primärfassung. Deutsch ist vollständig und gleichwertig: gleiche Abschnitte,
+    gleiche Nummerierung der `##`-Überschriften, gleiche Warnungen.
+  - Keine internen IDs, persönlichen Pfade, Kontonamen oder Geheimnisse. Nicht bestätigte Werte sind
+    als unbestätigt gekennzeichnet.
+  - Jeder Link funktioniert. Jede Aussage zu Zeiten oder Grenzen lässt sich auf Code oder Test
+    zurückführen.
+- Prüfe danach `info.md`, die Übersetzungen und `docs/` gegen das Release.

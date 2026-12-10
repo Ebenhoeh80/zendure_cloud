@@ -8,6 +8,7 @@ works with the session that Home Assistant shares and respects its timeouts.
 from __future__ import annotations
 
 import json
+import logging
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -15,6 +16,8 @@ from typing import Any
 import aiohttp
 
 from .crypto import RsaPublicKey, signature_header
+
+_LOGGER = logging.getLogger(__name__)
 
 DEFAULT_BASE = "https://app.zendure.tech/v2/"
 APP_VERSION = "7.2.0"
@@ -105,6 +108,13 @@ def _parse_devices(items: Any, id_key: str) -> list[DeviceRef]:
     return refs
 
 
+def _detail_data(payload: dict[str, Any]) -> dict[str, Any]:
+    data = payload.get("data") or {}
+    if not isinstance(data, dict):
+        raise ApiError(None, "unexpected response data")
+    return data
+
+
 class ZendureApi:
     """Signed, read-only HTTP access to the Zendure cloud."""
 
@@ -157,6 +167,8 @@ class ZendureApi:
             payload = json.loads(raw)
         except json.JSONDecodeError:
             raise ApiError(None, "response is not JSON") from None
+        if not isinstance(payload, dict):
+            raise ApiError(None, "response is not a JSON object")
         code = payload.get("code")
         if code == 401:
             raise AuthError(401, "session not accepted")
@@ -208,13 +220,20 @@ class ZendureApi:
         payload = await self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
         for ref in _parse_devices(payload.get("data"), id_key="id"):
             found.setdefault(ref.device_id, ref)
-        for system_id in await self._home_system_ids(session):
-            detail = await self._post(
-                PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+        try:
+            for system_id in await self._home_system_ids(session):
+                detail = await self._post(
+                    PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+                )
+                for ref in _parse_devices(
+                    _detail_data(detail).get("deviceList"), id_key="deviceId"
+                ):
+                    found.setdefault(ref.device_id, ref)
+        except ApiError as err:
+            # Shared devices are optional. The own devices stay available if this part fails.
+            _LOGGER.warning(
+                "Shared devices could not be read (code %s), own devices only", err.code
             )
-            data = detail.get("data") if isinstance(detail.get("data"), dict) else {}
-            for ref in _parse_devices(data.get("deviceList"), id_key="deviceId"):
-                found.setdefault(ref.device_id, ref)
         return list(found.values())
 
     async def _home_system_ids(self, session: Session) -> list[Any]:
@@ -222,23 +241,23 @@ class ZendureApi:
             PATH_HEMS_SYSTEM_LIST, {"pageNum": 1, "pageSize": 50}, session.token, session.base_url
         )
         data = payload.get("data")
-        systems = (
-            data
-            if isinstance(data, list)
-            else (data.get("records") if isinstance(data, dict) else None)
-        )
-        return [s["id"] for s in systems or [] if isinstance(s, dict) and s.get("id") is not None]
+        systems = data.get("records") if isinstance(data, dict) else data
+        if systems is None:
+            return []
+        if not isinstance(systems, list):
+            raise ApiError(None, "unexpected response data")
+        return [s["id"] for s in systems if isinstance(s, dict) and s.get("id") is not None]
 
     async def solarflow_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
         payload = await self._post(
             PATH_SOLARFLOW_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url
         )
-        return payload.get("data") or {}
+        return _detail_data(payload)
 
     async def meter_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
         payload = await self._post(
             PATH_METER_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url
         )
-        return payload.get("data") or {}
+        return _detail_data(payload)

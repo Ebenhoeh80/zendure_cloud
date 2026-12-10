@@ -2,6 +2,14 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
+## [Unreleased]
+
+- Live-Werte über den MQTT-Broker der Zendure-Cloud für Smart Meter und SolarFlow, zwischen den Abfragen alle 60 Sekunden. Nur lesend: Die Integration abonniert nur und veröffentlicht nichts.
+- Geteilter Zugang (Gast oder Familie) über das Home-System: Der geteilte Teil ist optional. Schlägt er fehl, funktionieren die eigenen Geräte weiter, und es wird eine Warnung ohne Werte oder Kennungen protokolliert. Die Einrichtung mit einem Gastkonto wurde gegen eine laufende Home-Assistant-Instanz geprüft.
+- Korrektur: Die Einrichtungsmeldung „keine Geräte gefunden“ sagt nicht mehr, dass Gastzugänge nicht unterstützt werden. Sie bittet, den Zugriff auf die Anlage zu prüfen.
+- Korrektur: Die Reparatur für eine neue Anmeldung wird entfernt, wenn ihr Konfigurationseintrag entfernt wird.
+- Robustheit: Unerwartete Antworten der Cloud (zum Beispiel eine Liste oder eine Zahl, wo ein Objekt erwartet wird) werden als API-Fehler behandelt und stoppen die Aktualisierung nicht mehr.
+
 ## [0.4.1] - 2026-12-10
 
 Installierbar über HACS, ohne Beta-Versionen zu aktivieren. Gleiche Funktionen wie 0.4.0-beta.1.

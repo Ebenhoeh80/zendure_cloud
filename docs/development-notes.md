@@ -11,7 +11,8 @@ The repository has two layers.
 - `crypto.py`: parses the app public key (Base64 SPKI), builds the request signature and the RSA encryption used for the login.
 - `api.py`: HTTP client (`ZendureApi`), session handling, device discovery, error types `ApiError` and `AuthError`.
 - `mapping.py`: turns raw cloud payloads into `Measurement` objects with a key, value, unit, evidence status and a short evidence note.
-- `mqtt_feed.py`: parser for live `/report` messages. It is covered by tests but is not used by the polling coordinator.
+- `mqtt_feed.py`: parser for live `/report` and energy messages, and the topic routing. Covered by tests.
+- `mqtt_live.py`: live feed over the cloud MQTT broker (paho-mqtt). It only subscribes and never publishes.
 
 The client package does not import Home Assistant. This is what allows the library tests to run without Home Assistant (see section 2).
 
@@ -19,6 +20,7 @@ The client package does not import Home Assistant. This is what allows the libra
 
 - `coordinator.py`: a `DataUpdateCoordinator` that polls every 60 seconds (`UPDATE_INTERVAL` in `const.py`). The blocking client calls run in the executor.
   - One login per session. Unsupported device types are skipped.
+  - After a sign-in, the coordinator starts the MQTT feed if the sign-in answer contains broker data. Live values older than 120 seconds (`MQTT_MAX_AGE_S`) are no longer used. A failing feed does not stop the polling.
   - If the cloud rejects the session (`AuthError`), the coordinator logs in once more and retries the fetch.
   - If the second attempt is also rejected, it raises `ConfigEntryAuthFailed`. Home Assistant then starts the reauthentication flow.
   - Other API errors and network errors raise `UpdateFailed`, so the entities become unavailable until the next successful poll.

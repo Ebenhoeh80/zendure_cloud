@@ -1,29 +1,45 @@
 # Zendure Cloud (nur lesend) für Home Assistant
 
-> English primary version: [README.md](README.md)
+Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter D0 und SolarFlow 800 Pro.
 
-Status: **Beta (0.1.0b1)**. Nur lesend. Keine Verbindung zu Zendure.
+**Sprache:** [English](README.md) · **Deutsch**
+
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
+[![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)
+[![Tests](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml/badge.svg)](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml)
+[![Lizenz](https://img.shields.io/badge/Lizenz-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
+
+## Status
+
+**Beta.** Version 0.4.1 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 Domain: `zendure_cloud`.
 
-## Funktion
+## Funktionen
 
-Meldet sich mit Benutzername und Passwort an (wie die Zendure-App), findet die Geräte des Kontos und legt Home-Assistant-Entitäten an für:
-
-- **Smart Meter D0:** Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute.
-- **SolarFlow 800 Pro:** Akku-Ladestand, Mindest- und Ziel-Ladestand, Akku-Temperatur, Ausgangsgrenze, maximale Wechselrichterleistung.
-- Geräte, die für dein Konto freigegeben sind (Gast- oder Familienzugang), werden ebenfalls gefunden. Beide Konten zeigen dieselbe Anlage.
-- **Nicht bestätigte Leistungsflüsse** (PV, Akku, Netz, Hausverbrauch, Off-Grid-Steckdose): werden angelegt, sind aber standardmäßig deaktiviert.
-
-Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
-
-Jeder Sensor hat das Attribut `evidence_status`:
+- **Nur lesend.** Die Integration liest nur Daten. Sie kann keine Einstellungen ändern und keine Geräte steuern.
+- **Unterstützte Geräte:**
+  - Smart Meter D0 (Produkttyp 25)
+  - SolarFlow 800 Pro (Produkttyp 22)
+- **Eigene und freigegebene Geräte.** Geräte deines Kontos und Geräte, die für dein Konto freigegeben sind (Gast- oder Familienzugang über das Home-System), werden gefunden. Beide Konten zeigen dieselbe Anlage.
+- **Live-Werte.** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für den Smart Meter und den SolarFlow. Zusätzlich wird die Cloud alle 60 Sekunden abgefragt.
+- **Status je Messwert.** Jeder Sensor hat das Attribut `evidence_status`:
 
 | Wert | Bedeutung |
 |---|---|
 | `verified` | Mit dem Wert verglichen, den die Zendure-App anzeigt. |
 | `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung. Nicht mit der App verglichen. |
 | `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel. Nicht geprüft. Nicht für Automationen verwenden. |
+
+- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen und die nicht bestätigten Leistungsflüsse (PV, Akku, Netz, Hausverbrauch, Off-Grid-Steckdose) werden angelegt, sind aber deaktiviert.
+
+Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
+
+## Voraussetzungen
+
+- Ein Zendure-Konto: das Hauptkonto, dem die Anlage gehört, oder ein Gastkonto, dem die Anlage freigegeben ist.
+- Der **öffentliche App-Schlüssel** der Zendure-App im Base64-Format (SPKI). **Dieses Projekt enthält diesen Schlüssel nicht und veröffentlicht ihn nicht.** Du brauchst den öffentlichen Schlüssel der Zendure-App.
+- Home Assistant 2026.10.0 oder neuer, wie in [`hacs.json`](hacs.json) angegeben.
 
 ## Installation
 
@@ -37,54 +53,97 @@ Jeder Sensor hat das Attribut `evidence_status`:
 1. Kopiere `custom_components/zendure_cloud/` in den Ordner `custom_components` deiner Home-Assistant-Konfiguration.
 2. Home Assistant neu starten.
 
-### Einrichtung
+## Einrichtung
 
-1. Einstellungen, Geräte und Dienste, **Integration hinzufügen**, nach „Zendure Cloud (nur lesend)“ suchen.
-2. Konto, Passwort und den öffentlichen App-Schlüssel eintragen (siehe unten).
+1. Einstellungen, Geräte und Dienste, **Integration hinzufügen**, nach „Zendure Cloud (read-only)“ suchen.
+2. Konto, Passwort und den öffentlichen App-Schlüssel eintragen.
+3. Vor dem Speichern prüft die Integration Anmeldung, App-Schlüssel und Geräteliste.
 
-## Öffentlicher App-Schlüssel
+**Gastkonto.** Die Anlage muss dem Gastkonto freigegeben sein. Das Gastkonto sieht dann dieselben Geräte wie das Hauptkonto.
 
-Die Cloud verlangt einen signierten Anfrage-Header. Die Signatur nutzt einen öffentlichen Schlüssel, der Teil der Zendure-App ist. Der Schlüssel liegt nicht in diesem Repository, und das Projekt stellt ihn nicht bereit. Du brauchst den öffentlichen Schlüssel der Zendure-App. Im Formular als Base64-Text (SPKI-Format) eintragen. Home Assistant speichert ihn zusammen mit Konto und Passwort.
+**Ein Eintrag je Geräteset.** Ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Verwende den vorhandenen Eintrag oder entferne ihn zuerst.
 
-## Wichtiges Verhalten
+**Anmeldedaten oder App-Schlüssel ändern.** Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfigurieren**. Die neuen Werte werden vor dem Speichern geprüft.
 
+**Erneut anmelden.** Lehnt die Cloud das gespeicherte Passwort ab, legt Home Assistant die Reparatur „Zendure-Anmeldung erforderlich“ an und fragt erneut nach dem Passwort. Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung.
+
+## Entitäten
+
+Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollständige Liste steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
+
+| Gruppe | Beispiele | Status | Standardmäßig aktiv |
+|---|---|---|---|
+| Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `verified`, `derived` | ja |
+| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Temperatur, Akku-Spannung, Zellspannungen, Firmware | `verified`, `derived` | ja |
+| SolarFlow-Ausgang, Grenzen und Energie | Ausgangsgrenze, maximale Wechselrichterleistung, Anzahl PV-Eingänge, Energie heute | `derived`, `verified` | ja |
+| SolarFlow, nicht bestätigt | PV-Eingänge, Akkuflüsse, Netz, Hausverbrauch, Off-Grid-Steckdosen, AC- und DC-Ausgang, verbleibende Ausgangszeit, Zustandscodes | `hypothesis` | nein |
+| Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `verified`, `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
+
+Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
+
+## Datenquellen und Aktualität
+
+- **Abfrage der Cloud.** Alle 60 Sekunden, mit einer Sitzung pro Konto. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt.
+- **Live-Werte über MQTT.** Nach der Anmeldung verbindet sich die Integration mit dem MQTT-Broker der Cloud, sofern die Anmeldeantwort die Broker-Daten enthält. Sie abonniert die Meldungen von Smart Meter und SolarFlow. Sie abonniert nur und veröffentlicht nichts.
+- Live-Werte aktualisieren die Entitäten zwischen zwei Abfragen. Ein Live-Wert, der älter als 120 Sekunden ist, wird nicht mehr verwendet. Entitäten, die auch aus der Abfrage kommen, zeigen dann wieder den Abfragewert. Die beiden reinen MQTT-Entitäten des SolarFlow haben keinen Abfragewert und zeigen stattdessen „nicht verfügbar“.
+
+- Ohne Broker-Daten in der Anmeldeantwort oder wenn der Broker die Verbindung ablehnt, läuft nur die Abfrage. Die MQTT-Verbindung baut sich automatisch wieder auf, mit Wartezeiten von bis zu 5 Minuten.
+- Die Einrichtung ist insgesamt auf 65 Sekunden begrenzt. Jede Anfrage an die Cloud ist auf 30 Sekunden begrenzt.
+
+## Sicherheit und Datenschutz
+
+- **Im Klartext gespeichert.** Das Konto-Passwort und der öffentliche App-Schlüssel liegen im Klartext im Konfigurationseintrag von Home Assistant. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann beides lesen.
+- **MQTT ohne Verschlüsselung.** Die Cloud stellt die Live-Verbindung als unverschlüsseltes TCP auf Port 1883 bereit. Die Integration kann kein TLS verwenden. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über das Netz. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
+- **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
+- **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
+- **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts am MQTT-Broker.
+
+## Einschränkungen und Risiken
+
+- **Nicht dokumentierte Schnittstellen.** Zendure dokumentiert die Schnittstellen der Cloud nicht. Sie können sich ohne Ankündigung ändern. Dann funktioniert die Integration nicht mehr.
+- **Signatur aus der App.** Die Anfragesignatur stammt aus der Zendure-App. Eine Änderung auf Serverseite bricht die Integration.
 - **Eine Sitzung pro Konto.** Zendure erlaubt nur eine aktive App-Sitzung. Die Anmeldung hier meldet die Zendure-App auf deinem Smartphone ab. Dort danach erneut anmelden.
-- **Abfrage.** Alle 60 Sekunden, mit einer Sitzung. Eine neue Anmeldung erfolgt nur, wenn die Cloud die Sitzung ablehnt.
-- **Neuanmeldung.** Ändert sich das Passwort, fragt Home Assistant erneut danach.
-- **Keine Schreibzugriffe.** Die Integration sendet nur Leseanfragen. Sie kann keine Einstellungen ändern und keine Geräte steuern.
-
-## Anmeldedaten oder App-Schlüssel ändern
-
-Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfigurieren**. Die neuen Werte werden vor dem Speichern geprüft.
+- **Nutzungsbedingungen.** Die Nutzungsbedingungen der Zendure-Website untersagen automatisierte Zugriffe. Ob sie für die App-Schnittstelle gelten, ist nicht geklärt. Nutzung auf eigene Verantwortung.
+- **Kein lokaler Zugriff.** Die Integration spricht ausschließlich die Zendure-Cloud an. Sie greift nicht auf die Geräte in deinem Netzwerk zu.
+- **Nicht kalibriert.** Die Werte sind nicht kalibriert. Nicht zur Abrechnung verwenden.
+- **Nicht bestätigt:**
+  - die Richtung der Akkuflüsse, einschließlich der Live-Werte für Ausgangs- und Ladeleistung,
+  - die Zuordnung der PV-Kanäle,
+  - der Tagesreset der Zählerwerte,
+  - die Einheiten einzelner Felder.
 
 ## Fehlersuche
 
 | Was du siehst | Was zu tun ist |
 |---|---|
-| „Dieselben Geräte sind bereits über einen anderen Eintrag eingerichtet“ | Verwende diesen Eintrag oder entferne ihn zuerst. |
-| Eine Reparatur erscheint: „Neuanmeldung nötig“ | Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung. |
-| „Die Zendure-Cloud hat nicht rechtzeitig geantwortet“ | Prüfe, ob dein Home-Assistant-System Internetzugang hat und `app.zendure.tech` auflösen kann. Dann erneut versuchen. |
-| „Die Anmeldung wurde abgelehnt“ | Prüfe Konto und Passwort, dieselben, die du in der Zendure-App verwendest. |
-| „Der öffentliche App-Schlüssel konnte nicht gelesen werden“ | Kopiere den gesamten Schlüssel erneut. Es ist ein langer Base64-Text. |
-| „Für dieses Konto wurden keine SolarFlow- oder Smart-Meter-Geräte gefunden“ | Prüfe, ob die Geräte in der Zendure-App dem Konto zugeordnet sind. |
-| Entitäten zeigen „nicht verfügbar“ | Lade die Diagnose herunter (Menü des Eintrags, Diagnose herunterladen). Sie zeigt die letzten Werte und den Status jedes Werts, ohne Zugangsdaten. |
+| „Diese Geräte sind bereits über einen anderen Eintrag eingerichtet.“ | Verwende diesen Eintrag oder entferne ihn zuerst. |
+| Reparatur „Zendure-Anmeldung erforderlich“ | Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung. |
+| „Die Zendure-Cloud hat nicht rechtzeitig geantwortet.“ | Prüfe, ob dein Home-Assistant-System Internetzugang hat und `app.zendure.tech` auflösen kann. Dann erneut versuchen. |
+| „Die Anmeldung wurde abgelehnt. Prüfe Konto und Passwort.“ | Verwende dieselben Anmeldedaten wie in der Zendure-App. |
+| „Der öffentliche App-Schlüssel konnte nicht gelesen werden.“ | Kopiere den gesamten Schlüssel erneut. Es ist ein langer Base64-Text. |
+| „Für dieses Konto wurden keine Geräte gefunden.“ | Prüfe, ob die Geräte in der Zendure-App diesem Konto zugeordnet sind. Ein Gastkonto braucht eine Freigabe der Anlage. |
+| „Diese Anmeldung gehört zu einem anderen Zendure-Konto als das eingerichtete.“ | Verwende das ursprüngliche Konto, oder entferne diesen Eintrag und richte das andere Konto ein. |
+| Entitäten zeigen „nicht verfügbar“ | Lade die Diagnose herunter (Menü des Eintrags, Diagnose herunterladen). Sie zeigt die letzten Werte und den Status jedes Werts, ohne Anmeldedaten. |
 
-## Tests
+## Entwicklung
 
 ```
 pip install -r requirements-test.txt
 python -m pytest
+python -m ruff check custom_components tests tests_ha
+python -m ruff format --check custom_components tests tests_ha
 ```
 
-Die Bibliothekstests laufen ohne Home Assistant. Die Integrationstests nutzen das Testwerkzeug von Home Assistant, das Linux braucht (es nutzt `fcntl`).
+- Die Tests in `tests/` laufen ohne Home Assistant.
+- Die Tests in `tests_ha/` nutzen das Testwerkzeug von Home Assistant. Es braucht Linux (es nutzt `fcntl`).
+- Änderungen stehen in [CHANGELOG.de.md](CHANGELOG.de.md). Die Schritte zur Freigabe stehen in [RELEASING.de.md](RELEASING.de.md). Geplante Arbeiten stehen in [docs/roadmap.de.md](docs/roadmap.de.md).
 
-## Grenzen und Risiken
+## Mitwirken, Sicherheit und Support
 
-- Die Endpunkte sind von Zendure nicht dokumentiert. Sie können sich ohne Ankündigung ändern, dann funktioniert die Integration nicht mehr.
-- Die Anfragesignatur stammt aus der App. Eine Änderung auf Serverseite bricht die Integration.
-- Die Nutzungsbedingungen der Zendure-Website untersagen automatisierte Zugriffe. Ob sie für die App-API gelten, ist nicht geklärt. Nutzung auf eigene Verantwortung.
-- Die Werte sind nicht geeicht. Nicht zur Abrechnung verwenden.
-- Das Passwort liegt im Klartext in der Konfigurationsablage von Home Assistant.
+- Mitwirken: [CONTRIBUTING.de.md](CONTRIBUTING.de.md)
+- Sicherheitslücken: bitte vertraulich melden, siehe [SECURITY.de.md](SECURITY.de.md)
+- Support: [SUPPORT.de.md](SUPPORT.de.md)
+- Verhaltenskodex: [CODE_OF_CONDUCT.de.md](CODE_OF_CONDUCT.de.md)
 
 ## Lizenz
 

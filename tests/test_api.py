@@ -227,3 +227,67 @@ async def test_login_without_token_is_unexpected_response():
 def test_key_with_short_modulus_is_rejected():
     with pytest.raises(ValueError):
         parse_spki_base64(build_spki_base64(2**100 + 1, 65537))
+
+
+@pytest.mark.parametrize("body", ["[1, 2]", "5", "null", '"text"'])
+async def test_non_object_response_is_api_error(body):
+    async def handler(request: web.Request) -> web.Response:
+        return web.Response(text=body, content_type="application/json")
+
+    async with (
+        aiohttp.ClientSession() as http,
+        TestServer(_app({"auth/app/token": handler})) as server,
+    ):
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        with pytest.raises(ApiError) as ctx:
+            await api.login("a", "b")
+    assert ctx.value.code is None
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("solarflow_detail", "device/solarFlow/detail"),
+        ("meter_detail", "device/ct/circuit/detail"),
+    ],
+)
+async def test_detail_with_list_data_is_api_error(method, path):
+    routes = {path: _json({"code": 200, "data": [1, 2]})}
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        device = DeviceRef(9, 22, "O", "p", "d", "")
+        with pytest.raises(ApiError) as ctx:
+            await getattr(api, method)(device)
+    assert ctx.value.code is None
+
+
+SHARED_FAILURES = {
+    "rejected": {"hems/system/list": _json({"code": 401, "msg": "x"})},
+    "server_error": {"hems/system/list": _json({"code": 500, "msg": "x"})},
+    "records_not_a_list": {"hems/system/list": _json({"code": 200, "data": {"records": 5}})},
+    "detail_not_an_object": {
+        "hems/system/list": _json({"code": 200, "data": [{"id": "home-1"}]}),
+        "hems/system/detail": _json({"code": 200, "data": [1]}),
+    },
+    "detail_error": {
+        "hems/system/list": _json({"code": 200, "data": [{"id": "home-1"}]}),
+        "hems/system/detail": _json({"code": 500, "msg": "x"}),
+    },
+}
+
+
+@pytest.mark.parametrize("failure", list(SHARED_FAILURES))
+async def test_failing_shared_path_keeps_own_devices(failure, caplog):
+    own = {"code": 200, "data": [{"id": 7, "productType": 25, "standard": "D", "name": "Zähler"}]}
+    routes = {
+        "productModule/device/queryDeviceListByConsumerId": _json(own),
+        **SHARED_FAILURES[failure],
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with caplog.at_level("WARNING"):
+            devices = await api.list_devices()
+    assert [d.device_id for d in devices] == [7]
+    assert "own devices only" in caplog.text

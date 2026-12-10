@@ -8,6 +8,10 @@ cloud service as the Zendure app. Status: beta. Not affiliated with Zendure.
 - **Smart Meter D0:** total power, power per phase, total energy and export, energy today.
 - **SolarFlow 800 Pro:** battery state of charge and limits, battery temperature, output limit,
   maximum inverter power.
+- **Own and shared devices:** devices shared with your account (guest or family access through the
+  home system) are found as well. A guest account works when the system is shared with it.
+- **Live values:** the MQTT broker of the Zendure cloud delivers live values for the smart meter and
+  the SolarFlow, between the polls every 60 seconds. The integration only reads them.
 - Unverified power flows are created, but disabled by default. Each sensor has an
   `evidence_status` attribute (`verified`, `derived` or `hypothesis`).
 
@@ -33,13 +37,18 @@ Full documentation, troubleshooting and risks: [README](https://github.com/Ebenh
 ## Zendure Cloud (nur lesend)
 
 Home-Assistant-Integration nur zum Lesen für Zendure-Geräte im Zendure-Konto. Sie nutzt denselben
-Cloud-Dienst wie die Zendure-App. Status: Beta. Keine Verbindung zu Zendure.
+Cloud-Dienst wie die Zendure-App. Status: Beta. Keine Zugehörigkeit zu Zendure.
 
 ### Funktion
 
 - **Smart Meter D0:** Gesamtleistung, Leistung je Phase, Gesamtenergie und Einspeisung, Energie heute.
 - **SolarFlow 800 Pro:** Akku-Ladestand und Grenzen, Akku-Temperatur, Ausgangsgrenze, maximale
   Wechselrichterleistung.
+- **Eigene und freigegebene Geräte:** Geräte, die für dein Konto freigegeben sind (Gast- oder
+  Familienzugang über das Home-System), werden ebenfalls gefunden. Ein Gastkonto funktioniert, wenn
+  die Anlage ihm freigegeben ist.
+- **Live-Werte:** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für Smart Meter und SolarFlow,
+  zwischen den Abfragen alle 60 Sekunden. Die Integration liest sie nur.
 - Nicht bestätigte Leistungsflüsse werden angelegt, sind aber standardmäßig deaktiviert. Jeder
   Sensor hat das Attribut `evidence_status` (`verified`, `derived` oder `hypothesis`).
 

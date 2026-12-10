@@ -80,6 +80,17 @@ async def test_reauth_issue_is_removed_and_removal_is_harmless(hass, enable_cust
     async_delete_reauth_issue(hass, entry)
 
 
+async def test_removing_the_entry_removes_the_reauth_issue(hass, enable_custom_integrations):
+    entry = _add_entry(hass)
+    async_create_reauth_issue(hass, entry)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, _issue_id(entry)) is not None
+
+    await hass.config_entries.async_remove(entry.entry_id)
+
+    assert hass.config_entries.async_get_entry(entry.entry_id) is None
+    assert ir.async_get(hass).async_get_issue(DOMAIN, _issue_id(entry)) is None
+
+
 async def test_fix_flow_object_has_init_step(hass, enable_custom_integrations):
     entry = _add_entry(hass)
     flow = await async_create_fix_flow(hass, _issue_id(entry), None)

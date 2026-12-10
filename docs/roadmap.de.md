@@ -12,12 +12,15 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 - **Vollständiger Kontoname.** Der Eintragstitel zeigt den kompletten Kontonamen, auch bei früher angelegten Einträgen.
 - **Lint und Release.** Ruff-Prüfung und Formatierung bestehen; der Release-Workflow baut das ZIP aus dem Changelog-Abschnitt.
 
+## Seit 0.4.1 erledigt (unveröffentlicht)
+
+- **Live-Aktualisierung über MQTT (nur lesend).** Der MQTT-Broker der Cloud liefert Live-Werte für Smart Meter und SolarFlow zwischen den Abfragen alle 60 Sekunden. Die Integration abonniert nur und veröffentlicht nichts. Geprüft: durch Unit- und Integrationstests abgedeckt (`tests/test_mqtt_live.py`, `tests_ha/test_mqtt_integration.py`). Dieses Repository dokumentiert keinen Abgleich der Live-Werte mit der App.
+
 ## Als Nächstes
 
-1. **Live-Aktualisierung über MQTT.** Die Cloud veröffentlicht Live-Werte auch über MQTT. Das Abfragen alle 60 Sekunden ist der Hauptgrund, warum Werte spät wirken. Voraussetzung: eine kurze Auswertung der Themen (teilweise bekannt) und ein Test am Gerät.
-2. **Prüfung der Akkurichtung.** Die beiden Akkuflüsse heißen neutral, bis App und Cloud bei einem klaren Test übereinstimmen (Laden aus PV an einem sonnigen Tag).
-3. **Prüfung der PV-Kanäle.** PV1 bis PV4 lieferten in allen Tests null. Eine Messung bei Tageslicht gegen die App entscheidet, ob die Kanalwerte echt sind.
-4. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
+1. **Prüfung der Akkurichtung.** Die beiden Akkuflüsse heißen neutral, bis App und Cloud bei einem klaren Test übereinstimmen (Laden aus PV an einem sonnigen Tag).
+2. **Prüfung der PV-Kanäle.** PV1 bis PV4 lieferten in allen Tests null. Eine Messung bei Tageslicht gegen die App entscheidet, ob die Kanalwerte echt sind.
+3. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
 
 ## Nicht im Umfang
 

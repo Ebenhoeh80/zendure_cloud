@@ -44,7 +44,7 @@
       "invalid_key": "Der öffentliche App-Schlüssel konnte nicht gelesen werden. Prüfe, ob du ihn vollständig kopiert hast (Base64, SPKI-Format).",
       "invalid_auth": "Die Anmeldung wurde abgelehnt. Prüfe Konto und Passwort.",
       "cannot_connect": "Die Zendure-Cloud hat nicht rechtzeitig geantwortet. Prüfe die Internetverbindung deines Home-Assistant-Systems und versuche es erneut.",
-      "no_devices": "Für dieses Konto wurden keine Geräte gefunden. Gastzugänge zu geteilten Geräten werden nicht unterstützt. Verwende das Hauptkonto, dem die Geräte gehören.",
+      "no_devices": "Für dieses Konto wurden keine Geräte gefunden. Prüfe, ob das Konto Zugriff auf die Anlage hat, als Besitzer oder über einen geteilten Gastzugang.",
       "unknown": "Unerwartete Antwort der Zendure-Cloud. Details stehen im Home-Assistant-Log."
     },
     "abort": {

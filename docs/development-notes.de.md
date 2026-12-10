@@ -13,7 +13,8 @@ Das Repository hat zwei Schichten.
 - `crypto.py`: liest den öffentlichen App-Schlüssel (Base64, SPKI), baut die Anfragesignatur und die RSA-Verschlüsselung für die Anmeldung.
 - `api.py`: HTTP-Client (`ZendureApi`), Sitzungsverwaltung, Gerätesuche, Fehlertypen `ApiError` und `AuthError`.
 - `mapping.py`: wandelt Rohdaten der Cloud in `Measurement`-Objekte mit Schlüssel, Wert, Einheit, Evidenzstatus und einem kurzen Herkunftshinweis.
-- `mqtt_feed.py`: Parser für Live-`/report`-Nachrichten. Er ist durch Tests abgedeckt, wird aber vom Abfrage-Koordinator nicht genutzt.
+- `mqtt_feed.py`: Parser für Live-`/report`- und Energie-Nachrichten sowie das Routing der Themen. Durch Tests abgedeckt.
+- `mqtt_live.py`: Live-Verbindung über den MQTT-Broker der Cloud (paho-mqtt). Sie abonniert nur und veröffentlicht nichts.
 
 Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests ohne Home Assistant (siehe Abschnitt 2).
 
@@ -21,6 +22,7 @@ Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests
 
 - `coordinator.py`: ein `DataUpdateCoordinator`, der alle 60 Sekunden abfragt (`UPDATE_INTERVAL` in `const.py`). Die blockierenden Client-Aufrufe laufen im Executor.
   - Eine Anmeldung pro Sitzung. Nicht unterstützte Gerätetypen werden übersprungen.
+  - Nach der Anmeldung startet der Koordinator den MQTT-Feed, wenn die Anmeldeantwort Broker-Daten enthält. Live-Werte, die älter als 120 Sekunden sind (`MQTT_MAX_AGE_S`), werden nicht mehr verwendet. Ein ausgefallener Feed stoppt die Abfrage nicht.
   - Lehnt die Cloud die Sitzung ab (`AuthError`), meldet sich der Koordinator einmal neu an und wiederholt die Abfrage.
   - Lehnt auch der zweite Versuch ab, löst er `ConfigEntryAuthFailed` aus. Home Assistant startet dann die Neuanmeldung.
   - Andere API- und Netzwerkfehler lösen `UpdateFailed` aus. Die Entitäten sind dann bis zur nächsten erfolgreichen Abfrage nicht verfügbar.
