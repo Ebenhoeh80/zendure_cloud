@@ -564,3 +564,16 @@ def as_dict(measurements: Iterable[Measurement]) -> dict[str, dict[str, Any]]:
         m.key: {"value": m.value, "unit": m.unit, "status": m.status, "evidence": m.evidence}
         for m in measurements
     }
+
+
+def map_mqtt_energy(properties: Mapping[str, Any]) -> list[Measurement]:
+    """SolarFlow live values from a /properties/energy message. Both directions are not validated."""
+    evidence = "MQTT energy topic; direction not validated"
+    return [
+        Measurement(
+            "sf_output_power_w", _num(properties.get("outputPower")), "W", HYPOTHESIS, evidence
+        ),
+        Measurement(
+            "sf_charge_power_w", _num(properties.get("chargePower")), "W", HYPOTHESIS, evidence
+        ),
+    ]

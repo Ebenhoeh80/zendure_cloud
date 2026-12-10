@@ -8,8 +8,10 @@
   "documentation": "https://github.com/Ebenhoeh80/zendure_cloud",
   "issue_tracker": "https://github.com/Ebenhoeh80/zendure_cloud/issues",
   "dependencies": [],
-  "iot_class": "cloud_polling",
+  "iot_class": "cloud_push",
   "integration_type": "device",
-  "requirements": [],
+  "requirements": [
+    "paho-mqtt==2.1.0"
+  ],
   "version": "0.4.1"
 }

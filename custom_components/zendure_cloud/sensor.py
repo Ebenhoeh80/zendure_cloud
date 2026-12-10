@@ -184,6 +184,9 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     _plain("sf_pack_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _plain("sf_grid_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _plain("sf_fault_level", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    # Live MQTT values: direction not validated, created disabled.
+    _power("sf_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_charge_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
 )
 
 

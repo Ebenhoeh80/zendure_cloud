@@ -196,6 +196,12 @@
       },
       "sf_fault_level": {
         "name": "Fault level (unverified)"
+      },
+      "sf_output_power_w": {
+        "name": "Output power, MQTT (unverified)"
+      },
+      "sf_charge_power_w": {
+        "name": "Charge power, MQTT (unverified)"
       }
     }
   }
