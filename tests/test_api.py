@@ -287,7 +287,75 @@ async def test_failing_shared_path_keeps_own_devices(failure, caplog):
     async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
-        with caplog.at_level("WARNING"):
+        with caplog.at_level("INFO"):
             devices = await api.list_devices()
     assert [d.device_id for d in devices] == [7]
     assert "own devices only" in caplog.text
+
+
+async def test_shared_failure_is_logged_once_and_not_asked_again_during_backoff(caplog):
+    own = {"code": 200, "data": [{"id": 7, "productType": 25, "standard": "D", "name": "Zähler"}]}
+    asked = []
+
+    async def shared_list(request: web.Request) -> web.Response:
+        asked.append(1)
+        return web.json_response({"code": 500, "msg": "x"})
+
+    routes = {
+        "productModule/device/queryDeviceListByConsumerId": _json(own),
+        "hems/system/list": shared_list,
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with caplog.at_level("INFO"):
+            for _ in range(3):
+                devices = await api.list_devices()
+                assert [d.device_id for d in devices] == [7]
+    assert len(asked) == 1
+    assert caplog.text.count("Shared devices unavailable") == 1
+
+
+async def test_shared_devices_are_asked_again_after_backoff_and_recovery_is_logged(caplog):
+    own = {"code": 200, "data": [{"id": 7, "productType": 25, "standard": "D", "name": "Zähler"}]}
+    state = {"fail": True}
+    asked = []
+
+    async def shared_list(request: web.Request) -> web.Response:
+        asked.append(1)
+        if state["fail"]:
+            return web.json_response({"code": 500, "msg": "x"})
+        return web.json_response({"code": 200, "data": [{"id": "home-1"}]})
+
+    detail = {
+        "code": 200,
+        "data": {
+            "deviceList": [
+                {
+                    "deviceId": 9,
+                    "productType": 22,
+                    "standard": "O",
+                    "productKey": "p",
+                    "deviceKey": "d",
+                    "name": "SolarFlow",
+                }
+            ]
+        },
+    }
+    routes = {
+        "productModule/device/queryDeviceListByConsumerId": _json(own),
+        "hems/system/list": shared_list,
+        "hems/system/detail": _json(detail),
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with caplog.at_level("INFO"):
+            first = await api.list_devices()
+            state["fail"] = False
+            api._shared_retry_at = 0.0
+            second = await api.list_devices()
+    assert [d.device_id for d in first] == [7]
+    assert sorted(d.device_id for d in second) == [7, 9]
+    assert len(asked) == 2
+    assert "available again" in caplog.text

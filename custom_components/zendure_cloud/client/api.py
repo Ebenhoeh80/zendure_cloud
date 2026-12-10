@@ -22,6 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 DEFAULT_BASE = "https://app.zendure.tech/v2/"
 APP_VERSION = "7.2.0"
 REQUEST_TIMEOUT_S = 30
+SHARED_RETRY_S = 600
 
 PATH_LOGIN = "auth/app/token"
 PATH_DEVICE_LIST = "productModule/device/queryDeviceListByConsumerId"
@@ -130,6 +131,8 @@ class ZendureApi:
         self._base = base_url if base_url.endswith("/") else base_url + "/"
         self._timeout = aiohttp.ClientTimeout(total=timeout_s)
         self._session: Session | None = None
+        self._shared_failed = False
+        self._shared_retry_at = 0.0
 
     async def _post(
         self, path: str, body: Any | None, token: str | None, base: str | None = None
@@ -220,20 +223,31 @@ class ZendureApi:
         payload = await self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
         for ref in _parse_devices(payload.get("data"), id_key="id"):
             found.setdefault(ref.device_id, ref)
-        try:
-            for system_id in await self._home_system_ids(session):
-                detail = await self._post(
-                    PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
-                )
-                for ref in _parse_devices(
-                    _detail_data(detail).get("deviceList"), id_key="deviceId"
-                ):
-                    found.setdefault(ref.device_id, ref)
-        except ApiError as err:
-            # Shared devices are optional. The own devices stay available if this part fails.
-            _LOGGER.warning(
-                "Shared devices could not be read (code %s), own devices only", err.code
-            )
+        if time.monotonic() >= self._shared_retry_at:
+            try:
+                for system_id in await self._home_system_ids(session):
+                    detail = await self._post(
+                        PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+                    )
+                    for ref in _parse_devices(
+                        _detail_data(detail).get("deviceList"), id_key="deviceId"
+                    ):
+                        found.setdefault(ref.device_id, ref)
+            except ApiError as err:
+                # Shared devices are optional: the own devices stay available, and the shared
+                # part is not asked again until the retry time has passed.
+                self._shared_retry_at = time.monotonic() + SHARED_RETRY_S
+                if not self._shared_failed:
+                    _LOGGER.info(
+                        "Shared devices unavailable (code %s), own devices only; retry in %d minutes",
+                        err.code,
+                        SHARED_RETRY_S // 60,
+                    )
+                self._shared_failed = True
+            else:
+                if self._shared_failed:
+                    _LOGGER.info("Shared devices available again")
+                self._shared_failed = False
         return list(found.values())
 
     async def _home_system_ids(self, session: Session) -> list[Any]:

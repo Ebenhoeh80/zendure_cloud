@@ -9,6 +9,7 @@
 - Korrektur: Die Einrichtungsmeldung „keine Geräte gefunden“ sagt nicht mehr, dass Gastzugänge nicht unterstützt werden. Sie bittet, den Zugriff auf die Anlage zu prüfen.
 - Korrektur: Die Reparatur für eine neue Anmeldung wird entfernt, wenn ihr Konfigurationseintrag entfernt wird.
 - Robustheit: Unerwartete Antworten der Cloud (zum Beispiel eine Liste oder eine Zahl, wo ein Objekt erwartet wird) werden als API-Fehler behandelt und stoppen die Aktualisierung nicht mehr.
+- Geteilter Zugang: Ein Ausfall wird einmal als Information protokolliert und nicht bei jeder Abfrage, und der geteilte Teil wird erst nach 10 Minuten erneut abgefragt. Die eigenen Geräte aktualisieren sich weiterhin alle 60 Sekunden.
 
 ## [0.4.1] - 2026-12-10
 

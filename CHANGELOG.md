@@ -9,6 +9,7 @@
 - Fix: the setup message for "no devices found" no longer says that guest access is not supported. It asks to check the access to the system.
 - Fix: the repair for a new sign-in is removed when its config entry is removed.
 - Robustness: unexpected answers from the cloud (for example a list or a number where an object is expected) are reported as API errors instead of stopping the update.
+- Shared access: a failure is logged once as information, not on every poll, and the shared part is retried after 10 minutes. The own devices keep updating every 60 seconds.
 
 ## [0.4.1] - 2026-12-10
 
