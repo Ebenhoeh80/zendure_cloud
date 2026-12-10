@@ -44,7 +44,7 @@
       "invalid_key": "The app public key could not be read. Check that you copied all of it (Base64, SPKI format).",
       "invalid_auth": "Sign-in was rejected. Check the account and the password.",
       "cannot_connect": "The Zendure cloud did not answer in time. Check the internet connection of your Home Assistant host and try again.",
-      "no_devices": "No SolarFlow or smart meter devices were found for this account.",
+      "no_devices": "No devices were found for this account. Guest access to shared devices is not supported. Use the main account that owns the devices.",
       "unknown": "Unexpected answer from the Zendure cloud. The Home Assistant log has details."
     },
     "abort": {
