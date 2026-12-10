@@ -9,13 +9,15 @@ import pathlib
 from unittest.mock import patch
 
 from homeassistant import config_entries
-from homeassistant.const import EntityCategory
+from homeassistant.const import STATE_UNAVAILABLE, EntityCategory
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import ApiError, AuthError, DeviceRef, Session
 from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.coordinator import DETAIL_MAX_AGE_S
 from custom_components.zendure_cloud.diagnostics import async_get_config_entry_diagnostics
 from tests.test_crypto import E, N, build_spki_base64
 
@@ -311,6 +313,30 @@ async def test_failing_device_keeps_last_values_of_all_devices(hass, enable_cust
         )
         == 177.0
     )
+
+
+async def test_held_values_of_a_failing_device_expire_after_the_age_limit(
+    hass, enable_custom_integrations
+):
+    clock = [1000.0]
+    with patch.object(coordinator_module, "monotonic", lambda: clock[0]):
+        entry = await _setup_entry(hass)
+        registry = er.async_get(hass)
+        soc = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_soc_percent")
+        FakeApi.fail_solarflow = True
+        try:
+            clock[0] = 1000.0 + DETAIL_MAX_AGE_S
+            with _patch_api():
+                await entry.runtime_data.async_refresh()
+                await hass.async_block_till_done()
+            assert float(hass.states.get(soc).state) == 10.0
+            clock[0] = 1000.0 + DETAIL_MAX_AGE_S + 1
+            with _patch_api():
+                await entry.runtime_data.async_refresh()
+                await hass.async_block_till_done()
+        finally:
+            FakeApi.fail_solarflow = False
+    assert hass.states.get(soc).state == STATE_UNAVAILABLE
 
 
 async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):

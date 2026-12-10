@@ -85,7 +85,7 @@ Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Me
 
 - **Abfrage der Cloud.** Alle 60 Sekunden, mit einer Sitzung pro Konto. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt.
 - **Live-Werte über MQTT.** Nach der Anmeldung verbindet sich die Integration mit dem MQTT-Broker der Cloud, sofern die Anmeldeantwort die Broker-Daten enthält. Sie abonniert die Meldungen von Smart Meter und SolarFlow. Sie abonniert nur und veröffentlicht nichts.
-- Live-Werte aktualisieren die Entitäten zwischen zwei Abfragen. Ein Live-Wert, der älter als 120 Sekunden ist, wird nicht mehr verwendet. Entitäten, die auch aus der Abfrage kommen, zeigen dann wieder den Abfragewert. Die beiden reinen MQTT-Entitäten des SolarFlow haben keinen Abfragewert und zeigen stattdessen „nicht verfügbar“.
+- Live-Werte aktualisieren die Entitäten zwischen zwei Abfragen. Ein Live-Wert, der älter als 120 Sekunden ist, wird nicht mehr verwendet. Entitäten, die auch aus der Abfrage kommen, zeigen dann wieder den Abfragewert. Die beiden reinen MQTT-Entitäten des SolarFlow haben keinen Abfragewert und zeigen stattdessen „nicht verfügbar“. Schlägt die Detailabfrage eines Geräts fehl, bleiben seine letzten Werte höchstens 120 Sekunden; danach zeigen seine Entitäten „nicht verfügbar“.
 
 - Ohne Broker-Daten in der Anmeldeantwort oder wenn der Broker die Verbindung ablehnt, läuft nur die Abfrage. Die MQTT-Verbindung baut sich automatisch wieder auf, mit Wartezeiten von bis zu 5 Minuten.
 - Die Einrichtung ist insgesamt auf 65 Sekunden begrenzt. Jede Anfrage an die Cloud ist auf 30 Sekunden begrenzt.

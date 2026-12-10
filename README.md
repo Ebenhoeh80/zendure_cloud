@@ -85,7 +85,7 @@ The two SolarFlow MQTT entities appear after the first live message. See [Data s
 
 - **Cloud polling.** Every 60 seconds, using one session per account. A new sign-in happens only when the cloud rejects the session.
 - **Live values over MQTT.** After sign-in, the integration connects to the MQTT broker of the cloud, if the sign-in answer contains the broker data. It subscribes to the messages of the smart meter and the SolarFlow. It only subscribes and never publishes.
-- Live values update the entities between two polls. A live value older than 120 seconds is no longer used. Entities that also come from polling then show the polled value again. The two SolarFlow MQTT entities have no polled value and show "unavailable" instead.
+- Live values update the entities between two polls. A live value older than 120 seconds is no longer used. Entities that also come from polling then show the polled value again. The two SolarFlow MQTT entities have no polled value and show "unavailable" instead. If the cloud detail request of one device fails, its last values stay for at most 120 seconds, then its entities show "unavailable".
 
 - Without broker data in the sign-in answer, or when the broker refuses the connection, only polling runs. The MQTT connection reconnects automatically, with waits of up to 5 minutes.
 - Setup is limited to 65 seconds in total. Each request to the cloud is limited to 30 seconds.

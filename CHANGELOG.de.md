@@ -10,6 +10,7 @@
 - Korrektur: Die Reparatur für eine neue Anmeldung wird entfernt, wenn ihr Konfigurationseintrag entfernt wird.
 - Robustheit: Unerwartete Antworten der Cloud (zum Beispiel eine Liste oder eine Zahl, wo ein Objekt erwartet wird) werden als API-Fehler behandelt und stoppen die Aktualisierung nicht mehr.
 - Geteilter Zugang: Ein Ausfall wird einmal als Information protokolliert und nicht bei jeder Abfrage, und der geteilte Teil wird erst nach 10 Minuten erneut abgefragt. Die eigenen Geräte aktualisieren sich weiterhin alle 60 Sekunden.
+- Schlägt die Detailabfrage eines Geräts fehl, behält es seine letzten Werte höchstens 120 Sekunden. Danach zeigen seine Entitäten „nicht verfügbar“ statt veralteter Werte.
 
 ## [0.4.1] - 2026-12-10
 

@@ -10,6 +10,7 @@
 - Fix: the repair for a new sign-in is removed when its config entry is removed.
 - Robustness: unexpected answers from the cloud (for example a list or a number where an object is expected) are reported as API errors instead of stopping the update.
 - Shared access: a failure is logged once as information, not on every poll, and the shared part is retried after 10 minutes. The own devices keep updating every 60 seconds.
+- A device whose cloud detail request fails keeps its last values for at most 120 seconds. After that its entities show "unavailable" instead of old values.
 
 ## [0.4.1] - 2026-12-10
 

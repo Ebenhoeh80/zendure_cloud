@@ -49,6 +49,9 @@ KIND_SOLARFLOW = "solarflow"
 # A live MQTT value older than this is no longer shown; the cloud poll supplies the value again.
 MQTT_MAX_AGE_S = 120
 
+# After a failed detail request, the last values of a device are kept for this long at most.
+DETAIL_MAX_AGE_S = 120
+
 
 @dataclass
 class DeviceData:
@@ -82,6 +85,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._live_feed: ZendureMqttFeed | None = None
         self._live_signature: tuple[int, tuple[int, ...]] | None = None
         self._live: dict[int, tuple[float, dict[str, Measurement]]] = {}
+        self._detail_seen: dict[int, float] = {}
         entry.async_on_unload(self._async_stop_live)
 
     async def _async_update_data(self) -> dict[int, DeviceData]:
@@ -145,11 +149,17 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             except AuthError:
                 raise
             except ApiError as err:
-                # One failing device keeps its last values; the others still update.
+                # One failing device keeps its last values for a short time; the others still update.
                 _LOGGER.debug("Detail request for one device failed (code %s)", err.code)
-                if device.device_id in previous:
+                seen = self._detail_seen.get(device.device_id)
+                if (
+                    device.device_id in previous
+                    and seen is not None
+                    and monotonic() - seen <= DETAIL_MAX_AGE_S
+                ):
                     result[device.device_id] = previous[device.device_id]
                 continue
+            self._detail_seen[device.device_id] = monotonic()
             result[device.device_id] = DeviceData(
                 device_id=device.device_id,
                 kind=kind,

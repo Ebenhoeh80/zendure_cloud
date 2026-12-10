@@ -22,7 +22,7 @@ Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests
 
 - `coordinator.py`: ein `DataUpdateCoordinator`, der alle 60 Sekunden abfragt (`UPDATE_INTERVAL` in `const.py`). Die blockierenden Client-Aufrufe laufen im Executor.
   - Eine Anmeldung pro Sitzung. Nicht unterstützte Gerätetypen werden übersprungen.
-  - Nach der Anmeldung startet der Koordinator den MQTT-Feed, wenn die Anmeldeantwort Broker-Daten enthält. Live-Werte, die älter als 120 Sekunden sind (`MQTT_MAX_AGE_S`), werden nicht mehr verwendet. Ein ausgefallener Feed stoppt die Abfrage nicht.
+  - Nach der Anmeldung startet der Koordinator den MQTT-Feed, wenn die Anmeldeantwort Broker-Daten enthält. Live-Werte, die älter als 120 Sekunden sind (`MQTT_MAX_AGE_S`), werden nicht mehr verwendet. Ein ausgefallener Feed stoppt die Abfrage nicht. Schlägt die Detailabfrage eines Geräts fehl, behält es seine letzten Werte höchstens 120 Sekunden (`DETAIL_MAX_AGE_S`); danach fällt es aus dem Ergebnis, und seine Entitäten zeigen „nicht verfügbar“.
   - Lehnt die Cloud die Sitzung ab (`AuthError`), meldet sich der Koordinator einmal neu an und wiederholt die Abfrage.
   - Lehnt auch der zweite Versuch ab, löst er `ConfigEntryAuthFailed` aus. Home Assistant startet dann die Neuanmeldung.
   - Andere API- und Netzwerkfehler lösen `UpdateFailed` aus. Die Entitäten sind dann bis zur nächsten erfolgreichen Abfrage nicht verfügbar.

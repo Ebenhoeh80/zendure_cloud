@@ -20,7 +20,7 @@ The client package does not import Home Assistant. This is what allows the libra
 
 - `coordinator.py`: a `DataUpdateCoordinator` that polls every 60 seconds (`UPDATE_INTERVAL` in `const.py`). The blocking client calls run in the executor.
   - One login per session. Unsupported device types are skipped.
-  - After a sign-in, the coordinator starts the MQTT feed if the sign-in answer contains broker data. Live values older than 120 seconds (`MQTT_MAX_AGE_S`) are no longer used. A failing feed does not stop the polling.
+  - After a sign-in, the coordinator starts the MQTT feed if the sign-in answer contains broker data. Live values older than 120 seconds (`MQTT_MAX_AGE_S`) are no longer used. A failing feed does not stop the polling. A failing detail request of one device keeps its last values for at most 120 seconds (`DETAIL_MAX_AGE_S`); then the device leaves the result and its entities show "unavailable".
   - If the cloud rejects the session (`AuthError`), the coordinator logs in once more and retries the fetch.
   - If the second attempt is also rejected, it raises `ConfigEntryAuthFailed`. Home Assistant then starts the reauthentication flow.
   - Other API errors and network errors raise `UpdateFailed`, so the entities become unavailable until the next successful poll.
