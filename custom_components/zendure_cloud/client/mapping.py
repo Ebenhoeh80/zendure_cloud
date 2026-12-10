@@ -150,13 +150,12 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     pack_list = [p for p in detail.get("packDataList") or [] if isinstance(p, dict)]
     pack = pack_list[0] if pack_list else {}
     pack_temp = max((_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None), default=None)
-    # outputPackPower is the power flowing into the battery (charging), packInputPower the power
-    # taken from it (discharging). Seen live: PV 11 W in, no output to home or grid, outputPackPower 11 W.
-    charge_w = _num(detail.get("outputPackPower"))
-    discharge_w = _num(detail.get("packInputPower"))
+    # Direction of the two battery fields is not validated: flow A and flow B are kept neutral.
+    flow_a_w = _num(detail.get("outputPackPower"))
+    flow_b_w = _num(detail.get("packInputPower"))
     battery_w = None
-    if charge_w is not None and discharge_w is not None:
-        battery_w = charge_w - discharge_w
+    if flow_a_w is not None and flow_b_w is not None:
+        battery_w = flow_a_w - flow_b_w
     return [
         Measurement("sf_soc_percent", _num(detail.get("electricLevel")), "%", VERIFIED, "app comparison"),
         Measurement("sf_soc_min_percent", _scaled(detail.get("minSoc"), 10.0), "%", VERIFIED, "app comparison"),
@@ -170,9 +169,9 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         Measurement("sf_pv2_power_w", _num(detail.get("pvPower2")), "W", HYPOTHESIS, "PV1/PV2 assignment not validated"),
         Measurement("sf_pv3_power_w", _num(detail.get("pvPower3")), "W", HYPOTHESIS, "field present, zero during test"),
         Measurement("sf_pv4_power_w", _num(detail.get("pvPower4")), "W", HYPOTHESIS, "field present, zero during test"),
-        Measurement("sf_battery_power_w", battery_w, "W", HYPOTHESIS, "positive = charging; energy balance, not compared with app"),
-        Measurement("sf_pack_input_power_w", discharge_w, "W", HYPOTHESIS, "battery discharge power (packInputPower); energy balance, not compared with app"),
-        Measurement("sf_pack_output_power_w", charge_w, "W", HYPOTHESIS, "battery charge power (outputPackPower); energy balance, not compared with app"),
+        Measurement("sf_battery_power_w", battery_w, "W", HYPOTHESIS, "flow A minus flow B; direction not validated"),
+        Measurement("sf_pack_input_power_w", flow_b_w, "W", HYPOTHESIS, "flow B (packInputPower); direction not validated"),
+        Measurement("sf_pack_output_power_w", flow_a_w, "W", HYPOTHESIS, "flow A (outputPackPower); direction not validated"),
         Measurement("sf_grid_input_w", _num(detail.get("gridInputPower")), "W", HYPOTHESIS, "label in app; zero during test"),
         Measurement("sf_home_power_w", _num(detail.get("outputHomePower")), "W", HYPOTHESIS, "label in app; zero during test"),
         Measurement("sf_off_grid_w", _num(detail.get("gridOffPower")), "W", HYPOTHESIS, "label in app; zero during test"),
@@ -182,7 +181,7 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         Measurement("sf_inverter_output_power_w", _num(detail.get("invOutputPower")), "W", HYPOTHESIS, "inverter output field; zero during test"),
         Measurement("sf_charge_available_w", _num(detail.get("chargeAvailPower")), "W", HYPOTHESIS, "maximum charge power the cloud reports"),
         Measurement("sf_discharge_available_w", _num(detail.get("dischargeAvailPower")), "W", HYPOTHESIS, "maximum discharge power the cloud reports"),
-        Measurement("sf_today_energy_kwh", _num(detail.get("todayEnergy")), "kWh", HYPOTHESIS, "unit kWh assumed, not compared with app"),
+        Measurement("sf_today_energy_kwh", _num(detail.get("todayEnergy")), "Wh", VERIFIED, "app shows the value in Wh (0.57 Wh earlier, 1 Wh at 12:23)"),
         Measurement("sf_remaining_output_min", _remaining_minutes(detail.get("remainOutTime")), "min", HYPOTHESIS,
                     "unit minutes assumed; 59940 (999 h) is treated as no estimate"),
         Measurement("sf_pack_voltage_v", _scaled(pack.get("totalVol"), 100.0), "V", DERIVED, "payload in 0.01 V; consistent with the cell voltages"),

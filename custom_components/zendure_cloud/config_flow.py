@@ -33,8 +33,8 @@ STEP_REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}
 
 
 def _title_for(account: str) -> str:
-    """Masked title that shows only the start of the account."""
-    return f"Zendure ({account.split('@', 1)[0][:3]}…)"
+    """The entry title is the account name, shown in full."""
+    return account
 
 
 class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -105,6 +105,7 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="wrong_account")
                 return self.async_update_reload_and_abort(
                     entry,
+                    title=_title_for(user_input[CONF_ACCOUNT]),
                     data_updates={
                         CONF_ACCOUNT: user_input[CONF_ACCOUNT],
                         CONF_PASSWORD: user_input[CONF_PASSWORD],

@@ -108,10 +108,10 @@
         "name": "PV2-Leistung (unbestätigt)"
       },
       "sf_battery_power_w": {
-        "name": "Akku-Leistung, + Laden (unbestätigt)"
+        "name": "Akku-Leistung A minus B (Richtung ungeklärt)"
       },
       "sf_grid_input_w": {
-        "name": "Netzeinspeisung (unbestätigt)"
+        "name": "AC-Gesamteingangsleistung (unbestätigt)"
       },
       "sf_home_power_w": {
         "name": "Hausverbrauch (unbestätigt)"
@@ -141,10 +141,10 @@
         "name": "PV4-Leistung (unbestätigt)"
       },
       "sf_pack_input_power_w": {
-        "name": "Akku-Entladeleistung (unbestätigt)"
+        "name": "Akku-Fluss B, packInputPower (unbestätigt)"
       },
       "sf_pack_output_power_w": {
-        "name": "Akku-Ladeleistung (unbestätigt)"
+        "name": "Akku-Fluss A, outputPackPower (unbestätigt)"
       },
       "sf_off_grid_2_w": {
         "name": "Off-Grid-Steckdose 2 (unbestätigt)"
@@ -165,7 +165,7 @@
         "name": "Maximale Entladeleistung (unbestätigt)"
       },
       "sf_today_energy_kwh": {
-        "name": "Energie heute, SolarFlow (unbestätigt)"
+        "name": "Energie heute, SolarFlow"
       },
       "sf_remaining_output_min": {
         "name": "Verbleibende Ausgangszeit (unbestätigt)"

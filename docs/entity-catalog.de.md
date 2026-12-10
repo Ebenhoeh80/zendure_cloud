@@ -21,7 +21,7 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 - Ladestand und Grenzen: `electricLevel`, `minSoc`, `socSet` (gegen die App geprüft).
 - Temperatur: `maxTemp` des Akku-Packs (abgeleitet).
 - Spannung: `totalVol` des Packs in 0,01 V (abgeleitet; passt zu den Zellspannungen `maxVol` und `minVol`, die ebenfalls in 0,01 V vorliegen).
-- Lade- und Entladeleistung: `outputPackPower` ist die Leistung in den Akku (Laden), `packInputPower` die Leistung aus dem Akku (Entladen). Die Akkuleistung ist positiv beim Laden. Hypothesen, nur über die Energiebilanz gestützt: Bei 11 W PV und ohne Abgabe an Haus oder Netz meldet die Cloud `outputPackPower` mit 11 W.
+- Lade- und Entladeleistung: Die Richtung der beiden Akkufelder ist **noch nicht bestätigt**. Die Entitäten heißen deshalb neutral (Fluss A = `outputPackPower`, Fluss B = `packInputPower`). Die Tagesansicht der App nennt Laden „Eingang“ und Entladen „Ausgang“, die Live-Ansicht und die Cloud-Werte stimmten aber nicht zu jedem geprüften Zeitpunkt überein.
 - Firmware: die Versionszeichenkette `version` des Packs (abgeleitet).
 
 ## Ausgang, Netz und Grenzen
@@ -30,7 +30,7 @@ Ausgangs- und Netzfelder (`outputHomePower`, `gridInputPower`, `gridOffPower`, `
 
 ## Energie und Zeit
 
-- `todayEnergy`: Energie des Tages, Einheit kWh angenommen (Hypothese).
+- `todayEnergy`: Energie des Tages in Wh, durch die Tagesansicht der App bestätigt (verifiziert).
 - `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
 
 ## Zustände und Fehler

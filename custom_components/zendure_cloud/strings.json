@@ -108,10 +108,10 @@
         "name": "PV2 power (unverified)"
       },
       "sf_battery_power_w": {
-        "name": "Battery power, + charging (unverified)"
+        "name": "Battery power, A minus B (direction unverified)"
       },
       "sf_grid_input_w": {
-        "name": "Grid input (unverified)"
+        "name": "AC total input power (unverified)"
       },
       "sf_home_power_w": {
         "name": "Home usage (unverified)"
@@ -141,10 +141,10 @@
         "name": "PV4 power (unverified)"
       },
       "sf_pack_input_power_w": {
-        "name": "Battery discharge power (unverified)"
+        "name": "Battery flow B, packInputPower (unverified)"
       },
       "sf_pack_output_power_w": {
-        "name": "Battery charge power (unverified)"
+        "name": "Battery flow A, outputPackPower (unverified)"
       },
       "sf_off_grid_2_w": {
         "name": "Off-grid outlet 2 (unverified)"
@@ -165,7 +165,7 @@
         "name": "Maximum discharge power (unverified)"
       },
       "sf_today_energy_kwh": {
-        "name": "Energy today, SolarFlow (unverified)"
+        "name": "Energy today, SolarFlow"
       },
       "sf_remaining_output_min": {
         "name": "Remaining output time (unverified)"

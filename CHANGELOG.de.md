@@ -2,6 +2,13 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.3.0b3 - unveröffentlicht
+
+- Korrektur: Die Richtung der Akkufelder ist nicht bestätigt. Die Vertauschung aus v0.3.0b2 ist zurückgenommen, beide Akkuflüsse heißen neutral (Fluss A, Fluss B). Entitäts-IDs unverändert.
+- Korrektur: Die Netz-Entität heißt „AC-Gesamteingangsleistung“, wie in der App.
+- Korrektur: Die Energie des Tages ist in Wh (gegen die App geprüft).
+- Der Eintragstitel zeigt den vollständigen Kontonamen.
+
 ## 0.3.0b2 - unveröffentlicht
 
 - Korrektur: Lade- und Entladeleistung des Akkus waren vertauscht. `outputPackPower` ist Laden, `packInputPower` Entladen. Die Akkuleistung ist positiv beim Laden. Entitäts-IDs unverändert, Namen angepasst.

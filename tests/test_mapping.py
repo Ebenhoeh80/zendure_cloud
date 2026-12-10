@@ -78,7 +78,7 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertIsNone(values["sf_remaining_output_min"]["value"])
         self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
 
-    def test_charging_is_positive_battery_power(self):
+    def test_battery_power_is_flow_a_minus_flow_b(self):
         detail = dict(_load()["solarflow_detail"])
         detail["outputPackPower"] = 11
         detail["packInputPower"] = 0
@@ -87,7 +87,7 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(values["sf_pack_output_power_w"]["value"], 11.0)
         self.assertEqual(values["sf_pack_input_power_w"]["value"], 0.0)
 
-    def test_discharging_is_negative_battery_power(self):
+    def test_battery_power_can_be_negative(self):
         detail = dict(_load()["solarflow_detail"])
         detail["outputPackPower"] = 0
         detail["packInputPower"] = 25
@@ -99,7 +99,8 @@ class SolarflowMappingTest(unittest.TestCase):
 
     def test_today_energy_and_remaining_time_are_mapped_as_hypotheses(self):
         self.assertAlmostEqual(self.values["sf_today_energy_kwh"]["value"], 0.57, places=2)
-        self.assertEqual(self.values["sf_today_energy_kwh"]["status"], "hypothesis")
+        self.assertEqual(self.values["sf_today_energy_kwh"]["unit"], "Wh")
+        self.assertEqual(self.values["sf_today_energy_kwh"]["status"], "verified")
         self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
 
 

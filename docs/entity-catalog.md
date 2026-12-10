@@ -21,7 +21,7 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 - State of charge and limits: `electricLevel`, `minSoc`, `socSet` (verified against the app).
 - Temperature: `maxTemp` of the battery pack (derived).
 - Voltage: `totalVol` of the pack in 0.01 V (derived; consistent with the cell voltages `maxVol` and `minVol`, which are also 0.01 V).
-- Charge and discharge power: `outputPackPower` is the power into the battery (charging), `packInputPower` the power taken from it (discharging). The battery power is positive while charging. Hypotheses, validated by energy balance only: with PV 11 W and no output to home or grid, the cloud reported `outputPackPower` 11 W.
+- Charge and discharge: the direction of the two battery fields is **not validated yet**. The entities are named neutrally (flow A = `outputPackPower`, flow B = `packInputPower`). The app's daily view labels charge as "Eingang" and discharge as "Ausgang", but the live view and the cloud values did not agree at every moment checked.
 - Firmware: the pack's `version` string (derived).
 
 ## Output, grid and limits
@@ -30,7 +30,7 @@ Output and grid fields (`outputHomePower`, `gridInputPower`, `gridOffPower`, `gr
 
 ## Energy and time
 
-- `todayEnergy`: energy of the day, unit kWh assumed (hypothesis).
+- `todayEnergy`: energy of the day in Wh, confirmed by the app's daily view (verified).
 - `remainOutTime`: remaining output time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
 
 ## States and faults

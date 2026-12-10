@@ -94,8 +94,7 @@ async def test_user_flow_creates_entry(hass, enable_custom_integrations):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] == "create_entry"
     assert result["data"][CONF_ACCOUNT] == ACCOUNT
-    assert result["title"].startswith("Zendure (")
-    assert ACCOUNT not in result["title"]
+    assert result["title"] == ACCOUNT
 
 
 async def test_user_flow_wrong_password_shows_error(hass, enable_custom_integrations):

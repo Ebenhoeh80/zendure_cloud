@@ -2,6 +2,13 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## 0.3.0b3 - unreleased
+
+- Correction: the battery flow direction is not validated. The v0.3.0b2 swap was reverted; both battery flows are named neutrally (flow A, flow B). Entity IDs are unchanged.
+- Fix: the grid input entity is named "AC total input power", as in the app.
+- Fix: energy of the day is in Wh (verified against the app).
+- The entry title shows the full account name.
+
 ## 0.3.0b2 - unreleased
 
 - Fix: battery charge and discharge were swapped. `outputPackPower` is charging, `packInputPower` discharging. Battery power is positive while charging. Entity IDs are unchanged, names updated.
