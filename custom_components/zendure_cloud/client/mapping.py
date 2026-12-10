@@ -244,14 +244,18 @@ def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
 
     out = [
         Measurement(
-            "meter_power_w", _num(detail.get("totalPower")), "W", VERIFIED, "app comparison"
+            "meter_power_w",
+            _num(detail.get("totalPower")),
+            "W",
+            DERIVED,
+            "cloud value, consistent with the meter energy counter (integral); not compared with app",
         ),
         Measurement(
             "meter_energy_total_kwh",
             _scaled(detail.get("totalActiveEnergy"), 1000.0),
             "kWh",
-            VERIFIED,
-            "app comparison",
+            DERIVED,
+            "cloud counter; not compared with app for the total",
         ),
         Measurement(
             "meter_export_total_kwh",
@@ -304,28 +308,32 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         battery_w = flow_a_w - flow_b_w
     return [
         Measurement(
-            "sf_soc_percent", _num(detail.get("electricLevel")), "%", VERIFIED, "app comparison"
+            "sf_soc_percent",
+            _num(detail.get("electricLevel")),
+            "%",
+            DERIVED,
+            "consistent with battery voltage and limits; not yet compared with app",
         ),
         Measurement(
             "sf_soc_min_percent",
             _scaled(detail.get("minSoc"), 10.0),
             "%",
-            VERIFIED,
-            "app comparison",
+            DERIVED,
+            "consistent with battery voltage and limits; not yet compared with app",
         ),
         Measurement(
             "sf_soc_set_percent",
             _scaled(detail.get("socSet"), 10.0),
             "%",
-            VERIFIED,
-            "app comparison",
+            DERIVED,
+            "consistent with battery voltage and limits; not yet compared with app",
         ),
         Measurement(
             "sf_pack_temperature_c",
             pack_temp,
             "°C",
-            DERIVED,
-            "payload field in 0.1 °C; not compared with app",
+            HYPOTHESIS,
+            "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin; app comparison needed",
         ),
         Measurement(
             "sf_output_limit_w",
@@ -546,14 +554,18 @@ def map_mqtt_report(
                 continue
     out = [
         Measurement(
-            "meter_power_w", _num(properties.get("totalPower")), "W", VERIFIED, "app comparison"
+            "meter_power_w",
+            _num(properties.get("totalPower")),
+            "W",
+            DERIVED,
+            "cloud value, consistent with the meter energy counter (integral); not compared with app",
         ),
         Measurement(
             "meter_energy_total_kwh",
             _scaled(properties.get("totalActiveEnergy"), 1000.0),
             "kWh",
-            VERIFIED,
-            "app comparison",
+            DERIVED,
+            "cloud counter; not compared with app for the total",
         ),
     ]
     for number in (1, 2, 3):

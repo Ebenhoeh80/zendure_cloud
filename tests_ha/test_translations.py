@@ -29,6 +29,7 @@ UNVERIFIED_REASONS = {
     "sf_output_power_w": "MQTT output: external use is a set point; meaning not confirmed",
     "sf_charge_power_w": "MQTT charge: peak without battery change, not confirmed",
     "sf_today_energy_kwh": "app daily balance not reproduced; value constant during a discharge",
+    "sf_pack_temperature_c": "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin",
 }
 
 

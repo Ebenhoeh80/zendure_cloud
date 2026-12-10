@@ -20,8 +20,8 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 
 ## Akku
 
-- Ladestand und Grenzen: `electricLevel`, `minSoc`, `socSet` (gegen die App geprüft).
-- Temperatur: `maxTemp` des Akku-Packs (abgeleitet).
+- Ladestand und Grenzen: `electricLevel`, `minSoc`, `socSet` (abgeleitet: passt zu Akkuspannung und Grenzen; noch nicht mit der App verglichen).
+- Temperatur: `maxTemp` des Akku-Packs (Hypothese: die Einheit ist umstritten. Die Cloud-Dokumentation nennt Kelvin, andere Projekte nutzen die Offset-Formel).
 - Spannung: `totalVol` des Packs in 0,01 V (abgeleitet; passt zu den Zellspannungen `maxVol` und `minVol`, die ebenfalls in 0,01 V vorliegen).
 - Lade- und Entladeleistung: Fluss A (`outputPackPower`) ist die Ladeleistung, Fluss B (`packInputPower`) die Entladeleistung. Externe Projekte stimmen dieser Richtung zu; die Cloud-Dokumentation nennt die Felder ohne Richtung. Die App zeigte beim Laden 11 W, das passt zu Fluss A. Das eine gemessene Entladeereignis passte zu Fluss B (799 W mit Spannungseinbruch), aber der Ladestand stieg in derselben Minute und Fluss A zeigte dort 0 W. Die Entladerichtung ist also gestützt, aber **noch nicht vollständig bestätigt**.
 - `sf_battery_power_w` ist Fluss A minus Fluss B: positiv beim Laden, negativ beim Entladen. Das ist das umgekehrte Vorzeichen des Akkuwerts in der Zendure-Home-Assistant-Integration.
@@ -46,7 +46,7 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 
 | Meldung | Entität | Status | Standardmäßig aktiv |
 |---|---|---|---|
-| Smart-Meter-Report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` bis `meter_phase3_w` | wie die abgefragten Werte (`verified`, `derived`) | ja. Keine neuen Entitäten. |
+| Smart-Meter-Report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` bis `meter_phase3_w` | wie die abgefragten Werte (`derived`) | ja. Keine neuen Entitäten. |
 | SolarFlow-Energie | `sf_output_power_w` (MQTT-Feld `outputPower`) | Hypothese | nein |
 | SolarFlow-Energie | `sf_charge_power_w` (MQTT-Feld `chargePower`) | Hypothese | nein |
 

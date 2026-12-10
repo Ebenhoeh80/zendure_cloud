@@ -17,9 +17,9 @@ class MeterMappingTest(unittest.TestCase):
     def setUp(self):
         self.values = as_dict(map_meter(_load()["meter_detail"]))
 
-    def test_total_power_matches_app_display(self):
+    def test_total_power_value_and_status(self):
         self.assertEqual(self.values["meter_power_w"]["value"], 177.0)
-        self.assertEqual(self.values["meter_power_w"]["status"], "verified")
+        self.assertEqual(self.values["meter_power_w"]["status"], "derived")
 
     def test_total_energy_is_wh_converted_to_kwh(self):
         self.assertAlmostEqual(self.values["meter_energy_total_kwh"]["value"], 19666.343, places=3)
@@ -46,7 +46,7 @@ class SolarflowMappingTest(unittest.TestCase):
 
     def test_soc_is_electric_level(self):
         self.assertEqual(self.values["sf_soc_percent"]["value"], 10.0)
-        self.assertEqual(self.values["sf_soc_percent"]["status"], "verified")
+        self.assertEqual(self.values["sf_soc_percent"]["status"], "derived")
 
     def test_soc_limits_are_scaled_by_ten(self):
         self.assertEqual(self.values["sf_soc_set_percent"]["value"], 100.0)

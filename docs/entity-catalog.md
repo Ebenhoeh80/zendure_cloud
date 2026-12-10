@@ -20,8 +20,8 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 
 ## Battery
 
-- State of charge and limits: `electricLevel`, `minSoc`, `socSet` (verified against the app).
-- Temperature: `maxTemp` of the battery pack (derived).
+- State of charge and limits: `electricLevel`, `minSoc`, `socSet` (derived: consistent with the battery voltage and the limits; not yet compared with the app).
+- Temperature: `maxTemp` of the battery pack (hypothesis: the unit is disputed. The cloud documentation says Kelvin, other projects use the offset formula).
 - Voltage: `totalVol` of the pack in 0.01 V (derived; consistent with the cell voltages `maxVol` and `minVol`, which are also 0.01 V).
 - Charge and discharge: flow A (`outputPackPower`) is the charging power and flow B (`packInputPower`) the discharging power. External projects agree on this direction; the cloud documentation names the fields without a direction. The app showed 11 W while charging, which matches flow A. The one measured discharge event matched flow B (799 W with a voltage drop), but the state of charge rose in the same minute and flow A read 0 W there. The discharge direction is therefore supported, but **not fully confirmed yet**.
 - `sf_battery_power_w` is flow A minus flow B: positive while charging, negative while discharging. This is the opposite sign of the battery value in the Zendure Home Assistant integration.
@@ -46,7 +46,7 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 
 | Message | Entity | Status | Created enabled |
 |---|---|---|---|
-| Smart meter report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` to `meter_phase3_w` | as the polled values (`verified`, `derived`) | yes. No new entities. |
+| Smart meter report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` to `meter_phase3_w` | as the polled values (`derived`) | yes. No new entities. |
 | SolarFlow energy | `sf_output_power_w` (MQTT field `outputPower`) | hypothesis | no |
 | SolarFlow energy | `sf_charge_power_w` (MQTT field `chargePower`) | hypothesis | no |
 

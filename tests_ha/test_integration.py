@@ -199,7 +199,7 @@ async def test_setup_creates_entities_with_values(hass, enable_custom_integratio
     assert entity_id is not None
     state = hass.states.get(entity_id)
     assert state is not None and float(state.state) == 177.0
-    assert state.attributes["evidence_status"] == "verified"
+    assert state.attributes["evidence_status"] == "derived"
     soc = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_soc_percent")
     assert float(hass.states.get(soc).state) == 10.0
 

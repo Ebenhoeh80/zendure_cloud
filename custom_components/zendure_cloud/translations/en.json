@@ -108,7 +108,7 @@
         "name": "State of charge setting"
       },
       "sf_pack_temperature_c": {
-        "name": "Battery temperature"
+        "name": "Battery temperature (unverified)"
       },
       "sf_output_limit_w": {
         "name": "Output limit"

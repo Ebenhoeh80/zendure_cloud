@@ -108,7 +108,7 @@
         "name": "Ziel-Ladestand"
       },
       "sf_pack_temperature_c": {
-        "name": "Akku-Temperatur"
+        "name": "Akku-Temperatur (unbestätigt)"
       },
       "sf_output_limit_w": {
         "name": "Ausgangsgrenze"
