@@ -21,7 +21,7 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 - State of charge and limits: `electricLevel`, `minSoc`, `socSet` (verified against the app).
 - Temperature: `maxTemp` of the battery pack (derived).
 - Voltage: `totalVol` of the pack in 0.01 V (derived; consistent with the cell voltages `maxVol` and `minVol`, which are also 0.01 V).
-- Charge and discharge power: `packInputPower` and `outputPackPower` (hypotheses; their difference is the derived battery power).
+- Charge and discharge power: `outputPackPower` is the power into the battery (charging), `packInputPower` the power taken from it (discharging). The battery power is positive while charging. Hypotheses, validated by energy balance only: with PV 11 W and no output to home or grid, the cloud reported `outputPackPower` 11 W.
 - Firmware: the pack's `version` string (derived).
 
 ## Output, grid and limits

@@ -108,7 +108,7 @@
         "name": "PV2 power (unverified)"
       },
       "sf_battery_power_w": {
-        "name": "Battery power (unverified)"
+        "name": "Battery power, + charging (unverified)"
       },
       "sf_grid_input_w": {
         "name": "Grid input (unverified)"
@@ -141,10 +141,10 @@
         "name": "PV4 power (unverified)"
       },
       "sf_pack_input_power_w": {
-        "name": "Battery charge power (unverified)"
+        "name": "Battery discharge power (unverified)"
       },
       "sf_pack_output_power_w": {
-        "name": "Battery discharge power (unverified)"
+        "name": "Battery charge power (unverified)"
       },
       "sf_off_grid_2_w": {
         "name": "Off-grid outlet 2 (unverified)"

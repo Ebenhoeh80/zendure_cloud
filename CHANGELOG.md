@@ -2,7 +2,11 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## 0.3.0b1 - unreleased
+## 0.3.0b2 - unreleased
+
+- Fix: battery charge and discharge were swapped. `outputPackPower` is charging, `packInputPower` discharging. Battery power is positive while charging. Entity IDs are unchanged, names updated.
+
+## 0.3.0b1 - 2026-12-10
 
 Complete use of the SolarFlow cloud data. All entities that existed before keep their IDs.
 

@@ -150,11 +150,13 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     pack_list = [p for p in detail.get("packDataList") or [] if isinstance(p, dict)]
     pack = pack_list[0] if pack_list else {}
     pack_temp = max((_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None), default=None)
-    charge_w = _num(detail.get("packInputPower"))
-    discharge_w = _num(detail.get("outputPackPower"))
+    # outputPackPower is the power flowing into the battery (charging), packInputPower the power
+    # taken from it (discharging). Seen live: PV 11 W in, no output to home or grid, outputPackPower 11 W.
+    charge_w = _num(detail.get("outputPackPower"))
+    discharge_w = _num(detail.get("packInputPower"))
     battery_w = None
     if charge_w is not None and discharge_w is not None:
-        battery_w = discharge_w - charge_w
+        battery_w = charge_w - discharge_w
     return [
         Measurement("sf_soc_percent", _num(detail.get("electricLevel")), "%", VERIFIED, "app comparison"),
         Measurement("sf_soc_min_percent", _scaled(detail.get("minSoc"), 10.0), "%", VERIFIED, "app comparison"),
@@ -168,9 +170,9 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         Measurement("sf_pv2_power_w", _num(detail.get("pvPower2")), "W", HYPOTHESIS, "PV1/PV2 assignment not validated"),
         Measurement("sf_pv3_power_w", _num(detail.get("pvPower3")), "W", HYPOTHESIS, "field present, zero during test"),
         Measurement("sf_pv4_power_w", _num(detail.get("pvPower4")), "W", HYPOTHESIS, "field present, zero during test"),
-        Measurement("sf_battery_power_w", battery_w, "W", HYPOTHESIS, "sign convention not validated"),
-        Measurement("sf_pack_input_power_w", charge_w, "W", HYPOTHESIS, "battery charge power; sign and meaning not validated"),
-        Measurement("sf_pack_output_power_w", discharge_w, "W", HYPOTHESIS, "battery discharge power; sign and meaning not validated"),
+        Measurement("sf_battery_power_w", battery_w, "W", HYPOTHESIS, "positive = charging; energy balance, not compared with app"),
+        Measurement("sf_pack_input_power_w", discharge_w, "W", HYPOTHESIS, "battery discharge power (packInputPower); energy balance, not compared with app"),
+        Measurement("sf_pack_output_power_w", charge_w, "W", HYPOTHESIS, "battery charge power (outputPackPower); energy balance, not compared with app"),
         Measurement("sf_grid_input_w", _num(detail.get("gridInputPower")), "W", HYPOTHESIS, "label in app; zero during test"),
         Measurement("sf_home_power_w", _num(detail.get("outputHomePower")), "W", HYPOTHESIS, "label in app; zero during test"),
         Measurement("sf_off_grid_w", _num(detail.get("gridOffPower")), "W", HYPOTHESIS, "label in app; zero during test"),

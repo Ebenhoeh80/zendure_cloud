@@ -2,7 +2,11 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.3.0b1 - unveröffentlicht
+## 0.3.0b2 - unveröffentlicht
+
+- Korrektur: Lade- und Entladeleistung des Akkus waren vertauscht. `outputPackPower` ist Laden, `packInputPower` Entladen. Die Akkuleistung ist positiv beim Laden. Entitäts-IDs unverändert, Namen angepasst.
+
+## 0.3.0b1 - 2026-12-10
 
 Vollständige Nutzung der SolarFlow-Cloud-Daten. Alle bisherigen Entitäten behalten ihre IDs.
 

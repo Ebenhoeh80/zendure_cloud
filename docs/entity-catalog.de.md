@@ -21,7 +21,7 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 - Ladestand und Grenzen: `electricLevel`, `minSoc`, `socSet` (gegen die App geprüft).
 - Temperatur: `maxTemp` des Akku-Packs (abgeleitet).
 - Spannung: `totalVol` des Packs in 0,01 V (abgeleitet; passt zu den Zellspannungen `maxVol` und `minVol`, die ebenfalls in 0,01 V vorliegen).
-- Lade- und Entladeleistung: `packInputPower` und `outputPackPower` (Hypothesen; ihre Differenz ist die abgeleitete Akkuleistung).
+- Lade- und Entladeleistung: `outputPackPower` ist die Leistung in den Akku (Laden), `packInputPower` die Leistung aus dem Akku (Entladen). Die Akkuleistung ist positiv beim Laden. Hypothesen, nur über die Energiebilanz gestützt: Bei 11 W PV und ohne Abgabe an Haus oder Netz meldet die Cloud `outputPackPower` mit 11 W.
 - Firmware: die Versionszeichenkette `version` des Packs (abgeleitet).
 
 ## Ausgang, Netz und Grenzen

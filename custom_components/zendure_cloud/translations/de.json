@@ -108,7 +108,7 @@
         "name": "PV2-Leistung (unbestätigt)"
       },
       "sf_battery_power_w": {
-        "name": "Akku-Leistung (unbestätigt)"
+        "name": "Akku-Leistung, + Laden (unbestätigt)"
       },
       "sf_grid_input_w": {
         "name": "Netzeinspeisung (unbestätigt)"
@@ -141,10 +141,10 @@
         "name": "PV4-Leistung (unbestätigt)"
       },
       "sf_pack_input_power_w": {
-        "name": "Akku-Ladeleistung (unbestätigt)"
+        "name": "Akku-Entladeleistung (unbestätigt)"
       },
       "sf_pack_output_power_w": {
-        "name": "Akku-Entladeleistung (unbestätigt)"
+        "name": "Akku-Ladeleistung (unbestätigt)"
       },
       "sf_off_grid_2_w": {
         "name": "Off-Grid-Steckdose 2 (unbestätigt)"

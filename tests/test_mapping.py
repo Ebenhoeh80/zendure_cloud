@@ -78,6 +78,22 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertIsNone(values["sf_remaining_output_min"]["value"])
         self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
 
+    def test_charging_is_positive_battery_power(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["outputPackPower"] = 11
+        detail["packInputPower"] = 0
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_battery_power_w"]["value"], 11.0)
+        self.assertEqual(values["sf_pack_output_power_w"]["value"], 11.0)
+        self.assertEqual(values["sf_pack_input_power_w"]["value"], 0.0)
+
+    def test_discharging_is_negative_battery_power(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["outputPackPower"] = 0
+        detail["packInputPower"] = 25
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_battery_power_w"]["value"], -25.0)
+
     def test_battery_firmware_is_the_pack_version_string(self):
         self.assertEqual(self.values["sf_battery_firmware"]["value"], "1.1.2")
 
