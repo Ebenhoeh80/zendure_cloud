@@ -50,6 +50,20 @@ Die Cloud verlangt einen signierten Anfrage-Header. Die Signatur nutzt einen öf
 - **Neuanmeldung.** Ändert sich das Passwort, fragt Home Assistant erneut danach.
 - **Keine Schreibzugriffe.** Die Integration sendet nur Leseanfragen. Sie kann keine Einstellungen ändern und keine Geräte steuern.
 
+## Anmeldedaten oder App-Schlüssel ändern
+
+Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfigurieren**. Die neuen Werte werden vor dem Speichern geprüft.
+
+## Fehlersuche
+
+| Was du siehst | Was zu tun ist |
+|---|---|
+| „Die Zendure-Cloud hat nicht rechtzeitig geantwortet“ | Prüfe, ob dein Home-Assistant-System Internetzugang hat und `app.zendure.tech` auflösen kann. Dann erneut versuchen. |
+| „Die Anmeldung wurde abgelehnt“ | Prüfe Konto und Passwort, dieselben, die du in der Zendure-App verwendest. |
+| „Der öffentliche App-Schlüssel konnte nicht gelesen werden“ | Kopiere den gesamten Schlüssel erneut. Es ist ein langer Base64-Text. |
+| „Für dieses Konto wurden keine SolarFlow- oder Smart-Meter-Geräte gefunden“ | Prüfe, ob die Geräte in der Zendure-App dem Konto zugeordnet sind. |
+| Entitäten zeigen „nicht verfügbar“ | Lade die Diagnose herunter (Menü des Eintrags, Diagnose herunterladen). Sie zeigt die letzten Werte und den Status jedes Werts, ohne Zugangsdaten. |
+
 ## Tests
 
 ```

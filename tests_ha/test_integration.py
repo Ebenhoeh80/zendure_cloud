@@ -1,16 +1,22 @@
-"""Integration tests: config flow, setup, entities, reauth. The Zendure cloud is replaced by a fake."""
+"""Integration tests: config flow, setup, entities, devices, reauth, reconfigure, diagnostics.
 
+The Zendure cloud is replaced by a fake with the same async interface as ZendureApi.
+"""
+
+import asyncio
 import json
 import pathlib
-import time
 from unittest.mock import patch
 
 from homeassistant import config_entries
+from homeassistant.const import EntityCategory
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.zendure_cloud.client import AuthError, DeviceRef, Session
+from custom_components.zendure_cloud.client import ApiError, AuthError, DeviceRef, Session
 from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.diagnostics import async_get_config_entry_diagnostics
 from tests.test_crypto import E, N, build_spki_base64
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
@@ -18,108 +24,217 @@ APP_KEY_TEXT = build_spki_base64(N, E)
 METER_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["meter_detail"]
 SF_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["solarflow_detail"]
 GOOD_PASSWORD = "correct-password"
-CONFIG = {CONF_ACCOUNT: "user@example.invalid", CONF_PASSWORD: GOOD_PASSWORD, CONF_APP_KEY: APP_KEY_TEXT}
+ACCOUNT = "user@example.invalid"
+CONFIG = {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD, CONF_APP_KEY: APP_KEY_TEXT}
 
 
 class FakeApi:
-    """Stands in for ZendureApi: no network, same method names and return types."""
+    """Same async interface as ZendureApi, no network."""
 
     accepted_password = GOOD_PASSWORD
+    user_id = "user-1"
 
-    def __init__(self, key, base_url=None):
+    def __init__(self, session, key, base_url=None, timeout_s=None):
         self._key = key
 
-    def login(self, account, password):
+    async def login(self, account, password):
         if password != FakeApi.accepted_password:
             raise AuthError(401, "session not accepted")
-        return Session(token="fake-token", base_url="https://fake.invalid/v2/", user_id="user-1",
+        return Session(token="fake-token", base_url="https://fake.invalid/v2/", user_id=FakeApi.user_id,
                        iot_url="", iot_user="", iot_password_enc="")
 
-    def list_devices(self):
-        return [DeviceRef(1, 25, "D", "pk1", "dk1", "meter"), DeviceRef(2, 22, "O", "pk2", "dk2", "sf")]
+    async def list_devices(self):
+        return [DeviceRef(1, 25, "D", "pk1", "dk1", ""), DeviceRef(2, 22, "O", "pk2", "dk2", "")]
 
-    def meter_detail(self, device):
+    async def meter_detail(self, device):
         return METER_DETAIL
 
-    def solarflow_detail(self, device):
+    async def solarflow_detail(self, device):
         return SF_DETAIL
 
 
+def _patch_api(api_cls=FakeApi):
+    return _Both(api_cls)
+
+
+class _Both:
+    def __init__(self, api_cls):
+        self._patches = [
+            patch("custom_components.zendure_cloud.config_flow.ZendureApi", api_cls),
+            patch("custom_components.zendure_cloud.coordinator.ZendureApi", api_cls),
+        ]
+
+    def __enter__(self):
+        for p in self._patches:
+            p.start()
+        return self
+
+    def __exit__(self, *exc):
+        for p in self._patches:
+            p.stop()
+        return False
+
+
+async def _setup_entry(hass, data=CONFIG, unique_id="user-1") -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, data=data, unique_id=unique_id)
+    entry.add_to_hass(hass)
+    with _patch_api():
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry
+
+
 async def test_user_flow_creates_entry(hass, enable_custom_integrations):
-    with patch("custom_components.zendure_cloud.config_flow.ZendureApi", FakeApi):
+    with _patch_api():
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
         assert result["type"] == "form"
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] == "create_entry"
-    assert result["data"][CONF_ACCOUNT] == CONFIG[CONF_ACCOUNT]
+    assert result["data"][CONF_ACCOUNT] == ACCOUNT
+    assert result["title"].startswith("Zendure (")
+    assert ACCOUNT not in result["title"]
 
 
 async def test_user_flow_wrong_password_shows_error(hass, enable_custom_integrations):
-    with patch("custom_components.zendure_cloud.config_flow.ZendureApi", FakeApi):
+    with _patch_api():
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-        bad = {**CONFIG, CONF_PASSWORD: "wrong"}
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {**CONFIG, CONF_PASSWORD: "wrong"})
     assert result["type"] == "form"
     assert result["errors"] == {"base": "invalid_auth"}
 
 
 async def test_user_flow_invalid_key_shows_error(hass, enable_custom_integrations):
-    with patch("custom_components.zendure_cloud.config_flow.ZendureApi", FakeApi):
+    with _patch_api():
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-        bad = {**CONFIG, CONF_APP_KEY: "not-base64!!"}
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {**CONFIG, CONF_APP_KEY: "not-base64!!"})
     assert result["errors"] == {"base": "invalid_key"}
 
 
-async def test_user_flow_times_out_instead_of_hanging(hass, enable_custom_integrations):
-    class HangingApi(FakeApi):
-        def login(self, account, password):
-            time.sleep(0.5)
-            return super().login(account, password)
+async def test_user_flow_network_error_shows_cannot_connect(hass, enable_custom_integrations):
+    class Unreachable(FakeApi):
+        async def login(self, account, password):
+            raise ApiError(None, "network error")
 
-    with patch("custom_components.zendure_cloud.config_flow.ZendureApi", HangingApi), patch(
-        "custom_components.zendure_cloud.config_flow.VALIDATE_TIMEOUT_S", 0.1
-    ):
+    with _patch_api(Unreachable):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+    assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_user_flow_times_out_instead_of_hanging(hass, enable_custom_integrations):
+    class Hanging(FakeApi):
+        async def login(self, account, password):
+            await asyncio.sleep(10)
+            return await super().login(account, password)
+
+    with _patch_api(Hanging), patch("custom_components.zendure_cloud.config_flow.VALIDATE_TIMEOUT_S", 0.1):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] == "form"
     assert result["errors"] == {"base": "cannot_connect"}
 
 
+async def test_user_flow_without_devices_shows_error(hass, enable_custom_integrations):
+    class NoDevices(FakeApi):
+        async def list_devices(self):
+            return []
+
+    with _patch_api(NoDevices):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+    assert result["errors"] == {"base": "no_devices"}
+
+
 async def test_setup_creates_entities_with_values(hass, enable_custom_integrations):
-    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
-    entry.add_to_hass(hass)
-    with patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+    await _setup_entry(hass)
     registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_1_meter_power_w")
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, "1_meter_power_w")
     assert entity_id is not None
     state = hass.states.get(entity_id)
     assert state is not None and float(state.state) == 177.0
     assert state.attributes["evidence_status"] == "verified"
-    soc = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_2_sf_soc_percent")
+    soc = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_soc_percent")
     assert float(hass.states.get(soc).state) == 10.0
 
 
-async def test_hypothesis_entities_are_disabled_by_default(hass, enable_custom_integrations):
-    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
-    entry.add_to_hass(hass)
-    with patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
+async def test_devices_are_registered_with_model(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+    devices = dr.async_get(hass)
+    meter = devices.async_get_device_by_identifier((DOMAIN, "1"), entry.entry_id)
+    solar = devices.async_get_device_by_identifier((DOMAIN, "2"), entry.entry_id)
+    assert meter is not None and meter.model == "Smart Meter D0"
+    assert solar is not None and solar.model == "SolarFlow 800 Pro"
+
+
+async def test_hypothesis_entities_are_disabled_and_diagnostic(hass, enable_custom_integrations):
+    await _setup_entry(hass)
     registry = er.async_get(hass)
-    pv = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_2_sf_pv_power_w")
+    pv = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_pv_power_w")
     assert pv is not None
-    assert registry.async_get(pv).disabled_by is not None
+    entry = registry.async_get(pv)
+    assert entry.disabled_by is not None
+    assert entry.entity_category is EntityCategory.DIAGNOSTIC
 
 
 async def test_rejected_login_starts_reauth(hass, enable_custom_integrations):
     entry = MockConfigEntry(domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-1")
     entry.add_to_hass(hass)
-    with patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi):
+    with _patch_api():
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.SETUP_ERROR
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert any(flow["context"]["source"] == config_entries.SOURCE_REAUTH for flow in flows)
+
+
+async def test_reauth_with_new_password_reloads_entry(hass, enable_custom_integrations):
+    entry = MockConfigEntry(domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-1")
+    entry.add_to_hass(hass)
+    with _patch_api():
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        flow = next(f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+                    if f["context"]["source"] == config_entries.SOURCE_REAUTH)
+        result = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD})
+        await hass.async_block_till_done()
+    assert result["type"] == "abort"
+    assert result["reason"] == "reauth_successful"
+    assert entry.data[CONF_PASSWORD] == GOOD_PASSWORD
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+
+
+async def test_reauth_with_other_account_is_refused(hass, enable_custom_integrations):
+    entry = MockConfigEntry(domain=DOMAIN, data={**CONFIG, CONF_PASSWORD: "stale"}, unique_id="user-0")
+    entry.add_to_hass(hass)
+    with _patch_api():
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        flow = next(f for f in hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+                    if f["context"]["source"] == config_entries.SOURCE_REAUTH)
+        result = await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD})
+    assert result["type"] == "abort"
+    assert result["reason"] == "wrong_account"
+
+
+async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+    with _patch_api():
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id})
+        assert result["type"] == "form"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+        await hass.async_block_till_done()
+    assert result["type"] == "abort"
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_APP_KEY] == APP_KEY_TEXT
+
+
+async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    dumped = json.dumps(diagnostics)
+    assert GOOD_PASSWORD not in dumped
+    assert ACCOUNT not in dumped
+    assert APP_KEY_TEXT not in dumped
+    assert diagnostics["devices"]["device_1"]["model"] == "Smart Meter D0"
+    assert diagnostics["devices"]["device_1"]["values"]["meter_power_w"]["value"] == 177.0

@@ -50,6 +50,20 @@ The cloud requires a signed request header. The signature uses a public key that
 - **Reauthentication.** If the password changes, Home Assistant asks for it again.
 - **No writes.** The integration sends only read requests. It cannot change settings or control devices.
 
+## Changing the login or the app key
+
+Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. The new values are checked before they are saved.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "The Zendure cloud did not answer in time" | Check that your Home Assistant host has internet access and can resolve `app.zendure.tech`. Then try again. |
+| "Sign-in was rejected" | Check the account and password, the same ones you use in the Zendure app. |
+| "The app public key could not be read" | Copy the whole key again. It is one long Base64 text. |
+| "No SolarFlow or smart meter devices were found" | Check that the devices are added to the account in the Zendure app. |
+| Entities show "unavailable" | Download the diagnostics (entry menu, Download diagnostics). It shows the last values and the status of each one, without credentials. |
+
 ## Tests
 
 ```

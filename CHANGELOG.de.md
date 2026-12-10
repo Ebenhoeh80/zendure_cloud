@@ -2,7 +2,15 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
-## Unveröffentlicht
+## 0.2.0b1 - unveröffentlicht
+
+Umbau nach aktuellen Home-Assistant-Standards.
+
+- Der Client nutzt die gemeinsame aiohttp-Sitzung von Home Assistant mit einer Zeitgrenze pro Anfrage. Das behebt das Hängen der Einrichtung bei Namensauflösung oder Netzwerk.
+- Einrichtung, erneute Anmeldung und Neukonfiguration (Einstellungen, Geräte und Dienste, Zendure Cloud, Neu konfigurieren) mit klaren Fehlermeldungen.
+- Geräte erscheinen im Geräteregister mit ihrem Modell. Entitäten nutzen Übersetzungsschlüssel und Entitätskategorien. Neue Geräte werden während des Betriebs ergänzt.
+- Diagnose-Download mit geschwärzten Zugangsdaten und Gerätekennungen.
+- Eindeutige IDs sind jetzt geräte-basiert. Entitäten aus früheren Vorab-Versionen werden nicht übernommen; richte die Integration neu ein, falls du 0.1.0b1 getestet hast.
 
 - Lizenz: Apache License 2.0 (`LICENSE`), mit Haftungs- und Markenhinweis in der README.
 - Marken-Symbol: eigenes, neutrales Blitz-Symbol in `custom_components/zendure_cloud/brand/` (kein Herstellerlogo).

@@ -1,4 +1,4 @@
-"""Zendure (read-only) integration for Home Assistant."""
+"""Zendure Cloud (read-only) integration for Home Assistant."""
 
 from __future__ import annotations
 
@@ -10,8 +10,10 @@ from .coordinator import ZendureCoordinator
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
+type ZendureConfigEntry = ConfigEntry[ZendureCoordinator]
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+
+async def async_setup_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> bool:
     coordinator = ZendureCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -19,5 +21,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

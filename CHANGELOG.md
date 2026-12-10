@@ -2,7 +2,15 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## Unreleased
+## 0.2.0b1 - unreleased
+
+Rewrite for current Home Assistant practice.
+
+- The client uses Home Assistant's shared aiohttp session with a timeout per request. This fixes setup hanging when name resolution or the network stalls.
+- Setup, re-authentication and reconfiguration (Settings, Devices and services, Zendure Cloud, Reconfigure) with clear error messages.
+- Devices appear in the device registry with their model. Entities use translation keys and entity categories. New devices are added while Home Assistant runs.
+- Diagnostics download with credentials and device identifiers redacted.
+- Unique IDs are now device based. Entities of earlier pre-release builds are not migrated; set the integration up again if you tested 0.1.0b1.
 
 - Licence: Apache License 2.0 (`LICENSE`), with a disclaimer and trademark note in the README.
 - Brand icon: own neutral lightning symbol in `custom_components/zendure_cloud/brand/` (no manufacturer logo).

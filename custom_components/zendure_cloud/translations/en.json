@@ -3,40 +3,55 @@
     "step": {
       "user": {
         "title": "Connect Zendure account",
-        "description": "Enter your Zendure cloud account and the public app key. **Warning:** Zendure allows only one active app session per account. Signing in here logs out the Zendure app on your smartphone, so you will have to sign in there again.",
+        "description": "Enter the login of your Zendure app account and the public app key. **Warning:** Zendure allows only one active app session per account. Signing in here logs out the Zendure app on your smartphone, so you have to sign in there again.",
         "data": {
           "account": "Account",
           "password": "Password",
           "app_public_key": "App public key"
         },
         "data_description": {
-          "account": "Login of your Zendure app account.",
+          "account": "Login name of your Zendure app account.",
           "password": "Password of your Zendure app account.",
-          "app_public_key": "Public key of the Zendure app in Base64 (SPKI) format."
+          "app_public_key": "Public key of the Zendure app in Base64 (SPKI) format. The README describes where to find it."
         }
       },
       "reauth_confirm": {
         "title": "Sign in to Zendure again",
-        "description": "Enter the current password of your Zendure account. Signing in here logs out the Zendure app on your smartphone, so you will have to sign in there again.",
+        "description": "The Zendure cloud rejected the stored password for {account}. Enter the current password. Signing in here logs out the Zendure app on your smartphone.",
         "data": {
           "password": "Password"
         },
         "data_description": {
           "password": "Current password of your Zendure app account."
         }
+      },
+      "reconfigure": {
+        "title": "Change Zendure connection",
+        "description": "Change the login or the app key. The entry is checked before the change is saved. Signing in here logs out the Zendure app on your smartphone.",
+        "data": {
+          "account": "Account",
+          "password": "Password",
+          "app_public_key": "App public key"
+        },
+        "data_description": {
+          "account": "Login name of your Zendure app account.",
+          "password": "Password of your Zendure app account.",
+          "app_public_key": "Public key of the Zendure app in Base64 (SPKI) format."
+        }
       }
     },
     "error": {
-      "invalid_key": "The app public key could not be read. Check that it is complete and in Base64 (SPKI) format.",
-      "invalid_auth": "Sign-in was rejected. Check the account and password.",
-      "cannot_connect": "Could not reach the Zendure cloud. Try again later.",
-      "no_devices": "No supported SolarFlow or smart meter devices were found for this account.",
-      "unknown": "An unexpected error occurred."
+      "invalid_key": "The app public key could not be read. Check that you copied all of it (Base64, SPKI format).",
+      "invalid_auth": "Sign-in was rejected. Check the account and the password.",
+      "cannot_connect": "The Zendure cloud did not answer in time. Check the internet connection of your Home Assistant host and try again.",
+      "no_devices": "No SolarFlow or smart meter devices were found for this account.",
+      "unknown": "Unexpected answer from the Zendure cloud. The Home Assistant log has details."
     },
     "abort": {
-      "already_configured": "This Zendure account is already configured.",
-      "reauth_successful": "Re-authentication was successful.",
-      "reauth_failed": "The integration entry no longer exists. Add the account again."
+      "already_configured": "This Zendure account is already set up.",
+      "reauth_successful": "Signed in again.",
+      "reconfigure_successful": "Connection updated.",
+      "wrong_account": "This login belongs to a different Zendure account than the one set up. Use the original account, or remove this entry and add the other account."
     }
   },
   "entity": {

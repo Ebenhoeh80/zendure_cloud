@@ -1,23 +1,24 @@
 """Read-only client for the Zendure cloud API as used by the Zendure app (version 7.2.0).
 
 Only read endpoints are implemented. Every request is signed as the app does.
-Credentials and tokens are never logged.
+Credentials and tokens are never logged. The client takes an aiohttp session, so it
+works with the session that Home Assistant shares and respects its timeouts.
 """
 
 from __future__ import annotations
 
 import json
 import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
+
+import aiohttp
 
 from .crypto import RsaPublicKey, signature_header
 
 DEFAULT_BASE = "https://app.zendure.tech/v2/"
 APP_VERSION = "7.2.0"
-TIMEOUT_S = 30
+REQUEST_TIMEOUT_S = 30
 
 PATH_LOGIN = "auth/app/token"
 PATH_DEVICE_LIST = "productModule/device/queryDeviceListByConsumerId"
@@ -26,7 +27,7 @@ PATH_METER_DETAIL = "device/ct/circuit/detail"
 
 
 class ApiError(Exception):
-    """Non-success response from the cloud (code and message only, no payload)."""
+    """Non-success response or network failure (code and message only, no payload)."""
 
     def __init__(self, code: int | None, message: str) -> None:
         super().__init__(f"Zendure API error {code}: {message}")
@@ -77,12 +78,20 @@ def _region_base(login_data: dict[str, Any]) -> str:
 class ZendureApi:
     """Signed, read-only HTTP access to the Zendure cloud."""
 
-    def __init__(self, key: RsaPublicKey, base_url: str = DEFAULT_BASE) -> None:
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        key: RsaPublicKey,
+        base_url: str = DEFAULT_BASE,
+        timeout_s: float = REQUEST_TIMEOUT_S,
+    ) -> None:
+        self._http = session
         self._key = key
         self._base = base_url if base_url.endswith("/") else base_url + "/"
+        self._timeout = aiohttp.ClientTimeout(total=timeout_s)
         self._session: Session | None = None
 
-    def _post(self, path: str, body: Any | None, token: str | None, base: str | None = None) -> dict[str, Any]:
+    async def _post(self, path: str, body: Any | None, token: str | None, base: str | None = None) -> dict[str, Any]:
         ts = int(time.time())
         headers = {
             "Accept-Language": "de",
@@ -97,14 +106,19 @@ class ZendureApi:
             data = json.dumps(body).encode("utf-8")
         if token:
             headers["Blade-Auth"] = f"bearer {token}"
-        request = urllib.request.Request((base or self._base) + path, data=data, headers=headers, method="POST")
+        url = (base or self._base) + path
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
-                raw = response.read().decode("utf-8", "replace")
-        except urllib.error.HTTPError as err:
-            raise ApiError(err.code, "HTTP error") from None
-        except urllib.error.URLError:
+            async with self._http.post(url, data=data, headers=headers, timeout=self._timeout) as response:
+                status = response.status
+                raw = (await response.read()).decode("utf-8", "replace")
+        except TimeoutError:
+            raise ApiError(None, "timeout") from None
+        except aiohttp.ClientError:
             raise ApiError(None, "network error") from None
+        if status == 401:
+            raise AuthError(401, "session not accepted")
+        if status >= 400:
+            raise ApiError(status, "HTTP error")
         try:
             payload = json.loads(raw)
         except json.JSONDecodeError:
@@ -116,9 +130,9 @@ class ZendureApi:
             raise ApiError(code, str(payload.get("msg") or "unknown error"))
         return payload
 
-    def login(self, account: str, password: str) -> Session:
+    async def login(self, account: str, password: str) -> Session:
         """Password login. The server returns the region, the session token and the IoT credentials."""
-        payload = self._post(PATH_LOGIN, {
+        payload = await self._post(PATH_LOGIN, {
             "account": account,
             "appType": "Android",
             "grantType": "password",
@@ -143,9 +157,9 @@ class ZendureApi:
             raise AuthError(None, "not logged in")
         return self._session
 
-    def list_devices(self) -> list[DeviceRef]:
+    async def list_devices(self) -> list[DeviceRef]:
         session = self._require()
-        payload = self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
+        payload = await self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
         refs: list[DeviceRef] = []
         for item in payload.get("data") or []:
             if not isinstance(item, dict):
@@ -162,12 +176,12 @@ class ZendureApi:
             ))
         return refs
 
-    def solarflow_detail(self, device: DeviceRef) -> dict[str, Any]:
+    async def solarflow_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
-        payload = self._post(PATH_SOLARFLOW_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url)
+        payload = await self._post(PATH_SOLARFLOW_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url)
         return payload.get("data") or {}
 
-    def meter_detail(self, device: DeviceRef) -> dict[str, Any]:
+    async def meter_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
-        payload = self._post(PATH_METER_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url)
+        payload = await self._post(PATH_METER_DETAIL, {"deviceId": device.device_id}, session.token, session.base_url)
         return payload.get("data") or {}

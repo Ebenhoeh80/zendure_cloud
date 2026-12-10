@@ -1,4 +1,7 @@
-"""Config flow for the Zendure HA integration."""
+"""Config flow: account, password and app key. Checks everything before saving.
+
+Supports the initial setup, re-authentication after a password change and reconfiguration.
+"""
 
 from __future__ import annotations
 
@@ -8,7 +11,8 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .client import ApiError, AuthError, ZendureApi, parse_spki_base64
@@ -29,16 +33,14 @@ STEP_REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}
 
 
 def _title_for(account: str) -> str:
-    """Return a masked entry title that shows only the start of the account."""
-    return f"{account.split('@', 1)[0][:3]}…"
+    """Masked title that shows only the start of the account."""
+    return f"Zendure ({account.split('@', 1)[0][:3]}…)"
 
 
-class ZendureHaConfigFlow(ConfigFlow, domain=DOMAIN):
+class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a Zendure account with its public app key."""
 
     VERSION = 1
-
-    _reauth_entry: ConfigEntry | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for account, password and app key, then validate them."""
@@ -67,54 +69,80 @@ class ZendureHaConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         """Start re-authentication after the stored login was rejected."""
-        self._reauth_entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask only for the password and update the existing entry."""
-        entry = self._reauth_entry
-        if entry is None:
-            return self.async_abort(reason="reauth_failed")
+        entry = self._get_reauth_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            _, errors = await self._async_validate(
+            user_id, errors = await self._async_validate(
                 entry.data[CONF_ACCOUNT], user_input[CONF_PASSWORD], entry.data[CONF_APP_KEY]
             )
             if not errors:
-                self.hass.config_entries.async_update_entry(
-                    entry, data={**entry.data, CONF_PASSWORD: user_input[CONF_PASSWORD]}
+                if entry.unique_id and user_id != entry.unique_id:
+                    return self.async_abort(reason="wrong_account")
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_PASSWORD: user_input[CONF_PASSWORD]}
                 )
-                await self.hass.config_entries.async_reload(entry.entry_id)
-                return self.async_abort(reason="reauth_successful")
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=STEP_REAUTH_SCHEMA,
+            description_placeholders={"account": entry.data[CONF_ACCOUNT]},
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change account, password or app key of the existing entry."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            user_id, errors = await self._async_validate(
+                user_input[CONF_ACCOUNT], user_input[CONF_PASSWORD], user_input[CONF_APP_KEY]
+            )
+            if not errors:
+                if entry.unique_id and user_id != entry.unique_id:
+                    return self.async_abort(reason="wrong_account")
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data_updates={
+                        CONF_ACCOUNT: user_input[CONF_ACCOUNT],
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                        CONF_APP_KEY: user_input[CONF_APP_KEY],
+                    },
+                    reason="reconfigure_successful",
+                )
+        suggested = {CONF_ACCOUNT: entry.data[CONF_ACCOUNT], CONF_APP_KEY: entry.data[CONF_APP_KEY]}
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, suggested),
             errors=errors,
         )
 
     async def _async_validate(self, account: str, password: str, app_key: str) -> tuple[str, dict[str, str]]:
-        """Check key, login and devices. Returns the user id and the errors."""
+        """Check key, sign-in and device list. Returns the user id and the errors."""
         try:
             key = parse_spki_base64(app_key)
         except (ValueError, IndexError, KeyError, TypeError):
             return "", {"base": "invalid_key"}
 
-        api = ZendureApi(key)
-        stage = "login"
+        api = ZendureApi(async_get_clientsession(self.hass), key)
+        stage = "sign-in"
         try:
             async with asyncio.timeout(VALIDATE_TIMEOUT_S):
-                session = await self.hass.async_add_executor_job(api.login, account, password)
+                session = await api.login(account, password)
                 stage = "device list"
-                devices = await self.hass.async_add_executor_job(api.list_devices)
+                devices = await api.list_devices()
         except AuthError:
             return "", {"base": "invalid_auth"}
         except TimeoutError:
             _LOGGER.warning("Zendure did not answer within %s s (stage: %s)", VALIDATE_TIMEOUT_S, stage)
             return "", {"base": "cannot_connect"}
-        except (ApiError, OSError):
-            return "", {"base": "cannot_connect"}
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Unexpected error during Zendure validation: %s", type(err).__name__)
+        except ApiError as err:
+            if err.code is None:
+                _LOGGER.warning("Zendure cannot be reached (stage: %s)", stage)
+                return "", {"base": "cannot_connect"}
+            _LOGGER.warning("Zendure answered with an error code %s (stage: %s)", err.code, stage)
             return "", {"base": "unknown"}
 
         if not session.user_id:
