@@ -14,6 +14,8 @@ Meldet sich mit Benutzername und Passwort an (wie die Zendure-App), findet die G
 - **SolarFlow 800 Pro:** Akku-Ladestand, Mindest- und Ziel-Ladestand, Akku-Temperatur, Ausgangsgrenze, maximale Wechselrichterleistung.
 - **Nicht bestätigte Leistungsflüsse** (PV, Akku, Netz, Hausverbrauch, Off-Grid-Steckdose): werden angelegt, sind aber standardmäßig deaktiviert.
 
+Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
+
 Jeder Sensor hat das Attribut `evidence_status`:
 
 | Wert | Bedeutung |

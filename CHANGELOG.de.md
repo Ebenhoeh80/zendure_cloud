@@ -2,7 +2,15 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.2.0b1 - unveröffentlicht
+## 0.3.0b1 - unveröffentlicht
+
+Vollständige Nutzung der SolarFlow-Cloud-Daten. Alle bisherigen Entitäten behalten ihre IDs.
+
+- Neue Entitäten: Leistung PV3 und PV4 (die Cloud meldet vier PV-Eingänge, `pvNum` = 4), Anzahl PV-Eingänge, Akku-Lade- und Entladeleistung, AC-, DC- und Wechselrichter-Ausgangsleistung, zweite Off-Grid-Steckdose, maximale Lade- und Entladeleistung, Energie des Tages, verbleibende Ausgangszeit, Akkuspannung, höchste und niedrigste Zellspannung, Akku-Firmware sowie Zustands- und Fehlercodes.
+- Jedes Feld der SolarFlow-Antwort ist entweder zugeordnet oder mit Begründung in `mapping.py` aufgeführt. Ein Test erzwingt das, neue Cloud-Felder fallen also auf.
+- Dokumentiert in `docs/entity-catalog.de.md`.
+
+## 0.2.0b1 - 2026-12-10
 
 Umbau nach aktuellen Home-Assistant-Standards.
 

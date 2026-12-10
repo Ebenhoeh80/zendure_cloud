@@ -7,7 +7,8 @@ from typing import Any
 
 from homeassistant.components.sensor import (SensorDeviceClass, SensorEntity, SensorEntityDescription,
                                               SensorStateClass)
-from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfPower, UnitOfTemperature
+from homeassistant.const import (EntityCategory, UnitOfEnergy, UnitOfElectricPotential, UnitOfPower,
+                                 UnitOfTemperature, UnitOfTime)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -25,6 +26,9 @@ class ZendureSensorDescription(SensorEntityDescription):
     status_default: str
 
 
+DIAG = EntityCategory.DIAGNOSTIC
+
+
 def _power(key: str, kind: str, status: str, category: EntityCategory | None = None) -> ZendureSensorDescription:
     return ZendureSensorDescription(
         key=key, kind=kind, status_default=status,
@@ -33,11 +37,12 @@ def _power(key: str, kind: str, status: str, category: EntityCategory | None = N
     )
 
 
-def _energy(key: str, kind: str, status: str, state_class: SensorStateClass) -> ZendureSensorDescription:
+def _energy(key: str, kind: str, status: str, state_class: SensorStateClass,
+            category: EntityCategory | None = None) -> ZendureSensorDescription:
     return ZendureSensorDescription(
         key=key, kind=kind, status_default=status,
         device_class=SensorDeviceClass.ENERGY, native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
-        state_class=state_class, suggested_display_precision=2,
+        state_class=state_class, suggested_display_precision=2, entity_category=category,
     )
 
 
@@ -48,7 +53,19 @@ def _percent(key: str, kind: str, status: str, category: EntityCategory | None =
     )
 
 
-DIAG = EntityCategory.DIAGNOSTIC
+def _voltage(key: str, kind: str, status: str, category: EntityCategory | None = None) -> ZendureSensorDescription:
+    return ZendureSensorDescription(
+        key=key, kind=kind, status_default=status,
+        device_class=SensorDeviceClass.VOLTAGE, native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=2, entity_category=category,
+    )
+
+
+def _plain(key: str, kind: str, status: str, category: EntityCategory | None = None,
+           state_class: SensorStateClass | None = None) -> ZendureSensorDescription:
+    return ZendureSensorDescription(key=key, kind=kind, status_default=status,
+                                    state_class=state_class, entity_category=category)
+
 
 SENSORS: tuple[ZendureSensorDescription, ...] = (
     _power("meter_power_w", KIND_METER, VERIFIED),
@@ -67,17 +84,39 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     ZendureSensorDescription(key="sf_pack_temperature_c", kind=KIND_SOLARFLOW, status_default=DERIVED,
                              device_class=SensorDeviceClass.TEMPERATURE,
                              native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-                             state_class=SensorStateClass.MEASUREMENT, entity_category=DIAG),
+                             state_class=SensorStateClass.MEASUREMENT),
     _power("sf_output_limit_w", KIND_SOLARFLOW, DERIVED, DIAG),
     _power("sf_inverse_max_power_w", KIND_SOLARFLOW, DERIVED, DIAG),
+    _plain("sf_pv_num", KIND_SOLARFLOW, DERIVED, DIAG, SensorStateClass.MEASUREMENT),
+    _plain("sf_battery_firmware", KIND_SOLARFLOW, DERIVED, DIAG),
+    _voltage("sf_pack_voltage_v", KIND_SOLARFLOW, DERIVED),
+    _voltage("sf_cell_max_voltage_v", KIND_SOLARFLOW, DERIVED, DIAG),
+    _voltage("sf_cell_min_voltage_v", KIND_SOLARFLOW, DERIVED, DIAG),
     # Hypotheses: created disabled until validated against the app.
     _power("sf_pv_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv1_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv2_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pv3_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pv4_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_battery_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pack_input_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pack_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_grid_input_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_home_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_off_grid_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_off_grid_2_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_ac_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_dc_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_inverter_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_charge_available_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_discharge_available_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _energy("sf_today_energy_kwh", KIND_SOLARFLOW, HYPOTHESIS, SensorStateClass.TOTAL, DIAG),
+    ZendureSensorDescription(key="sf_remaining_output_min", kind=KIND_SOLARFLOW, status_default=HYPOTHESIS,
+                             device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES,
+                             state_class=SensorStateClass.MEASUREMENT, entity_category=DIAG),
+    _plain("sf_pack_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _plain("sf_grid_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _plain("sf_fault_level", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
 )
 
 
@@ -134,7 +173,7 @@ class ZendureSensor(CoordinatorEntity[ZendureCoordinator], SensorEntity):
         return super().available and self._measurement is not None
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(self) -> float | str | None:
         measurement = self._measurement
         return measurement.value if measurement is not None else None
 

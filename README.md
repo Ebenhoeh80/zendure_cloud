@@ -14,6 +14,8 @@ Signs in with the account's username and password (the same way the Zendure app 
 - **SolarFlow 800 Pro:** battery state of charge, minimum and target state of charge, battery temperature, output limit, maximum inverter power.
 - **Unverified power flows** (PV, battery, grid, home usage, off-grid outlet): created, but disabled by default.
 
+Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
+
 Each sensor has the attribute `evidence_status`:
 
 | Value | Meaning |

@@ -53,11 +53,60 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(self.values["sf_soc_min_percent"]["value"], 10.0)
 
     def test_pack_temperature_is_scaled(self):
-        self.assertAlmostEqual(self.values["sf_pack_temperature_c"]["value"], 28.1, places=1)
+        self.assertAlmostEqual(self.values["sf_pack_temperature_c"]["value"], 28.41, places=2)
 
     def test_unverified_flows_are_marked_as_hypothesis(self):
         for key in ("sf_pv_power_w", "sf_battery_power_w", "sf_grid_input_w", "sf_home_power_w", "sf_off_grid_w"):
             self.assertEqual(self.values[key]["status"], "hypothesis", key)
+
+    def test_all_four_pv_inputs_are_mapped(self):
+        self.assertEqual(self.values["sf_pv_num"]["value"], 4.0)
+        for key in ("sf_pv1_power_w", "sf_pv2_power_w", "sf_pv3_power_w", "sf_pv4_power_w"):
+            self.assertIn(key, self.values, key)
+            self.assertEqual(self.values[key]["status"], "hypothesis", key)
+
+    def test_pack_voltage_and_cell_voltages_use_centivolts(self):
+        self.assertAlmostEqual(self.values["sf_pack_voltage_v"]["value"], 48.30, places=2)
+        self.assertAlmostEqual(self.values["sf_cell_max_voltage_v"]["value"], 3.22, places=2)
+        self.assertAlmostEqual(self.values["sf_cell_min_voltage_v"]["value"], 3.21, places=2)
+        self.assertEqual(self.values["sf_pack_voltage_v"]["status"], "derived")
+
+    def test_battery_firmware_is_the_pack_version_string(self):
+        self.assertEqual(self.values["sf_battery_firmware"]["value"], "1.1.2")
+
+    def test_today_energy_and_remaining_time_are_mapped_as_hypotheses(self):
+        self.assertAlmostEqual(self.values["sf_today_energy_kwh"]["value"], 0.57, places=2)
+        self.assertEqual(self.values["sf_today_energy_kwh"]["status"], "hypothesis")
+        self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
+
+
+class FieldCoverageTest(unittest.TestCase):
+    """Every field of a SolarFlow payload is either mapped or listed with a reason."""
+
+    def setUp(self):
+        from zendure_client.mapping import SOLARFLOW_IGNORED_FIELDS, SOLARFLOW_MAPPED_FIELDS
+        self.mapped = SOLARFLOW_MAPPED_FIELDS
+        self.ignored = SOLARFLOW_IGNORED_FIELDS
+        self.detail = _load()["solarflow_detail"]
+
+    def _payload_fields(self):
+        names = {k for k in self.detail if k != "packDataList"}
+        for pack in self.detail.get("packDataList") or []:
+            names.update(f"pack.{k}" for k in pack)
+        return names
+
+    def test_every_payload_field_is_classified(self):
+        unclassified = sorted(self._payload_fields() - self.mapped - set(self.ignored))
+        self.assertEqual(unclassified, [], "new cloud fields need a mapping or a reason")
+
+    def test_mapped_and_ignored_names_exist_in_payload(self):
+        known = self._payload_fields()
+        self.assertEqual(sorted(self.mapped - known), [], "mapped name not found in payload")
+        self.assertEqual(sorted(set(self.ignored) - known), [], "ignored name not found in payload")
+
+    def test_no_field_is_both_mapped_and_ignored(self):
+        self.assertEqual(sorted(self.mapped & set(self.ignored)), [])
+
 
 
 class MqttMappingTest(unittest.TestCase):

@@ -118,6 +118,66 @@
       },
       "sf_off_grid_w": {
         "name": "Off-Grid-Steckdose (unbestätigt)"
+      },
+      "sf_pv_num": {
+        "name": "Anzahl PV-Eingänge"
+      },
+      "sf_battery_firmware": {
+        "name": "Akku-Firmware"
+      },
+      "sf_pack_voltage_v": {
+        "name": "Akkuspannung"
+      },
+      "sf_cell_max_voltage_v": {
+        "name": "Höchste Zellspannung"
+      },
+      "sf_cell_min_voltage_v": {
+        "name": "Niedrigste Zellspannung"
+      },
+      "sf_pv3_power_w": {
+        "name": "PV3-Leistung (unbestätigt)"
+      },
+      "sf_pv4_power_w": {
+        "name": "PV4-Leistung (unbestätigt)"
+      },
+      "sf_pack_input_power_w": {
+        "name": "Akku-Ladeleistung (unbestätigt)"
+      },
+      "sf_pack_output_power_w": {
+        "name": "Akku-Entladeleistung (unbestätigt)"
+      },
+      "sf_off_grid_2_w": {
+        "name": "Off-Grid-Steckdose 2 (unbestätigt)"
+      },
+      "sf_ac_output_power_w": {
+        "name": "AC-Ausgangsleistung (unbestätigt)"
+      },
+      "sf_dc_output_power_w": {
+        "name": "DC-Ausgangsleistung (unbestätigt)"
+      },
+      "sf_inverter_output_power_w": {
+        "name": "Wechselrichter-Ausgangsleistung (unbestätigt)"
+      },
+      "sf_charge_available_w": {
+        "name": "Maximale Ladeleistung (unbestätigt)"
+      },
+      "sf_discharge_available_w": {
+        "name": "Maximale Entladeleistung (unbestätigt)"
+      },
+      "sf_today_energy_kwh": {
+        "name": "Energie heute, SolarFlow (unbestätigt)"
+      },
+      "sf_remaining_output_min": {
+        "name": "Verbleibende Ausgangszeit (unbestätigt)"
+      },
+      "sf_pack_state": {
+        "name": "Akku-Zustandscode (unbestätigt)"
+      },
+      "sf_grid_state": {
+        "name": "Netz-Zustandscode (unbestätigt)"
+      },
+      "sf_fault_level": {
+        "name": "Fehlerstufe (unbestätigt)"
       }
     }
   }

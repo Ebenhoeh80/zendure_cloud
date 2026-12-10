@@ -2,7 +2,15 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## 0.2.0b1 - unreleased
+## 0.3.0b1 - unreleased
+
+Complete use of the SolarFlow cloud data. All entities that existed before keep their IDs.
+
+- New entities: PV3 and PV4 power (the cloud reports four PV inputs; `pvNum` = 4), number of PV inputs, battery charge and discharge power, AC, DC and inverter output, second off-grid outlet, maximum charge and discharge power, energy of the day, remaining output time, battery voltage, highest and lowest cell voltage, battery firmware, and state and fault codes.
+- Every field of the SolarFlow payload is either mapped or listed with a reason in `mapping.py`. A test enforces this, so new cloud fields are noticed.
+- Documented in `docs/entity-catalog.md`.
+
+## 0.2.0b1 - 2026-12-10
 
 Rewrite for current Home Assistant practice.
 

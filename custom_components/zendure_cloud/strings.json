@@ -118,6 +118,66 @@
       },
       "sf_off_grid_w": {
         "name": "Off-grid outlet (unverified)"
+      },
+      "sf_pv_num": {
+        "name": "PV inputs (count)"
+      },
+      "sf_battery_firmware": {
+        "name": "Battery firmware"
+      },
+      "sf_pack_voltage_v": {
+        "name": "Battery voltage"
+      },
+      "sf_cell_max_voltage_v": {
+        "name": "Highest cell voltage"
+      },
+      "sf_cell_min_voltage_v": {
+        "name": "Lowest cell voltage"
+      },
+      "sf_pv3_power_w": {
+        "name": "PV3 power (unverified)"
+      },
+      "sf_pv4_power_w": {
+        "name": "PV4 power (unverified)"
+      },
+      "sf_pack_input_power_w": {
+        "name": "Battery charge power (unverified)"
+      },
+      "sf_pack_output_power_w": {
+        "name": "Battery discharge power (unverified)"
+      },
+      "sf_off_grid_2_w": {
+        "name": "Off-grid outlet 2 (unverified)"
+      },
+      "sf_ac_output_power_w": {
+        "name": "AC output power (unverified)"
+      },
+      "sf_dc_output_power_w": {
+        "name": "DC output power (unverified)"
+      },
+      "sf_inverter_output_power_w": {
+        "name": "Inverter output power (unverified)"
+      },
+      "sf_charge_available_w": {
+        "name": "Maximum charge power (unverified)"
+      },
+      "sf_discharge_available_w": {
+        "name": "Maximum discharge power (unverified)"
+      },
+      "sf_today_energy_kwh": {
+        "name": "Energy today, SolarFlow (unverified)"
+      },
+      "sf_remaining_output_min": {
+        "name": "Remaining output time (unverified)"
+      },
+      "sf_pack_state": {
+        "name": "Battery state code (unverified)"
+      },
+      "sf_grid_state": {
+        "name": "Grid state code (unverified)"
+      },
+      "sf_fault_level": {
+        "name": "Fault level (unverified)"
       }
     }
   }

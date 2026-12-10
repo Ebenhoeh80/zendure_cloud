@@ -4,6 +4,10 @@ Status values:
   verified   - compared with the value shown in the Zendure app
   derived    - follows from the payload structure or a consistent measurement, not compared with the app
   hypothesis - plausible from field names or labels, not validated (do not use for automations)
+
+Every numeric or boolean field of the SolarFlow detail payload is either mapped to a measurement
+(SOLARFLOW_MAPPED_FIELDS) or listed with the reason it is not mapped (SOLARFLOW_IGNORED_FIELDS).
+A test enforces that no field is left unclassified.
 """
 
 from __future__ import annotations
@@ -15,11 +19,74 @@ VERIFIED = "verified"
 DERIVED = "derived"
 HYPOTHESIS = "hypothesis"
 
+REASON_ID = "identifier, counter or cloud metadata, not a measurement"
+REASON_CONFIG = "configuration or control value, not a measurement"
+REASON_CYCLE = "average over a cycle; the instantaneous value is used instead"
+REASON_FLAG = "switch or state flag, meaning not established"
+REASON_UNCLEAR = "meaning not established; zero or without information in the tests"
+REASON_DUPLICATE = "same value as a mapped field, or the same information in another encoding"
+REASON_TIME = "timestamp of the cloud record; not a measurement and not used yet"
+
+SOLARFLOW_MAPPED_FIELDS = frozenset({
+    "electricLevel", "socSet", "minSoc", "outputLimit", "inverseMaxPower", "solarInputPower",
+    "pvPower1", "pvPower2", "pvPower3", "pvPower4", "pvNum", "packInputPower", "outputPackPower",
+    "outputHomePower", "gridInputPower", "gridOffPower", "gridOffPower2", "acOutputPower", "dcOutputPower",
+    "invOutputPower", "chargeAvailPower", "dischargeAvailPower", "todayEnergy", "remainOutTime",
+    "packState", "gridState", "faultLevel",
+    "pack.maxTemp", "pack.totalVol", "pack.maxVol", "pack.minVol", "pack.version",
+})
+
+SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
+    # identifiers, counters and metadata
+    "productType": REASON_ID, "networkType": REASON_ID, "iotVersion": REASON_ID, "brandId": REASON_ID,
+    "pvBrand": REASON_ID, "bindNum": REASON_ID, "hyperNum": REASON_ID, "bindId": REASON_ID,
+    "clusterId": REASON_ID, "isDeleted": REASON_ID, "net": REASON_ID, "version": REASON_ID,
+    "isShare": REASON_ID, "hemsShareFlag": REASON_ID, "otaBatch": REASON_ID, "bindProduct": REASON_ID,
+    "nodeStatus": REASON_ID, "clusterStatus": REASON_ID, "bateUser": REASON_ID, "hemsUpgrade": REASON_ID,
+    "pack.updateUser": REASON_ID, "pack.isDeleted": REASON_ID, "pack.packType": REASON_ID,
+    "pack.socLevel": REASON_DUPLICATE, "pack.softVersion": REASON_DUPLICATE,
+    "createTime": REASON_TIME, "updateTime": REASON_TIME,
+    "pack.createTime": REASON_TIME, "pack.updateTime": REASON_TIME,
+    # cycle averages
+    "cycle": REASON_CYCLE, "solarInputPowerCycle": REASON_CYCLE, "solarInputPower1Cycle": REASON_CYCLE,
+    "solarInputPower2Cycle": REASON_CYCLE, "packInputPowerCycle": REASON_CYCLE,
+    "outputPackPowerCycle": REASON_CYCLE, "outputInverseCycle": REASON_CYCLE,
+    "outputHomePowerCycle": REASON_CYCLE, "gridInputPowerCycle": REASON_CYCLE,
+    "acOutputPowerCycle": REASON_CYCLE, "dcOutputPowerCycle": REASON_CYCLE,
+    # configuration and control
+    "restState": REASON_CONFIG, "hubState": REASON_CONFIG, "autoHeat": REASON_CONFIG,
+    "loraInvState": REASON_CONFIG, "ambientLightMode": REASON_CONFIG, "ambientLightColor": REASON_CONFIG,
+    "ambientLightNess": REASON_CONFIG, "derateFlag": REASON_CONFIG, "inputLimit": REASON_CONFIG,
+    "remainInputTime": REASON_CONFIG, "blueOta": REASON_CONFIG, "smartMode": REASON_CONFIG,
+    "smartPower": REASON_CONFIG, "pass": REASON_CONFIG, "passMode": REASON_CONFIG,
+    "lowTemperature": REASON_CONFIG, "lowTempNotice": REASON_CONFIG, "autoRecover": REASON_CONFIG,
+    "acMode": REASON_CONFIG, "acDelay": REASON_CONFIG, "acSwitch": REASON_CONFIG, "dcSwitch": REASON_CONFIG,
+    "socStatus": REASON_CONFIG, "socLimit": REASON_CONFIG, "priority": REASON_CONFIG,
+    "gridReverse": REASON_CONFIG, "lampSwitch": REASON_CONFIG, "clusterSw": REASON_CONFIG,
+    "plugState": REASON_CONFIG, "gridOffMode": REASON_CONFIG, "gridOffNum": REASON_CONFIG,
+    "localState": REASON_CONFIG, "panelType": REASON_CONFIG, "panelPower": REASON_CONFIG,
+    "panelNums": REASON_CONFIG, "fanSwitch": REASON_CONFIG, "fanSpeed": REASON_CONFIG,
+    "aiState": REASON_CONFIG, "aiSetTime": REASON_CONFIG, "phaseSwitch": REASON_CONFIG,
+    "psState": REASON_CONFIG, "psPower": REASON_CONFIG, "lockState": REASON_CONFIG,
+    "offGridState": REASON_CONFIG, "pvacSwitch": REASON_CONFIG, "batCalTime": REASON_CONFIG,
+    "gridHdStatus": REASON_CONFIG, "powerhubStatus": REASON_CONFIG, "temperatureUnit": REASON_CONFIG,
+    "autoModel": REASON_CONFIG, "acCoupling": REASON_CONFIG, "pvInAc": REASON_CONFIG,
+    "masterSwitch": REASON_CONFIG, "wifiState": REASON_CONFIG, "buzzerSwitch": REASON_CONFIG,
+    "ambientSwitch": REASON_CONFIG, "phaseCheck": REASON_CONFIG, "faultFlag": REASON_FLAG,
+    "pack.heatState": REASON_FLAG, "pack.state": REASON_FLAG,
+    "pack.batcur": REASON_UNCLEAR,
+    # meaning not established
+    "solarPower1": REASON_UNCLEAR, "solarPower2": REASON_UNCLEAR, "energyPower": REASON_UNCLEAR,
+    "outputPower": REASON_UNCLEAR, "chargePower": REASON_UNCLEAR, "outputInversePower": REASON_UNCLEAR,
+    "aceSolarPower": REASON_UNCLEAR, "hyperTmp": REASON_UNCLEAR,
+    "heatState": REASON_FLAG, "reverseState": REASON_FLAG, "packNum": REASON_UNCLEAR,
+}
+
 
 @dataclass(frozen=True)
 class Measurement:
     key: str
-    value: float | None
+    value: float | str | None
     unit: str
     status: str
     evidence: str
@@ -34,6 +101,10 @@ def _num(value: Any) -> float | None:
 def _scaled(value: Any, divisor: float) -> float | None:
     number = _num(value)
     return None if number is None else number / divisor
+
+
+def _text(value: Any) -> str | None:
+    return value if isinstance(value, str) and value else None
 
 
 def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
@@ -67,6 +138,7 @@ def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
 def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     """SolarFlow 800 Pro (productType 22, standard O) from device/solarFlow/detail."""
     pack_list = [p for p in detail.get("packDataList") or [] if isinstance(p, dict)]
+    pack = pack_list[0] if pack_list else {}
     pack_temp = max((_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None), default=None)
     charge_w = _num(detail.get("packInputPower"))
     discharge_w = _num(detail.get("outputPackPower"))
@@ -77,25 +149,48 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         Measurement("sf_soc_percent", _num(detail.get("electricLevel")), "%", VERIFIED, "app comparison"),
         Measurement("sf_soc_min_percent", _scaled(detail.get("minSoc"), 10.0), "%", VERIFIED, "app comparison"),
         Measurement("sf_soc_set_percent", _scaled(detail.get("socSet"), 10.0), "%", VERIFIED, "app comparison"),
-        Measurement("sf_pack_temperature_c", pack_temp, "°C", DERIVED, "payload field; not compared with app"),
+        Measurement("sf_pack_temperature_c", pack_temp, "°C", DERIVED, "payload field in 0.1 °C; not compared with app"),
         Measurement("sf_output_limit_w", _num(detail.get("outputLimit")), "W", DERIVED, "payload field; value changed between tests"),
         Measurement("sf_inverse_max_power_w", _num(detail.get("inverseMaxPower")), "W", DERIVED, "payload field"),
+        Measurement("sf_pv_num", _num(detail.get("pvNum")), "", DERIVED, "number of PV inputs reported by the cloud"),
         Measurement("sf_pv_power_w", _num(detail.get("solarInputPower")), "W", HYPOTHESIS, "zero during test; no daylight measurement yet"),
         Measurement("sf_pv1_power_w", _num(detail.get("pvPower1")), "W", HYPOTHESIS, "PV1/PV2 assignment not validated"),
         Measurement("sf_pv2_power_w", _num(detail.get("pvPower2")), "W", HYPOTHESIS, "PV1/PV2 assignment not validated"),
+        Measurement("sf_pv3_power_w", _num(detail.get("pvPower3")), "W", HYPOTHESIS, "field present, zero during test"),
+        Measurement("sf_pv4_power_w", _num(detail.get("pvPower4")), "W", HYPOTHESIS, "field present, zero during test"),
         Measurement("sf_battery_power_w", battery_w, "W", HYPOTHESIS, "sign convention not validated"),
+        Measurement("sf_pack_input_power_w", charge_w, "W", HYPOTHESIS, "battery charge power; sign and meaning not validated"),
+        Measurement("sf_pack_output_power_w", discharge_w, "W", HYPOTHESIS, "battery discharge power; sign and meaning not validated"),
         Measurement("sf_grid_input_w", _num(detail.get("gridInputPower")), "W", HYPOTHESIS, "label in app; zero during test"),
         Measurement("sf_home_power_w", _num(detail.get("outputHomePower")), "W", HYPOTHESIS, "label in app; zero during test"),
         Measurement("sf_off_grid_w", _num(detail.get("gridOffPower")), "W", HYPOTHESIS, "label in app; zero during test"),
+        Measurement("sf_off_grid_2_w", _num(detail.get("gridOffPower2")), "W", HYPOTHESIS, "second off-grid field; meaning not validated"),
+        Measurement("sf_ac_output_power_w", _num(detail.get("acOutputPower")), "W", HYPOTHESIS, "AC output field; zero during test"),
+        Measurement("sf_dc_output_power_w", _num(detail.get("dcOutputPower")), "W", HYPOTHESIS, "DC output field; zero during test"),
+        Measurement("sf_inverter_output_power_w", _num(detail.get("invOutputPower")), "W", HYPOTHESIS, "inverter output field; zero during test"),
+        Measurement("sf_charge_available_w", _num(detail.get("chargeAvailPower")), "W", HYPOTHESIS, "maximum charge power the cloud reports"),
+        Measurement("sf_discharge_available_w", _num(detail.get("dischargeAvailPower")), "W", HYPOTHESIS, "maximum discharge power the cloud reports"),
+        Measurement("sf_today_energy_kwh", _num(detail.get("todayEnergy")), "kWh", HYPOTHESIS, "unit kWh assumed, not compared with app"),
+        Measurement("sf_remaining_output_min", _num(detail.get("remainOutTime")), "min", HYPOTHESIS, "unit minutes assumed, not compared with app"),
+        Measurement("sf_pack_voltage_v", _scaled(pack.get("totalVol"), 100.0), "V", DERIVED, "payload in 0.01 V; consistent with the cell voltages"),
+        Measurement("sf_cell_max_voltage_v", _scaled(pack.get("maxVol"), 100.0), "V", DERIVED, "payload in 0.01 V per cell"),
+        Measurement("sf_cell_min_voltage_v", _scaled(pack.get("minVol"), 100.0), "V", DERIVED, "payload in 0.01 V per cell"),
+        Measurement("sf_pack_state", _num(detail.get("packState")), "", HYPOTHESIS, "state code; codes not established"),
+        Measurement("sf_grid_state", _num(detail.get("gridState")), "", HYPOTHESIS, "state code; codes not established"),
+        Measurement("sf_fault_level", _num(detail.get("faultLevel")), "", HYPOTHESIS, "fault level code; zero during test"),
+        Measurement("sf_battery_firmware", _text(pack.get("version")), "", DERIVED, "battery pack firmware string"),
     ]
 
 
 def map_mqtt_report(properties: Mapping[str, Any], circuits: Iterable[Mapping[str, Any]]) -> list[Measurement]:
     """Live meter values from a /report message (properties plus circuit list with keys phase, p)."""
-    phases = {}
+    phases: dict[int, float | None] = {}
     for c in circuits:
         if isinstance(c, Mapping) and c.get("phase") is not None:
-            phases[int(c["phase"])] = _num(c.get("p"))
+            try:
+                phases[int(c["phase"])] = _num(c.get("p"))
+            except (TypeError, ValueError):
+                continue
     out = [
         Measurement("meter_power_w", _num(properties.get("totalPower")), "W", VERIFIED, "app comparison"),
         Measurement("meter_energy_total_kwh", _scaled(properties.get("totalActiveEnergy"), 1000.0), "kWh", VERIFIED, "app comparison"),
