@@ -31,7 +31,7 @@ Output and grid fields (`outputHomePower`, `gridInputPower`, `gridOffPower`, `gr
 ## Energy and time
 
 - `todayEnergy`: energy of the day, unit kWh assumed (hypothesis).
-- `remainOutTime`: remaining output time, unit minutes assumed (hypothesis).
+- `remainOutTime`: remaining output time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
 
 ## States and faults
 

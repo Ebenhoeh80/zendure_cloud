@@ -31,7 +31,7 @@ Ausgangs- und Netzfelder (`outputHomePower`, `gridInputPower`, `gridOffPower`, `
 ## Energie und Zeit
 
 - `todayEnergy`: Energie des Tages, Einheit kWh angenommen (Hypothese).
-- `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese).
+- `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
 
 ## Zustände und Fehler
 

@@ -71,6 +71,13 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertAlmostEqual(self.values["sf_cell_min_voltage_v"]["value"], 3.21, places=2)
         self.assertEqual(self.values["sf_pack_voltage_v"]["status"], "derived")
 
+    def test_remaining_time_placeholder_is_not_a_value(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["remainOutTime"] = 59940
+        values = as_dict(map_solarflow(detail))
+        self.assertIsNone(values["sf_remaining_output_min"]["value"])
+        self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
+
     def test_battery_firmware_is_the_pack_version_string(self):
         self.assertEqual(self.values["sf_battery_firmware"]["value"], "1.1.2")
 

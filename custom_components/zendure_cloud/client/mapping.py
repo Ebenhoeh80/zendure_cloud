@@ -107,6 +107,16 @@ def _text(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+NO_ESTIMATE_MINUTES = 59940  # 999 hours, seen as a placeholder when no runtime is estimated
+
+
+def _remaining_minutes(value: Any) -> float | None:
+    number = _num(value)
+    if number is None or number >= NO_ESTIMATE_MINUTES:
+        return None
+    return number
+
+
 def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
     """Smart Meter D0 (productType 25, standard D) from device/ct/circuit/detail."""
     circuits = [c for c in detail.get("circuits") or [] if isinstance(c, dict)]
@@ -171,7 +181,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         Measurement("sf_charge_available_w", _num(detail.get("chargeAvailPower")), "W", HYPOTHESIS, "maximum charge power the cloud reports"),
         Measurement("sf_discharge_available_w", _num(detail.get("dischargeAvailPower")), "W", HYPOTHESIS, "maximum discharge power the cloud reports"),
         Measurement("sf_today_energy_kwh", _num(detail.get("todayEnergy")), "kWh", HYPOTHESIS, "unit kWh assumed, not compared with app"),
-        Measurement("sf_remaining_output_min", _num(detail.get("remainOutTime")), "min", HYPOTHESIS, "unit minutes assumed, not compared with app"),
+        Measurement("sf_remaining_output_min", _remaining_minutes(detail.get("remainOutTime")), "min", HYPOTHESIS,
+                    "unit minutes assumed; 59940 (999 h) is treated as no estimate"),
         Measurement("sf_pack_voltage_v", _scaled(pack.get("totalVol"), 100.0), "V", DERIVED, "payload in 0.01 V; consistent with the cell voltages"),
         Measurement("sf_cell_max_voltage_v", _scaled(pack.get("maxVol"), 100.0), "V", DERIVED, "payload in 0.01 V per cell"),
         Measurement("sf_cell_min_voltage_v", _scaled(pack.get("minVol"), 100.0), "V", DERIVED, "payload in 0.01 V per cell"),
