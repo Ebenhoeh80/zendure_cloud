@@ -8,8 +8,9 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 
 from tests import _client  # noqa: F401  (loads the library)
-from tests.test_crypto import PUB
-from zendure_client.api import ApiError, AuthError, DeviceRef, ZendureApi
+from tests.test_crypto import PUB, build_spki_base64
+from zendure_client.api import DEFAULT_BASE, ApiError, AuthError, DeviceRef, ZendureApi
+from zendure_client.crypto import parse_spki_base64
 from zendure_client.mqtt_feed import is_report_topic, parse_report
 
 @pytest.fixture(autouse=True)
@@ -133,3 +134,25 @@ def test_parse_report_extracts_properties_and_circuits():
 def test_parse_report_rejects_non_json():
     with pytest.raises(ValueError):
         parse_report(b"not json")
+
+
+async def test_region_without_https_falls_back_to_default():
+    payload = {"code": 200, "data": {"accessToken": "t", "serverNodeUrl": "http://insecure.invalid/v2"}}
+    async with aiohttp.ClientSession() as http, TestServer(_app({"auth/app/token": _json(payload)})) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        session = await api.login("a", "b")
+    assert session.base_url == DEFAULT_BASE
+
+
+async def test_login_without_token_is_unexpected_response():
+    async with aiohttp.ClientSession() as http, TestServer(
+            _app({"auth/app/token": _json({"code": 200, "data": {}})})) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        with pytest.raises(ApiError) as ctx:
+            await api.login("a", "b")
+    assert ctx.value.message == "unexpected login response"
+
+
+def test_key_with_short_modulus_is_rejected():
+    with pytest.raises(ValueError):
+        parse_spki_base64(build_spki_base64(2 ** 100 + 1, 65537))

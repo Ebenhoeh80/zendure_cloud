@@ -33,6 +33,7 @@ class FakeApi:
 
     accepted_password = GOOD_PASSWORD
     user_id = "user-1"
+    fail_solarflow = False
 
     def __init__(self, session, key, base_url=None, timeout_s=None):
         self._key = key
@@ -50,6 +51,8 @@ class FakeApi:
         return METER_DETAIL
 
     async def solarflow_detail(self, device):
+        if FakeApi.fail_solarflow:
+            raise ApiError(500, "server")
         return SF_DETAIL
 
 
@@ -227,6 +230,23 @@ async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
     assert result["type"] == "abort"
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_APP_KEY] == APP_KEY_TEXT
+
+
+async def test_failing_device_keeps_last_values_of_all_devices(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+    registry = er.async_get(hass)
+    soc = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_soc_percent")
+    assert float(hass.states.get(soc).state) == 10.0
+    FakeApi.fail_solarflow = True
+    try:
+        with _patch_api():
+            await entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+    finally:
+        FakeApi.fail_solarflow = False
+    assert entry.runtime_data.last_update_success
+    assert float(hass.states.get(soc).state) == 10.0
+    assert float(hass.states.get(registry.async_get_entity_id("sensor", DOMAIN, "1_meter_power_w")).state) == 177.0
 
 
 async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):

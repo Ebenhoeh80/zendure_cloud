@@ -45,12 +45,15 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
 
     async def _async_update_data(self) -> dict[int, DeviceData]:
         try:
+            if not self._logged_in:
+                await self._async_login()
             return await self._async_fetch()
         except AuthError:
-            # The token expired or the app took the session over: sign in once more, then give up.
+            # The session was rejected in the middle of the poll: sign in once more, then give up.
             self._logged_in = False
             _LOGGER.debug("Zendure rejected the session, signing in again")
             try:
+                await self._async_login()
                 return await self._async_fetch()
             except AuthError as err:
                 raise ConfigEntryAuthFailed("Zendure rejected the stored credentials") from err
@@ -59,20 +62,33 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         except ApiError as err:
             raise _update_failed(err) from err
 
-    async def _async_fetch(self) -> dict[int, DeviceData]:
-        if not self._logged_in:
+    async def _async_login(self) -> None:
+        try:
             await self._api.login(self._account, self._password)
-            self._logged_in = True
+        except AuthError as err:
+            raise ConfigEntryAuthFailed("Zendure rejected the stored credentials") from err
+        self._logged_in = True
+
+    async def _async_fetch(self) -> dict[int, DeviceData]:
+        previous = self.data or {}
         result: dict[int, DeviceData] = {}
         for device in await self._api.list_devices():
             if device.is_meter:
-                measurements = map_meter(await self._api.meter_detail(device))
-                kind, model = KIND_METER, MODEL_METER
+                kind, model, load, mapper = KIND_METER, MODEL_METER, self._api.meter_detail, map_meter
             elif device.is_solarflow:
-                measurements = map_solarflow(await self._api.solarflow_detail(device))
-                kind, model = KIND_SOLARFLOW, MODEL_SOLARFLOW
+                kind, model, load, mapper = KIND_SOLARFLOW, MODEL_SOLARFLOW, self._api.solarflow_detail, map_solarflow
             else:
                 _LOGGER.debug("Skipping unsupported device type %s", device.product_type)
+                continue
+            try:
+                measurements = mapper(await load(device))
+            except AuthError:
+                raise
+            except ApiError as err:
+                # One failing device keeps its last values; the others still update.
+                _LOGGER.debug("Detail request for one device failed (code %s)", err.code)
+                if device.device_id in previous:
+                    result[device.device_id] = previous[device.device_id]
                 continue
             result[device.device_id] = DeviceData(
                 device_id=device.device_id,

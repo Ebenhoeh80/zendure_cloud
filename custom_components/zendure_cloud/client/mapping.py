@@ -39,7 +39,12 @@ def _scaled(value: Any, divisor: float) -> float | None:
 def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
     """Smart Meter D0 (productType 25, standard D) from device/ct/circuit/detail."""
     circuits = [c for c in detail.get("circuits") or [] if isinstance(c, dict)]
-    phases = {int(c["circuitNo"]): _num(c.get("gridPower")) for c in circuits if c.get("circuitNo") is not None}
+    phases: dict[int, float | None] = {}
+    for c in circuits:
+        try:
+            phases[int(c["circuitNo"])] = _num(c.get("gridPower"))
+        except (KeyError, TypeError, ValueError):
+            continue
     grid_energy_wh = [_num(c.get("gridEnergy")) for c in circuits]
     reverse_energy_wh = [_num(c.get("reverseEnergy")) for c in circuits]
 

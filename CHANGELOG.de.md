@@ -14,7 +14,7 @@ Umbau nach aktuellen Home-Assistant-Standards.
 
 - Lizenz: Apache License 2.0 (`LICENSE`), mit Haftungs- und Markenhinweis in der README.
 - Marken-Symbol: eigenes, neutrales Blitz-Symbol in `custom_components/zendure_cloud/brand/` (kein Herstellerlogo).
-- Anmeldung bei der Einrichtung und Abfrage brechen nach einer Zeitgrenze ab (90 s Einrichtung, 120 s Abfrage), statt unbegrenzt zu warten. Die Einrichtung meldet „Zendure-Cloud nicht erreichbar“, der Log nennt die Stufe, die hängen blieb.
+- Anmeldung bei der Einrichtung und Abfrage brechen nach einer Zeitgrenze ab (65 s Einrichtung, 30 s je Anfrage), statt unbegrenzt zu warten. Die Einrichtung meldet „Zendure-Cloud nicht erreichbar“, der Log nennt die Stufe, die hängen blieb.
 
 ## 0.1.0b1 - 2026-12-10
 

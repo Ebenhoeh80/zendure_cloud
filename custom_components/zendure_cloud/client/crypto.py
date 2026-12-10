@@ -56,10 +56,13 @@ def parse_spki_base64(text: str) -> RsaPublicKey:
     tag, e_start, e_end = _read_tlv(inner, n_end)
     if tag != 0x02:
         raise ValueError("missing exponent")
-    return RsaPublicKey(
+    key = RsaPublicKey(
         n=int.from_bytes(inner[n_start:n_end], "big"),
         e=int.from_bytes(inner[e_start:e_end], "big"),
     )
+    if key.n.bit_length() < 512 or key.e < 3 or key.e % 2 == 0:
+        raise ValueError("unexpected RSA key parameters")
+    return key
 
 
 def pkcs1_encrypt(key: RsaPublicKey, message: bytes, rng: random.Random | None = None) -> bytes:

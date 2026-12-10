@@ -71,7 +71,10 @@ class DeviceRef:
 
 
 def _region_base(login_data: dict[str, Any]) -> str:
-    url = str(login_data.get("serverNodeUrl") or DEFAULT_BASE)
+    """Use the region from the login answer, but only over HTTPS. Otherwise keep the default."""
+    url = str(login_data.get("serverNodeUrl") or "")
+    if not url.startswith("https://"):
+        url = DEFAULT_BASE
     return url if url.endswith("/") else url + "/"
 
 
@@ -139,7 +142,9 @@ class ZendureApi:
             "password": password,
             "tenantId": "",
         }, token=None)
-        data = payload.get("data") or {}
+        data = payload.get("data")
+        if not isinstance(data, dict) or not data.get("accessToken"):
+            raise ApiError(200, "unexpected login response")
         session = Session(
             token=str(data["accessToken"]),
             base_url=_region_base(data),
@@ -161,14 +166,17 @@ class ZendureApi:
         session = self._require()
         payload = await self._post(PATH_DEVICE_LIST, None, session.token, session.base_url)
         refs: list[DeviceRef] = []
-        for item in payload.get("data") or []:
+        items = payload.get("data")
+        for item in items if isinstance(items, list) else []:
             if not isinstance(item, dict):
                 continue
-            if item.get("id") is None or item.get("productType") is None:
+            try:
+                device_id, product_type = int(item["id"]), int(item["productType"])
+            except (KeyError, TypeError, ValueError):
                 continue
             refs.append(DeviceRef(
-                device_id=int(item["id"]),
-                product_type=int(item["productType"]),
+                device_id=device_id,
+                product_type=product_type,
                 standard=str(item.get("standard") or ""),
                 product_key=str(item.get("productKey") or ""),
                 device_key=str(item.get("deviceKey") or ""),
