@@ -69,4 +69,10 @@ Library tests run without Home Assistant. The integration tests use the Home Ass
 
 ## Licence
 
-Not yet decided. Until a licence is added, all rights are reserved by the author.
+Apache License 2.0. See [LICENSE](LICENSE).
+
+## Disclaimer and trademarks
+
+- This project is an independent, unofficial integration. It is not affiliated with, endorsed by or supported by Zendure.
+- "Zendure" and product names are trademarks of their owners. They are used only to describe compatibility.
+- The software is provided "as is", without warranty. Use at your own risk. The Apache License 2.0 excludes warranty and liability to the extent the law allows. Liability for intent, gross negligence and personal injury cannot be excluded in every jurisdiction.

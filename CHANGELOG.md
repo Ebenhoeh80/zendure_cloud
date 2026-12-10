@@ -2,6 +2,10 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
+## Unreleased
+
+- Licence: Apache License 2.0 (`LICENSE`), with a disclaimer and trademark note in the README.
+
 ## 0.1.0b1 - 2026-12-10
 
 First beta.

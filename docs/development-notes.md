@@ -84,4 +84,4 @@ The integration tests use the Home Assistant test harness (`pytest-homeassistant
 
 The request signature and the endpoint behaviour were derived from the publicly distributed Android app and were checked against the cloud's responses. No app code, keys or captured traffic are part of this repository. The app public key is entered by the user during setup.
 
-License: to be decided.
+License: Apache License 2.0 (see [LICENSE](../LICENSE)).

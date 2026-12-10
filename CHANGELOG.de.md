@@ -2,6 +2,10 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
+## Unveröffentlicht
+
+- Lizenz: Apache License 2.0 (`LICENSE`), mit Haftungs- und Markenhinweis in der README.
+
 ## 0.1.0b1 - 2026-12-10
 
 Erste Beta.

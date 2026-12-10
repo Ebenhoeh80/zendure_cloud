@@ -69,4 +69,10 @@ Die Bibliothekstests laufen ohne Home Assistant. Die Integrationstests nutzen da
 
 ## Lizenz
 
-Noch nicht festgelegt. Bis eine Lizenz hinzugefügt ist, behält sich der Autor alle Rechte vor.
+Apache License 2.0. Siehe [LICENSE](LICENSE).
+
+## Haftungsausschluss und Marken
+
+- Dieses Projekt ist eine unabhängige, inoffizielle Integration. Es steht in keiner Verbindung zu Zendure, wird nicht von Zendure unterstützt oder empfohlen.
+- „Zendure“ und Produktnamen sind Marken ihrer Inhaber. Sie dienen nur der Beschreibung der Kompatibilität.
+- Die Software wird „wie besehen“ ohne Gewährleistung bereitgestellt. Nutzung auf eigene Verantwortung. Die Apache License 2.0 schließt Gewährleistung und Haftung aus, soweit das Recht es zulässt. Haftung für Vorsatz, grobe Fahrlässigkeit und Personenschäden lässt sich nicht in jeder Rechtsordnung ausschließen.

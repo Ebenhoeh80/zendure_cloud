@@ -86,4 +86,4 @@ Die Integrationstests nutzen das Testwerkzeug von Home Assistant (`pytest-homeas
 
 Die Anfragesignatur und das Verhalten der Endpunkte wurden aus der öffentlich verteilten Android-App abgeleitet und gegen die Antworten der Cloud geprüft. Dieses Repository enthält keinen App-Code, keine Schlüssel und keine mitgeschnittenen Datenströme. Den öffentlichen App-Schlüssel trägt der Nutzer bei der Einrichtung ein.
 
-Lizenz: noch nicht festgelegt.
+Lizenz: Apache License 2.0 (siehe [LICENSE](../LICENSE)).
