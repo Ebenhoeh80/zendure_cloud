@@ -1,0 +1,261 @@
+# Erkenntnisse: was die Zendure-Cloud-Daten zeigen
+
+> Englische Hauptfassung: [FINDINGS.md](FINDINGS.md)
+
+Stand: 2026-12-10. Messungen stammen vom 2026-12-10, sofern kein anderes Datum angegeben ist. Sie stammen aus einer Anlage: einem SolarFlow 800 Pro2 und einem Smart Meter D0. Verwandt: [ENGINEERING.de.md](ENGINEERING.de.md), [API.de.md](API.de.md), [entity-catalog.de.md](entity-catalog.de.md), [CHANGELOG.de.md](../CHANGELOG.de.md).
+
+Diese Seite hält fest, was die Daten der Zendure-Cloud in der Integration zeigen, woher wir das wissen und was noch offen ist. Jedes Feld hat denselben Status wie in der Integration (`evidence_status`). Abschnitt 3 erklärt die Status.
+
+> **Warnung.** Nichts auf dieser Seite ist kalibriert. Verwende keine `hypothesis`-Werte in Automationen.
+
+## 1. Zusammenfassung
+
+| Bereich | Stufe | Beleg in Kurzform |
+|---|---|---|
+| Laden des Akkus (`outputPackPower`) | Sicher (`verified`) | Eine Ablesung in der App: 11 W beim Laden. Neun andere Projekte stimmen zur Richtung überein. |
+| Entladen des Akkus (`packInputPower`) | Wahrscheinlich (`derived`) | Sieben andere Projekte stimmen zur Richtung überein. Ein gemessenes Ereignis mit 799 W. Kein Abgleich mit der App. |
+| Netto-Akkuleistung (Summe) | Offen (`hypothesis`) | Vorzeichenkonvention nicht bestätigt. |
+| Ladestand, Untergrenze und Ziel | Wahrscheinlich (`derived`) | Skala 0,1 % passt zu den Daten. Kein Abgleich mit der App dokumentiert. |
+| Akku-Spannung (`totalVol`) | Wahrscheinlich (`derived`) | Skala 0,01 V. Passt zu den Zellwerten und zum Spannungseinbruch beim Entladeereignis. |
+| Ausgang zum Haus (`outputHomePower`) | Wahrscheinlich (`derived`) | In der offiziellen Cloud-Dokumentation benannt. 799 W in einem Ereignis, passend zum Live-Ausgang. |
+| Zählerintegral Smart Meter | Wahrscheinlich (`derived`) | Integral über etwa 10 Minuten liegt innerhalb -5 % des Energiezählers. |
+| Anzahl PV-Eingänge (`pvNum`) | Wahrscheinlich (`derived`) | In allen Ablesungen konstant 4. Keine andere Quelle nennt den Schlüssel. |
+| PV-Kanalwerte | Offen (`hypothesis`) | In allen Ablesungen null (keine Sonne). Kanalzuordnung nicht geprüft. |
+| Akku-Temperatur (`pack.maxTemp`) | Offen (`hypothesis`) | Einheit umstritten: Kelvin in der offiziellen Dokumentation, Offset-Formel in anderen Projekten. |
+| Energie heute (`todayEnergy`) | Offen (`hypothesis`) | Stimmt mit einem App-Wert überein. Bei einer Entladung konstant. App-Tagesbilanz nicht reproduziert. |
+| Verbleibende Ausgangszeit (`remainOutTime`) | Offen (`hypothesis`) | Einheit (Minuten) nur aus anderen Projekten. |
+| Netz-, Off-Grid- und AC/DC-Ausgänge | Offen (`hypothesis`) | In allen Ablesungen null. Kein Netzladen und keine Off-Grid-Last beobachtet. |
+| Grenzen und Tarif (4 Einstellungen) | Sicher (`verified`) | Gleiche Werte in App und Cloud am 2026-12-10. |
+| Exportschalter „Aus“ | Wahrscheinlich (`derived`) | Die Cloud-Werte passen zu „Aus“. Der Schalter wurde nicht getestet. |
+| Modellname | Wahrscheinlich (`derived`) | Aus dem Gerätenamen übernommen. Die Antwort enthält kein Modellfeld. |
+
+## 2. Methode
+
+### Quellen
+
+| Quelle | Verwendet für |
+|---|---|
+| Cloud-HTTP, nur lesend | Gerätedetails, eine Anfrage pro Minute (wie die Integration) |
+| Cloud-MQTT, nur lesend | Live-Energiemeldungen des SolarFlow und Live-Zählermeldungen. Die Integration abonniert nur. |
+| Öffentliche Projekte und Dokumente | Feldnamen, Einheiten, Skalierung und Vorzeichenkonventionen (Liste unten) |
+| App-Ablesungen des Kontoinhabers | Tagesbilanz und Einstellungen, von Hand notiert mit Datum und ungefährer Uhrzeit |
+| Statische Analyse der Zendure-App | Nicht als Beleg in diesem Dokument verwendet |
+
+Öffentliche Projekte und Dokumente:
+
+| Projekt | Verwendet für |
+|---|---|
+| [Zendure/developer-device-data-report](https://github.com/Zendure/developer-device-data-report) | Offizielle Cloud-MQTT-Dokumentation: Feldnamen und Einheiten |
+| [Zendure/Zendure-HA](https://github.com/Zendure/Zendure-HA) | Offizielle Home-Assistant-Integration: Feldzuordnung und Vorzeichen des Nettowerts |
+| [PHPGangsta/zendure-exporter](https://github.com/PHPGangsta/zendure-exporter) | Eigenschaftsliste (Kopie eines Herstellerdokuments vom 2026-01-04) und Metrikbeschreibung |
+| [epicRE/zendure_ble](https://github.com/epicRE/zendure_ble) | Protokolldokumentation: Bedeutung und Skalierung der Felder |
+| [Gielz1986/Zendure-HA-zenSDK](https://github.com/Gielz1986/Zendure-HA-zenSDK) | Home-Assistant-Paket: Skalierung der Felder |
+| [nograx/ioBroker.zendure-solarflow](https://github.com/nograx/ioBroker.zendure-solarflow) | ioBroker-Adapter: Feldnamen, Skalierung und Steuerwerte |
+| [arselzer/solarflow-homeassistant](https://github.com/arselzer/solarflow-homeassistant) | Home-Assistant-Konfiguration für den 800 Pro: Bedeutung der Felder. Eine Behauptung wird in Abschnitt 11 behandelt. |
+| [JVmaisGpeur/ha-zendure-solarflow-local](https://github.com/JVmaisGpeur/ha-zendure-solarflow-local) | Home-Assistant-Sensoren: Bedeutung und Skalierung der Felder |
+| [Schwippser/Solarflow-mqtt-HA](https://github.com/Schwippser/Solarflow-mqtt-HA) | MQTT-Konfiguration: Feldnamen und Skalierung |
+| [windsurf/hassio-zendure-restapi](https://github.com/windsurf/hassio-zendure-restapi) | REST-Integration: Feldnamen |
+| [Utini2000/Zendure-Solarflow-Local-HomeAssistant](https://github.com/Utini2000/Zendure-Solarflow-Local-HomeAssistant) | Changelog und Konfiguration für den 800 Pro |
+| [reinhard-brandstaedter/solarflow](https://github.com/reinhard-brandstaedter/solarflow) | Steuerskript: Bedeutung der Akkufelder |
+| [frankherchet/zendure-mqtt-hacs-integration](https://github.com/frankherchet/zendure-mqtt-hacs-integration) | MQTT-Integration: Feldnamen |
+| [jknofe/zendure-mqtt-viewer](https://github.com/jknofe/zendure-mqtt-viewer) | MQTT-Anzeige: Bedeutung der Felder |
+
+Mehrere dieser Quellen beschreiben dieselben Feldnamen für andere Produkte oder Firmware-Stände. Ihre Bedeutung wird auf den Cloud-Feldnamen übertragen. Diese Übertragung ist ein Risiko. Abschnitt 11 zeigt, wo sie nicht passt.
+
+### Grenzen
+
+- Die Messungen stammen aus einer Anlage und überwiegend von einem Tag im Dezember.
+- Alle Messungen sind nur lesend. Es wurde nichts geschrieben oder gesteuert.
+- Im Messfenster wurde kein Laden beobachtet, weder aus PV-Überschuss noch aus dem Netz. Die Laderichtung stützt sich auf einen App-Wert.
+- Im Messfenster gab es keine Sonne, deshalb waren alle PV-Werte null.
+- Es gab ein Entladeereignis: rund 27 Sekunden Ausgang mit 800 W.
+- App-Ablesungen wurden von Hand gemacht. Die Uhrzeiten sind ungefähr.
+
+## 3. Bedeutung der Status
+
+| Status | Bedeutung | Standardmäßig aktiv |
+|---|---|---|
+| `verified` | Mit dem Wert verglichen, den die App zeigt, oder mehrere unabhängige Messungen stimmen überein. | ja |
+| `derived` | Folgt aus dem Aufbau der Daten oder aus einer konsistenten Rechnung. Kein direkter Abgleich mit der App. | ja |
+| `hypothesis` | Nicht geprüft, oder die Belege widersprechen. | nein |
+
+Eine Aussage ohne Quelle in diesem Dokument ist als **unverified** markiert.
+
+## 4. Akkuflüsse
+
+Zwei Cloud-Felder beschreiben den Leistungsfluss zwischen Gerät und Akku. Hier heißen sie Fluss A (`outputPackPower`) und Fluss B (`packInputPower`). Die offizielle Cloud-Dokumentation nennt sie „output to pack power“ und „pack input power“. Wörtlich gelesen ist Fluss A die Leistung in den Akku (Laden) und Fluss B die Leistung aus dem Akku (Entladen). Die Dokumentation nennt die Richtung nicht ausdrücklich.
+
+| Größe | Feld | Status | Beleg |
+|---|---|---|---|
+| Ladeleistung | `outputPackPower` (Fluss A) | verified | Eine App-Ablesung: 11 W beim Laden (Uhrzeit nicht notiert). Eine Momentaufnahme am 2026-12-10 gegen 12:07 zeigte ebenfalls 11 W in diesem Feld. Neun andere Projekte stimmen zur Richtung überein. |
+| Entladeleistung | `packInputPower` (Fluss B) | derived | Sieben andere Projekte stimmen zur Richtung überein. Am 2026-12-10 gegen 15:23 zeigte eine Abfrage 799 W in diesem Feld. Gleichzeitig fiel die Akku-Spannung von 47,7 V auf 46,0 V, und der Netzbezug des Zählers sank um etwa 1,4 kW. Kein Abgleich mit der App. |
+| Netto-Akkuleistung | `outputPackPower` minus `packInputPower` | hypothesis | Positiv beim Laden. Das Vorzeichen ist nicht bestätigt. Eine andere Integration verwendet das umgekehrte Vorzeichen (Abschnitt 11). |
+
+> **Warnung.** Die Entladerichtung ist nicht gegen die App bestätigt. In derselben Minute stieg der Ladestand von 10 % auf 11 %. Die Entladung bewegte nur etwa 5,7 Wh, zu wenig, um in 1-%-Schritten sichtbar zu werden. Die Daten bestätigen oder widerlegen die Richtung an dieser Stelle also nicht. Fluss A zeigte während der Entladung 0 W. Das ist genau das, was die Ladeablesung vorhersagt.
+
+### Frühere Aussagen
+
+Frühere Versionen der Integration haben die Akkurichtung mehrfach angegeben. Die Änderungen stehen in [CHANGELOG.de.md](../CHANGELOG.de.md).
+
+| Version | Aussage | Ergebnis |
+|---|---|---|
+| 0.3.0b2 | Flüsse vertauscht: `outputPackPower` Laden, `packInputPower` Entladen | Ohne App-Abgleich angegeben. |
+| 0.3.0b3 | Vertauschung zurückgenommen. Richtung „nicht validiert“. Beide Flüsse neutral benannt (Fluss A, Fluss B). | Die frühere Aussage wurde zurückgenommen. |
+| 0.5.0 | `outputPackPower` Laden (verified), `packInputPower` Entladen (derived) | Aktueller Stand, wie in der Tabelle oben. |
+
+Der Changelog von 0.3.0b2 nannte „Fluss A = Laden“ ohne App-Abgleich. Version 0.3.0b3 hat diese Aussage zurückgenommen. Version 0.5.0 hat die Laderichtung auf Grundlage eines App-Werts und externer Quellen wieder aufgenommen. Die Entladerichtung bleibt schwächer belegt. Die älteren Changelog-Einträge werden nicht umgeschrieben.
+
+## 5. Tagessummen und App-Abgleich
+
+Die App zeigt Tagessummen für Akku-Eingang und -Ausgang, Ein- und Ausgang zum Haus und weitere Werte. Die Cloud hat `todayEnergy` (in Wh) und eine Reihe von `...Cycle`-Feldern.
+
+**App-Ablesungen (von Hand notiert, nicht exportiert):**
+
+| Ablesung | Datum und Uhrzeit | Akku-Eingang (Wh) | Akku-Ausgang (Wh) | Eingang PC, App-Bezeichnung (Wh) | Ausgang zum Haus (Wh) | Inselstromanschluss (Wh) | Netz- und Dach-PV-Eingang (Wh) |
+|---|---|---|---|---|---|---|---|
+| A | früher, vorläufig; Uhrzeit nicht notiert | 239 | 77 | - | - | - | - |
+| B | 2026-12-10, gegen 16:30 | 249,09 | 144,35 | 0,57 | 140,35 | 179,51 | 413,96 |
+
+**Cloud-Werte zum Zeitpunkt der Ablesung B** (eine Momentaufnahme um 16:29:42): `todayEnergy` 0,57 Wh, alle `...Cycle`-Felder 0, Akkuflüsse 0 W.
+
+- `todayEnergy` stimmt mit dem App-Wert „Eingang PC“ der Ablesung B überein (0,57 Wh). Das ist ein übereinstimmender Wert. Im zehnminütigen Messfenster, das die Entladung von etwa 5,7 Wh einschloss, blieb `todayEnergy` bei 0,57 Wh. Es folgt also nicht dem Akkufluss. Möglich ist, dass es nur einem Eingang folgt. Status: `hypothesis`.
+- Die `...Cycle`-Felder waren 0, während die App positive Tagessummen zeigte. Das spricht dagegen, dass sie die Tagessummen sind. Es ist eine Momentaufnahme und daher nicht abschließend. Status: `hypothesis`.
+- Bisher bildet kein Cloud-Feld die Tagessummen der App ab. Die Integration verwendet die Cycle-Felder deshalb nicht als Summen.
+
+**Dauermitschnitt:** Am 2026-12-10 um 16:30 wurde ein Mitschnitt der Cloud-Felder im Minutentakt gestartet. Als diese Seite geschrieben wurde, lief er noch keine 60 Minuten. Er ist daher noch nicht ausgewertet.
+
+## 6. PV-Eingänge
+
+| Feld | In der Cloud-Dokumentation genannt | Integration | Status | Beleg |
+|---|---|---|---|---|
+| `pvNum` | nein | Anzahl der PV-Eingänge | derived | In jeder Ablesung 4. Keine andere Quelle nennt den Schlüssel. |
+| `solarInputPower` | ja, „solar input power“ (Summe) | PV-Summe | hypothesis | In allen Ablesungen null (keine Sonne). |
+| `solarPower1`, `solarPower2` | ja, „Solar1 / Solar2 input power“ | nicht zugeordnet, als unklar geführt | hypothesis | In der Cloud-Dokumentation genannt. In allen Ablesungen null. |
+| `pvPower1` bis `pvPower4` | nein | je eine Entität pro Eingang | hypothesis | Nur von einem anderen Projekt genannt. Keine Quelle verknüpft sie mit `solarPower1` bis `solarPower4`. |
+| `solarPower3`, `solarPower4` | nein | nicht zugeordnet | hypothesis | In Eigenschaftslisten anderer Projekte genannt. |
+
+> **Warnung.** Die Integration ordnet `pvPower1` bis `pvPower4` zu, deren Namen von einem einzigen anderen Projekt stammen. Die Cloud-Dokumentation nennt stattdessen `solarPower1` und `solarPower2`, und die Integration ordnet diese nicht zu. Welche Felder die echten Kanalwerte tragen, ist nicht entschieden. Verwende die PV-Entitäten nicht in Automationen.
+
+Alle PV-Felder waren in jeder Ablesung null, weil im Messfenster keine Sonne schien. In einer Momentaufnahme zeigte `solarInputPower` 11 W, während alle vier `pvPower`-Felder 0 zeigten (Abschnitt 11). Nötig ist ein Test bei Tageslicht: alle PV-Felder und der App-Wert je Eingang zur selben Zeit ablesen (Abschnitt 12).
+
+## 7. Netz, Off-Grid und Ausgang
+
+| Feld | Bedeutung | Status | Beleg |
+|---|---|---|---|
+| `outputHomePower` | Ausgang zum Haus | derived | In der Cloud-Dokumentation benannt. Eine Abfrage mit 799 W um 15:23:39, während der Live-Ausgang bis 15:23:14 bei 800 W gelegen hatte (die Abfrage wurde 25 s nach Ende des Live-Ereignisses genommen). |
+| `outputLimit`, `inverseMaxPower` | Ausgangsgrenze und maximale Wechselrichterleistung | derived | Gleiche Bedeutung in der Cloud-Dokumentation und in anderen Projekten. Beide 800 W, passend zur Entladegrenze (Abschnitt 9). |
+| `gridInputPower` | Netzeingang (Laden aus dem Netz) | hypothesis | In allen Ablesungen null, auch bei der Entladung. Die Cloud-Dokumentation führt es nur für andere Modelle. |
+| `gridOffPower` | Ausgang an der Off-Grid-Steckdose | hypothesis | In allen Ablesungen null. Ein anderes Projekt ordnet es dieser Geräteklasse zu. |
+| `gridOffPower2` | zweiter Off-Grid-Ausgang | hypothesis | Nur ein anderes Projekt. |
+| `acOutputPower`, `dcOutputPower` | AC- und DC-Ausgang | hypothesis | Die Cloud-Dokumentation führt sie für andere Modelle. In allen Ablesungen null. |
+| `invOutputPower` | Wechselrichter-Ausgang | hypothesis | Nur ein anderes Projekt. Zuordnung unklar. |
+| `chargeAvailPower`, `dischargeAvailPower` | verfügbare Lade- und Entladeleistung | hypothesis | Nur in Testdaten eines anderen Projekts. Nicht verglichen. |
+
+**Zählerintegral Smart Meter (2026-12-10, 15:14 bis 15:25).** Elf Proben der Gesamtleistung des Zählers, jeweils eine Minute auseinander und mit der Trapezregel integriert, ergeben 2255 Wh. Der Energiezähler des Zählers stieg im gleichen Zeitraum von 603 Sekunden um 2141 Wh. Die Abweichung beträgt -5 %. Der Minutentakt ist grob für die Änderung um 1,4 kW während der Entladung, was einen Teil der Abweichung erklären kann. Status: `derived`.
+
+## 8. Weitere Felder
+
+| Feld | Bedeutung | Status | Beleg und Hinweise |
+|---|---|---|---|
+| `electricLevel` | Ladestand | derived | Ladestand des Akkus in Prozent. Cloud-Dokumentation und andere Projekte stimmen zur Bedeutung überein. Passt zur Spannung in den Messungen. Kein App-Abgleich dokumentiert (Abschnitt 11). |
+| `socSet` | Ziel-Ladestand | derived | Rohwert in 0,1-%-Schritten (1000 = 100 %), in allen Ablesungen konstant. Vier andere Projekte verwenden dieselbe Skala. |
+| `minSoc` | Untergrenze des Ladestands | derived | Rohwert in 0,1-%-Schritten (100 = 10 %), konstant. Das Entladeereignis lief zwischen 10 % und 11 %, daher hat der Wert es nicht gestoppt. Ob er eine harte Grenze ist, ist nicht geprüft. |
+| `totalVol` | Akku-Spannung | derived | Schritte von 0,01 V (Cloud-Dokumentation und drei andere Projekte). 47,70 V in der Momentaufnahme, 46,0 V am tiefsten Punkt des Entladeereignisses, 47,5 V nach der Erholung. |
+| `pack.maxTemp` | Akku-Temperatur | hypothesis | Einheit umstritten (siehe unten). |
+| `remainOutTime` | verbleibende Ausgangszeit | hypothesis | Andere Projekte geben Minuten an. Nicht gegen Cloud oder App geprüft. 59940 ist ein Platzhalter für „keine Schätzung“. Werte im Fenster: 16, 35, 645, 1290 und 59940, ohne erkennbaren Grund wechselnd. |
+| `todayEnergy` | Energie heute (Wh) | hypothesis | Siehe Abschnitt 5. |
+| `chargePower` (live) | Live-Ladeleistung | hypothesis | Eine Spitze von 1084 W für 3 s ohne Änderung der Akkufelder. Integral 0,90 Wh über 10 Minuten. Nicht identifiziert. |
+| `outputPower` (live) | Live-Ausgangsleistung | hypothesis | Ein Ereignis mit 800 W für etwa 27 s, passend zum Ausgang zum Haus. Integral 5,66 Wh. Bleibt Hypothese (Abschnitt 12). |
+| `packState` | Zustandscode des Akkus | hypothesis | Cloud-Dokumentation: 0 Standby, 1 Eingang, 2 Ausgang. Andere Quellen stimmen überein. Passt zu Abschnitt 4. Nicht mit der App verglichen. |
+| `gridState` | Zustand der Netzverbindung | hypothesis | Als Verbindungszustand benannt. Die Zuordnung 1 = verbunden ist nur indirekt. |
+| `faultLevel` | Fehlerschwere | hypothesis | Eine Quelle nennt es. Stufen unbekannt. In allen Ablesungen null. |
+| `mode`, `chargeMode`, `LCNState` | nicht zugeordnet | hypothesis | In den MQTT-Meldungen gesehen, nicht im Testfixture. Im Fenster konstant (0, 0, 1). Bedeutung unbekannt. |
+| `acMode` | nicht zugeordnet (Konfiguration) | hypothesis | Im Fenster konstant 2. Bedeutung unbekannt. |
+| `hyperTmp` | nicht zugeordnet | hypothesis | Andere Projekte lesen eine Temperatur in 0,1-K-Schritten. Die Cloud-Dokumentation führt das Feld nicht. |
+| `batcur` | nicht zugeordnet | hypothesis | Keine Quelle definiert das Vorzeichen. Sobald es bekannt ist, könnte es eine unabhängige Prüfung der Flussrichtung sein. |
+
+### Akku-Temperatur
+
+Drei Lesarten desselben Rohwerts sind im Umlauf:
+
+| Quelle | Formel | Rohwert 284,1 ergibt |
+|---|---|---|
+| Offizielle Cloud-Dokumentation | Wert in Kelvin | 10,95 °C |
+| Andere Projekte (acht Verweise) | (Wert - 2731) / 10 °C, Rohwert in 0,1 K | -244,7 °C |
+| Die Integration | Wert / 10 °C, ohne Offset | 28,41 °C |
+
+Der Test der Integration verwendet 284,1 und erwartet 28,41 °C. Die Quellen entscheiden nicht, welche Lesart richtig ist. Die Cloud liefert Dezimalwerte (284,1), die anderen Projekte verwenden ganze Zahlen. Das macht die Übertragung fragwürdig.
+
+> **Warnung.** Lies die Akku-Temperatur nicht als °C, bevor sie bei einer bekannten Temperatur mit der App verglichen wurde. Die Integration markiert sie seit 0.5.0 als `hypothesis`. Diese Seite stützt diesen Status für die Einheit nicht (Abschnitt 11).
+
+## 9. Einstellungen: App und Cloud
+
+Am 2026-12-10 gegen 16:31 wurden die Einstellungen der App von Hand mit den Cloud-Werten verglichen. Die Einstellungen wurden nur gelesen, nicht geändert.
+
+| Einstellung in der App | Cloud-Feld | Cloud-Wert | Ergebnis |
+|---|---|---|---|
+| Maximale Entladung (Grenze) 800 W | `dischargeLimit` | 800 | stimmt (`verified`) |
+| Maximale Ladung (Grenze) 1200 W | `chargeLimit` | 1200 | stimmt (`verified`) |
+| Maximalstrom 63 A | `currentLimit` | 63 | stimmt (`verified`) |
+| Fester Tarif 0,30 € je kWh | `fixPrice` | 0,3 | stimmt (`verified`) |
+| Überschüssige Energie exportieren: Aus | `energyExport`, `exportLimit` | 2 und 0 | wahrscheinlich aus (`derived`). Nicht umgeschaltet. |
+
+- Die Integration liest diese Einstellungen nicht als Entitäten.
+- Auf dem Gerät sind `outputLimit` und `inverseMaxPower` beide 800 W, passend zur Entladegrenze.
+- **Warnung:** das `inputLimit` des Geräts ist 0. Es ist nicht die Ladegrenze. Die Ladegrenze ist `chargeLimit`.
+
+## 10. Modellname
+
+Die Integration nennt das Gerät **SolarFlow 800 Pro2**. Der Name ist eine feste Konstante. Der Gerätename in Home Assistant kommt aus der Cloud. Das Test-Payload hat kein Modellfeld, deshalb ist das Modell nicht durch ein Feld bestätigt. Ein anderes Projekt nennt sein Gerät „SolarFlow 800 Pro“ (ohne die 2) und gibt an, nur dieses Modell getestet zu haben. Status: `derived` aus dem Gerätenamen.
+
+## 11. Widersprüche und Umgang damit
+
+| Nr. | Thema | Was die Quellen sagen | Umgang |
+|---|---|---|---|
+| 1 | Verlauf der Akkurichtung | 0.3.0b2 hat die Flüsse vertauscht. 0.3.0b3 hat das zurückgenommen. 0.5.0 hat die Laderichtung wieder aufgenommen. | Gelöst wie in Abschnitt 4. Die Entladerichtung bleibt `derived`. |
+| 2 | Behauptete geprüfte Vertauschung | Ein anderes Projekt behauptet, die beiden Akkufelder seien an diesem Modell vertauscht und das sei geprüft. Seine eigenen Konfigurationskommentare verwenden die offiziellen Namen. | Nicht als Beleg angenommen. Wäre die Vertauschung echt, wäre die Richtung in Abschnitt 4 falsch. Ein App-Abgleich entscheidet. |
+| 3 | Vorzeichen des Nettowerts | Eine andere Integration verwendet positiv für Entladen. Diese Integration verwendet positiv für Laden. | Diese Seite verwendet das Vorzeichen der Integration. Vor einem Werte-Vergleich das Vorzeichen prüfen. |
+| 4 | Einheit der Akku-Temperatur | Drei Lesarten (Abschnitt 8). | Offen. Ein App-Abgleich ist nötig. |
+| 5 | Status der Ladestand-Felder | Die Integration und der Entitätenkatalog nennen `electricLevel`, `minSoc` und `socSet` gegen die App geprüft. Für diese Felder ist kein App-Abgleich dokumentiert. | Gelöst in 0.5.0: Die Integration stuft sie jetzt ebenfalls als `derived` ein. |
+| 6 | Namen der PV-Felder | Die Cloud-Dokumentation nennt `solarPower1` und `solarPower2`. Die Integration ordnet `pvPower1` bis `pvPower4` zu (ein anderes Projekt) und führt `solarPower1` und `solarPower2` als unklar. | Offen. Die Zuordnung braucht eine Prüfung. Diese Seite ändert nichts. |
+| 7 | Status der Zählerwerte | Die Integration stuft die Zählerwerte als `verified` ein. Diese Seite hat einen Integralvergleich (-5 %), aber keinen dokumentierten App-Abgleich der Zählerwerte. | Gelöst in 0.5.0: Die Integration stuft die Zählerwerte jetzt als `derived` ein, wie es der Integralvergleich nahelegt. |
+| 8 | Energie heute | Frühere Versionen stuften sie als `verified` ein. In 0.5.0 korrigiert. Der Entitätsschlüssel enthält „kWh“, die Einheit ist aber Wh. | `hypothesis`. Die Schlüssel werden nicht umbenannt, weil sich sonst die Entitäts-IDs ändern würden. |
+| 9 | Fluss A während der Entladung | Fluss A zeigte während des Entladeereignisses 0 W. | Kein Widerspruch. Die Ladeablesung sagt 0 W während einer Entladung voraus. |
+| 10 | Einzelner Ladewert | Der Wert von 11 W kam in derselben Momentaufnahme mit einem Spannungseinbruch von 0,10 V. Die Uhrzeit der App-Ablesung ist nicht notiert. | Nach der Regel (ein App-Abgleich) als `verified` belassen. Schwach, bis mehr Ladedaten vorliegen. |
+| 11 | PV in einer Momentaufnahme | `solarInputPower` zeigte 11 W, während alle `pvPower`-Felder 0 zeigten. | Nicht aufgelöst. |
+| 12 | Ladestand während der Entladung | Der Ladestand stieg in der Minute des Ereignisses um einen Schritt. | Offen. Ein Schritt ist grober als die Energie des Ereignisses (Abschnitt 4). |
+
+## 12. Offene Punkte
+
+Tests, die den Betrieb des Geräts verändern, führt der Eigentümer der Anlage aus und braucht dessen ausdrückliche Freigabe. Alles andere ist nur lesend.
+
+| Punkt | Bedingung für den Test | Status |
+|---|---|---|
+| Laderichtung und Ladewert | Laden aus PV-Überschuss oder aus dem Netz. Den Ladewert der App zu Beginn und am Ende ablesen. `outputPackPower`, `electricLevel` und `todayEnergy` mitschreiben. | Nicht beobachtet. |
+| Entladung mit bekannter Last | Einen bekannten Verbraucher mit bekannter Leistung einschalten, während der Akku ihn versorgt. App und Cloud gleichzeitig ablesen. | Nur ein Ereignis. |
+| Vorzeichen des Netto-Akkuwerts | Ergibt sich aus den beiden vorstehenden Tests. | Offen. |
+| PV-Eingänge | Tageslicht. `solarInputPower`, `pvPower1` bis `pvPower4`, `solarPower1` und `solarPower2` sowie den App-Wert je Eingang gleichzeitig ablesen. | Im Dezember ohne Sonne nicht prüfbar. |
+| Einheit der Akku-Temperatur | Zwei Ablesungen bei bekannten Temperaturen, mit der App verglichen. | Offen. |
+| Energie heute | Die Tagesbilanz der App in Wh über ein festes Fenster nachbilden. Prüfen, ob `todayEnergy` einem Eingang folgt. | Nicht nachgebildet. |
+| Verbleibende Ausgangszeit | Mit der Anzeige der App während einer Entladung vergleichen. Die Einheit bestätigen. | Offen. |
+| Off-Grid-Steckdose | Off-Grid-Last mit bekannter Leistung. | Nicht getestet. |
+| Live-Werte `outputPower` und `chargePower` | Mit der App bei Lade- und Entladeereignissen vergleichen. | Hypothesen. |
+| Exportschalter | Nicht Teil dieser Tests. Nur mit ausdrücklicher Freigabe des Eigentümers. | Nicht umgeschaltet. |
+| Dauermitschnitt | Nach mindestens 60 Minuten auswerten: Änderungen je Feld und ihre Zeitpunkte, nur aggregiert. | Läuft. Noch nicht ausgewertet. |
+
+## 13. Reproduzierbarkeit
+
+**Im Repository.** `custom_components/zendure_cloud/client/mapping.py` enthält die Zuordnung und den Status jedes Felds. `tests/test_mapping.py` schlägt fehl, wenn ein Cloud-Feld weder zugeordnet noch mit Begründung ausgelassen ist. `tests/fixtures/snapshot.json` ist ein Test-Payload. [entity-catalog.de.md](entity-catalog.de.md) zeigt, welches Feld zu welcher Entität wird und warum andere nicht.
+
+**Nicht im Repository.** Die Mitschnitt- und Auswertungsskripte werden nicht veröffentlicht, weil sie das Konto benötigen. Sie tun drei Dinge: die Cloud-Details einmal pro Minute abfragen und Zeit und Werte speichern, die MQTT-Energiemeldungen mit Zeitstempel aufzeichnen und Änderungen je Feld sowie Integrale berechnen. Die folgenden Schritte beschreiben das Verfahren, damit es wiederholt werden kann.
+
+**Schritte.**
+
+1. Nur lesen. Keine Schreibanfragen. Nur die Detailabfrage und das passive MQTT-Abonnement verwenden.
+2. Die Gerätedetails einmal pro Minute abfragen, im gleichen Takt wie die Integration. Zeitstempel und die Felder aus den Abschnitten 4, 6, 7 und 8 speichern.
+3. Die MQTT-Energiemeldungen mit Zeitstempel aufzeichnen. Im Fenster vom 2026-12-10 waren es etwa sieben pro Minute.
+4. Die App-Werte am Anfang und am Ende eines Fensters notieren, mit Datum, Uhrzeit und den Bezeichnungen der App. Keine Kontonamen aufschreiben.
+5. Auswerten: Änderungen je Feld und ihre Zeitpunkte. Leistungsintegrale (Trapezregel für die Abfragen, Halten des letzten Werts für die MQTT-Meldungen). Die Energiesummen mit dem Energiezähler des Zählers vergleichen.
+6. Nur aggregierte Ergebnisse veröffentlichen. Keine Rohdaten mit Kennungen.
+
+**Grenzen.** Eine Minutenabfrage kann Ereignisse kürzer als eine Minute nicht zeitlich auflösen. Der Zeitpunkt kurzer Ereignisse kommt nur aus den MQTT-Meldungen.

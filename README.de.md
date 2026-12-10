@@ -67,17 +67,69 @@ Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übern
 
 **Erneut anmelden.** Lehnt die Cloud das gespeicherte Passwort ab, legt Home Assistant die Reparatur „Zendure-Anmeldung erforderlich“ an und fragt erneut nach dem Passwort. Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung.
 
+## Konten und die Zendure-App
+
+Bitte lies das, bevor du die Integration einrichtest. Es erklärt, was mit der Zendure-App auf deinem Smartphone passiert.
+
+### Was wir beobachtet haben
+
+- **Eine Anmeldung zur Zeit.** In unseren Tests hat die Anmeldung eines Zendure-Kontos mit der Integration **die Zendure-App abgemeldet**, die auf dem Smartphone mit demselben Konto arbeitete. Danach musst du dich in der App erneut anmelden.
+- **Warum das wichtig ist.** Die Integration meldet sich einmal beim Start an und erneut nur dann, wenn die Cloud die Sitzung nicht mehr annimmt, zum Beispiel nach einer Passwortänderung. Jede weitere Aktualisierung nutzt dieselbe Sitzung. Die Abmeldung der App passiert also bei der Einrichtung und bei jeder neuen Anmeldung, nicht jede Minute.
+- **Nicht von diesem Projekt geprüft:** ob Zendure in allen Fällen nur eine Sitzung pro Konto erlaubt. Wir berichten nur, was wir beobachtet haben.
+
+### Option 1: dein Hauptkonto verwenden
+
+Das ist die einfachste Einrichtung. Trage in der Integration das Hauptkonto ein.
+
+- Die Integration sieht deine Anlage und alle Geräte.
+- Jedes Mal, wenn sich die Integration anmeldet, wird die Zendure-App auf deinem Smartphone abgemeldet. Melde dich danach in der App wieder an.
+
+Diese Option eignet sich, wenn dich eine gelegentliche erneute Anmeldung in der App nicht stört.
+
+### Option 2: ein zweites Konto mit geteiltem Zugriff (empfohlene Idee)
+
+Die Idee: Die Integration verwendet ein **zweites Zendure-Konto**, und dein Hauptkonto teilt die Anlage mit diesem Konto. Du nutzt die App weiter mit deinem Hauptkonto, und die Integration nutzt das zweite Konto.
+
+Schritte (die genauen Menünamen hängen von der App-Version ab, suche in der App nach „Teilen“ oder „Familie“):
+
+1. **Zweites Konto anlegen.** Verwende eine zweite E-Mail-Adresse. Ein Alias deiner eigenen Adresse (zum Beispiel `du+zendure@example.com`) funktioniert oft, wenn dein Mail-Anbieter das unterstützt.
+2. **Anlage teilen.** Melde dich in der Zendure-App mit dem **Hauptkonto** an, öffne die Anlage und teile sie mit dem zweiten Konto. Die App nennt das je nach Version Familienzugang oder Gastzugang.
+3. **Freigabe prüfen.** Melde dich einmal mit dem zweiten Konto in der Zendure-App an und prüfe, dass dieselben Geräte sichtbar sind. Danach kannst du dich mit dem zweiten Konto wieder abmelden.
+4. **Integration mit dem zweiten Konto einrichten.** Trage bei der Einrichtung das zweite Konto, sein Passwort und den öffentlichen App-Schlüssel ein.
+
+Das bringt dir:
+
+- Dein Hauptkonto bleibt auf dem Smartphone angemeldet. Die Integration meldet sich nicht beim Hauptkonto an.
+- Das zweite Konto wird nur von Home Assistant genutzt. Wenn sich die Integration dort anmeldet, betrifft das nur die App-Sitzung des zweiten Kontos.
+- Die Integration liest nur Daten. Sie ändert nie deine Anlage.
+
+Das solltest du wissen, bevor du dich darauf verlässt:
+
+- **Auf dem Smartphone noch nicht geprüft:** ob deine Hauptkonto-App angemeldet bleibt, während die Integration das zweite Konto nutzt. Prüfe das einmal nach der Einrichtung und melde ein abweichendes Ergebnis als Issue.
+- **Der Zugriff gilt für das zweite Konto.** Wer das Passwort des zweiten Kontos kennt, kann die geteilte Anlage sehen. Verwende dafür ein starkes, eigenes Passwort.
+- **Du kannst die Freigabe jederzeit entziehen** in der Zendure-App. Die Integration verliert dann den Zugriff auf die Geräte.
+- **Die Freigabe richtet der Besitzer ein.** Das zweite Konto kann die Anlage nicht selbst mit sich teilen.
+
+Wenn die Freigabe für deine Anlage oder deine App-Version nicht möglich ist, nimm Option 1.
+
+### Zusammenfassung
+
+| Einrichtung | Smartphone-App | Was du tust |
+| :--- | :--- | :--- |
+| Hauptkonto | Wird abgemeldet, wenn sich die Integration anmeldet | Nach der Einrichtung und nach einer neuen Anmeldung in der App wieder anmelden |
+| Zweites Konto mit geteiltem Zugriff | Hauptkonto bleibt angemeldet (noch zu prüfen) | Freigabe einmal einrichten, dann die Integration mit dem zweiten Konto nutzen |
+
 ## Entitäten
 
 Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollständige Liste steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
 
 | Gruppe | Beispiele | Status | Standardmäßig aktiv |
 |---|---|---|---|
-| Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `verified`, `derived` | ja |
-| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Temperatur, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Firmware | `verified`, `derived` | ja |
+| Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `derived` | ja |
+| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Firmware | `verified`, `derived` | ja |
 | SolarFlow-Ausgang und Grenzen | Ausgangsgrenze, maximale Wechselrichterleistung, Ausgang zum Haus, Anzahl PV-Eingänge | `derived` | ja |
-| SolarFlow, nicht bestätigt | PV-Eingänge, Akku-Leistung (Summe), Netz, Off-Grid-Steckdosen, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
-| Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `verified`, `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
+| SolarFlow, nicht bestätigt | PV-Eingänge, Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), Netz, Off-Grid-Steckdosen, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
 
@@ -126,6 +178,15 @@ Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Me
 | „Für dieses Konto wurden keine Geräte gefunden.“ | Prüfe, ob die Geräte in der Zendure-App diesem Konto zugeordnet sind. Ein Gastkonto braucht eine Freigabe der Anlage. |
 | „Diese Anmeldung gehört zu einem anderen Zendure-Konto als das eingerichtete.“ | Verwende das ursprüngliche Konto, oder entferne diesen Eintrag und richte das andere Konto ein. |
 | Entitäten zeigen „nicht verfügbar“ | Lade die Diagnose herunter (Menü des Eintrags, Diagnose herunterladen). Sie zeigt die letzten Werte und den Status jedes Werts, ohne Anmeldedaten. |
+
+## Dokumentation
+
+- [Entwicklungsnotizen](docs/ENGINEERING.de.md): Aufbau, Fehlerfälle und Qualitätsprüfungen.
+- [API-Notizen](docs/API.de.md): die Cloud-Schnittstellen, die die Integration nur lesend nutzt.
+- [Erkenntnisse](docs/FINDINGS.de.md): welche Cloud-Felder bestätigt, abgeleitet oder offen sind, mit Belegen.
+- [Entitätenübersicht](docs/entity-catalog.de.md): welches Cloud-Feld zu welcher Entität wird und warum andere nicht.
+- [Freigabe](RELEASING.de.md): Schritte zur Freigabe.
+- [Roadmap](docs/roadmap.de.md): geplante Arbeiten.
 
 ## Entwicklung
 

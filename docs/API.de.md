@@ -1,0 +1,179 @@
+# Zendure-Cloud-API, wie sie die Integration nutzt
+
+Englische Fassung: [API.md](API.md). Architektur und Fehlerbehandlung: [ENGINEERING.de.md](ENGINEERING.de.md).
+
+Diese Seite beschreibt den Teil der Zendure-Cloud-Schnittstelle, den die Integration nutzt. Sie richtet sich an Nutzerinnen und Nutzer, die wissen wollen, was ihre Home-Assistant-Instanz verlässt, und an Mitwirkende am Client. Sie ist keine Spezifikation des Zendure-Dienstes.
+
+## 1. Umfang
+
+- Die Integration spricht nur die Zendure-Cloud an: HTTPS für Konto- und Gerätedaten und den MQTT-Broker der Cloud für Live-Werte.
+- Die Cloud-Schnittstelle ist **nicht offiziell dokumentiert** von Zendure. Sie kann sich ohne Ankündigung ändern, und eine Änderung kann die Integration brechen.
+- Der Client folgt dem Aufbau der Anfragen der Zendure-Android-App. Die Integration nutzt die App selbst nicht.
+- **Die Integration ruft nur lesende Endpunkte auf.** Andere Endpunkte, auch solche, die Einstellungen ändern, sind hier nicht dokumentiert.
+- Dieses Projekt prüft nicht, ob die Nutzungsbedingungen automatisierte Zugriffe erlauben.
+
+## 2. Transport und Basis-URL
+
+- Alle HTTP-Anfragen nutzen HTTPS und die HTTP-Methode POST, mit leerem Körper oder mit einem JSON-Körper.
+- Standard-Basis-URL: `https://app.zendure.tech/v2/`. Der Pfad jedes Endpunkts wird angehängt.
+- Die Anmeldeantwort kann einen regionalen Server nennen (`serverNodeUrl`). Die Integration nutzt ihn nur, wenn er mit `https://` beginnt. Andernfalls bleibt die Standard-Basis-URL.
+- Timeout: 30 s je Anfrage (`REQUEST_TIMEOUT_S`).
+- Antworten werden als UTF-8 gelesen und müssen ein JSON-Objekt sein.
+
+## 3. Konventionen der Anfragen
+
+### Header
+
+Hier stehen nur die Header-Namen. Die Werte setzt der Client.
+
+| Header | Zweck |
+|---|---|
+| `Accept-Language` | Sprache der Meldungen des Servers. |
+| `appVersion` | Angegebene App-Version der Anfrage. Teil der signierten Daten. |
+| `timestamps` | Zeitpunkt der Anfrage als Unix-Zeit in Sekunden. Teil der signierten Daten. |
+| `sign` | Signatur der Anfrage. Sie leitet sich aus App-Version, Pfad und Zeitstempel ab. Das Verfahren ist hier nicht dokumentiert. |
+| `style` | Fester Wert, der mit jeder Anfrage gesendet wird. Zweck nicht geklärt. |
+| `Blade-Auth` | Sitzungstoken als Bearer-Token. Wird bei jeder Anfrage außer der Anmeldung gesendet. |
+| `Content-Type` | JSON, nur wenn ein Körper gesendet wird. |
+
+### Antwort-Hülle
+
+Jede Antwort ist ein JSON-Objekt mit den Feldern `code`, `msg` und `data`.
+
+| Bedingung | Verhalten des Clients |
+|---|---|
+| HTTP 401 oder `code` 401 | Sitzung nicht akzeptiert. Der Client meldet einen Authentifizierungsfehler. |
+| Anderer HTTP-Status 400 oder höher | Fehler mit dem HTTP-Status. |
+| `code` 200 | Erfolg. `data` wird verwendet. |
+| Anderer `code` | Fehler mit dem Code. Die Servermeldung wird nicht protokolliert. |
+| Kein JSON oder kein JSON-Objekt | Fehler ohne Code. |
+| Zeitüberschreitung oder Netzwerkfehler | Fehler ohne Code. |
+
+## 4. Genutzte Endpunkte
+
+Die Pfade sind relativ zur Basis-URL. Die gelesenen Felder stehen in diesem Abschnitt und in den Abschnitten 5 und 6.
+
+| Pfad | Zweck | Anfrage | Genutzte Antwortfelder | Gast- und geteilte Konten |
+|---|---|---|---|---|
+| `auth/app/token` | Anmeldung mit Konto und Passwort. | Konto, Passwort, App-Typ `Android`, Grant-Typ `password`, leerer Mandant. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Gleiche Anfrage für jeden Kontotyp. Kein eigener Codepfad. |
+| `productModule/device/queryDeviceListByConsumerId` | Geräte des Kontos. | Kein Körper. | Listeneinträge: `id`, `productType`, `standard`, `productKey`, `deviceKey` und eines von `name`, `deviceName`, `productName`. | Nicht separat beobachtet. Die Ergebnisse werden mit dem geteilten Pfad über die Geräte-ID zusammengeführt. |
+| `hems/system/list` | Heimsysteme, erste Seite. | `pageNum` 1, `pageSize` 50. | `records` (oder die Liste selbst): `id` jedes Systems. | Findet Systeme, die mit dem Konto geteilt sind. Maintainer-Test auf einer Live-Instanz: Gast- und Hauptkonto sehen dasselbe System. Im Repository nicht reproduzierbar. |
+| `hems/system/detail` | Geräte eines Heimsystems. | `id` (System-ID). | `deviceList`: `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` und Namensfelder. | Wie oben: im Maintainer-Test dieselben Geräte-IDs. |
+| `device/solarFlow/detail` | Werte eines SolarFlow-Geräts. | `deviceId`. | Felder in Abschnitt 5. | Mit der Geräte-ID angefragt, für geteilte wie für eigene Geräte. Im Maintainer-Test als funktionierend für geteilte Geräte berichtet. Im Repository ist keine Antwort festgehalten (unbestätigt). |
+| `device/ct/circuit/detail` | Werte eines Smart Meters. | `deviceId`. | `totalPower`, `totalActiveEnergy`, `totalReverseEnergy`, `circuits` (Abschnitt 5). | Wie oben (unbestätigt). |
+
+Die Anmeldeantwort enthält außerdem `userId`. Die Integration nutzt ihn als eindeutige ID des Konfigurationseintrags.
+
+Die Anmeldeantwort enthält `accessToken` (das Sitzungstoken) und `iotPassword`. Das Passwort für den MQTT-Broker kommt verschlüsselt zurück. Die Integration entschlüsselt es mit dem öffentlichen App-Schlüssel, den die Nutzerin oder der Nutzer bei der Einrichtung eingibt. Das Entschlüsselungsverfahren ist hier nicht dokumentiert.
+
+## 5. Feld-Referenz
+
+Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/mapping.py`. „Roh“ bedeutet der Wert, wie ihn die Cloud sendet. Die Einheiten der Rohwerte ergeben sich aus der Skalierung im Code, sofern nicht anders angegeben.
+
+### Smart Meter (`device/ct/circuit/detail` und MQTT-Report)
+
+| Feld | Rohe Einheit und Skalierung | Entitätsschlüssel | Status |
+|---|---|---|---|
+| `totalPower` | W | `meter_power_w` | abgeleitet |
+| `totalActiveEnergy` | Durch 1000 geteilt, angezeigt als kWh | `meter_energy_total_kwh` | abgeleitet |
+| `totalReverseEnergy` | Durch 1000 geteilt, angezeigt als kWh | `meter_export_total_kwh` | abgeleitet |
+| `circuits[].circuitNo` mit `circuits[].gridPower` | W, je Kreis 1 bis 3 | `meter_phase1_w` bis `meter_phase3_w` | abgeleitet |
+| `circuits[].gridEnergy` (Summe aller Kreise) | Durch 1000 geteilt, angezeigt als kWh | `meter_energy_today_kwh` | abgeleitet. Tagesrücksetzung nicht beobachtet. |
+| `circuits[].reverseEnergy` (Summe aller Kreise) | Durch 1000 geteilt, angezeigt als kWh | `meter_export_today_kwh` | abgeleitet. Tagesrücksetzung nicht beobachtet. |
+
+### SolarFlow (`device/solarFlow/detail`)
+
+| Feld | Rohe Einheit und Skalierung | Entitätsschlüssel | Status |
+|---|---|---|---|
+| `electricLevel` | % | `sf_soc_percent` | abgeleitet |
+| `minSoc` | Durch 10 geteilt, angezeigt als % | `sf_soc_min_percent` | abgeleitet |
+| `socSet` | Durch 10 geteilt, angezeigt als % | `sf_soc_set_percent` | abgeleitet |
+| `packDataList[].maxTemp` | Durch 10 geteilt, angezeigt als °C. Höchster Wert über alle Packs. | `sf_pack_temperature_c` | Hypothese (Einheit ungeklärt) |
+| `outputLimit` | W | `sf_output_limit_w` | abgeleitet |
+| `inverseMaxPower` | W | `sf_inverse_max_power_w` | abgeleitet |
+| `pvNum` | Anzahl | `sf_pv_num` | abgeleitet |
+| `solarInputPower` | W | `sf_pv_power_w` | Hypothese |
+| `pvPower1` bis `pvPower4` | W | `sf_pv1_power_w` bis `sf_pv4_power_w` | Hypothese |
+| `outputPackPower` (Fluss A) | W. Ladeleistung. | `sf_pack_output_power_w` | verifiziert (ein App-Vergleich) |
+| `packInputPower` (Fluss B) | W. Entladeleistung. | `sf_pack_input_power_w` | abgeleitet |
+| Fluss A minus Fluss B | W. Positiv beim Laden. | `sf_battery_power_w` | Hypothese |
+| `gridInputPower` | W | `sf_grid_input_w` | Hypothese |
+| `outputHomePower` | W. Ausgang zum Haus. | `sf_home_power_w` | abgeleitet |
+| `gridOffPower` | W | `sf_off_grid_w` | Hypothese |
+| `gridOffPower2` | W | `sf_off_grid_2_w` | Hypothese |
+| `acOutputPower` | W | `sf_ac_output_power_w` | Hypothese |
+| `dcOutputPower` | W | `sf_dc_output_power_w` | Hypothese |
+| `invOutputPower` | W | `sf_inverter_output_power_w` | Hypothese |
+| `chargeAvailPower` | W | `sf_charge_available_w` | Hypothese |
+| `dischargeAvailPower` | W | `sf_discharge_available_w` | Hypothese |
+| `todayEnergy` | Wh | `sf_today_energy_kwh` | Hypothese |
+| `remainOutTime` | Minuten angenommen. 59940 bedeutet keine Schätzung. | `sf_remaining_output_min` | Hypothese |
+| `packState` | Code, Bedeutung nicht geklärt | `sf_pack_state` | Hypothese |
+| `gridState` | Code, Bedeutung nicht geklärt | `sf_grid_state` | Hypothese |
+| `faultLevel` | Code, Bedeutung nicht geklärt | `sf_fault_level` | Hypothese |
+| `packDataList[0].totalVol` | Durch 100 geteilt, angezeigt als V | `sf_pack_voltage_v` | abgeleitet |
+| `packDataList[0].maxVol` | Durch 100 geteilt, angezeigt als V je Zelle | `sf_cell_max_voltage_v` | abgeleitet |
+| `packDataList[0].minVol` | Durch 100 geteilt, angezeigt als V je Zelle | `sf_cell_min_voltage_v` | abgeleitet |
+| `packDataList[0].version` | Text | `sf_battery_firmware` | abgeleitet |
+
+Spannungen werden nur aus dem ersten Pack gelesen. Jedes andere numerische oder boolesche Feld der SolarFlow-Antwort steht in dieser Tabelle oder ist mit seiner Begründung in [entity-catalog.de.md](entity-catalog.de.md) aufgeführt. Ein Test erzwingt das für jedes neue Feld.
+
+Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten gespeichert.
+
+## 6. MQTT-Broker
+
+- **Verbindung.** Host aus `iotUrl`, Port 1883, unverschlüsseltes TCP wie im Code umgesetzt. Der Code nutzt kein TLS. Ob der Broker auch TLS anbietet, ist nicht geprüft.
+- **Anmeldung.** Benutzername aus `iotUserName`. Passwort aus `iotPassword`, entschlüsselt wie in Abschnitt 4 beschrieben. Die Client-ID ist das Sitzungstoken. Das Token wird damit im Klartext mit der Verbindung übertragen. Ob der Broker es protokolliert, ist unbestätigt.
+- **Keepalive und Wiederverbindung.** Keepalive 30 s. Nach einem Verbindungsverlust wartet paho zwischen 1 s und 300 s, bevor es erneut versucht.
+- **Richtung.** Die Integration abonniert nur. Sie veröffentlicht nie.
+- **Themen.** Sie werden aus dem Produktschlüssel und dem Gerätschlüssel jedes unterstützten Geräts der Geräte-Liste gebildet:
+  - Smart Meter: `/<productKey>/<deviceKey>/properties/report`
+  - SolarFlow: `/<productKey>/<deviceKey>/properties/energy`
+- **Nutzlast.** Ein JSON-Objekt. Die Integration liest zwei Schlüssel:
+  - `properties`: ein Objekt mit den Werten. Smart Meter: `totalPower`, `totalActiveEnergy`. Energie-Thema von SolarFlow: `outputPower`, `chargePower`.
+  - `circuits`: eine Liste von Objekten mit `phase` und `p` (nur Report des Smart Meters). Andere Einträge werden ignoriert.
+  - Andere Schlüssel einer Nachricht werden ignoriert.
+- **Fehler.** Eine Nachricht, die kein JSON oder kein JSON-Objekt ist, wird ignoriert.
+
+## 7. Sitzungen
+
+- Der Client meldet sich einmal je Sitzung an und nutzt das Sitzungstoken für alle Anfragen.
+- Eine erneute Anmeldung erfolgt nur, wenn die Sitzung abgelehnt wird (HTTP oder Code 401). Der Coordinator wiederholt den Abruf nach einer neuen Anmeldung einmal. Wird auch das abgelehnt, gilt das gespeicherte Passwort als ungültig, und der Ablauf zur erneuten Anmeldung startet.
+- **Beobachtet:** In Tests hat eine Anmeldung über die Integration die Zendure-App auf dem Telefon abgemeldet. Das spricht für eine aktive Sitzung je Konto. Nicht unabhängig geprüft. Die Cloud dokumentiert das nicht.
+- Das Sitzungstoken wird im Speicher gehalten. Passwort und öffentlicher App-Schlüssel werden im Konfigurationseintrag gespeichert. [SECURITY.de.md](../SECURITY.de.md) beschreibt das.
+
+## 8. Geteilter Zugang
+
+- Eigene Geräte stammen aus der Geräte-Liste des Kontos.
+- Geteilte Geräte stammen aus den Heimsystemen: der Systemliste (erste Seite) und, für jedes System, der Geräte-Liste seines Details. Geteilte Geräte werden über die Geräte-ID mit den eigenen zusammengeführt. Der erste Eintrag gewinnt, eigene Geräte kommen zuerst.
+- **Maintainer-Test (im Repository nicht reproduzierbar):** Das Gastkonto und das Hauptkonto sehen dasselbe Heimsystem und dieselben Geräte-IDs.
+- **Ausfall des geteilten Pfads:** Ein Authentifizierungsfehler auf dem geteilten Pfad wird als Ausfall dieses Pfads behandelt. Er löst keine Anmeldung aus. Details stehen in [ENGINEERING.de.md](ENGINEERING.de.md), Abschnitt 4.
+- **Dublettenschutz:** Der Konfigurationsablauf verweigert einen zweiten Eintrag für Geräte, die schon ein anderer Eintrag nutzt. Die Prüfung läuft nur im Benutzerschritt.
+
+## 9. Grenzen und Verhalten
+
+| Punkt | Wert |
+|---|---|
+| Abstand der Cloud-Abfrage | 60 s (`UPDATE_INTERVAL`) |
+| Anfragen je Abruf | Normal 2 + S + D. S ist die Anzahl der Heimsysteme auf der ersten Seite, D die Anzahl der unterstützten Geräte. Während der Pause des geteilten Pfads: 1 + D. |
+| Timeout je Anfrage | 30 s |
+| Gesamtzeit der Prüfung bei der Einrichtung | 65 s |
+| Pause des geteilten Pfads nach einem Fehler | 600 s |
+| Cache geteilter Geräte nach einem Fehler | Höchstens 3600 s |
+| Halten der Werte eines fehlgeschlagenen Geräts | Höchstens 120 s |
+| Altersgrenze der Live-MQTT-Werte | 120 s |
+| Wartezeit der MQTT-Wiederverbindung | Zwischen 1 s und 300 s |
+
+Der Abruf hat keinen eigenen Backoff. Nach einem fehlgeschlagenen Abruf folgt der nächste dem regulären Abstand. Die Anfragezahlen sind aus dem Code abgeleitet und nicht gemessen.
+
+## 10. Bewusst nicht dokumentiert
+
+- **Andere Endpunkte.** Die Integration ruft nur lesende Endpunkte auf. Endpunkte zum Ändern von Geräteeinstellungen oder für andere Aktionen sind nicht dokumentiert.
+- **Signatur und Schlüsselbehandlung.** Das Signaturverfahren, die Entschlüsselung des Broker-Passworts und der Umgang mit dem App-Schlüssel sind nicht dokumentiert.
+- **Gerätesteuerung.** Das Steuern von Geräten gehört nicht zu dieser Integration und wird nicht beschrieben.
+
+## Verwandte Dokumente
+
+- [ENGINEERING.de.md](ENGINEERING.de.md): Architektur, Zeitverhalten, Fehlerbilder, Qualitätsprüfungen.
+- [entity-catalog.de.md](entity-catalog.de.md): Status und Begründung je Feld sowie offene Punkte.
+- [FINDINGS.de.md](FINDINGS.de.md): Beleg- und Messprotokoll zu den Daten.

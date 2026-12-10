@@ -67,17 +67,69 @@ Which cloud field becomes which entity, and why some fields do not, is described
 
 **Signing in again.** If the cloud rejects the stored password, Home Assistant creates the repair "Zendure sign-in required" and asks for the password again. Open the repair and sign in again. The repair disappears after a successful sign-in.
 
+## Accounts and the Zendure app
+
+Please read this before you set up the integration. It explains what happens to the Zendure app on your phone.
+
+### What we observed
+
+- **One sign-in at a time.** In our tests, signing in to a Zendure account with the integration **logged out the Zendure app** on the phone that used the same account. You then have to sign in to the app again.
+- **Why this matters.** The integration signs in once when it starts and again only when the cloud stops accepting the session, for example after a password change. Every other update uses the same session. The app logout therefore happens at setup and at each new sign-in, not every minute.
+- **Not checked by this project:** whether Zendure allows only one session per account in every case. We only report what we observed.
+
+### Option 1: use your main account
+
+This is the simplest setup. Enter the main account in the integration.
+
+- The integration sees your system and all its devices.
+- Each time the integration signs in, the Zendure app on your phone is logged out. Sign in to the app again afterwards.
+
+Use this option if you do not mind signing in to the app again now and then.
+
+### Option 2: a second account with shared access (recommended idea)
+
+The idea: the integration uses a **second Zendure account**, and your main account shares the system with it. You keep using the app with your main account, and the integration uses the second account.
+
+Steps (the exact menu names depend on the app version, so search the app for "share" or "family"):
+
+1. **Create a second account.** Use a second e-mail address. An alias of your own address (for example `you+zendure@example.com`) usually works, if your mail provider supports it.
+2. **Share the system.** In the Zendure app, signed in with your **main** account, open the system and share it with the second account. The app may call this family access or guest access.
+3. **Check the share.** Sign in to the Zendure app with the second account once and check that it shows the same devices. You can then sign out of the app with the second account again.
+4. **Add the integration with the second account.** Enter the second account, its password and the app public key in the setup.
+
+What this gives you:
+
+- Your main account stays signed in on your phone. The integration does not sign in to the main account.
+- The second account is only used by Home Assistant. If the integration signs in to it, only the second account's app session is affected.
+- The integration only reads data. It never changes your system.
+
+Things to know before you rely on this:
+
+- **Not yet verified on a phone:** whether your main app stays signed in while the integration uses the second account. Test it once after the setup, and tell us the result in an issue if it differs.
+- **Access is granted to the second account.** Anyone who has the second account's password can see the shared system. Use a strong, unique password for it.
+- **You can revoke the share at any time** in the Zendure app. The integration then loses access to the devices.
+- **Sharing is set up by the owner.** The second account cannot share the system with itself.
+
+If sharing is not possible for your system or app version, use Option 1.
+
+### Summary
+
+| Setup | Phone app | What you do |
+| :--- | :--- | :--- |
+| Main account | Logged out when the integration signs in | Sign in to the app again after setup and after a new sign-in |
+| Second account with shared access | Main account stays signed in (to be tested) | Set up the share once, then use the integration with the second account |
+
 ## Entities
 
 Entity names come from the integration's translations. The full list is in [docs/entity-catalog.md](docs/entity-catalog.md).
 
 | Group | Examples | Status | Enabled by default |
 |---|---|---|---|
-| Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `verified`, `derived` | yes |
-| SolarFlow battery | State of charge, minimum and target state of charge, temperature, battery voltage, cell voltages, charge and discharge power, firmware | `verified`, `derived` | yes |
+| Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `derived` | yes |
+| SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, firmware | `verified`, `derived` | yes |
 | SolarFlow output and limits | Output limit, maximum inverter power, output to home, number of PV inputs | `derived` | yes |
-| SolarFlow, unverified | PV inputs, battery power (sum), grid, off-grid outlets, AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
-| Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `verified`, `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
+| SolarFlow, unverified | PV inputs, battery power (sum), battery temperature (unit unresolved), grid, off-grid outlets, AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
 
@@ -126,6 +178,15 @@ The two SolarFlow MQTT entities appear after the first live message. See [Data s
 | "No devices were found for this account." | Check that the devices are assigned to the account in the Zendure app. A guest account needs the system shared with it. |
 | "This login belongs to a different Zendure account than the one set up." | Use the original account, or remove this entry and set up the other account. |
 | Entities show "unavailable" | Download the diagnostics (entry menu, Download diagnostics). It shows the last values and the status of each one, without credentials. |
+
+## Documentation
+
+- [Engineering notes](docs/ENGINEERING.md): architecture, failure modes and quality checks.
+- [API notes](docs/API.md): the cloud interfaces the integration reads, read-only.
+- [Findings](docs/FINDINGS.md): which cloud fields are verified, derived or open, with the evidence for each.
+- [Entity catalog](docs/entity-catalog.md): which cloud field becomes which entity, and why others do not.
+- [Releasing](RELEASING.md): release steps.
+- [Roadmap](docs/roadmap.md): planned work.
 
 ## Development
 
