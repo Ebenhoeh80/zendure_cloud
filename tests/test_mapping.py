@@ -66,10 +66,22 @@ class SolarflowMappingTest(unittest.TestCase):
             self.assertEqual(self.values[key]["status"], "hypothesis", key)
 
     def test_all_four_pv_inputs_are_mapped(self):
-        self.assertEqual(self.values["sf_pv_num"]["value"], 4.0)
+        self.assertEqual(self.values["sf_pv_num"]["value"], 4)
         for key in ("sf_pv1_power_w", "sf_pv2_power_w", "sf_pv3_power_w", "sf_pv4_power_w"):
             self.assertIn(key, self.values, key)
             self.assertEqual(self.values[key]["status"], "hypothesis", key)
+
+    def test_pv_input_count_is_a_whole_number_without_unit(self):
+        value = self.values["sf_pv_num"]
+        self.assertIs(type(value["value"]), int)
+        self.assertEqual(value["unit"], "")
+
+    def test_pv_input_count_drops_non_whole_numbers(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["pvNum"] = 4.0
+        self.assertIs(type(as_dict(map_solarflow(detail))["sf_pv_num"]["value"]), int)
+        detail["pvNum"] = 3.5
+        self.assertIsNone(as_dict(map_solarflow(detail))["sf_pv_num"]["value"])
 
     def test_pack_voltage_and_cell_voltages_use_centivolts(self):
         self.assertAlmostEqual(self.values["sf_pack_voltage_v"]["value"], 48.30, places=2)

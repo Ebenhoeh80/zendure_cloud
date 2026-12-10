@@ -205,6 +205,13 @@ def _scaled(value: Any, divisor: float) -> float | None:
     return None if number is None else number / divisor
 
 
+def _count(value: Any) -> int | None:
+    number = _num(value)
+    if number is None or not number.is_integer():
+        return None
+    return int(number)
+
+
 def _text(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
 
@@ -336,10 +343,10 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
         ),
         Measurement(
             "sf_pv_num",
-            _num(detail.get("pvNum")),
+            _count(detail.get("pvNum")),
             "",
             DERIVED,
-            "number of PV inputs reported by the cloud",
+            "pvNum field of the cloud payload; whole number, not compared with app",
         ),
         Measurement(
             "sf_pv_power_w",

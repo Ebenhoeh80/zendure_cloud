@@ -2,7 +2,7 @@
 
 > Deutsche Fassung: [entity-catalog.de.md](entity-catalog.de.md)
 
-This page explains which fields of the Zendure cloud answer for the SolarFlow 800 Pro become entities, and why the others do not. The authoritative mapping is in `custom_components/zendure_cloud/client/mapping.py`. A test (`tests/test_mapping.py`, class `FieldCoverageTest`) fails if a new cloud field appears that is neither mapped nor listed with a reason.
+This page explains which fields of the Zendure cloud answer for the SolarFlow 800 Pro become entities, and why the others do not. The authoritative mapping is in `custom_components/zendure_cloud/client/mapping.py`. A test (`tests/test_mapping.py`, class `FieldCoverageTest`) fails if a new cloud field appears that is neither mapped nor listed with a reason. Live values from the MQTT broker have their own section below.
 
 ## Status values
 
@@ -37,6 +37,21 @@ Output and grid fields (`outputHomePower`, `gridInputPower`, `gridOffPower`, `gr
 
 `packState`, `gridState`, `faultLevel`: state codes, meaning not established (hypotheses, diagnostic category).
 
+## Live values over MQTT
+
+The MQTT broker of the cloud sends live messages for the smart meter and the SolarFlow. The integration only subscribes to them and never publishes. The mapping is in `map_mqtt_report` and `map_mqtt_energy` in `mapping.py`.
+
+| Message | Entity | Status | Created enabled |
+|---|---|---|---|
+| Smart meter report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` to `meter_phase3_w` | as the polled values (`verified`, `derived`) | yes. No new entities. |
+| SolarFlow energy | `sf_output_power_w` (MQTT field `outputPower`) | hypothesis | no |
+| SolarFlow energy | `sf_charge_power_w` (MQTT field `chargePower`) | hypothesis | no |
+
+- The smart meter entities are the same entities as the polled ones. A live value replaces the polled value while it is no more than 120 seconds old.
+- The two SolarFlow entities are created when the first live message arrives, not at setup. They have no polled value. After 120 seconds without a live message they show "unavailable".
+- The direction of both values is **not validated yet**.
+- The HTTP detail does not map `outputPower` and `chargePower`. They appear here only, from the MQTT energy message.
+
 ## Not mapped, with the reason
 
 | Group | Fields (examples) | Reason |
@@ -46,12 +61,15 @@ Output and grid fields (`outputHomePower`, `gridInputPower`, `gridOffPower`, `gr
 | Identifiers and metadata | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Identifiers or counters |
 | Timestamps | `createTime`, `updateTime` | Not used yet |
 | Duplicates | pack `socLevel` (same as `electricLevel`), pack `softVersion` (firmware as a number, same as the string `version`) | Same information |
-| Unclear | `solarPower1`, `solarPower2`, `energyPower`, `outputPower`, `chargePower`, `outputInversePower`, `hyperTmp` | Meaning not established; zero or without information in the tests |
+| Unclear | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Meaning not established; zero or without information in the tests |
 | Text fields | names, serial numbers, network data | Not measurements; never stored as entities |
+
+`outputPower` and `chargePower` are not mapped from the HTTP detail. The MQTT energy message with the same field names feeds the two live entities above.
 
 Serial numbers, device keys and network addresses are never exposed as entities.
 
 ## Open points
 
 - The values of the PV inputs, the battery power and the output fields must be compared with the app during daylight and while the battery charges and discharges.
-- The live MQTT report may carry further fields that the HTTP detail does not. It is not used yet.
+- The direction of the live values `sf_output_power_w` and `sf_charge_power_w` must be compared with the app.
+- The MQTT messages may carry fields that are not used yet. Only the fields listed above are used.
