@@ -2,7 +2,7 @@
 
 > English primary version: [CHANGELOG.md](CHANGELOG.md)
 
-## 0.1.0b1 - unveröffentlicht
+## 0.1.0b1 - 2026-12-10
 
 Erste Beta.
 

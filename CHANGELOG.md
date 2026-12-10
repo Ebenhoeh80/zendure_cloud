@@ -2,7 +2,7 @@
 
 > Deutsche Fassung: [CHANGELOG.de.md](CHANGELOG.de.md)
 
-## 0.1.0b1 - unreleased
+## 0.1.0b1 - 2026-12-10
 
 First beta.
 
