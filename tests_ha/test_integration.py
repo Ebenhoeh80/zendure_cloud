@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+import time
 from unittest.mock import patch
 
 from homeassistant import config_entries
@@ -68,6 +69,21 @@ async def test_user_flow_invalid_key_shows_error(hass, enable_custom_integration
         bad = {**CONFIG, CONF_APP_KEY: "not-base64!!"}
         result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
     assert result["errors"] == {"base": "invalid_key"}
+
+
+async def test_user_flow_times_out_instead_of_hanging(hass, enable_custom_integrations):
+    class HangingApi(FakeApi):
+        def login(self, account, password):
+            time.sleep(0.5)
+            return super().login(account, password)
+
+    with patch("custom_components.zendure_cloud.config_flow.ZendureApi", HangingApi), patch(
+        "custom_components.zendure_cloud.config_flow.VALIDATE_TIMEOUT_S", 0.1
+    ):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "cannot_connect"}
 
 
 async def test_setup_creates_entities_with_values(hass, enable_custom_integrations):

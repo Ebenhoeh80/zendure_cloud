@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
 
@@ -11,7 +12,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import ApiError, AuthError, Measurement, ZendureApi, map_meter, map_solarflow, parse_spki_base64
-from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN, UPDATE_INTERVAL
+from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN, FETCH_TIMEOUT_S, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,12 +39,12 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
 
     async def _async_update_data(self) -> dict[int, DeviceData]:
         try:
-            return await self.hass.async_add_executor_job(self._fetch)
+            return await self._async_fetch()
         except AuthError:
             # Token expired or session taken over by the app: log in once more, then give up.
             self._logged_in = False
             try:
-                return await self.hass.async_add_executor_job(self._fetch)
+                return await self._async_fetch()
             except AuthError as err:
                 raise ConfigEntryAuthFailed("Zendure rejected the stored credentials") from err
             except ApiError as err:
@@ -54,6 +55,10 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             raise UpdateFailed(f"Zendure API error {err.code}") from err
         except OSError as err:
             raise UpdateFailed("Zendure is not reachable") from err
+
+    async def _async_fetch(self) -> dict[int, DeviceData]:
+        async with asyncio.timeout(FETCH_TIMEOUT_S):
+            return await self.hass.async_add_executor_job(self._fetch)
 
     def _fetch(self) -> dict[int, DeviceData]:
         """Blocking. Runs in the executor."""

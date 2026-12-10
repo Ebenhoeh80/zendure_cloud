@@ -6,6 +6,7 @@
 
 - Licence: Apache License 2.0 (`LICENSE`), with a disclaimer and trademark note in the README.
 - Brand icon: own neutral lightning symbol in `custom_components/zendure_cloud/brand/` (no manufacturer logo).
+- Sign-in during setup and polling now stop after a time limit (90 s setup, 120 s polling) instead of waiting indefinitely. Setup shows "could not reach the Zendure cloud" and the log names the stage that stalled.
 
 ## 0.1.0b1 - 2026-12-10
 

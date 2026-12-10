@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import Mapping
 from typing import Any
@@ -11,7 +12,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .client import ApiError, AuthError, ZendureApi, parse_spki_base64
-from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN, VALIDATE_TIMEOUT_S
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -99,11 +100,17 @@ class ZendureHaConfigFlow(ConfigFlow, domain=DOMAIN):
             return "", {"base": "invalid_key"}
 
         api = ZendureApi(key)
+        stage = "login"
         try:
-            session = await self.hass.async_add_executor_job(api.login, account, password)
-            devices = await self.hass.async_add_executor_job(api.list_devices)
+            async with asyncio.timeout(VALIDATE_TIMEOUT_S):
+                session = await self.hass.async_add_executor_job(api.login, account, password)
+                stage = "device list"
+                devices = await self.hass.async_add_executor_job(api.list_devices)
         except AuthError:
             return "", {"base": "invalid_auth"}
+        except TimeoutError:
+            _LOGGER.warning("Zendure did not answer within %s s (stage: %s)", VALIDATE_TIMEOUT_S, stage)
+            return "", {"base": "cannot_connect"}
         except (ApiError, OSError):
             return "", {"base": "cannot_connect"}
         except Exception as err:  # noqa: BLE001

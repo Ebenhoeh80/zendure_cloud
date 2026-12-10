@@ -10,6 +10,8 @@ CONF_PASSWORD: Final = "password"
 CONF_APP_KEY: Final = "app_public_key"
 
 UPDATE_INTERVAL: Final = timedelta(seconds=60)
+VALIDATE_TIMEOUT_S: Final = 90
+FETCH_TIMEOUT_S: Final = 120
 
 MANUFACTURER: Final = "Zendure"
 MODEL_METER: Final = "Smart Meter D0"
