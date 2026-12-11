@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+- Nouveau : l'énergie PV totale est calculée à partir des quatre entrées PV et activée par défaut pour les nouvelles installations. Elle peut être choisie comme source solaire dans le tableau de bord énergie. La valeur est une estimation ; elle n'est pas encore comparée aux totaux journaliers de l'application.
+- Modifié : l'énergie PV totale n'utilise plus `solarInputPower`, dont la signification n'est pas confirmée. Elle additionne PV1 à PV4 ; une entrée manquante compte pour 0 W. La mention « (non vérifié) » est retirée de son nom. Les clés d'entité et les identifiants uniques restent inchangés.
+- Correctif : les totaux d'énergie sont enregistrés au moins toutes les 60 secondes, quel que soit l'intervalle d'interrogation ; auparavant, des intervalles courts pouvaient reporter l'enregistrement jusqu'à l'arrêt.
+
 ## [0.7.3] - 2026-12-11
 
 - Correctif : un message en direct mal formé ne met plus fin à l'écoute MQTT ; des données de clé mal formées lèvent une erreur claire.

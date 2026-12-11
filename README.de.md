@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung. Nicht mit der App verglichen. |
 | `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel. Nicht geprüft. Nicht für Automationen verwenden. |
 
-- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die PV-Summe, die Akku-Leistung (Summe), die Netzwerte, die Energie heute, die PV-Energiesumme und die beiden Live-Werte des SolarFlow.
+- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die PV-Summe, die Akku-Leistung (Summe), die Netzwerte, die Energie heute und die beiden Live-Werte des SolarFlow.
 
 Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
 
@@ -136,7 +136,8 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Energiesummen Laden und Entladen (berechnet), Firmware | `verified`, `derived` | ja |
 | SolarFlow-Ausgang und Grenzen | Ausgangsgrenze, maximale Wechselrichterleistung, Ausgang zum Haus, Anzahl PV-Eingänge | `derived` | ja |
 | SolarFlow, bestätigt | Off-Grid-Steckdose, PV-Eingänge 1 und 3, PV-Eingänge 2 und 4 (0 W zum Zeitpunkt der Ablesung) | `verified` | ja |
-| SolarFlow, nicht bestätigt | PV-Summe, Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), Netz, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), PV-Energiesumme (berechnet), Zustandscodes | `hypothesis` | nein |
+| SolarFlow, PV-Energie gesamt | PV-Energie gesamt (berechnet): Summe der vier PV-Eingänge | `derived` | ja |
+| SolarFlow, nicht bestätigt | PV-Summe, Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), Netz, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
 | Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
@@ -151,7 +152,7 @@ Die Integration liefert zwei berechnete Akku-Summen für das Energie-Dashboard v
 Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ als Energie in den Akku, die Summe „entladen“ als Energie aus dem Akku.
 
 - Die Werte sind **berechnet** aus der Akku-Leistung. Sie sind Schätzungen, keine Zählerstände. Vergleiche sie mit der Zendure-App, bevor du dich auf sie verlässt.
-- Die PV-Energiesumme (berechnet, unbestätigt) ist eine Hypothese und standardmäßig deaktiviert.
+- Die PV-Energie gesamt (berechnet) ist die Summe der vier PV-Eingänge und wird auf dieselbe Weise integriert. Sie ist `derived` und bei neuen Installationen standardmäßig aktiviert. Im Energie-Dashboard kannst du sie als Solarquelle wählen; wähle sie über den Anzeigenamen, nicht über die Entitäts-ID. Bei bestehenden Installationen behält die Entität ihren aktuellen Aktivierungszustand. Der Wert ist eine Schätzung; er wird noch nicht mit den Tagessummen der App verglichen.
 - **Bestehende Installationen:** Hilfssensoren, die du bisher für die Akku-Summen angelegt hast, werden nicht mehr benötigt. Prüfe zuerst die neuen Sensoren gegen die App und entferne die Hilfssensoren danach, wenn du sie nicht mehr brauchst.
 
 ## Datenquellen und Aktualität

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+- New: the PV energy total is calculated from the four PV channels and enabled by default for new installations. It can be used as the solar source in the Energy dashboard. The value is an estimate; it is not yet compared with the daily app totals.
+- Changed: the PV energy total no longer uses `solarInputPower`, whose meaning is not confirmed. It sums PV1 to PV4; a missing channel counts as 0 W. The "(unverified)" marker is removed from its name. Entity keys and unique IDs are unchanged.
+- Fix: energy totals are saved at least every 60 seconds at any poll interval; before, short poll intervals could postpone the save until shutdown.
+
 ## [0.7.3] - 2026-12-11
 
 - Fix: a malformed live message no longer ends the MQTT listener; malformed key data raises a clear error.

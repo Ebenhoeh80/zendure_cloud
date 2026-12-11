@@ -31,7 +31,7 @@ Dominio: `zendure_cloud`.
 | `derived` | Se deriva de la estructura de los datos o de una medición coherente. No comparado con la app. |
 | `hypothesis` | Plausible según los nombres o etiquetas de los campos. No validado. No usar para automatizaciones. |
 
-- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están la suma PV, la suma de potencia de la batería, los valores de la red, la energía del día, el total de energía PV y los dos valores en vivo del SolarFlow.
+- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están la suma PV, la suma de potencia de la batería, los valores de la red, la energía del día y los dos valores en vivo del SolarFlow.
 
 Qué campo de la nube se convierte en qué entidad, y por qué algunos campos no, se describe en [docs/entity-catalog.md](docs/entity-catalog.es.md).
 
@@ -136,7 +136,8 @@ Los nombres de las entidades provienen de las traducciones de la integración. L
 | Batería SolarFlow | Estado de carga, estado de carga mínimo y objetivo, tensión de la batería, tensiones de celda, potencia de carga y descarga, totales de energía de carga y descarga (calculados), firmware | `verified`, `derived` | sí |
 | Salida y límites de SolarFlow | Límite de salida, potencia máxima del inversor, salida a la casa, número de entradas PV | `derived` | sí |
 | SolarFlow, verificado | Toma fuera de red, entradas PV 1 y 3, entradas PV 2 y 4 (0 W en el momento de la lectura) | `verified` | sí |
-| SolarFlow, no verificado | Suma PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), total de energía PV (calculado), códigos de estado | `hypothesis` | no |
+| SolarFlow, total de energía FV | Total de energía FV (calculado): suma de las cuatro entradas FV | `derived` | sí |
+| SolarFlow, no verificado | Suma PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
 | Valores en vivo por MQTT | Los valores del Smart Meter actualizan las entidades existentes. La potencia de salida y la potencia de carga del SolarFlow son dos entidades nuevas. | `derived` (Smart Meter); `hypothesis` (SolarFlow) | sí (Smart Meter); no (SolarFlow) |
 
 Las dos entidades MQTT del SolarFlow aparecen tras el primer mensaje en vivo. Véase [Fuentes de datos y actualidad](#fuentes-de-datos-y-actualidad).
@@ -151,7 +152,7 @@ La integración proporciona dos totales de batería calculados para el panel de 
 Añádelos en la sección de batería del panel de energía: el total cargado como energía que entra en la batería, el total descargado como energía que sale de ella.
 
 - Los valores están **calculados** a partir de la potencia de la batería. Son estimaciones, no lecturas de contador. Compáralos con la app de Zendure antes de confiar en ellos.
-- El total de energía FV (calculado, no verificado) es una hipótesis y está desactivado de forma predeterminada.
+- El total de energía FV (calculado) es la suma de las cuatro entradas FV y se integra de la misma forma. Es `derived` y viene activado por defecto en las instalaciones nuevas. En el panel de energía puede usarse como fuente solar; selecciónalo por su nombre visible, no por su ID de entidad. En las instalaciones existentes, la entidad conserva su estado de activación actual. El valor es una estimación; todavía no se compara con los totales diarios de la app.
 - **Instalaciones existentes:** los sensores auxiliares que hayas creado para los totales de la batería ya no hacen falta. Comprueba primero los sensores nuevos frente a la app y luego elimina los auxiliares si ya no los usas.
 
 ## Fuentes de datos y actualidad

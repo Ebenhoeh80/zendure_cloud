@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
 | `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
 
-- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV sum, the battery power sum, the grid values, the energy of the day, the PV energy total and the two live SolarFlow values.
+- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV sum, the battery power sum, the grid values, the energy of the day and the two live SolarFlow values.
 
 Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
 
@@ -136,7 +136,8 @@ Entity names come from the integration's translations. The full list is in [docs
 | SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, charge and discharge energy totals (calculated), firmware | `verified`, `derived` | yes |
 | SolarFlow output and limits | Output limit, maximum inverter power, output to home, number of PV inputs | `derived` | yes |
 | SolarFlow, verified | Off-grid outlet, PV inputs 1 and 3, PV inputs 2 and 4 (0 W at the time of the reading) | `verified` | yes |
-| SolarFlow, unverified | PV sum, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), PV energy total (calculated), state codes | `hypothesis` | no |
+| SolarFlow PV energy total | PV energy total (calculated): sum of the four PV inputs | `derived` | yes |
+| SolarFlow, unverified | PV sum, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
@@ -151,7 +152,7 @@ The integration provides two calculated battery totals for the Energy dashboard 
 Add them in the battery section of the Energy dashboard: the charged total as energy going into the battery, the discharged total as energy coming out of it.
 
 - The values are **calculated** from the battery power. They are estimates, not counter readings. Compare them with the Zendure app before you rely on them.
-- The PV energy total (calculated, unverified) is a hypothesis and disabled by default.
+- The PV energy total (calculated) is the sum of the four PV inputs, integrated the same way. It is `derived` and enabled by default for new installations. It can be chosen as the solar source in the Energy dashboard: select it by its display name, not by its entity ID. For existing installations the entity keeps its current enabled state. The value is an estimate; it is not yet compared with the daily totals of the app.
 - **Existing installations:** helper sensors that you created for the battery totals are no longer needed. Check the new sensors against the app first, then remove the helpers if you do not use them any more.
 
 ## Data sources and freshness

@@ -199,12 +199,11 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     ZendureSensorDescription(
         key="sf_pv_total_kwh",
         kind=KIND_SOLARFLOW,
-        status_default=HYPOTHESIS,
+        status_default=DERIVED,
         device_class=SensorDeviceClass.ENERGY,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         state_class=SensorStateClass.TOTAL_INCREASING,
         suggested_display_precision=3,
-        entity_category=DIAG,
     ),
     ZendureSensorDescription(
         key="sf_remaining_output_min",

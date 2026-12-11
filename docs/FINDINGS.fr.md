@@ -281,10 +281,10 @@ L'intervalle d'interrogation du cloud a été réglé sur 10, 30 et 60 secondes.
 ## 15. Totaux d'énergie
 
 - `sf_pack_charge_total_kwh` et `sf_pack_discharge_total_kwh` sont intégrés à partir de la puissance de la batterie : charge à partir du flux A (`outputPackPower`), décharge à partir du flux B (`packInputPower`). L'intégration utilise la règle des trapèzes entre deux interrogations consécutives. Un écart de plus de 180 secondes n'est pas intégré, car la puissance pendant cet intervalle est inconnue.
-- `sf_pv_total_kwh` est intégré à partir de l'hypothèse de puissance PV. C'est une hypothèse, désactivée par défaut.
+- `sf_pv_total_kwh` est la somme des quatre entrées PV (champs `pvPower1` à `pvPower4`, exposés sous `sf_pv1_power_w` à `sf_pv4_power_w`), intégrée sur l'intervalle d'interrogation. Elle n'utilise pas `solarInputPower`. Statut `derived` ; activée par défaut. Les entrées 2 et 4 ne sont pas encore comparées à une valeur non nulle.
 - Le cloud ne fournit pas de compteur d'énergie pour la batterie ni pour le PV. Les totaux sont donc des estimations, et l'erreur d'échantillonnage de l'intervalle d'interrogation demeure.
 - Le contrôle du compteur (section 7) donne -5 % pour une intégration du même type sur 603 secondes avec des échantillons d'une minute. Les totaux de batterie n'ont pas de comparaison avec l'appli ni avec un compteur ; leur erreur n'est donc pas mesurée.
-- Statut : totaux de batterie `derived` (dérivé) ; total PV `hypothesis` (hypothèse).
+- Statut : totaux de batterie et total PV `derived` (dérivé). Ouvert pour le total PV : la comparaison avec les totaux journaliers de l'application et les valeurs non nulles des entrées 2 et 4.
 
 ## 16. Reproductibilité
 

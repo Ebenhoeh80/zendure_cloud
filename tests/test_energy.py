@@ -19,6 +19,8 @@ _spec.loader.exec_module(energy)
 EnergyTotals = energy.EnergyTotals
 KWH_PER_WS = energy.KWH_PER_WS
 MAX_GAP_S = energy.MAX_GAP_S
+PV_CHANNEL_KEYS = energy.PV_CHANNEL_KEYS
+summed_power_w = energy.summed_power_w
 
 
 class IntegrationTest(unittest.TestCase):
@@ -87,6 +89,41 @@ class IntegrationTest(unittest.TestCase):
         self.assertGreater(self.totals.total("1", "charge"), 0.0)
         self.assertEqual(self.totals.total("1", "pv"), 0.0)
         self.assertEqual(self.totals.total("2", "charge"), 0.0)
+
+
+class PvSumTest(unittest.TestCase):
+    def test_pv_channels_are_summed_and_integrated(self):
+        readings = {"sf_pv1_power_w": 110.0, "sf_pv3_power_w": 125.0, "sf_pv_power_w": 500.0}
+        power = summed_power_w(readings, PV_CHANNEL_KEYS)
+        self.assertEqual(power, 235.0)
+        totals = EnergyTotals()
+        totals.update("2", "pv", power, 0)
+        totals.update("2", "pv", power, 60)
+        self.assertAlmostEqual(totals.total("2", "pv"), 235 * 60 * KWH_PER_WS)
+
+    def test_missing_channel_counts_as_zero(self):
+        readings = {"sf_pv1_power_w": 110.0, "sf_pv3_power_w": 125.0, "sf_pv4_power_w": None}
+        self.assertEqual(summed_power_w(readings, PV_CHANNEL_KEYS), 235.0)
+        self.assertEqual(summed_power_w({"sf_pv1_power_w": 110.0}, PV_CHANNEL_KEYS), 110.0)
+
+    def test_negative_channel_counts_as_zero(self):
+        readings = {"sf_pv1_power_w": -5.0, "sf_pv3_power_w": 125.0}
+        self.assertEqual(summed_power_w(readings, PV_CHANNEL_KEYS), 125.0)
+
+    def test_no_channel_present_integrates_nothing(self):
+        self.assertIsNone(summed_power_w({}, PV_CHANNEL_KEYS))
+        self.assertIsNone(summed_power_w({"sf_pv1_power_w": None}, PV_CHANNEL_KEYS))
+
+    def test_solar_input_power_is_not_a_fallback(self):
+        self.assertIsNone(summed_power_w({"sf_pv_power_w": 500.0}, PV_CHANNEL_KEYS))
+
+    def test_single_key_returns_its_value(self):
+        self.assertEqual(
+            summed_power_w({"sf_pack_output_power_w": 800.0}, ("sf_pack_output_power_w",)), 800.0
+        )
+        self.assertIsNone(
+            summed_power_w({"sf_pack_output_power_w": None}, ("sf_pack_output_power_w",))
+        )
 
 
 class StorageTest(unittest.TestCase):

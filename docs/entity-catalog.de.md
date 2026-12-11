@@ -16,7 +16,7 @@ Endet der Name einer Entität auf „(unbestätigt)“, ist die Bedeutung noch n
 
 ## PV-Eingänge
 
-Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind Entitäten. Am 2026-12-11 stimmten PV1 (`sf_pv1_power_w`) und PV3 (`sf_pv3_power_w`) bei einer Ablesung mit der Anzeige der App überein. Sie sind verifiziert und standardmäßig aktiv. PV2 (`sf_pv2_power_w`) und PV4 (`sf_pv4_power_w`) zeigten bei einer Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) 0 W; sie sind verifiziert und standardmäßig aktiv, aber noch nicht bei einem Wert ungleich 0 verglichen. Die PV-Summe ist eine Hypothese und standardmäßig deaktiviert. Details: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
+Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind Entitäten. Am 2026-12-11 stimmten PV1 (`sf_pv1_power_w`) und PV3 (`sf_pv3_power_w`) bei einer Ablesung mit der Anzeige der App überein. Sie sind verifiziert und standardmäßig aktiv. PV2 (`sf_pv2_power_w`) und PV4 (`sf_pv4_power_w`) zeigten bei einer Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) 0 W; sie sind verifiziert und standardmäßig aktiv, aber noch nicht bei einem Wert ungleich 0 verglichen. Die PV-Summe `solarInputPower` (`sf_pv_power_w`) ist eine Hypothese und standardmäßig deaktiviert; sie wird nicht für die PV-Energie gesamt verwendet. Details: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
 
 ## Akku
 
@@ -37,7 +37,7 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 - `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
 
 - `sf_pack_charge_total_kwh` („Akku geladen gesamt (berechnet)“) und `sf_pack_discharge_total_kwh` („Akku entladen gesamt (berechnet)“): aus der Akku-Leistung zwischen zwei Abfragen integrierte Energie (Trapezregel). Lücken über 180 Sekunden werden nicht integriert. Abgeleitet; standardmäßig aktiv. Die Cloud liefert keinen Energiezähler für den Akku, deshalb sind das Schätzungen.
-- `sf_pv_total_kwh` („PV-Energie gesamt (berechnet, unbestätigt)“): aus der PV-Leistungshypothese integriert. Hypothese; standardmäßig deaktiviert; Diagnose-Kategorie.
+- `sf_pv_total_kwh` („PV-Energie gesamt (berechnet)“): Summe der vier PV-Kanäle (`sf_pv1_power_w` bis `sf_pv4_power_w`), über das Abfrageintervall integriert. `derived`; standardmäßig aktiviert; keine Diagnose-Entität. Offen: Vergleich mit den Tagessummen der App.
 
 ## Zustände und Fehler
 

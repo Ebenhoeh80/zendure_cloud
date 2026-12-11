@@ -215,7 +215,7 @@
         "name": "Akku entladen gesamt (berechnet)"
       },
       "sf_pv_total_kwh": {
-        "name": "PV-Energie gesamt (berechnet, unbestätigt)"
+        "name": "PV-Energie gesamt (berechnet)"
       },
       "sf_remaining_output_min": {
         "name": "Verbleibende Ausgangszeit (unbestätigt)"

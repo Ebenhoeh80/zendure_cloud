@@ -5,32 +5,43 @@ The Zendure cloud is replaced by a fake with the same async interface as Zendure
 
 import json
 import pathlib
-from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import EntityCategory, UnitOfEnergy
+from homeassistant.const import UnitOfEnergy
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
-from custom_components.zendure_cloud.client import DeviceRef, Session
-from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.client import DERIVED, DeviceRef, Session
+from custom_components.zendure_cloud.const import (
+    CONF_ACCOUNT,
+    CONF_APP_KEY,
+    CONF_PASSWORD,
+    CONF_POLL_INTERVAL_S,
+    DOMAIN,
+)
 from custom_components.zendure_cloud.energy import KWH_PER_WS
 from custom_components.zendure_cloud.sensor import SENSORS
 from tests.test_crypto import E, N, build_spki_base64
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 SF_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["solarflow_detail"]
+# The PV total is the sum of the four channels (235 W); solarInputPower (500 W) is not used.
 SAMPLE_DETAIL = {
     **SF_DETAIL,
     "outputPackPower": 800,
     "packInputPower": 300,
     "solarInputPower": 500,
+    "pvPower1": 110,
+    "pvPower2": 0,
+    "pvPower3": 125,
+    "pvPower4": 0,
 }
+PV_SUM_W = 235
 CONFIG = {
     CONF_ACCOUNT: "user@example.invalid",
     CONF_PASSWORD: "correct-password",
@@ -93,20 +104,52 @@ async def test_totals_are_energy_sensors_for_the_energy_dashboard(hass, enable_c
         assert registry.async_get(entity_id).disabled_by is None
 
 
-async def test_pv_total_is_disabled_and_diagnostic_as_a_hypothesis(
-    hass, enable_custom_integrations
-):
+async def test_pv_total_is_enabled_visible_and_derived(hass, enable_custom_integrations):
     await _setup_entry(hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1"))
     registry = er.async_get(hass)
     entity_id = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_pv_total_kwh")
     assert entity_id is not None
     entry = registry.async_get(entity_id)
-    assert entry.disabled_by is not None
-    assert entry.entity_category is EntityCategory.DIAGNOSTIC
+    assert entry.disabled_by is None
+    assert entry.entity_category is None
+    assert hass.states.get(entity_id).attributes["evidence_status"] == DERIVED
     description = next(d for d in SENSORS if d.key == "sf_pv_total_kwh")
+    assert description.status_default == DERIVED
     assert description.device_class is SensorDeviceClass.ENERGY
     assert description.state_class is SensorStateClass.TOTAL_INCREASING
     assert description.native_unit_of_measurement == UnitOfEnergy.KILO_WATT_HOUR
+
+
+async def _pv_total_after_two_polls(hass, detail: dict) -> float:
+    clock = [1000.0]
+
+    async def solarflow_detail(self, device):
+        return detail
+
+    with (
+        patch.object(coordinator_module, "wall_time", lambda: clock[0]),
+        patch.object(FakeApi, "solarflow_detail", solarflow_detail),
+    ):
+        entry = await _setup_entry(
+            hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+        )
+        for _ in range(2):
+            clock[0] += 60
+            await entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+    return _totals(entry)["pv"]
+
+
+async def test_missing_pv_channel_counts_as_zero(hass, enable_custom_integrations):
+    detail = {key: value for key, value in SAMPLE_DETAIL.items() if key != "pvPower3"}
+    pv = await _pv_total_after_two_polls(hass, detail)
+    assert pv == pytest.approx(2 * 110 * 60 * KWH_PER_WS)
+
+
+async def test_pv_total_integrates_nothing_without_any_pv_channel(hass, enable_custom_integrations):
+    detail = {key: value for key, value in SAMPLE_DETAIL.items() if not key.startswith("pvPower")}
+    pv = await _pv_total_after_two_polls(hass, detail)
+    assert pv == 0.0
 
 
 async def test_totals_grow_by_the_trapezoid_of_each_poll(hass, enable_custom_integrations):
@@ -122,7 +165,7 @@ async def test_totals_grow_by_the_trapezoid_of_each_poll(hass, enable_custom_int
     totals = _totals(entry)
     assert totals["charge"] == pytest.approx(2 * 800 * 60 * KWH_PER_WS)
     assert totals["discharge"] == pytest.approx(2 * 300 * 60 * KWH_PER_WS)
-    assert totals["pv"] == pytest.approx(2 * 500 * 60 * KWH_PER_WS)
+    assert totals["pv"] == pytest.approx(2 * PV_SUM_W * 60 * KWH_PER_WS)
 
 
 async def test_totals_survive_a_restart(hass, enable_custom_integrations, hass_storage):
@@ -149,7 +192,7 @@ async def test_totals_survive_a_restart(hass, enable_custom_integrations, hass_s
     after = _totals(entry)
     assert after["charge"] == pytest.approx(before["charge"] + 800 * 60 * KWH_PER_WS)
     assert after["discharge"] == pytest.approx(before["discharge"] + 300 * 60 * KWH_PER_WS)
-    assert after["pv"] == pytest.approx(before["pv"] + 500 * 60 * KWH_PER_WS)
+    assert after["pv"] == pytest.approx(before["pv"] + PV_SUM_W * 60 * KWH_PER_WS)
 
 
 async def test_unreadable_stored_totals_start_at_zero(
@@ -202,20 +245,33 @@ async def test_read_error_keeps_stored_totals_and_retries_on_next_poll(
     assert any("retrying on the next poll" in message for message in messages)
 
 
-async def test_totals_are_saved_with_a_delay_after_an_update(
-    hass, enable_custom_integrations, hass_storage, freezer
+async def test_totals_are_saved_at_least_every_minute_at_a_ten_second_interval(
+    hass, enable_custom_integrations, hass_storage
 ):
     clock = [1000.0]
-    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
-    key = f"{STORE_KEY_PREFIX}{entry.entry_id}"
-    with patch.object(coordinator_module, "wall_time", lambda: clock[0]):
-        await _setup_entry(hass, entry)
-        clock[0] += 60
-        await entry.runtime_data.async_refresh()
-        await hass.async_block_till_done()
-        assert key not in hass_storage
+    saves: list[float] = []
+    real_save = Store.async_save
 
-        freezer.tick(timedelta(seconds=61))
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
-    assert hass_storage[key]["data"]["2"]["charge"]["kwh"] == pytest.approx(800 * 60 * KWH_PER_WS)
+    async def record_save(store, data):
+        saves.append(clock[0])
+        await real_save(store, data)
+
+    entry = MockConfigEntry(
+        domain=DOMAIN, data=CONFIG, unique_id="user-1", options={CONF_POLL_INTERVAL_S: 10}
+    )
+    key = f"{STORE_KEY_PREFIX}{entry.entry_id}"
+    with (
+        patch.object(coordinator_module, "monotonic", lambda: clock[0]),
+        patch.object(coordinator_module, "wall_time", lambda: clock[0]),
+        patch.object(Store, "async_save", record_save),
+    ):
+        await _setup_entry(hass, entry)
+        for _ in range(12):
+            clock[0] += 10
+            await entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+    assert key in hass_storage
+    assert len(saves) >= 2
+    gaps = [later - earlier for earlier, later in zip(saves, saves[1:], strict=False)]
+    save_delay_s = coordinator_module.ENERGY_SAVE_DELAY_S
+    assert all(save_delay_s <= gap <= save_delay_s + 10 for gap in gaps)
