@@ -6,9 +6,10 @@
 
 ## [0.7.2] - 2026-12-11
 
-- PV2 und PV4 sind gegen die App bestätigt (verifiziert). Grundlage ist eine Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben), die für beide Kanäle 0 W zeigte; die Integration zeigte ebenfalls 0 W. Beide Entitäten sind standardmäßig aktiv. Ein Abgleich bei einem Wert ungleich 0 steht noch aus. Die PV-Summe bleibt eine Hypothese.
+- PV2 und PV4 sind gegen die App bestätigt (verifiziert). Grundlage ist eine Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben), die für beide Kanäle 0 W zeigte; die Integration zeigte ebenfalls 0 W. Beide Entitäten sind bei Neuinstallationen standardmäßig aktiv; bestehende Entitäten behalten ihre Einstellung. Ein Abgleich bei einem Wert ungleich 0 steht noch aus. Die PV-Summe bleibt eine Hypothese.
 - Die Bezeichnung „(unbestätigt)“ entfällt bei „PV2-Leistung“ und „PV4-Leistung“. Entitätsschlüssel und eindeutige IDs bleiben unverändert.
 - Dokumentation: Der Nachweis ([FINDINGS.de.md](docs/FINDINGS.de.md), Abschnitt 17) und der [Entitätskatalog](docs/entity-catalog.de.md) führen PV2 und PV4 bei 0 W. Die README nennt beide als verifizierte PV-Eingänge mit dem Hinweis „0 W zum Zeitpunkt der Ablesung“.
+- Fix: Ein vorübergehender Lesefehler setzt die Energiesummen nicht mehr auf null; die Summen werden mit kurzer Verzögerung und beim Herunterfahren gespeichert.
 
 ## [0.7.1] - 2026-12-11
 

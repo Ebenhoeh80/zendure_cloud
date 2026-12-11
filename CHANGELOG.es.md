@@ -6,9 +6,10 @@
 
 ## [0.7.2] - 2026-12-11
 
-- La potencia PV2 y PV4 está verificada frente a la app. La base es una lectura de la app el 2026-12-11 (hora no anotada), que mostró 0 W para ambos canales; la integración también mostró 0 W. Ambas entidades están activadas por defecto. Queda pendiente una comparación con un valor distinto de cero. La suma PV sigue siendo una hipótesis.
+- La potencia PV2 y PV4 está verificada frente a la app. La base es una lectura de la app el 2026-12-11 (hora no anotada), que mostró 0 W para ambos canales; la integración también mostró 0 W. Ambas entidades están activadas por defecto en las instalaciones nuevas; las entidades existentes mantienen su ajuste. Queda pendiente una comparación con un valor distinto de cero. La suma PV sigue siendo una hipótesis.
 - Se quita la marca «(no verificado)» de los nombres «Potencia FV2» y «Potencia FV4». Las claves de entidad y los ID únicos no cambian.
 - Documentación: el registro de verificación ([FINDINGS.es.md](docs/FINDINGS.es.md), sección 17) y el [catálogo de entidades](docs/entity-catalog.es.md) recogen PV2 y PV4 a 0 W. El README las lista como entradas PV verificadas, con la nota «0 W en el momento de la lectura».
+- Corrección: un error de lectura temporal ya no pone a cero los totales de energía; los totales se guardan con un breve retraso y al apagar.
 
 ## [0.7.1] - 2026-12-11
 
