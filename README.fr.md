@@ -11,7 +11,7 @@ Une intégration Home Assistant en lecture seule pour le cloud Zendure : Smart M
 
 ## Statut
 
-**Bêta.** L'interface du cloud Zendure n'est pas documentée officiellement, donc l'intégration reste en bêta. Version 0.5.1 (depuis [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence : Apache License 2.0. Non affiliée à Zendure.
+**Bêta.** L'interface du cloud Zendure n'est pas documentée officiellement, donc l'intégration reste en bêta. Version 0.6.0 (depuis [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence : Apache License 2.0. Non affiliée à Zendure.
 
 Domaine : `zendure_cloud`.
 
@@ -166,6 +166,54 @@ Les deux entités MQTT du SolarFlow apparaissent après le premier message en di
   - l'affectation des canaux PV,
   - la remise à zéro quotidienne des compteurs journaliers du Smart Meter,
   - les unités de certains champs.
+
+## Appareils pris en charge
+
+| Appareil | Statut |
+|---|---|
+| Smart Meter D0 (type de produit 25) | Pris en charge |
+| SolarFlow 800 Pro2 (type de produit 22) | Pris en charge |
+| Autres appareils Zendure | Non pris en charge, même s'ils apparaissent dans l'application Zendure |
+
+Seuls les appareils de ce tableau sont pris en charge.
+
+## Cas d'usage
+
+- **Niveau de charge sur un tableau de bord.** Affichez l'état de charge de la batterie SolarFlow à côté des autres valeurs.
+- **Valeurs du Smart Meter dans le temps.** Suivez la puissance totale et les valeurs par phase du Smart Meter D0 dans les graphiques d'historique.
+- **Puissance de charge et de décharge de la batterie.** Voyez comment la batterie se charge et se décharge dans le temps.
+- **Alerte de batterie faible.** Recevez une notification lorsque l'état de charge passe sous un seuil (voir [Exemples](#exemples)).
+
+L'intégration est en lecture seule. Elle affiche des valeurs, mais ne peut ni commander d'appareils ni modifier votre système. Les valeurs ne sont pas étalonnées et ne doivent pas servir à la facturation.
+
+## Exemples
+
+Une notification lorsque la batterie reste sous 20 % pendant cinq minutes. L'automatisation envoie seulement un message. Elle n'agit sur aucun appareil.
+
+```yaml
+alias: Batterie SolarFlow faible
+description: Notification lorsque l'état de charge de la batterie reste sous 20 % pendant plus de cinq minutes. L'automatisation envoie seulement un message.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.solarflow_800_pro2_akku_ladestand
+    below: 20
+    for: "00:05:00"
+actions:
+  - action: notify.mobile_app_your_phone  # remplacer par votre service de notification
+    data:
+      message: "La batterie SolarFlow est sous 20 %."
+```
+
+L'identifiant de l'entité dépend du nom de votre appareil et de la langue de Home Assistant. Vérifiez-le dans Paramètres > Appareils et services > Entités avant d'utiliser cet exemple.
+
+## Désinstallation
+
+1. Allez dans **Paramètres > Appareils et services**, ouvrez **Zendure Cloud (read-only)**, ouvrez le menu à trois points et choisissez **Supprimer**.
+2. Facultatif : dans HACS, ouvrez l'intégration, utilisez le menu à trois points et supprimez-la. Pour une installation manuelle, supprimez le dossier `custom_components/zendure_cloud/` de votre configuration Home Assistant.
+3. Redémarrez Home Assistant.
+
+- La suppression de l'entrée retire l'accès de l'intégration au cloud Zendure. L'application Zendure et votre système ne sont pas modifiés, car l'intégration ne fait que lire les données.
+- Après la suppression, les entités de cette intégration n'apparaissent plus dans le registre des entités.
 
 ## Dépannage
 

@@ -1,0 +1,174 @@
+# Home Assistant integration quality scale, status per rule.
+# Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
+# Status: done, todo, or exempt (exempt needs a reason).
+# Reviewed on 2026-12-11 against release 0.6.0. Update on every release.
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration provides no actions.
+  appropriate-polling:
+    status: done
+    comment: Polls the cloud every 60 seconds; live values arrive over MQTT between polls.
+  brands:
+    status: done
+    comment: Brand assets are in the brand folder of the integration.
+  common-modules:
+    status: done
+    comment: coordinator.py and entity.py.
+  config-flow:
+    status: done
+    comment: Setup from the UI with account, password and app key.
+  config-flow-test-coverage:
+    status: done
+    comment: tests_ha/test_integration.py covers the flow, including error paths.
+  dependency-transparency:
+    status: done
+    comment: paho-mqtt is open source and published on PyPI.
+  docs-actions:
+    status: exempt
+    comment: The integration provides no actions.
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description:
+    status: done
+    comment: README describes the service and the devices.
+  docs-installation-instructions:
+    status: done
+    comment: README, section Installation and Setup.
+  docs-removal-instructions:
+    status: done
+    comment: README, section Removing the integration.
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers.
+  entity-event-setup:
+    status: exempt
+    comment: Entities receive their values from the coordinator, not from events.
+  entity-unique-id:
+    status: done
+    comment: Every entity has a unique ID based on device and field.
+  has-entity-name:
+    status: done
+    comment: Entities use has_entity_name.
+  runtime-data:
+    status: done
+    comment: Stored in ConfigEntry.runtime_data.
+  test-before-configure:
+    status: done
+    comment: The config flow checks the sign-in, the app key and the device list before it saves.
+  test-before-setup:
+    status: done
+    comment: Setup raises ConfigEntryNotReady or ConfigEntryAuthFailed as appropriate.
+  unique-config-entry:
+    status: done
+    comment: A second entry for the same devices is refused.
+
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The integration provides no actions.
+  config-entry-unloading:
+    status: done
+    comment: async_unload_entry unloads the platforms and stops the MQTT feed.
+  docs-configuration-parameters:
+    status: exempt
+    comment: The integration has no options flow; reconfiguration is covered by reconfiguration-flow.
+  docs-installation-parameters:
+    status: done
+    comment: README describes every field asked during setup.
+  entity-unavailable:
+    status: done
+    comment: Entities become unavailable when their device is no longer provided.
+  integration-owner:
+    status: done
+    comment: Listed in codeowners in manifest.json.
+  log-when-unavailable:
+    status: done
+    comment: The shared-access path logs once per outage and once on recovery.
+  parallel-updates:
+    status: done
+    comment: PARALLEL_UPDATES = 0 in sensor.py.
+  reauthentication-flow:
+    status: done
+    comment: A rejected password creates a repair issue that starts the reauthentication flow.
+  test-coverage:
+    status: todo
+    comment: Several modules are below 95 percent (coordinator, crypto, MQTT feed).
+
+  # Gold
+  devices:
+    status: done
+    comment: Entities are grouped in devices with model and name.
+  diagnostics:
+    status: done
+    comment: diagnostics.py redacts credentials, the app key and identifiers.
+  discovery:
+    status: exempt
+    comment: The devices are reached through the cloud; nothing is discovered on the network.
+  discovery-update-info:
+    status: exempt
+    comment: No network discovery.
+  docs-data-update:
+    status: done
+    comment: README, section Data sources and freshness.
+  docs-examples:
+    status: done
+    comment: README, section Examples.
+  docs-known-limitations:
+    status: done
+    comment: README, section Limits and risks.
+  docs-supported-devices:
+    status: done
+    comment: README, section Supported devices.
+  docs-supported-functions:
+    status: done
+    comment: README, section Entities, and docs/entity-catalog.md.
+  docs-troubleshooting:
+    status: done
+    comment: README, section Troubleshooting.
+  docs-use-cases:
+    status: done
+    comment: README, section Use cases.
+  dynamic-devices:
+    status: todo
+    comment: New devices appear at the next poll; not yet verified for every case.
+  entity-category:
+    status: done
+    comment: Diagnostic entities use the diagnostic category.
+  entity-device-class:
+    status: done
+    comment: Device classes are set where one fits.
+  entity-disabled-by-default:
+    status: done
+    comment: Hypothesis entities are disabled by default.
+  entity-translations:
+    status: done
+    comment: Entity names are translated in en, de, fr and es.
+  exception-translations:
+    status: done
+    comment: Errors use translation keys in the exceptions block of strings.json.
+  icon-translations:
+    status: exempt
+    comment: Entities use the default icons of their device classes.
+  reconfiguration-flow:
+    status: done
+    comment: Reconfigure from the entry menu.
+  repair-issues:
+    status: done
+    comment: Repair issue for a new sign-in.
+  stale-devices:
+    status: done
+    comment: async_remove_config_entry_device removes a device only when the cloud no longer provides it.
+
+  # Platinum
+  async-dependency:
+    status: todo
+    comment: paho-mqtt runs in its own thread, not asyncio.
+  inject-websession:
+    status: done
+    comment: Uses the web session of Home Assistant.
+  strict-typing:
+    status: todo
+    comment: Not yet checked with strict mypy settings.

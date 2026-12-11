@@ -11,7 +11,7 @@ Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter 
 
 ## Status
 
-**Beta.** Die Schnittstelle der Zendure-Cloud ist nicht offiziell dokumentiert, deshalb bleibt die Integration in der Beta-Phase. Version 0.5.1 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Schnittstelle der Zendure-Cloud ist nicht offiziell dokumentiert, deshalb bleibt die Integration in der Beta-Phase. Version 0.6.0 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 Domain: `zendure_cloud`.
 
@@ -166,6 +166,54 @@ Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Me
   - die Zuordnung der PV-Kanäle,
   - der Tagesreset der Zählerwerte,
   - die Einheiten einzelner Felder.
+
+## Unterstützte Geräte
+
+| Gerät | Status |
+|---|---|
+| Smart Meter D0 (Produkttyp 25) | Unterstützt |
+| SolarFlow 800 Pro2 (Produkttyp 22) | Unterstützt |
+| Andere Zendure-Geräte | Nicht unterstützt, auch wenn sie in der Zendure-App erscheinen |
+
+Nur die Geräte in dieser Tabelle werden unterstützt.
+
+## Anwendungsfälle
+
+- **Ladestand im Dashboard.** Zeige den Ladestand des SolarFlow-Akkus neben den anderen Werten an.
+- **Werte des Smart Meter über die Zeit.** Verfolge die Gesamtleistung und die Phasenwerte des Smart Meter D0 in Verlaufsdiagrammen.
+- **Lade- und Entladeleistung des Akkus.** Sieh, wie der Akku über die Zeit geladen und entladen wird.
+- **Warnung bei niedrigem Ladestand.** Erhalte eine Benachrichtigung, wenn der Ladestand unter einen Grenzwert fällt (siehe [Beispiele](#beispiele)).
+
+Die Integration ist nur lesend. Sie zeigt Werte an, kann aber keine Geräte steuern und deine Anlage nicht ändern. Die Werte sind nicht kalibriert und dürfen nicht zur Abrechnung verwendet werden.
+
+## Beispiele
+
+Eine Benachrichtigung, wenn der Akku fünf Minuten lang unter 20 % bleibt. Die Automation sendet nur eine Nachricht. Sie steuert kein Gerät.
+
+```yaml
+alias: SolarFlow-Akku niedrig
+description: Benachrichtigung, wenn der Ladestand des Akkus länger als fünf Minuten unter 20 % bleibt. Die Automation sendet nur eine Nachricht.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.solarflow_800_pro2_akku_ladestand
+    below: 20
+    for: "00:05:00"
+actions:
+  - action: notify.mobile_app_your_phone  # durch deinen Benachrichtigungsdienst ersetzen
+    data:
+      message: "Der Akku des SolarFlow liegt unter 20 %."
+```
+
+Die Entitäts-ID hängt von deinem Gerätenamen und der Sprache von Home Assistant ab. Prüfe sie unter Einstellungen > Geräte & Dienste > Entitäten, bevor du das Beispiel verwendest.
+
+## Entfernen
+
+1. Öffne **Einstellungen > Geräte & Dienste**, öffne **Zendure Cloud (read-only)**, öffne das Menü mit den drei Punkten und wähle **Löschen**.
+2. Optional: Entferne die Integration in HACS über das Menü mit den drei Punkten. Bei manueller Installation lösche den Ordner `custom_components/zendure_cloud/` aus deiner Home-Assistant-Konfiguration.
+3. Starte Home Assistant neu.
+
+- Das Löschen des Eintrags entfernt den Zugriff der Integration auf die Zendure-Cloud. Die Zendure-App und deine Anlage werden nicht verändert, weil die Integration nur Daten liest.
+- Nach dem Löschen erscheinen die Entitäten dieser Integration nicht mehr im Entitätenregister.
 
 ## Fehlersuche
 

@@ -11,7 +11,7 @@ Una integración de Home Assistant solo de lectura para la nube de Zendure: Smar
 
 ## Estado
 
-**Beta.** La interfaz de la nube de Zendure no está documentada oficialmente, por lo que la integración sigue en beta. Versión 0.5.1 (desde [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Beta.** La interfaz de la nube de Zendure no está documentada oficialmente, por lo que la integración sigue en beta. Versión 0.6.0 (desde [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 Dominio: `zendure_cloud`.
 
@@ -166,6 +166,54 @@ Las dos entidades MQTT del SolarFlow aparecen tras el primer mensaje en vivo. V�
   - la asignación de los canales FV,
   - el reinicio diario de los contadores diarios del Smart Meter,
   - las unidades de campos individuales.
+
+## Dispositivos compatibles
+
+| Dispositivo | Estado |
+|---|---|
+| Smart Meter D0 (tipo de producto 25) | Compatible |
+| SolarFlow 800 Pro2 (tipo de producto 22) | Compatible |
+| Otros dispositivos Zendure | No compatible, aunque aparezcan en la app de Zendure |
+
+Solo son compatibles los dispositivos de esta tabla.
+
+## Casos de uso
+
+- **Nivel de carga en un panel.** Muestra el estado de carga de la batería SolarFlow junto a los demás valores.
+- **Valores del Smart Meter a lo largo del tiempo.** Sigue la potencia total y los valores por fase del Smart Meter D0 en los gráficos de historial.
+- **Potencia de carga y descarga de la batería.** Observa cómo se carga y se descarga la batería con el tiempo.
+- **Aviso de batería baja.** Recibe una notificación cuando el estado de carga baje de un límite (véase [Ejemplos](#ejemplos)).
+
+La integración es solo de lectura. Muestra valores, pero no puede controlar dispositivos ni cambiar tu sistema. Los valores no están calibrados y no deben usarse para facturación.
+
+## Ejemplos
+
+Una notificación cuando la batería se mantiene por debajo del 20 % durante cinco minutos. La automatización solo envía un mensaje. No actúa sobre ningún dispositivo.
+
+```yaml
+alias: Batería SolarFlow baja
+description: Notificación cuando el estado de carga de la batería se mantiene por debajo del 20 % durante más de cinco minutos. La automatización solo envía un mensaje.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.solarflow_800_pro2_akku_ladestand
+    below: 20
+    for: "00:05:00"
+actions:
+  - action: notify.mobile_app_tu_movil  # sustituir por tu servicio de notificación
+    data:
+      message: "La batería del SolarFlow está por debajo del 20 %."
+```
+
+El ID de la entidad depende del nombre de tu dispositivo y del idioma de Home Assistant. Compruébalo en Ajustes > Dispositivos y servicios > Entidades antes de usar este ejemplo.
+
+## Desinstalación
+
+1. Ve a **Ajustes > Dispositivos y servicios**, abre **Zendure Cloud (read-only)**, abre el menú de tres puntos y elige **Eliminar**.
+2. Opcional: en HACS, abre la integración, usa el menú de tres puntos y elimínala. Si la instalaste manualmente, borra la carpeta `custom_components/zendure_cloud/` de tu configuración de Home Assistant.
+3. Reinicia Home Assistant.
+
+- Eliminar la entrada retira el acceso de la integración a la nube de Zendure. La app de Zendure y tu sistema no cambian, porque la integración solo lee datos.
+- Tras eliminarla, las entidades de esta integración ya no aparecen en el registro de entidades.
 
 ## Solución de problemas
 
