@@ -79,7 +79,7 @@ def test_config_entity_and_issue_keys_match_english_in_every_language():
     reference = _load(COMPONENT / "translations/en.json")
     for language in LANGUAGES:
         translated = _load(COMPONENT / f"translations/{language}.json")
-        for section in ("config", "entity", "issues"):
+        for section in ("config", "entity", "issues", "options"):
             expected = _key_paths(reference[section])
             actual = _key_paths(translated[section])
             assert actual == expected, f"{language} {section}: {sorted(expected ^ actual)}"

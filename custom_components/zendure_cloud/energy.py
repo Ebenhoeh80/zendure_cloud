@@ -33,12 +33,19 @@ class EnergyTotals:
         state = self._channels.get((device_key, channel))
         return state.kwh if state is not None else 0.0
 
-    def update(self, device_key: str, channel: str, power_w: float, now_s: float) -> None:
+    def update(
+        self,
+        device_key: str,
+        channel: str,
+        power_w: float,
+        now_s: float,
+        max_gap_s: float = MAX_GAP_S,
+    ) -> None:
         power = power_w if math.isfinite(power_w) and power_w > 0 else 0.0
         state = self._channels.setdefault((device_key, channel), _Channel())
         if state.last_s is not None:
             gap_s = now_s - state.last_s
-            if 0 < gap_s <= MAX_GAP_S:
+            if 0 < gap_s <= max_gap_s:
                 state.kwh += (state.last_w + power) / 2 * gap_s * KWH_PER_WS
         state.last_s = now_s
         state.last_w = power

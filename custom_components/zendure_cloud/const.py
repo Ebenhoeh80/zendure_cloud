@@ -1,6 +1,5 @@
 """Constants for the Zendure integration."""
 
-from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "zendure_cloud"
@@ -8,8 +7,11 @@ DOMAIN: Final = "zendure_cloud"
 CONF_ACCOUNT: Final = "account"
 CONF_PASSWORD: Final = "password"
 CONF_APP_KEY: Final = "app_public_key"
+CONF_POLL_INTERVAL_S: Final = "poll_interval_s"
 
-UPDATE_INTERVAL: Final = timedelta(seconds=60)
+DEFAULT_POLL_INTERVAL_S: Final = 60
+MIN_POLL_INTERVAL_S: Final = 10
+MAX_POLL_INTERVAL_S: Final = 300
 VALIDATE_TIMEOUT_S: Final = 65
 
 MANUFACTURER: Final = "Zendure"

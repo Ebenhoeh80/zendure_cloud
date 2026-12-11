@@ -46,6 +46,11 @@ class IntegrationTest(unittest.TestCase):
         self.totals.update("1", "charge", 800, MAX_GAP_S + 61)
         self.assertAlmostEqual(self.totals.total("1", "charge"), 800 * 60 * KWH_PER_WS)
 
+    def test_long_poll_interval_integrates_with_a_wider_gap_limit(self):
+        self.totals.update("1", "charge", 800, 0, 900)
+        self.totals.update("1", "charge", 800, 300, 900)
+        self.assertAlmostEqual(self.totals.total("1", "charge"), 800 * 300 * KWH_PER_WS)
+
     def test_zero_or_backwards_time_is_not_integrated(self):
         self.totals.update("1", "charge", 800, 60)
         self.totals.update("1", "charge", 800, 60)

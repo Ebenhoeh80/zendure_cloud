@@ -55,6 +55,18 @@
       "wrong_account": "This login belongs to a different Zendure account than the one set up. Use the original account, or remove this entry and add the other account."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval_s": "Poll interval"
+        },
+        "data_description": {
+          "poll_interval_s": "Interval for cloud polling in seconds (10 to 300, default 60). Shorter intervals send more requests to the Zendure cloud."
+        }
+      }
+    }
+  },
   "issues": {
     "reauth_required": {
       "title": "Zendure sign-in required",

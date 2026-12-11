@@ -55,6 +55,18 @@
       "wrong_account": "Cette connexion appartient à un autre compte Zendure que celui configuré. Utilisez le compte d'origine, ou supprimez cette entrée et ajoutez l'autre compte."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval_s": "Intervalle d'interrogation"
+        },
+        "data_description": {
+          "poll_interval_s": "Intervalle d'interrogation du cloud en secondes (10 à 300, par défaut 60). Des intervalles plus courts envoient plus de requêtes au cloud Zendure."
+        }
+      }
+    }
+  },
   "issues": {
     "reauth_required": {
       "title": "Connexion Zendure requise",

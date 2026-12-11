@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field, replace
+from datetime import timedelta
 from time import monotonic
 from time import time as wall_time
 from typing import Any
@@ -38,12 +39,15 @@ from .const import (
     CONF_ACCOUNT,
     CONF_APP_KEY,
     CONF_PASSWORD,
+    CONF_POLL_INTERVAL_S,
+    DEFAULT_POLL_INTERVAL_S,
     DOMAIN,
+    MAX_POLL_INTERVAL_S,
+    MIN_POLL_INTERVAL_S,
     MODEL_METER,
     MODEL_SOLARFLOW,
-    UPDATE_INTERVAL,
 )
-from .energy import EnergyTotals
+from .energy import MAX_GAP_S, EnergyTotals
 from .repairs import async_create_reauth_issue
 
 _LOGGER = logging.getLogger(__name__)
@@ -100,7 +104,11 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(
-            hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=poll_interval_of(entry),
         )
         try:
             key = parse_spki_base64(entry.data[CONF_APP_KEY])
@@ -238,11 +246,13 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
     ) -> list[Measurement]:
         now_s = wall_time()
         device_key = str(device_id)
+        # A gap is integrated up to three poll intervals, so a long interval is not lost.
+        max_gap_s = max(MAX_GAP_S, 3 * poll_interval_of(self.config_entry).total_seconds())
         out: list[Measurement] = []
         for total_key, channel, source_key, status, evidence in ENERGY_CHANNELS:
             power = values.get(source_key)
             if power is not None and isinstance(power.value, float):
-                self._energy.update(device_key, channel, power.value, now_s)
+                self._energy.update(device_key, channel, power.value, now_s, max_gap_s)
             out.append(
                 Measurement(
                     total_key, self._energy.total(device_key, channel), "kWh", status, evidence
@@ -335,6 +345,11 @@ def _live_measurements(kind: str, payload: dict[str, Any]) -> list[Measurement]:
     if kind == LIVE_ENERGY:
         return map_mqtt_energy(properties)
     return []
+
+
+def poll_interval_of(entry: ConfigEntry) -> timedelta:
+    seconds = entry.options.get(CONF_POLL_INTERVAL_S, DEFAULT_POLL_INTERVAL_S)
+    return timedelta(seconds=min(max(seconds, MIN_POLL_INTERVAL_S), MAX_POLL_INTERVAL_S))
 
 
 def _update_failed(err: ApiError) -> UpdateFailed:

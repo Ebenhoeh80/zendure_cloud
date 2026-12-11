@@ -55,6 +55,18 @@
       "wrong_account": "Este inicio de sesión pertenece a una cuenta de Zendure distinta de la configurada. Usa la cuenta original, o elimina esta entrada y añade la otra cuenta."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval_s": "Intervalo de consulta"
+        },
+        "data_description": {
+          "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure."
+        }
+      }
+    }
+  },
   "issues": {
     "reauth_required": {
       "title": "Se requiere iniciar sesión en Zendure",
