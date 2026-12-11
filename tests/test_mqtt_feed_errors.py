@@ -56,15 +56,10 @@ def test_unusable_circuits_become_an_empty_list(value):
     assert parse_report(json.dumps({"properties": {}, "circuits": value})) == ({}, [])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=TypeError,
-    reason="Known gap: a non-iterable circuits value raises TypeError, not ValueError. "
-    "mqtt_live._on_message catches only ValueError.",
-)
-def test_non_iterable_circuits_raise_value_error():
+@pytest.mark.parametrize("value", [5, True, 1.5], ids=["number", "bool", "float"])
+def test_non_iterable_circuits_raise_value_error(value):
     with pytest.raises(ValueError):
-        parse_report(json.dumps({"properties": {}, "circuits": 5}))
+        parse_report(json.dumps({"properties": {}, "circuits": value}))
 
 
 def test_bytes_payload_is_decoded_as_json():

@@ -141,8 +141,8 @@ class ZendureMqttFeed:
         device_id, kind = route
         try:
             properties, circuits = parse_report(message.payload)
-        except ValueError:
-            _LOGGER.debug("Ignored a %s message that is not a JSON object", kind)
+        except (ValueError, TypeError, KeyError, IndexError) as err:
+            _LOGGER.debug("Ignored a %s message (%s)", kind, type(err).__name__)
             return
         _LOGGER.debug("Received a %s message", kind)
         try:

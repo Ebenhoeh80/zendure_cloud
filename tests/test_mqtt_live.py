@@ -207,6 +207,15 @@ def test_unknown_topic_and_invalid_json_are_ignored():
     assert received == []
 
 
+def test_malformed_circuits_are_dropped_and_the_feed_keeps_running():
+    received = []
+    _, client = _start(lambda *args: received.append(args))
+    _connect(client)
+    _deliver(client, METER_TOPIC, {"properties": {"totalPower": 300}, "circuits": 5})
+    _deliver(client, METER_TOPIC, {"properties": {"totalPower": 301}, "circuits": []})
+    assert received == [(1, LIVE_REPORT, {"properties": {"totalPower": 301}, "circuits": []})]
+
+
 def test_handler_error_does_not_escape_the_network_thread():
     def broken(*args):
         raise RuntimeError("loop closed")

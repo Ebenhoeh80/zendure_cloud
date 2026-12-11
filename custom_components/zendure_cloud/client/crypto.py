@@ -24,13 +24,19 @@ class RsaPublicKey:
 
 def _read_tlv(buf: bytes, pos: int) -> tuple[int, int, int]:
     """Return (tag, value_start, value_end) of the DER element at pos."""
+    if pos + 2 > len(buf):
+        raise ValueError("truncated DER")
     tag = buf[pos]
     length = buf[pos + 1]
     start = pos + 2
     if length & 0x80:
         count = length & 0x7F
+        if start + count > len(buf):
+            raise ValueError("truncated DER")
         length = int.from_bytes(buf[start : start + count], "big")
         start += count
+    if start + length > len(buf):
+        raise ValueError("truncated DER")
     return tag, start, start + length
 
 

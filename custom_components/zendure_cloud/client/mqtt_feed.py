@@ -21,7 +21,11 @@ def parse_report(payload: bytes | str) -> tuple[dict[str, Any], list[dict[str, A
     if not isinstance(data, dict):
         raise ValueError("payload is not an object")
     properties = data.get("properties") or {}
-    circuits = [c for c in data.get("circuits") or [] if isinstance(c, dict)]
+    try:
+        entries = list(data.get("circuits") or [])
+    except TypeError as err:
+        raise ValueError("circuits is not a list") from err
+    circuits = [c for c in entries if isinstance(c, dict)]
     if not isinstance(properties, dict):
         raise ValueError("properties is not an object")
     return properties, circuits

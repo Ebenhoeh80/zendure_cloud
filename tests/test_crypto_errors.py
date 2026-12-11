@@ -30,8 +30,8 @@ def _private_block(em: bytes) -> bytes:
     ["", "AA==", "not-base64!!", "MA==", base64.b64encode(b"\x30\x80").decode()],
     ids=["empty", "single-zero", "non-base64", "sequence-tag-only", "indefinite-length"],
 )
-def test_unreadable_key_text_raises_one_of_the_handled_errors(text):
-    with pytest.raises((ValueError, IndexError)):
+def test_unreadable_key_text_raises_value_error(text):
+    with pytest.raises(ValueError):
         parse_spki_base64(text)
 
 
@@ -39,7 +39,7 @@ def test_unreadable_key_text_raises_one_of_the_handled_errors(text):
 def test_truncated_key_is_rejected(cut):
     valid = base64.b64decode(build_spki_base64(N, E))
     truncated = base64.b64encode(valid[:cut]).decode("ascii")
-    with pytest.raises((ValueError, IndexError)):
+    with pytest.raises(ValueError):
         parse_spki_base64(truncated)
 
 
