@@ -8,6 +8,7 @@
 
 - Neu: Die PV-Energie gesamt wird aus den vier PV-Kanälen berechnet und bei neuen Installationen standardmäßig aktiviert. Sie kann im Energie-Dashboard als Solarquelle gewählt werden. Der Wert ist eine Schätzung; er wird noch nicht mit den Tagessummen der App verglichen.
 - Geändert: Die PV-Energie gesamt verwendet nicht mehr `solarInputPower`, dessen Bedeutung nicht bestätigt ist. Sie summiert PV1 bis PV4; ein fehlender Kanal zählt als 0 W. Der Zusatz „(unbestätigt)“ entfällt aus dem Namen. Entitäts-Schlüssel und eindeutige IDs bleiben unverändert.
+- Fix: Die Energie-Summen werden bei jedem Abfrageintervall mindestens alle 60 Sekunden gespeichert; vorher konnten kurze Abfrageintervalle das Speichern bis zum Herunterfahren verschieben.
 
 ## [0.7.3] - 2026-12-11
 

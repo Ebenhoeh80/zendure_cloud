@@ -130,6 +130,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._malformed_devices: set[int] = set()
         self._energy = EnergyTotals()
         self._energy_loaded = False
+        self._energy_saved_s: float | None = None
         self._energy_store: Store[dict[str, Any]] = Store(
             hass, ENERGY_STORE_VERSION, f"{DOMAIN}.energy.{entry.entry_id}"
         )
@@ -229,7 +230,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 values=values,
             )
         if self._energy_loaded:
-            self._energy_store.async_delay_save(lambda: self._energy.to_dict(), ENERGY_SAVE_DELAY_S)
+            self._save_energy_if_due()
         return self._with_live_values(result)
 
     def _keep_held_values(
@@ -281,6 +282,13 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 type(err).__name__,
             )
         self._energy_loaded = True
+
+    def _save_energy_if_due(self) -> None:
+        now = monotonic()
+        if self._energy_saved_s is not None and now - self._energy_saved_s < ENERGY_SAVE_DELAY_S:
+            return
+        self._energy_saved_s = now
+        self.hass.async_create_task(self._async_save_energy())
 
     async def _async_save_energy(self) -> None:
         if not self._energy_loaded:

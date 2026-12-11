@@ -8,6 +8,7 @@
 
 - Nuevo: el total de energía FV se calcula a partir de las cuatro entradas FV y viene activado por defecto en las instalaciones nuevas. Puede usarse como fuente solar en el panel de energía. El valor es una estimación; todavía no se compara con los totales diarios de la app.
 - Cambiado: el total de energía FV ya no usa `solarInputPower`, cuyo significado no está confirmado. Suma FV1 a FV4; un canal que falta cuenta como 0 W. Se quita la marca «(no verificado)» del nombre. Las claves de entidad y los IDs únicos no cambian.
+- Corrección: los totales de energía se guardan al menos cada 60 segundos con cualquier intervalo de consulta; antes, los intervalos cortos podían aplazar el guardado hasta el apagado.
 
 ## [0.7.3] - 2026-12-11
 

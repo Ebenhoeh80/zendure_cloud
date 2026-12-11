@@ -5,7 +5,6 @@ The Zendure cloud is replaced by a fake with the same async interface as Zendure
 
 import json
 import pathlib
-from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
@@ -14,7 +13,7 @@ from homeassistant.const import UnitOfEnergy
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import DERIVED, DeviceRef, Session
@@ -246,23 +245,33 @@ async def test_read_error_keeps_stored_totals_and_retries_on_next_poll(
     assert any("retrying on the next poll" in message for message in messages)
 
 
-async def test_totals_are_saved_with_a_delay_after_an_update(
-    hass, enable_custom_integrations, hass_storage, freezer
+async def test_totals_are_saved_at_least_every_minute_at_a_ten_second_interval(
+    hass, enable_custom_integrations, hass_storage
 ):
     clock = [1000.0]
-    # A poll due at the same moment as the save would re-arm the save delay; test the delay alone.
+    saves: list[float] = []
+    real_save = Store.async_save
+
+    async def record_save(store, data):
+        saves.append(clock[0])
+        await real_save(store, data)
+
     entry = MockConfigEntry(
-        domain=DOMAIN, data=CONFIG, unique_id="user-1", options={CONF_POLL_INTERVAL_S: 300}
+        domain=DOMAIN, data=CONFIG, unique_id="user-1", options={CONF_POLL_INTERVAL_S: 10}
     )
     key = f"{STORE_KEY_PREFIX}{entry.entry_id}"
-    with patch.object(coordinator_module, "wall_time", lambda: clock[0]):
+    with (
+        patch.object(coordinator_module, "monotonic", lambda: clock[0]),
+        patch.object(coordinator_module, "wall_time", lambda: clock[0]),
+        patch.object(Store, "async_save", record_save),
+    ):
         await _setup_entry(hass, entry)
-        clock[0] += 60
-        await entry.runtime_data.async_refresh()
-        await hass.async_block_till_done()
-        assert key not in hass_storage
-
-        freezer.tick(timedelta(seconds=61))
-        async_fire_time_changed(hass)
-        await hass.async_block_till_done()
-    assert hass_storage[key]["data"]["2"]["charge"]["kwh"] == pytest.approx(800 * 60 * KWH_PER_WS)
+        for _ in range(12):
+            clock[0] += 10
+            await entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+    assert key in hass_storage
+    assert len(saves) >= 2
+    gaps = [later - earlier for earlier, later in zip(saves, saves[1:], strict=False)]
+    save_delay_s = coordinator_module.ENERGY_SAVE_DELAY_S
+    assert all(save_delay_s <= gap <= save_delay_s + 10 for gap in gaps)
