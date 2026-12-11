@@ -196,6 +196,15 @@
       "sf_today_energy_kwh": {
         "name": "Today's energy (Wh) (unverified)"
       },
+      "sf_pack_charge_total_kwh": {
+        "name": "Battery charged total (calculated)"
+      },
+      "sf_pack_discharge_total_kwh": {
+        "name": "Battery discharged total (calculated)"
+      },
+      "sf_pv_total_kwh": {
+        "name": "PV energy total (calculated, unverified)"
+      },
       "sf_remaining_output_min": {
         "name": "Remaining output time (unverified)"
       },

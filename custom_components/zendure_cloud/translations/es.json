@@ -196,6 +196,15 @@
       "sf_today_energy_kwh": {
         "name": "Energía de hoy (Wh) (no verificado)"
       },
+      "sf_pack_charge_total_kwh": {
+        "name": "Batería cargada total (calculada)"
+      },
+      "sf_pack_discharge_total_kwh": {
+        "name": "Batería descargada total (calculada)"
+      },
+      "sf_pv_total_kwh": {
+        "name": "Energía FV total (calculada, no verificada)"
+      },
       "sf_remaining_output_min": {
         "name": "Tiempo de salida restante (no verificado)"
       },

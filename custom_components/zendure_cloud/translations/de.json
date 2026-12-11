@@ -196,6 +196,15 @@
       "sf_today_energy_kwh": {
         "name": "Tagesenergie (Wh) (unbestätigt)"
       },
+      "sf_pack_charge_total_kwh": {
+        "name": "Akku geladen gesamt (berechnet)"
+      },
+      "sf_pack_discharge_total_kwh": {
+        "name": "Akku entladen gesamt (berechnet)"
+      },
+      "sf_pv_total_kwh": {
+        "name": "PV-Energie gesamt (berechnet, unbestätigt)"
+      },
       "sf_remaining_output_min": {
         "name": "Verbleibende Ausgangszeit (unbestätigt)"
       },

@@ -10,12 +10,13 @@ COMPONENT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / 
 LANGUAGES = ("en", "de", "fr", "es")
 SHIPPED = ("strings.json", *(f"translations/{language}.json" for language in LANGUAGES))
 
-# Marker that the name of every unverified sensor carries, per language.
+# Marker that the name of every unverified sensor carries, per language. Word stems, because
+# a name may list the marker among other qualifiers, e.g. "(calculated, unverified)".
 UNVERIFIED_MARKERS = {
-    "en": "(unverified)",
-    "de": "(unbestätigt)",
-    "fr": "(non vérifié)",
-    "es": "(no verificado)",
+    "en": "unverified",
+    "de": "unbestätigt",
+    "fr": "non vérifi",
+    "es": "no verific",
 }
 
 # Sensors whose name carries an "unverified" marker, with the reason (kept in English).
@@ -39,6 +40,7 @@ UNVERIFIED_REASONS = {
     "sf_charge_power_w": "MQTT charge: peak without battery change, not confirmed",
     "sf_today_energy_kwh": "app daily balance not reproduced; value constant during a discharge",
     "sf_pack_temperature_c": "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin",
+    "sf_pv_total_kwh": "PV energy: integrated from the PV power hypothesis; not validated",
 }
 
 
