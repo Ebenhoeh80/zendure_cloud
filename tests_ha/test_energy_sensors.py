@@ -5,13 +5,16 @@ The Zendure cloud is replaced by a fake with the same async interface as Zendure
 
 import json
 import pathlib
+from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfEnergy
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.helpers.storage import Store
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import DeviceRef, Session
@@ -164,3 +167,55 @@ async def test_unreadable_stored_totals_start_at_zero(
     messages = [r.getMessage() for r in caplog.records if r.name.startswith("custom_components")]
     assert any("could not be restored" in message for message in messages)
     assert not any("not a totals structure" in message for message in messages)
+
+
+async def test_damaged_totals_are_replaced_at_shutdown(
+    hass, enable_custom_integrations, hass_storage
+):
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+    key = f"{STORE_KEY_PREFIX}{entry.entry_id}"
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": ["damaged"]}
+    await _setup_entry(hass, entry)
+    assert all(value == 0.0 for value in _totals(entry).values())
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass_storage[key]["data"]["2"]["charge"]["kwh"] == 0.0
+
+
+async def test_read_error_keeps_stored_totals_and_retries_on_next_poll(
+    hass, enable_custom_integrations, hass_storage, caplog
+):
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+    key = f"{STORE_KEY_PREFIX}{entry.entry_id}"
+    stored = {"2": {"charge": {"kwh": 5.0, "last_s": None, "last_w": 0.0}}}
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": stored}
+    with patch.object(Store, "async_load", side_effect=HomeAssistantError("busy")):
+        await _setup_entry(hass, entry)
+    assert "sf_pack_charge_total_kwh" not in entry.runtime_data.data[2].values
+    assert hass_storage[key]["data"] == stored
+
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert _totals(entry)["charge"] == pytest.approx(5.0)
+    messages = [r.getMessage() for r in caplog.records if r.name.startswith("custom_components")]
+    assert any("retrying on the next poll" in message for message in messages)
+
+
+async def test_totals_are_saved_with_a_delay_after_an_update(
+    hass, enable_custom_integrations, hass_storage, freezer
+):
+    clock = [1000.0]
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+    key = f"{STORE_KEY_PREFIX}{entry.entry_id}"
+    with patch.object(coordinator_module, "wall_time", lambda: clock[0]):
+        await _setup_entry(hass, entry)
+        clock[0] += 60
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+        assert key not in hass_storage
+
+        freezer.tick(timedelta(seconds=61))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert hass_storage[key]["data"]["2"]["charge"]["kwh"] == pytest.approx(800 * 60 * KWH_PER_WS)

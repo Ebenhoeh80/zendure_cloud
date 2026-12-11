@@ -149,7 +149,7 @@
         "name": "PV1-Leistung"
       },
       "sf_pv2_power_w": {
-        "name": "PV2-Leistung (unbestätigt)"
+        "name": "PV2-Leistung"
       },
       "sf_battery_power_w": {
         "name": "Akku-Leistung (positiv = Laden)"
@@ -182,7 +182,7 @@
         "name": "PV3-Leistung"
       },
       "sf_pv4_power_w": {
-        "name": "PV4-Leistung (unbestätigt)"
+        "name": "PV4-Leistung"
       },
       "sf_pack_input_power_w": {
         "name": "Akku-Entladeleistung"

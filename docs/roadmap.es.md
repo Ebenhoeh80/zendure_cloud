@@ -33,7 +33,7 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 ## Siguiente
 
 1. **Verificación del sentido de la batería.** El flujo de carga coincidió una vez con la aplicación (11 W cargando). La carga desde excedente FV o desde la red no se ha comprobado. Una descarga con una carga conocida no se ha comparado con la aplicación. Ambas cosas están pendientes.
-2. **Verificación de los canales PV.** PV2 y PV4 eran 0 en la app y en la nube, así que no están probados. PV1 y PV3 coincidieron con la app solo en una lectura. Siguen haciendo falta mediciones con luz de día frente a la app para todos los canales; decidirán si los valores son reales.
+2. **Verificación de los canales PV.** PV1 y PV3 coincidieron con la app solo en una lectura. PV2 y PV4 coincidieron solo a 0 W (una lectura). Siguen haciendo falta mediciones con luz de día, a valores distintos de cero y frente a la app, para todos los canales; decidirán si los valores son reales.
 3. **Configuración solo con invitado.** La cuenta de invitado funciona, pero se rechaza una segunda entrada para los mismos dispositivos. Eliminar primero la entrada de la cuenta principal permitiría una configuración solo con invitado. Esto necesita una decisión del propietario de la instalación.
 4. **Unidad de la temperatura de la batería.** Hay tres lecturas (kelvin, fórmula con desfase, división simple entre 10). Una comparación con la app a una temperatura conocida lo decidirá.
 5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía, feed MQTT).

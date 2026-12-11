@@ -31,7 +31,7 @@ Domaine : `zendure_cloud`.
 | `derived` | Découle de la structure des données ou d'une mesure cohérente. Non comparée à l'application. |
 | `hypothesis` | Plausible d'après les noms ou libellés des champs. Non validée. Ne pas utiliser pour les automatisations. |
 
-- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : les entrées PV 2 et 4, la somme PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour, le total d'énergie PV et les deux valeurs en direct du SolarFlow.
+- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : la somme PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour, le total d'énergie PV et les deux valeurs en direct du SolarFlow.
 
 Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en deviennent pas, est décrit dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
 
@@ -135,8 +135,8 @@ Les noms des entités proviennent des traductions de l'intégration. La liste co
 | Smart Meter D0 | Puissance totale, puissance par phase (1 à 3), énergie totale, injection totale, énergie du jour, injection du jour | `derived` | oui |
 | Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, totaux d'énergie de charge et de décharge (calculés), firmware | `verified`, `derived` | oui |
 | Sortie et limites SolarFlow | Limite de sortie, puissance maximale de l'onduleur, sortie vers la maison, nombre d'entrées PV | `derived` | oui |
-| SolarFlow, vérifié | Prise hors réseau, entrées PV 1 et 3 | `verified` | oui |
-| SolarFlow, non vérifié | Entrées PV 2 et 4, somme PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), total d'énergie PV (calculé), codes d'état | `hypothesis` | non |
+| SolarFlow, vérifié | Prise hors réseau, entrées PV 1 et 3, entrées PV 2 et 4 (0 W au moment du relevé) | `verified` | oui |
+| SolarFlow, non vérifié | Somme PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), total d'énergie PV (calculé), codes d'état | `hypothesis` | non |
 | Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
 
 Les deux entités MQTT du SolarFlow apparaissent après le premier message en direct. Voir [Sources de données et fraîcheur](#sources-de-données-et-fraîcheur).

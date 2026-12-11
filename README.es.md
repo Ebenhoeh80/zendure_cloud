@@ -31,7 +31,7 @@ Dominio: `zendure_cloud`.
 | `derived` | Se deriva de la estructura de los datos o de una medición coherente. No comparado con la app. |
 | `hypothesis` | Plausible según los nombres o etiquetas de los campos. No validado. No usar para automatizaciones. |
 
-- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están las entradas PV 2 y 4, la suma PV, la suma de potencia de la batería, los valores de la red, la energía del día, el total de energía PV y los dos valores en vivo del SolarFlow.
+- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están la suma PV, la suma de potencia de la batería, los valores de la red, la energía del día, el total de energía PV y los dos valores en vivo del SolarFlow.
 
 Qué campo de la nube se convierte en qué entidad, y por qué algunos campos no, se describe en [docs/entity-catalog.md](docs/entity-catalog.es.md).
 
@@ -135,8 +135,8 @@ Los nombres de las entidades provienen de las traducciones de la integración. L
 | Smart Meter D0 | Potencia total, potencia por fase (1 a 3), energía total, exportación total, energía hoy, exportación hoy | `derived` | sí |
 | Batería SolarFlow | Estado de carga, estado de carga mínimo y objetivo, tensión de la batería, tensiones de celda, potencia de carga y descarga, totales de energía de carga y descarga (calculados), firmware | `verified`, `derived` | sí |
 | Salida y límites de SolarFlow | Límite de salida, potencia máxima del inversor, salida a la casa, número de entradas PV | `derived` | sí |
-| SolarFlow, verificado | Toma fuera de red, entradas PV 1 y 3 | `verified` | sí |
-| SolarFlow, no verificado | Entradas PV 2 y 4, suma PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), total de energía PV (calculado), códigos de estado | `hypothesis` | no |
+| SolarFlow, verificado | Toma fuera de red, entradas PV 1 y 3, entradas PV 2 y 4 (0 W en el momento de la lectura) | `verified` | sí |
+| SolarFlow, no verificado | Suma PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), total de energía PV (calculado), códigos de estado | `hypothesis` | no |
 | Valores en vivo por MQTT | Los valores del Smart Meter actualizan las entidades existentes. La potencia de salida y la potencia de carga del SolarFlow son dos entidades nuevas. | `derived` (Smart Meter); `hypothesis` (SolarFlow) | sí (Smart Meter); no (SolarFlow) |
 
 Las dos entidades MQTT del SolarFlow aparecen tras el primer mensaje en vivo. Véase [Fuentes de datos y actualidad](#fuentes-de-datos-y-actualidad).

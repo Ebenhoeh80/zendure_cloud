@@ -33,7 +33,7 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 ## Als Nächstes
 
 1. **Prüfung der Akkurichtung.** Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Das Laden aus PV-Überschuss oder aus dem Netz ist nicht geprüft. Eine Entladung unter bekannter Last wurde noch nicht mit der App verglichen. Beides ist offen.
-2. **Prüfung der PV-Kanäle.** PV2 und PV4 waren in der App und in der Cloud 0 und sind daher ungeprüft. PV1 und PV3 stimmten nur bei einer Ablesung mit der App überein. Messungen bei Tageslicht gegen die App sind für alle Kanäle weiter nötig; sie entscheiden, ob die Werte echt sind.
+2. **Prüfung der PV-Kanäle.** PV1 und PV3 stimmten bei einer Ablesung mit der App überein. PV2 und PV4 stimmten nur bei 0 W überein (eine Ablesung). Messungen bei Tageslicht gegen die App mit Werten ungleich 0 sind für alle Kanäle weiter nötig; sie entscheiden, ob die Werte echt sind.
 3. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
 4. **Einheit der Akku-Temperatur.** Es gibt drei Lesarten (Kelvin, Offset-Formel, reine Division durch 10). Ein Abgleich mit der App bei bekannter Temperatur entscheidet.
 5. **Testabdeckung über 95 Prozent.** Mehrere Module liegen unter 95 Prozent (Koordinator, Kryptografie, MQTT-Feed).

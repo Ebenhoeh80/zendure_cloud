@@ -16,7 +16,7 @@ An entity name that ends in "(unverified)" marks a meaning that is not confirmed
 
 ## Photovoltaic inputs
 
-The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2, PV4 and the PV total are hypotheses and disabled by default. Details: [FINDINGS.md](FINDINGS.md), section 17.
+The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app's display of 0 W on 2026-12-11 (user reading); they are verified and enabled by default, but not yet compared at a non-zero value. The PV total is a hypothesis and disabled by default. Details: [FINDINGS.md](FINDINGS.md), section 17.
 
 ## Battery
 
@@ -95,6 +95,8 @@ On 2026-12-11 the values of the entities below were compared with the app (input
 |---|---|---|---|---|---|
 | PV1 power (`sf_pv1_power_w`) | 09:12 | 110 W | 111 W | +1 W | verified |
 | PV3 power (`sf_pv3_power_w`) | 09:12 | 125 W | 126 W | +1 W | verified |
+| PV2 power (`sf_pv2_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
+| PV4 power (`sf_pv4_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
 | PV sum (`sf_pv_power_w`) | 09:15 | 266 W | 270 W | +4 W | hypothesis |
 | Battery charge power (`sf_pack_output_power_w`) | 09:15 | 64 W | 67 W | +3 W | verified |
 | Output to home (`sf_home_power_w`) | 09:15 | 202 W | 203 W | +1 W | derived |
@@ -103,7 +105,7 @@ On 2026-12-11 the values of the entities below were compared with the app (input
 
 ## Open points
 
-- The values of PV2, PV4, the PV sum, the battery power and the output fields must be compared with the app during daylight and while the battery charges and discharges. Daily totals are not compared yet (see [FINDINGS.md](FINDINGS.md), section 17).
+- PV2 and PV4 at non-zero values: not yet compared. The values of the PV sum, the battery power and the output fields must be compared with the app during daylight and while the battery charges and discharges. Daily totals are not compared yet (see [FINDINGS.md](FINDINGS.md), section 17).
 - The direction of the live values `sf_output_power_w` and `sf_charge_power_w` must be compared with the app.
 - `sf_output_power_w`: one measured event (800 W) points to output to the house. The status stays `hypothesis` for now, because changing it to `derived` would also enable the entity by default. That is a separate decision.
 - Discharge direction: confirm with a discharge under a known load while the state of charge is recorded.

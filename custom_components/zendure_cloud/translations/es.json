@@ -149,7 +149,7 @@
         "name": "Potencia FV1"
       },
       "sf_pv2_power_w": {
-        "name": "Potencia FV2 (no verificado)"
+        "name": "Potencia FV2"
       },
       "sf_battery_power_w": {
         "name": "Potencia de la batería (positiva = carga)"
@@ -182,7 +182,7 @@
         "name": "Potencia FV3"
       },
       "sf_pv4_power_w": {
-        "name": "Potencia FV4 (no verificado)"
+        "name": "Potencia FV4"
       },
       "sf_pack_input_power_w": {
         "name": "Potencia de descarga de la batería"
