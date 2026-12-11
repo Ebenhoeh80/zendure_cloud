@@ -107,6 +107,8 @@ Otros valores fijos: `MQTT_PORT` es 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_M
 | El flujo de configuración tarda más de 65 s | Error `cannot_connect`. | La persona usuaria envía de nuevo el formulario. |
 | La clave de aplicación guardada no se puede leer | Error de configuración (`ConfigEntryError`). | Reconfigurar con una clave válida. |
 
+Si no se puede leer la lista de dispositivos, los dispositivos quedan no disponibles de inmediato (comportamiento por defecto de Home Assistant). El plazo de retención de 120 s se aplica solo a una solicitud de detalle fallida de un único dispositivo.
+
 ## 5. Semántica de los datos y modelo de estado
 
 Cada medición tiene uno de tres estados de evidencia. El estado se define campo por campo en `client/mapping.py`.

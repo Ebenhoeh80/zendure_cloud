@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-11
+
+- Corrección: un mensaje en vivo mal formado ya no detiene la escucha MQTT; los datos de clave mal formados generan un error claro.
+- Pruebas: quedan cubiertas las rutas de error del flujo MQTT, el análisis de claves y las caídas de la nube.
+- Calidad: un dispositivo que aparece después de la configuración se añade sin recargar (probado).
+
 ## [0.7.2] - 2026-12-11
 
 - La potencia PV2 y PV4 está verificada frente a la app. La base es una lectura de la app el 2026-12-11 (hora no anotada), que mostró 0 W para ambos canales; la integración también mostró 0 W. Ambas entidades están activadas por defecto en las instalaciones nuevas; las entidades existentes mantienen su ajuste. Queda pendiente una comparación con un valor distinto de cero. La suma PV sigue siendo una hipótesis.

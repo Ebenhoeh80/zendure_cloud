@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-11
+
+- Fix: a malformed live message no longer ends the MQTT listener; malformed key data raises a clear error.
+- Tests: error paths of the MQTT feed, the key parsing and the outages of the cloud are covered.
+- Quality: a device that appears after setup is added without reloading (tested).
+
 ## [0.7.2] - 2026-12-11
 
 - PV2 and PV4 power are verified against the app. The basis is one reading of the app on 2026-12-11 (time not recorded), which showed 0 W for both channels; the integration showed 0 W too. Both entities are enabled by default for new installations; existing entities keep their setting. A comparison at a non-zero value is still open. The PV sum stays a hypothesis.
