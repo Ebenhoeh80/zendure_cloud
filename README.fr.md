@@ -31,7 +31,7 @@ Domaine : `zendure_cloud`.
 | `derived` | Découle de la structure des données ou d'une mesure cohérente. Non comparée à l'application. |
 | `hypothesis` | Plausible d'après les noms ou libellés des champs. Non validée. Ne pas utiliser pour les automatisations. |
 
-- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : la somme PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour, le total d'énergie PV et les deux valeurs en direct du SolarFlow.
+- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : la somme PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour et les deux valeurs en direct du SolarFlow.
 
 Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en deviennent pas, est décrit dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
 
@@ -136,7 +136,8 @@ Les noms des entités proviennent des traductions de l'intégration. La liste co
 | Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, totaux d'énergie de charge et de décharge (calculés), firmware | `verified`, `derived` | oui |
 | Sortie et limites SolarFlow | Limite de sortie, puissance maximale de l'onduleur, sortie vers la maison, nombre d'entrées PV | `derived` | oui |
 | SolarFlow, vérifié | Prise hors réseau, entrées PV 1 et 3, entrées PV 2 et 4 (0 W au moment du relevé) | `verified` | oui |
-| SolarFlow, non vérifié | Somme PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), total d'énergie PV (calculé), codes d'état | `hypothesis` | non |
+| SolarFlow, énergie PV totale | Énergie PV totale (calculée) : somme des quatre entrées PV | `derived` | oui |
+| SolarFlow, non vérifié | Somme PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
 | Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
 
 Les deux entités MQTT du SolarFlow apparaissent après le premier message en direct. Voir [Sources de données et fraîcheur](#sources-de-données-et-fraîcheur).
@@ -151,7 +152,7 @@ L'intégration fournit deux totaux calculés de la batterie pour le tableau de b
 Ajoutez-les dans la section batterie du tableau de bord énergie : le total chargé comme énergie entrant dans la batterie, le total déchargé comme énergie sortant de la batterie.
 
 - Les valeurs sont **calculées** à partir de la puissance de la batterie. Ce sont des estimations, pas des relevés de compteur. Comparez-les à l'application Zendure avant de vous y fier.
-- Le total d'énergie PV (calculé, non vérifié) est une hypothèse et est désactivé par défaut.
+- L'énergie PV totale (calculée) est la somme des quatre entrées PV et est intégrée de la même façon. Elle est `derived` (dérivée) et activée par défaut pour les nouvelles installations. Dans le tableau de bord énergie, vous pouvez la choisir comme source solaire ; sélectionnez-la par son nom affiché, pas par son identifiant d'entité. Pour les installations existantes, l'entité conserve son état d'activation actuel. La valeur est une estimation ; elle n'est pas encore comparée aux totaux journaliers de l'application.
 - **Installations existantes :** les capteurs auxiliaires que vous avez créés pour les totaux de la batterie ne sont plus nécessaires. Vérifiez d'abord les nouveaux capteurs par rapport à l'application, puis supprimez les capteurs auxiliaires si vous ne les utilisez plus.
 
 ## Sources de données et fraîcheur

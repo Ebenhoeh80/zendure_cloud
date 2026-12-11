@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+- Nuevo: el total de energía FV se calcula a partir de las cuatro entradas FV y viene activado por defecto en las instalaciones nuevas. Puede usarse como fuente solar en el panel de energía. El valor es una estimación; todavía no se compara con los totales diarios de la app.
+- Cambiado: el total de energía FV ya no usa `solarInputPower`, cuyo significado no está confirmado. Suma FV1 a FV4; un canal que falta cuenta como 0 W. Se quita la marca «(no verificado)» del nombre. Las claves de entidad y los IDs únicos no cambian.
+
 ## [0.7.3] - 2026-12-11
 
 - Corrección: un mensaje en vivo mal formado ya no detiene la escucha MQTT; los datos de clave mal formados generan un error claro.

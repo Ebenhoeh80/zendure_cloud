@@ -281,10 +281,10 @@ El intervalo de consulta de la nube se fijó en 10, 30 y 60 segundos. Cada ajust
 ## 15. Totales de energía
 
 - `sf_pack_charge_total_kwh` y `sf_pack_discharge_total_kwh` se integran a partir de la potencia de la batería: carga desde el flujo A (`outputPackPower`), descarga desde el flujo B (`packInputPower`). La integración usa la regla del trapecio entre dos consultas consecutivas. Un hueco de más de 180 segundos no se integra, porque la potencia en ese intervalo es desconocida.
-- `sf_pv_total_kwh` se integra a partir de la hipótesis de potencia FV. Es una hipótesis y está desactivado por defecto.
+- `sf_pv_total_kwh` es la suma de los cuatro canales FV (campos `pvPower1` a `pvPower4`, expuestos como `sf_pv1_power_w` a `sf_pv4_power_w`), integrada en el intervalo de consulta. No usa `solarInputPower`. Estado `derived`; activado por defecto. Los canales 2 y 4 todavía no se han comparado con un valor distinto de cero.
 - La cloud no proporciona un contador de energía para la batería ni para la FV. Los totales son, por tanto, estimaciones, y el error de muestreo del intervalo de consulta sigue presente.
 - La comprobación del contador (sección 7) da -5 % para una integración del mismo tipo durante 603 segundos con muestras de un minuto. Los totales de batería no tienen comparación con la app ni con un contador, así que su error no está medido.
-- Estado: totales de batería `derived` (derivado); total FV `hypothesis` (hipótesis).
+- Estado: totales de batería y total FV `derived` (derivado). Abierto para el total FV: la comparación con los totales diarios de la app y los valores distintos de cero de los canales 2 y 4.
 
 ## 16. Reproducibilidad
 

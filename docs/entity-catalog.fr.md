@@ -16,7 +16,7 @@ Un nom d'entité qui se termine par « (unverified) » indique une signification
 
 ## Entrées PV
 
-Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à `pvPower4`, et le total `solarInputPower`. Toutes sont des entités. Le 2026-12-11, PV1 (`sf_pv1_power_w`) et PV3 (`sf_pv3_power_w`) correspondaient à l'affichage de l'appli sur un relevé. Elles sont vérifiées et activées par défaut. PV2 (`sf_pv2_power_w`) et PV4 (`sf_pv4_power_w`) indiquaient 0 W sur un relevé de l'appli le 2026-12-11 (heure non notée) ; elles sont vérifiées et activées par défaut, mais pas encore comparées à une valeur non nulle. Le total PV est une hypothèse et est désactivé par défaut. Détails : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
+Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à `pvPower4`, et le total `solarInputPower`. Toutes sont des entités. Le 2026-12-11, PV1 (`sf_pv1_power_w`) et PV3 (`sf_pv3_power_w`) correspondaient à l'affichage de l'appli sur un relevé. Elles sont vérifiées et activées par défaut. PV2 (`sf_pv2_power_w`) et PV4 (`sf_pv4_power_w`) indiquaient 0 W sur un relevé de l'appli le 2026-12-11 (heure non notée) ; elles sont vérifiées et activées par défaut, mais pas encore comparées à une valeur non nulle. Le total PV `solarInputPower` (`sf_pv_power_w`) est une hypothèse et est désactivé par défaut ; il n'est pas utilisé pour l'énergie PV totale. Détails : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
 
 ## Batterie
 
@@ -37,7 +37,7 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 - `remainOutTime` : temps de sortie restant, unité supposée en minutes ; `hypothesis` (hypothèse). La valeur 59940 (999 heures) est une valeur de substitution signifiant « pas d'estimation » et est affichée comme indisponible.
 
 - `sf_pack_charge_total_kwh` (« Batterie chargée totale (calculée) ») et `sf_pack_discharge_total_kwh` (« Batterie déchargée totale (calculée) ») : énergie intégrée à partir de la puissance de la batterie entre deux interrogations (règle des trapèzes). Les écarts de plus de 180 secondes ne sont pas intégrés. `derived` (dérivé) ; activées par défaut. Le cloud ne fournit pas de compteur d'énergie pour la batterie : ce sont donc des estimations.
-- `sf_pv_total_kwh` (« Énergie PV totale (calculée, non vérifiée) ») : intégrée à partir de l'hypothèse de puissance PV. `hypothesis` (hypothèse) ; désactivée par défaut ; catégorie de diagnostic.
+- `sf_pv_total_kwh` (« Énergie PV totale (calculée) ») : somme des quatre entrées PV (`sf_pv1_power_w` à `sf_pv4_power_w`), intégrée sur l'intervalle d'interrogation. `derived` (dérivée) ; activée par défaut ; pas une entité de diagnostic. Ouvert : comparaison avec les totaux journaliers de l'application.
 
 ## États et défauts
 

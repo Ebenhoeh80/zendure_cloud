@@ -16,7 +16,7 @@ An entity name that ends in "(unverified)" marks a meaning that is not confirmed
 
 ## Photovoltaic inputs
 
-The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app's display of 0 W on 2026-12-11 (user reading); they are verified and enabled by default, but not yet compared at a non-zero value. The PV total is a hypothesis and disabled by default. Details: [FINDINGS.md](FINDINGS.md), section 17.
+The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app's display of 0 W on 2026-12-11 (user reading); they are verified and enabled by default, but not yet compared at a non-zero value. The PV total `solarInputPower` (`sf_pv_power_w`) is a hypothesis and disabled by default; it is not used for the PV energy total. Details: [FINDINGS.md](FINDINGS.md), section 17.
 
 ## Battery
 
@@ -37,7 +37,7 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 - `remainOutTime`: remaining output time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
 
 - `sf_pack_charge_total_kwh` (Battery charged total (calculated)) and `sf_pack_discharge_total_kwh` (Battery discharged total (calculated)): energy integrated from the battery power between two polls (trapezoidal rule). Gaps longer than 180 seconds are not integrated. Derived; enabled by default. The cloud has no energy counter for the battery, so these are estimates.
-- `sf_pv_total_kwh` (PV energy total (calculated, unverified)): integrated from the PV power hypothesis. Hypothesis; disabled by default; diagnostic category.
+- `sf_pv_total_kwh` (PV energy total (calculated)): sum of the four PV channels (`sf_pv1_power_w` to `sf_pv4_power_w`), integrated over the poll interval. `derived`; enabled by default; not a diagnostic entity. Open: comparison with the app's daily totals.
 
 ## States and faults
 

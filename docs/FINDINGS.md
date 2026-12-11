@@ -281,10 +281,10 @@ The cloud poll interval was set to 10, 30 and 60 seconds. Each setting ran for 5
 ## 15. Energy totals
 
 - `sf_pack_charge_total_kwh` and `sf_pack_discharge_total_kwh` are integrated from the battery power: charging from flow A (`outputPackPower`), discharging from flow B (`packInputPower`). The integration uses the trapezoidal rule between two consecutive polls. A gap longer than 180 seconds is not integrated, because the power in between is unknown.
-- `sf_pv_total_kwh` is integrated from the PV power hypothesis. It is a hypothesis and disabled by default.
+- `sf_pv_total_kwh` is the sum of the four PV channels (`pvPower1` to `pvPower4`, exposed as `sf_pv1_power_w` to `sf_pv4_power_w`), integrated over the poll interval. It does not use `solarInputPower`. Status `derived`; enabled by default. Channels 2 and 4 are not yet compared at a non-zero value.
 - The cloud provides no energy counter for the battery or the PV. The totals are therefore estimates, and the sampling error of the poll interval remains.
 - The meter check in section 7 gives -5 % for the same kind of integration over 603 seconds with one-minute samples. The battery totals have no comparison with the app or with a counter, so their error is not measured.
-- Status: battery totals `derived`; PV total `hypothesis`.
+- Status: battery totals and PV total `derived`. Open for the PV total: the comparison with the app's daily totals, and non-zero values of channels 2 and 4.
 
 ## 16. Reproducibility
 

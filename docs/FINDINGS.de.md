@@ -281,10 +281,10 @@ Das Abfrage-Intervall der Cloud wurde auf 10, 30 und 60 Sekunden gesetzt. Jede E
 ## 15. Energiesummen
 
 - `sf_pack_charge_total_kwh` und `sf_pack_discharge_total_kwh` werden aus der Akku-Leistung integriert: Laden aus Fluss A (`outputPackPower`), Entladen aus Fluss B (`packInputPower`). Die Integration verwendet die Trapezregel zwischen zwei aufeinanderfolgenden Abfragen. Eine Lücke über 180 Sekunden wird nicht integriert, weil die Leistung dazwischen unbekannt ist.
-- `sf_pv_total_kwh` wird aus der PV-Leistungshypothese integriert. Es ist eine Hypothese und standardmäßig deaktiviert.
+- `sf_pv_total_kwh` ist die Summe der vier PV-Kanäle (Felder `pvPower1` bis `pvPower4`, dargestellt als `sf_pv1_power_w` bis `sf_pv4_power_w`), über das Abfrageintervall integriert. Sie verwendet nicht `solarInputPower`. Status `derived`; standardmäßig aktiviert. Die Kanäle 2 und 4 sind noch nicht bei einem Wert ungleich 0 verglichen.
 - Die Cloud liefert keinen Energiezähler für Akku oder PV. Die Summen sind daher Schätzungen, und der Abtastfehler des Abfrage-Intervalls bleibt.
 - Die Zählerprüfung in Abschnitt 7 ergibt -5 % für eine Integration derselben Art über 603 Sekunden mit Minutenproben. Für die Akku-Summen gibt es keinen Vergleich mit der App oder einem Zähler; ihr Fehler ist daher nicht gemessen.
-- Status: Akku-Summen `derived` (abgeleitet); PV-Summe `hypothesis` (Hypothese).
+- Status: Akku-Summen und PV-Summe `derived` (abgeleitet). Offen für die PV-Summe: der Vergleich mit den Tagessummen der App und Werte ungleich 0 bei den Kanälen 2 und 4.
 
 ## 16. Reproduzierbarkeit
 

@@ -16,7 +16,7 @@ Un nombre de entidad que termina en «(unverified)» indica un significado que t
 
 ## Entradas PV
 
-La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a `pvPower4`, y del total `solarInputPower`. Todas son entidades. El 2026-12-11, PV1 (`sf_pv1_power_w`) y PV3 (`sf_pv3_power_w`) coincidieron con la pantalla de la app en una lectura. Están verificadas y activadas por defecto. PV2 (`sf_pv2_power_w`) y PV4 (`sf_pv4_power_w`) marcaron 0 W en una lectura de la app del 2026-12-11 (hora no anotada); están verificadas y activadas por defecto, pero aún no comparadas con un valor distinto de cero. El total PV es una hipótesis y está desactivado por defecto. Detalles: [FINDINGS.es.md](FINDINGS.es.md), sección 17.
+La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a `pvPower4`, y del total `solarInputPower`. Todas son entidades. El 2026-12-11, PV1 (`sf_pv1_power_w`) y PV3 (`sf_pv3_power_w`) coincidieron con la pantalla de la app en una lectura. Están verificadas y activadas por defecto. PV2 (`sf_pv2_power_w`) y PV4 (`sf_pv4_power_w`) marcaron 0 W en una lectura de la app del 2026-12-11 (hora no anotada); están verificadas y activadas por defecto, pero aún no comparadas con un valor distinto de cero. El total PV `solarInputPower` (`sf_pv_power_w`) es una hipótesis y está desactivado por defecto; no se usa para el total de energía FV. Detalles: [FINDINGS.es.md](FINDINGS.es.md), sección 17.
 
 ## Batería
 
@@ -37,7 +37,7 @@ La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a
 - `remainOutTime`: tiempo de salida restante, unidad minutos supuesta; `hypothesis` (hipótesis). El valor 59940 (999 horas) es un valor de sustitución para «sin estimación» y se muestra como no disponible.
 
 - `sf_pack_charge_total_kwh` («Batería cargada total (calculada)») y `sf_pack_discharge_total_kwh` («Batería descargada total (calculada)»): energía integrada a partir de la potencia de la batería entre dos consultas (regla del trapecio). Los huecos de más de 180 segundos no se integran. `derived` (derivado); activadas por defecto. La cloud no proporciona un contador de energía para la batería, así que son estimaciones.
-- `sf_pv_total_kwh` («Energía FV total (calculada, no verificada)»): integrada a partir de la hipótesis de potencia FV. `hypothesis` (hipótesis); desactivada por defecto; categoría de diagnóstico.
+- `sf_pv_total_kwh` («Energía FV total (calculada)»): suma de los cuatro canales FV (`sf_pv1_power_w` a `sf_pv4_power_w`), integrada en el intervalo de consulta. `derived` (derivada); activada por defecto; no es una entidad de diagnóstico. Abierto: comparación con los totales diarios de la app.
 
 ## Estados y fallos
 
