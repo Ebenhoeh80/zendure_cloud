@@ -215,7 +215,7 @@
         "name": "Battery discharged total (calculated)"
       },
       "sf_pv_total_kwh": {
-        "name": "PV energy total (calculated, unverified)"
+        "name": "PV energy total (calculated)"
       },
       "sf_remaining_output_min": {
         "name": "Remaining output time (unverified)"

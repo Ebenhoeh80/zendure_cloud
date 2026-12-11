@@ -8,12 +8,23 @@ poll interval remains.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 # A longer gap between two samples is not integrated: the power in between is unknown.
 MAX_GAP_S = 180
 KWH_PER_WS = 1 / 3600000
+
+# The PV energy total is the sum of these four channels, not solarInputPower: summing in a field
+# whose meaning is not confirmed would integrate unconfirmed values. Channels 1 and 3 matched the
+# app; channels 2 and 4 read 0 W and are not yet compared at a non-zero value.
+PV_CHANNEL_KEYS: tuple[str, ...] = (
+    "sf_pv1_power_w",
+    "sf_pv2_power_w",
+    "sf_pv3_power_w",
+    "sf_pv4_power_w",
+)
 
 
 @dataclass
@@ -75,6 +86,17 @@ class EnergyTotals:
         except (AttributeError, KeyError, TypeError) as err:
             raise ValueError("malformed energy totals") from err
         return totals
+
+
+def summed_power_w(readings: Mapping[str, object], keys: Iterable[str]) -> float | None:
+    """Sum of the power readings under the given keys, in W.
+
+    A missing reading counts as 0 W. Returns None if none of the keys has a reading, so that
+    nothing is integrated and no value is invented. Negative readings count as 0 W, as in update.
+    """
+    values = [readings.get(key) for key in keys]
+    present = [max(value, 0.0) for value in values if isinstance(value, float)]
+    return sum(present) if present else None
 
 
 def _number(value: Any) -> float:

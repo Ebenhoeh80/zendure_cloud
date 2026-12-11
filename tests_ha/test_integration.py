@@ -412,7 +412,8 @@ EXPECTED_UNIQUE_IDS = sorted(
 async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    # 40 before the three calculated SolarFlow energy totals were added; 43 now.
+    # 40 before the three calculated SolarFlow energy totals were added; 43 now. The PV total is
+    # enabled by default from 0.8.0 on, so one more entity is active than in 0.7.x (same count).
     assert len(entries) == 43
     assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
 

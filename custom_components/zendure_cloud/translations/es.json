@@ -215,7 +215,7 @@
         "name": "Batería descargada total (calculada)"
       },
       "sf_pv_total_kwh": {
-        "name": "Energía FV total (calculada, no verificada)"
+        "name": "Energía FV total (calculada)"
       },
       "sf_remaining_output_min": {
         "name": "Tiempo de salida restante (no verificado)"

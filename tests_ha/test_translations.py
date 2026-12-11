@@ -36,7 +36,14 @@ UNVERIFIED_REASONS = {
     "sf_charge_power_w": "MQTT charge: peak without battery change, not confirmed",
     "sf_today_energy_kwh": "app daily balance not reproduced; value constant during a discharge",
     "sf_pack_temperature_c": "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin",
-    "sf_pv_total_kwh": "PV energy: integrated from the PV power hypothesis; not validated",
+}
+
+PV_TOTAL_NAMES = {
+    "strings.json": "PV energy total (calculated)",
+    "translations/en.json": "PV energy total (calculated)",
+    "translations/de.json": "PV-Energie gesamt (berechnet)",
+    "translations/fr.json": "Énergie PV totale (calculée)",
+    "translations/es.json": "Energía FV total (calculada)",
 }
 
 
@@ -96,6 +103,12 @@ def test_unverified_names_match_the_reasons_list():
         marked = {key for key, entry in names.items() if marker in entry["name"]}
         assert marked == set(UNVERIFIED_REASONS), language
     assert all(UNVERIFIED_REASONS.values())
+
+
+def test_pv_total_is_named_without_unverified_marker():
+    for language in SHIPPED:
+        names = _sensor_names(language)
+        assert names["sf_pv_total_kwh"]["name"] == PV_TOTAL_NAMES[language], language
 
 
 def test_battery_flow_names_match_their_field_meaning():

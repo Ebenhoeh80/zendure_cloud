@@ -215,7 +215,7 @@
         "name": "Batterie déchargée totale (calculée)"
       },
       "sf_pv_total_kwh": {
-        "name": "Énergie PV totale (calculée, non vérifiée)"
+        "name": "Énergie PV totale (calculée)"
       },
       "sf_remaining_output_min": {
         "name": "Durée de sortie restante (non vérifié)"

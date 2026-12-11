@@ -18,7 +18,6 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .client import (
     DERIVED,
-    HYPOTHESIS,
     LIVE_ENERGY,
     LIVE_REPORT,
     ApiError,
@@ -47,7 +46,7 @@ from .const import (
     MODEL_METER,
     MODEL_SOLARFLOW,
 )
-from .energy import MAX_GAP_S, EnergyTotals
+from .energy import MAX_GAP_S, PV_CHANNEL_KEYS, EnergyTotals, summed_power_w
 from .repairs import async_create_reauth_issue
 
 _LOGGER = logging.getLogger(__name__)
@@ -64,28 +63,29 @@ DETAIL_MAX_AGE_S = 120
 ENERGY_STORE_VERSION = 1
 ENERGY_SAVE_DELAY_S = 60
 
-# (sensor key, channel, power measurement it is integrated from, status, evidence)
-ENERGY_CHANNELS: tuple[tuple[str, str, str, str, str], ...] = (
+# (sensor key, channel, power measurements it is summed from, status, evidence)
+ENERGY_CHANNELS: tuple[tuple[str, str, tuple[str, ...], str, str], ...] = (
     (
         "sf_pack_charge_total_kwh",
         "charge",
-        "sf_pack_output_power_w",
+        ("sf_pack_output_power_w",),
         DERIVED,
         "integral of the charge power over one-minute samples; estimate, not compared with app",
     ),
     (
         "sf_pack_discharge_total_kwh",
         "discharge",
-        "sf_pack_input_power_w",
+        ("sf_pack_input_power_w",),
         DERIVED,
         "integral of the discharge power over one-minute samples; estimate, not compared with app",
     ),
     (
         "sf_pv_total_kwh",
         "pv",
-        "sf_pv_power_w",
-        HYPOTHESIS,
-        "integral of the PV power over one-minute samples; PV power itself is a hypothesis",
+        PV_CHANNEL_KEYS,
+        DERIVED,
+        "sum of the four PV channels (channels 1 and 3 matched the app; 2 and 4 read 0 W); "
+        "integrated over the poll interval",
     ),
 )
 
@@ -249,11 +249,12 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         device_key = str(device_id)
         # A gap is integrated up to three poll intervals, so a long interval is not lost.
         max_gap_s = max(MAX_GAP_S, 3 * poll_interval_of(self.config_entry).total_seconds())
+        readings = {key: measurement.value for key, measurement in values.items()}
         out: list[Measurement] = []
-        for total_key, channel, source_key, status, evidence in ENERGY_CHANNELS:
-            power = values.get(source_key)
-            if power is not None and isinstance(power.value, float):
-                self._energy.update(device_key, channel, power.value, now_s, max_gap_s)
+        for total_key, channel, source_keys, status, evidence in ENERGY_CHANNELS:
+            power_w = summed_power_w(readings, source_keys)
+            if power_w is not None:
+                self._energy.update(device_key, channel, power_w, now_s, max_gap_s)
             out.append(
                 Measurement(
                     total_key, self._energy.total(device_key, channel), "kWh", status, evidence
