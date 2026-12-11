@@ -16,7 +16,7 @@ Esta página describe cómo funciona la integración: sus componentes y su flujo
 | Clave y firma | `client/crypto.py` | Lee la clave pública de la aplicación de la entrada de configuración y construye el encabezado de firma de cada solicitud. |
 | Flujo en vivo | `client/mqtt_live.py`, `client/mqtt_feed.py` | Se suscribe al broker MQTT de la nube con paho-mqtt en su propio hilo. Analiza los mensajes. Nunca publica. |
 | Asignación | `client/mapping.py` | Convierte los datos brutos en objetos `Measurement` con clave, unidad y estado de evidencia. |
-| Coordinador | `coordinator.py` | Consulta cada 60 s, gestiona la sesión, inicia y detiene el flujo en vivo, mantiene los valores y activa la reparación y el flujo de reautenticación. |
+| Coordinador | `coordinator.py` | Consulta con el intervalo configurado (60 s por defecto), gestiona la sesión, inicia y detiene el flujo en vivo, mantiene los valores y activa la reparación y el flujo de reautenticación. |
 | Entidades | `sensor.py`, `entity.py` | Una entidad por dispositivo y clave de medición. Disponibilidad e identificadores únicos. |
 | Flujo de configuración | `config_flow.py` | Configuración, reautenticación y reconfiguración. Comprueba la clave, el inicio de sesión y la lista de dispositivos antes de guardar. |
 | Reparaciones | `repairs.py` | Problema reparable `reauth_required` tras rechazar la contraseña guardada. |
@@ -61,7 +61,7 @@ Todos los valores se leen del código.
 
 | Constante | Valor | Ubicación | Función |
 |---|---|---|---|
-| `UPDATE_INTERVAL` | 60 s | `const.py` | Intervalo de la consulta a la nube. |
+| `DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S` | 60 s por defecto, de 10 s a 300 s | `const.py` | Valor por defecto y rango del intervalo de consulta a la nube, ajustable en Configurar. |
 | `REQUEST_TIMEOUT_S` | 30 s | `client/api.py` | Tiempo de espera total de cada solicitud HTTP. |
 | `VALIDATE_TIMEOUT_S` | 65 s | `const.py` | Tiempo total del inicio de sesión y de la lista de dispositivos en el flujo de configuración. |
 | `SHARED_RETRY_S` | 600 s | `client/api.py` | Pausa antes de volver a solicitar la ruta compartida tras un fallo. |
@@ -88,7 +88,7 @@ Otros valores fijos: `MQTT_PORT` es 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_M
 
 | Fallo | Efecto | Recuperación |
 |---|---|---|
-| Error de red o tiempo de espera agotado en una solicitud de la consulta | La consulta falla (`UpdateFailed`). Todas las entidades de la entrada quedan no disponibles. | La siguiente consulta, tras 60 s. No hay reintento dentro de la misma consulta. |
+| Error de red o tiempo de espera agotado en una solicitud de la consulta | La consulta falla (`UpdateFailed`). Todas las entidades de la entrada quedan no disponibles. | La siguiente consulta, tras el intervalo de consulta. No hay reintento dentro de la misma consulta. |
 | Error HTTP o código de respuesta inesperado | Igual que arriba. El registro solo contiene el código. | La siguiente consulta. |
 | Sesión rechazada durante una consulta (HTTP 401 o código 401) | Un nuevo inicio de sesión y un reintento de la consulta. | Automático. Si el reintento también se rechaza, se aplica la fila de reautenticación. |
 | Contraseña guardada rechazada (al iniciar sesión o tras el reintento) | `ConfigEntryAuthFailed`. Problema de reparación `reauth_required`. Flujo en vivo detenido. La consulta termina. | La persona usuaria confirma la reparación e introduce la contraseña. La reautenticación recarga la entrada. |

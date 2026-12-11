@@ -20,7 +20,7 @@ Le paquet client n'importe pas Home Assistant. C'est ce qui permet de lancer les
 
 **Intégration Home Assistant** (`custom_components/zendure_cloud/`) :
 
-- `coordinator.py` : un `DataUpdateCoordinator` qui interroge toutes les 60 secondes (`UPDATE_INTERVAL` dans `const.py`). Les appels bloquants du client s'exécutent dans l'exécuteur.
+- `coordinator.py` : un `DataUpdateCoordinator` qui interroge à l'intervalle réglé (60 secondes par défaut, `DEFAULT_POLL_INTERVAL_S` dans `const.py` ; plage de 10 à 300 secondes, `MIN_POLL_INTERVAL_S` et `MAX_POLL_INTERVAL_S`). Les appels bloquants du client s'exécutent dans l'exécuteur.
   - Une connexion par session. Les types d'appareils non pris en charge sont ignorés.
   - Après la connexion, le coordinateur démarre le flux MQTT si la réponse de connexion contient des données du broker. Les valeurs en direct de plus de 120 secondes (`MQTT_MAX_AGE_S`) ne sont plus utilisées. Un flux défaillant n'arrête pas l'interrogation. Si la requête de détail d'un appareil échoue, celui-ci conserve ses dernières valeurs pendant 120 secondes au maximum (`DETAIL_MAX_AGE_S`) ; ensuite, l'appareil sort du résultat et ses entités affichent « indisponible ».
   - Si le cloud refuse la session (`AuthError`), le coordinateur se reconnecte une fois et relance la requête.

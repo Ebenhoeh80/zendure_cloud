@@ -36,9 +36,12 @@ La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a
 - `todayEnergy`: energía del día en Wh; `hypothesis` (hipótesis), no verificado. El valor se mantuvo en 0,57 Wh durante una descarga de 10 minutos y no coincide con el balance diario de la app (239 Wh de entrada, 77 Wh de salida). La entidad está desactivada por defecto. Las versiones anteriores de esta página lo listaban como `verified` (verificado); eso era un error.
 - `remainOutTime`: tiempo de salida restante, unidad minutos supuesta; `hypothesis` (hipótesis). El valor 59940 (999 horas) es un valor de sustitución para «sin estimación» y se muestra como no disponible.
 
+- `sf_pack_charge_total_kwh` («Batería cargada total (calculada)») y `sf_pack_discharge_total_kwh` («Batería descargada total (calculada)»): energía integrada a partir de la potencia de la batería entre dos consultas (regla del trapecio). Los huecos de más de 180 segundos no se integran. `derived` (derivado); activadas por defecto. La cloud no proporciona un contador de energía para la batería, así que son estimaciones.
+- `sf_pv_total_kwh` («Energía FV total (calculada, no verificada)»): integrada a partir de la hipótesis de potencia FV. `hypothesis` (hipótesis); desactivada por defecto; categoría de diagnóstico.
+
 ## Estados y fallos
 
-`packState`, `gridState`, `faultLevel`: códigos de estado, significado no establecido (`hypothesis` (hipótesis), categoría de diagnóstico).
+`packState`, `gridState`, `faultLevel`: códigos de estado, significado no establecido (`hypothesis` (hipótesis), categoría de diagnóstico). Observaciones y valoraciones: [FINDINGS.es.md](FINDINGS.es.md), sección 13.
 
 ## Valores en vivo por MQTT
 
@@ -71,6 +74,18 @@ El broker MQTT de la cloud envía mensajes en vivo para el smart meter y para el
 `outputPower` y `chargePower` no se asignan desde el detalle HTTP. El mensaje de energía MQTT con los mismos nombres de campo alimenta las dos entidades en vivo de arriba.
 
 Los números de serie, las claves del equipo y las direcciones de red nunca se muestran como entidades.
+
+## IDs de entidades que no coinciden con el nombre
+
+Algunos IDs de entidades se crearon con un nombre anterior y no se cambiaron al corregir los nombres. La integración asigna los valores por el ID único (clave del equipo y del campo), no por el ID de entidad. Los IDs de entidad se mantienen sin cambios para que las automatizaciones y los paneles no se rompan.
+
+| El ID de entidad termina en | Nombre actual | Clave | Nota |
+|---|---|---|---|
+| `akku_ladeleistung` | Potencia de descarga de la batería | `sf_pack_input_power_w` | El ID dice carga; el campo mide la descarga. |
+| `akku_entladeleistung` | Potencia de carga de la batería | `sf_pack_output_power_w` | El ID dice descarga; el campo mide la carga. |
+| `netzeinspeisung` | Potencia total de entrada CA (no verificado) | `sf_grid_input_w` | El ID sugiere inyección a la red; el campo mide la potencia total de entrada CA. |
+
+La causa es la denominación temprana. Los cambios de nombre solo modificaron los nombres mostrados (véase [CHANGELOG.es.md](../CHANGELOG.es.md), 0.3.0b2 y 0.3.0b3).
 
 ## Puntos abiertos
 

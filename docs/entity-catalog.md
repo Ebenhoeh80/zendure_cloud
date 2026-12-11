@@ -36,9 +36,12 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 - `todayEnergy`: energy of the day in Wh (hypothesis, not verified). The value stayed at 0.57 Wh during a 10-minute discharge and does not match the app's daily balance (239 Wh in, 77 Wh out). The entity is disabled by default. Earlier versions of this page listed it as verified; that was wrong.
 - `remainOutTime`: remaining output time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
 
+- `sf_pack_charge_total_kwh` (Battery charged total (calculated)) and `sf_pack_discharge_total_kwh` (Battery discharged total (calculated)): energy integrated from the battery power between two polls (trapezoidal rule). Gaps longer than 180 seconds are not integrated. Derived; enabled by default. The cloud has no energy counter for the battery, so these are estimates.
+- `sf_pv_total_kwh` (PV energy total (calculated, unverified)): integrated from the PV power hypothesis. Hypothesis; disabled by default; diagnostic category.
+
 ## States and faults
 
-`packState`, `gridState`, `faultLevel`: state codes, meaning not established (hypotheses, diagnostic category).
+`packState`, `gridState`, `faultLevel`: state codes, meaning not established (hypotheses, diagnostic category). Observations and verdicts: [FINDINGS.md](FINDINGS.md), section 13.
 
 ## Live values over MQTT
 
@@ -71,6 +74,18 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 `outputPower` and `chargePower` are not mapped from the HTTP detail. The MQTT energy message with the same field names feeds the two live entities above.
 
 Serial numbers, device keys and network addresses are never exposed as entities.
+
+## Entity IDs that do not match the name
+
+Some entity IDs were created with an earlier name and were not changed when the names were corrected. The integration assigns values by the unique ID (device and field key), not by the entity ID. The entity IDs stay unchanged so that automations and dashboards do not break.
+
+| Entity ID ends with | Current name | Key | Note |
+|---|---|---|---|
+| `akku_ladeleistung` | Battery discharge power | `sf_pack_input_power_w` | The ID says charge; the field measures discharge. |
+| `akku_entladeleistung` | Battery charge power | `sf_pack_output_power_w` | The ID says discharge; the field measures charge. |
+| `netzeinspeisung` | AC total input power (unverified) | `sf_grid_input_w` | The ID suggests grid feed-in; the field measures the AC total input power. |
+
+The cause is early naming. Renaming changed the display names only (see [CHANGELOG.md](../CHANGELOG.md), 0.3.0b2 and 0.3.0b3).
 
 ## Open points
 

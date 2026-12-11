@@ -11,7 +11,7 @@ Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter 
 
 ## Status
 
-**Beta.** Die Schnittstelle der Zendure-Cloud ist nicht offiziell dokumentiert, deshalb bleibt die Integration in der Beta-Phase. Version 0.6.0 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Schnittstelle der Zendure-Cloud ist nicht offiziell dokumentiert, deshalb bleibt die Integration in der Beta-Phase. Version 0.7.0 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 Domain: `zendure_cloud`.
 
@@ -22,7 +22,7 @@ Domain: `zendure_cloud`.
   - Smart Meter D0 (Produkttyp 25)
   - SolarFlow 800 Pro2 (Produkttyp 22)
 - **Eigene und freigegebene Geräte.** Geräte deines Kontos und Geräte, die für dein Konto freigegeben sind (Gast- oder Familienzugang über das Home-System), werden gefunden. Beide Konten zeigen dieselbe Anlage.
-- **Live-Werte.** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für den Smart Meter und den SolarFlow. Zusätzlich wird die Cloud alle 60 Sekunden abgefragt.
+- **Live-Werte.** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für den Smart Meter und den SolarFlow. Zusätzlich wird die Cloud standardmäßig alle 60 Sekunden abgefragt (einstellbar, siehe Abschnitt Abfrage-Intervall).
 - **Status je Messwert.** Jeder Sensor hat das Attribut `evidence_status`:
 
 | Wert | Bedeutung |
@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung. Nicht mit der App verglichen. |
 | `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel. Nicht geprüft. Nicht für Automationen verwenden. |
 
-- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die PV-Eingänge, die Akku-Leistung (Summe), die Netzwerte, die Energie heute und die beiden Live-Werte des SolarFlow.
+- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die PV-Eingänge, die Akku-Leistung (Summe), die Netzwerte, die Energie heute, die PV-Energiesumme und die beiden Live-Werte des SolarFlow.
 
 Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
 
@@ -66,6 +66,13 @@ Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übern
 **Anmeldedaten oder App-Schlüssel ändern.** Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfigurieren**. Die neuen Werte werden vor dem Speichern geprüft.
 
 **Erneut anmelden.** Lehnt die Cloud das gespeicherte Passwort ab, legt Home Assistant die Reparatur „Zendure-Anmeldung erforderlich“ an und fragt erneut nach dem Passwort. Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung.
+
+## Abfrage-Intervall
+
+Die Integration fragt die Zendure-Cloud in einem festen Intervall ab. Zum Ändern öffne **Einstellungen > Geräte & Dienste > Zendure Cloud (read-only) > Konfigurieren** und stelle das Feld **Abfrage-Intervall** ein.
+
+- **Standard:** 60 Sekunden. **Bereich:** 10 bis 300 Sekunden.
+- **Last für die Cloud.** Ein kürzeres Intervall sendet mehr Anfragen an die Zendure-Cloud. Behalte den Standard, solange du keine schnelleren Aktualisierungen brauchst.
 
 ## Konten und die Zendure-App
 
@@ -126,17 +133,30 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | Gruppe | Beispiele | Status | Standardmäßig aktiv |
 |---|---|---|---|
 | Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `derived` | ja |
-| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Firmware | `verified`, `derived` | ja |
+| SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Energiesummen Laden und Entladen (berechnet), Firmware | `verified`, `derived` | ja |
 | SolarFlow-Ausgang und Grenzen | Ausgangsgrenze, maximale Wechselrichterleistung, Ausgang zum Haus, Anzahl PV-Eingänge | `derived` | ja |
 | SolarFlow, bestätigt | Off-Grid-Steckdose | `verified` | ja |
-| SolarFlow, nicht bestätigt | PV-Eingänge, Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), Netz, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| SolarFlow, nicht bestätigt | PV-Eingänge, Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), Netz, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), PV-Energiesumme (berechnet), Zustandscodes | `hypothesis` | nein |
 | Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
 
+## Energie-Dashboard
+
+Die Integration liefert zwei berechnete Akku-Summen für das Energie-Dashboard von Home Assistant:
+
+- **Akku geladen gesamt (berechnet):** Energie, die in den Akku geflossen ist.
+- **Akku entladen gesamt (berechnet):** Energie, die aus dem Akku abgeflossen ist.
+
+Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ als Energie in den Akku, die Summe „entladen“ als Energie aus dem Akku.
+
+- Die Werte sind **berechnet** aus der Akku-Leistung. Sie sind Schätzungen, keine Zählerstände. Vergleiche sie mit der Zendure-App, bevor du dich auf sie verlässt.
+- Die PV-Energiesumme (berechnet, unbestätigt) ist eine Hypothese und standardmäßig deaktiviert.
+- **Bestehende Installationen:** Hilfssensoren, die du bisher für die Akku-Summen angelegt hast, werden nicht mehr benötigt. Prüfe zuerst die neuen Sensoren gegen die App und entferne die Hilfssensoren danach, wenn du sie nicht mehr brauchst.
+
 ## Datenquellen und Aktualität
 
-- **Abfrage der Cloud.** Alle 60 Sekunden, mit einer Sitzung pro Konto. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt.
+- **Abfrage der Cloud.** Im Abfrage-Intervall (standardmäßig 60 Sekunden, siehe Abschnitt Abfrage-Intervall), mit einer Sitzung pro Konto. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt.
 - **Live-Werte über MQTT.** Nach der Anmeldung verbindet sich die Integration mit dem MQTT-Broker der Cloud, sofern die Anmeldeantwort die Broker-Daten enthält. Sie abonniert die Meldungen von Smart Meter und SolarFlow. Sie abonniert nur und veröffentlicht nichts.
 - Live-Werte aktualisieren die Entitäten zwischen zwei Abfragen. Ein Live-Wert, der älter als 120 Sekunden ist, wird nicht mehr verwendet. Entitäten, die auch aus der Abfrage kommen, zeigen dann wieder den Abfragewert. Die beiden reinen MQTT-Entitäten des SolarFlow haben keinen Abfragewert und zeigen stattdessen „nicht verfügbar“. Schlägt die Detailabfrage eines Geräts fehl, bleiben seine letzten Werte höchstens 120 Sekunden; danach zeigen seine Entitäten „nicht verfügbar“.
 
@@ -165,7 +185,8 @@ Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Me
   - die Energie heute in Wh: Die Tagesbilanz der App wurde nicht reproduziert,
   - die Zuordnung der PV-Kanäle,
   - der Tagesreset der Zählerwerte,
-  - die Einheiten einzelner Felder.
+  - die Einheiten einzelner Felder,
+  - die Bedeutung der Zustandscodes (`packState`, `gridState`, `faultLevel`).
 
 ## Unterstützte Geräte
 

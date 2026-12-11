@@ -156,7 +156,7 @@ Les numéros de série, les clés d'appareil et les adresses réseau ne sont jam
 
 | Élément | Valeur |
 |---|---|
-| Intervalle d'interrogation du cloud | 60 s (`UPDATE_INTERVAL`) |
+| Intervalle d'interrogation du cloud | 60 s par défaut, réglable de 10 s à 300 s (`DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S`) |
 | Requêtes par interrogation | Normalement 2 + S + D. S est le nombre de systèmes domestiques de la première page, D le nombre d'appareils pris en charge. Pendant la pause du chemin partagé : 1 + D. |
 | Délai par requête | 30 s |
 | Durée totale de la validation de la configuration | 65 s |

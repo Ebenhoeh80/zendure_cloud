@@ -11,7 +11,7 @@ Una integración de Home Assistant solo de lectura para la nube de Zendure: Smar
 
 ## Estado
 
-**Beta.** La interfaz de la nube de Zendure no está documentada oficialmente, por lo que la integración sigue en beta. Versión 0.6.0 (desde [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Beta.** La interfaz de la nube de Zendure no está documentada oficialmente, por lo que la integración sigue en beta. Versión 0.7.0 (desde [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 Dominio: `zendure_cloud`.
 
@@ -22,7 +22,7 @@ Dominio: `zendure_cloud`.
   - Smart Meter D0 (tipo de producto 25)
   - SolarFlow 800 Pro2 (tipo de producto 22)
 - **Dispositivos propios y compartidos.** Se encuentran los dispositivos de tu cuenta y los compartidos con ella (acceso de invitado o acceso familiar a través del sistema del hogar). Ambas cuentas muestran el mismo sistema.
-- **Valores en vivo.** El broker MQTT de la nube de Zendure entrega valores en vivo del Smart Meter y del SolarFlow. La nube también se consulta cada 60 segundos.
+- **Valores en vivo.** El broker MQTT de la nube de Zendure entrega valores en vivo del Smart Meter y del SolarFlow. La nube también se consulta cada 60 segundos por defecto (ajustable, véase la sección Intervalo de consulta).
 - **Estado de evidencia.** Cada sensor tiene el atributo `evidence_status`:
 
 | Valor | Significado |
@@ -31,7 +31,7 @@ Dominio: `zendure_cloud`.
 | `derived` | Se deriva de la estructura de los datos o de una medición coherente. No comparado con la app. |
 | `hypothesis` | Plausible según los nombres o etiquetas de los campos. No validado. No usar para automatizaciones. |
 
-- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están las entradas PV, la suma de potencia de la batería, los valores de la red, la energía del día y los dos valores en vivo del SolarFlow.
+- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están las entradas PV, la suma de potencia de la batería, los valores de la red, la energía del día, el total de energía PV y los dos valores en vivo del SolarFlow.
 
 Qué campo de la nube se convierte en qué entidad, y por qué algunos campos no, se describe en [docs/entity-catalog.md](docs/entity-catalog.es.md).
 
@@ -66,6 +66,13 @@ Qué campo de la nube se convierte en qué entidad, y por qué algunos campos no
 **Cambiar las credenciales de inicio de sesión o la clave de la app.** Ajustes, Dispositivos y servicios, Zendure Cloud, los tres puntos, **Reconfigurar**. Los nuevos valores se comprueban antes de guardarse.
 
 **Volver a iniciar sesión.** Si la nube rechaza la contraseña guardada, Home Assistant crea la reparación "Zendure sign-in required" y vuelve a pedir la contraseña. Abre la reparación e inicia sesión de nuevo. La reparación desaparece tras un inicio de sesión correcto.
+
+## Intervalo de consulta
+
+La integración consulta la nube de Zendure con un intervalo fijo. Para cambiarlo, abre **Ajustes > Dispositivos y servicios > Zendure Cloud (read-only) > Configurar** y ajusta el campo **Intervalo de consulta**.
+
+- **Predeterminado:** 60 segundos. **Rango:** de 10 a 300 segundos.
+- **Carga para la nube.** Un intervalo más corto envía más solicitudes a la nube de Zendure. Usa el valor predeterminado, salvo que necesites actualizaciones más rápidas.
 
 ## Cuentas y la app de Zendure
 
@@ -126,17 +133,30 @@ Los nombres de las entidades provienen de las traducciones de la integración. L
 | Grupo | Ejemplos | Estado | Activada por defecto |
 |---|---|---|---|
 | Smart Meter D0 | Potencia total, potencia por fase (1 a 3), energía total, exportación total, energía hoy, exportación hoy | `derived` | sí |
-| Batería SolarFlow | Estado de carga, estado de carga mínimo y objetivo, tensión de la batería, tensiones de celda, potencia de carga y descarga, firmware | `verified`, `derived` | sí |
+| Batería SolarFlow | Estado de carga, estado de carga mínimo y objetivo, tensión de la batería, tensiones de celda, potencia de carga y descarga, totales de energía de carga y descarga (calculados), firmware | `verified`, `derived` | sí |
 | Salida y límites de SolarFlow | Límite de salida, potencia máxima del inversor, salida a la casa, número de entradas PV | `derived` | sí |
 | SolarFlow, verificado | Toma fuera de red | `verified` | sí |
-| SolarFlow, no verificado | Entradas PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
+| SolarFlow, no verificado | Entradas PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), total de energía PV (calculado), códigos de estado | `hypothesis` | no |
 | Valores en vivo por MQTT | Los valores del Smart Meter actualizan las entidades existentes. La potencia de salida y la potencia de carga del SolarFlow son dos entidades nuevas. | `derived` (Smart Meter); `hypothesis` (SolarFlow) | sí (Smart Meter); no (SolarFlow) |
 
 Las dos entidades MQTT del SolarFlow aparecen tras el primer mensaje en vivo. Véase [Fuentes de datos y actualidad](#fuentes-de-datos-y-actualidad).
 
+## Panel de energía
+
+La integración proporciona dos totales de batería calculados para el panel de energía de Home Assistant:
+
+- **Batería cargada total (calculada):** energía que entró en la batería.
+- **Batería descargada total (calculada):** energía que salió de la batería.
+
+Añádelos en la sección de batería del panel de energía: el total cargado como energía que entra en la batería, el total descargado como energía que sale de ella.
+
+- Los valores están **calculados** a partir de la potencia de la batería. Son estimaciones, no lecturas de contador. Compáralos con la app de Zendure antes de confiar en ellos.
+- El total de energía FV (calculado, no verificado) es una hipótesis y está desactivado de forma predeterminada.
+- **Instalaciones existentes:** los sensores auxiliares que hayas creado para los totales de la batería ya no hacen falta. Comprueba primero los sensores nuevos frente a la app y luego elimina los auxiliares si ya no los usas.
+
 ## Fuentes de datos y actualidad
 
-- **Consulta de la nube.** Cada 60 segundos, con una sesión por cuenta. Un nuevo inicio de sesión solo ocurre cuando la nube rechaza la sesión.
+- **Consulta de la nube.** Con el intervalo de consulta (60 segundos por defecto, véase la sección Intervalo de consulta), con una sesión por cuenta. Un nuevo inicio de sesión solo ocurre cuando la nube rechaza la sesión.
 - **Valores en vivo por MQTT.** Tras el inicio de sesión, la integración se conecta al broker MQTT de la nube, si la respuesta de inicio de sesión contiene los datos del broker. Se suscribe a los mensajes del Smart Meter y del SolarFlow. Solo se suscribe y nunca publica.
 - Los valores en vivo actualizan las entidades entre dos consultas. Un valor en vivo de más de 120 segundos ya no se usa. Las entidades que también provienen de la consulta muestran entonces de nuevo el valor consultado. Las dos entidades MQTT del SolarFlow no tienen valor consultado y muestran "unavailable" en su lugar. Si la solicitud de detalle de la nube de un dispositivo falla, sus últimos valores se mantienen como máximo 120 segundos y luego sus entidades muestran "unavailable".
 
@@ -165,7 +185,8 @@ Las dos entidades MQTT del SolarFlow aparecen tras el primer mensaje en vivo. V�
   - la energía del día en Wh: el balance diario de la app no se pudo reproducir,
   - la asignación de los canales FV,
   - el reinicio diario de los contadores diarios del Smart Meter,
-  - las unidades de campos individuales.
+  - las unidades de campos individuales,
+  - el significado de los códigos de estado (`packState`, `gridState`, `faultLevel`).
 
 ## Dispositivos compatibles
 

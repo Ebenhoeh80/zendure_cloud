@@ -18,11 +18,23 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 - **Flux de la batterie nommés selon leur sens.** `outputPackPower` est la puissance de charge : confirmée par rapport à une valeur de l'application (11 W en charge), et des projets externes concordent. `packInputPower` est la puissance de décharge : déduite de projets externes et d'un événement de décharge mesuré, non comparée à l'application. La somme de puissance de la batterie (positive = charge) reste une hypothèse.
 - **Entités supprimées de retour sans redémarrage.** Une entité retirée du registre des entités est de nouveau créée à la mise à jour suivante, tant que l'appareil fournit sa valeur. Couvert par `tests_ha/test_sensor_platform.py`.
 
+## Terminé depuis 0.6.0 (dans 0.7.0)
+
+- **Intervalle d'interrogation réglable.** Paramètres > Appareils et services > Zendure Cloud (read-only) > Configurer, champ « Intervalle d'interrogation ». Valeur par défaut : 60 secondes ; plage : 10 à 300 secondes. Mesuré à 10, 30 et 60 secondes : toutes les réponses étaient réussies. La fraîcheur des valeurs n'est pas établie (voir [FINDINGS.fr.md](FINDINGS.fr.md), section 14). Couvert par `tests_ha/test_options.py`.
+- **Totaux d'énergie calculés de la batterie.** « Batterie chargée totale » et « Batterie déchargée totale » pour le tableau de bord énergie, intégrés à partir de la puissance de la batterie. Couvert par `tests/test_energy.py` et `tests_ha/test_energy_sensors.py`. Ce sont des estimations, pas encore comparées à l'application.
+- **Suppression d'appareils que le cloud ne fournit plus.** Un appareil ne peut être supprimé que si le cloud ne le fournit plus. Couvert par `tests_ha/test_devices.py`.
+- **Messages d'erreur traduisibles.** Les erreurs utilisent des clés du bloc exceptions. Couvert par `tests_ha/test_translations.py`, qui vérifie que chaque langue a les mêmes clés.
+- **Constats documentés.** Les identifiants d'entités qui ne correspondent pas à leur nom figurent dans le [catalogue des entités](entity-catalog.fr.md). Les codes d'état de la batterie et les mesures d'intervalle figurent dans [FINDINGS.fr.md](FINDINGS.fr.md), sections 13 et 14.
+
 ## Ensuite
 
 1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). La charge à partir du surplus PV ou du réseau n'a pas été vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. Les deux points sont ouverts.
 2. **Vérification des canaux PV.** Dans les données récupérées, PV1 à PV4 étaient à 0 (pas de soleil, décembre). L'affectation des canaux n'a pas été vérifiée. Une mesure en plein jour, comparée à l'application, permettra de savoir si les valeurs des canaux sont réelles.
 3. **Configuration en invité seul.** Le compte invité fonctionne, mais une seconde entrée pour les mêmes appareils est refusée. Supprimer d'abord l'entrée du compte principal permettrait une configuration avec le compte invité seul. Cette décision revient au propriétaire de l'installation.
+4. **Unité de la température de la batterie.** Il existe trois lectures (kelvins, formule avec décalage, division simple par 10). Une comparaison avec l'application à une température connue tranchera.
+5. **Couverture des tests au-delà de 95 %.** Plusieurs modules sont en dessous de 95 % (coordinateur, cryptographie, flux MQTT).
+6. **Règles Platinum.** La dépendance asynchrone (paho-mqtt s'exécute dans son propre thread) et le typage strict ne sont pas encore traités.
+7. **Relecture des traductions par des locuteurs natifs.** Les traductions sont automatiques et n'ont pas encore été relues par des locuteurs natifs.
 
 ## Hors périmètre
 

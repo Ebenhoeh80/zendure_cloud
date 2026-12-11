@@ -36,9 +36,12 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 - `todayEnergy`: Energie des Tages in Wh (Hypothese, nicht verifiziert). Der Wert blieb bei einer 10-minütigen Entladung bei 0,57 Wh und passt nicht zur Tagesbilanz der App (239 Wh Eingang, 77 Wh Ausgang). Die Entität ist standardmäßig deaktiviert. Frühere Fassungen dieser Seite führten ihn als verifiziert; das war falsch.
 - `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
 
+- `sf_pack_charge_total_kwh` („Akku geladen gesamt (berechnet)“) und `sf_pack_discharge_total_kwh` („Akku entladen gesamt (berechnet)“): aus der Akku-Leistung zwischen zwei Abfragen integrierte Energie (Trapezregel). Lücken über 180 Sekunden werden nicht integriert. Abgeleitet; standardmäßig aktiv. Die Cloud liefert keinen Energiezähler für den Akku, deshalb sind das Schätzungen.
+- `sf_pv_total_kwh` („PV-Energie gesamt (berechnet, unbestätigt)“): aus der PV-Leistungshypothese integriert. Hypothese; standardmäßig deaktiviert; Diagnose-Kategorie.
+
 ## Zustände und Fehler
 
-`packState`, `gridState`, `faultLevel`: Zustandscodes, Bedeutung nicht gesichert (Hypothesen, Diagnose-Kategorie).
+`packState`, `gridState`, `faultLevel`: Zustandscodes, Bedeutung nicht gesichert (Hypothesen, Diagnose-Kategorie). Beobachtungen und Einstufungen: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 13.
 
 ## Live-Werte über MQTT
 
@@ -71,6 +74,18 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 `outputPower` und `chargePower` werden aus der HTTP-Detailabfrage nicht zugeordnet. Die MQTT-Energiemeldung mit denselben Feldnamen speist die beiden Live-Entitäten oben.
 
 Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten angezeigt.
+
+## Entitäts-IDs, die nicht zum Namen passen
+
+Einige Entitäts-IDs wurden mit einem früheren Namen angelegt und beim Korrigieren der Namen nicht geändert. Die Integration ordnet Werte über die eindeutige ID (Gerät und Feldschlüssel) zu, nicht über die Entitäts-ID. Die Entitäts-IDs bleiben unverändert, damit Automationen und Dashboards nicht brechen.
+
+| Entitäts-ID endet auf | Aktueller Name | Schlüssel | Hinweis |
+|---|---|---|---|
+| `akku_ladeleistung` | Akku-Entladeleistung | `sf_pack_input_power_w` | Die ID sagt Laden; das Feld misst Entladen. |
+| `akku_entladeleistung` | Akku-Ladeleistung | `sf_pack_output_power_w` | Die ID sagt Entladen; das Feld misst Laden. |
+| `netzeinspeisung` | AC-Gesamteingangsleistung (unbestätigt) | `sf_grid_input_w` | Die ID legt Netzeinspeisung nahe; das Feld misst die AC-Gesamteingangsleistung. |
+
+Die Ursache ist die frühe Namensgebung. Umbenennungen haben nur die Anzeigenamen geändert (siehe [CHANGELOG.de.md](../CHANGELOG.de.md), 0.3.0b2 und 0.3.0b3).
 
 ## Offene Punkte
 

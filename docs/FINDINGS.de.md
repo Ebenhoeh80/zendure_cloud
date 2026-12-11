@@ -2,7 +2,7 @@
 
 > English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: this page · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: [FINDINGS.es.md](FINDINGS.es.md)
 
-Stand: 2026-12-10. Messungen stammen vom 2026-12-10, sofern kein anderes Datum angegeben ist. Sie stammen aus einer Anlage: einem SolarFlow 800 Pro2 und einem Smart Meter D0. Verwandt: [ENGINEERING.de.md](ENGINEERING.de.md), [API.de.md](API.de.md), [entity-catalog.de.md](entity-catalog.de.md), [CHANGELOG.de.md](../CHANGELOG.de.md).
+Stand: 2026-12-11. Messungen stammen vom 2026-12-10, sofern kein anderes Datum angegeben ist. Sie stammen aus einer Anlage: einem SolarFlow 800 Pro2 und einem Smart Meter D0. Verwandt: [ENGINEERING.de.md](ENGINEERING.de.md), [API.de.md](API.de.md), [entity-catalog.de.md](entity-catalog.de.md), [CHANGELOG.de.md](../CHANGELOG.de.md).
 
 Diese Seite hält fest, was die Daten der Zendure-Cloud in der Integration zeigen, woher wir das wissen und was noch offen ist. Jedes Feld hat denselben Status wie in der Integration (`evidence_status`). Abschnitt 3 erklärt die Status.
 
@@ -29,6 +29,9 @@ Diese Seite hält fest, was die Daten der Zendure-Cloud in der Integration zeige
 | Grenzen und Tarif (4 Einstellungen) | Sicher (`verified`) | Gleiche Werte in App und Cloud am 2026-12-10. |
 | Exportschalter „Aus“ | Wahrscheinlich (`derived`) | Die Cloud-Werte passen zu „Aus“. Der Schalter wurde nicht getestet. |
 | Modellname | Wahrscheinlich (`derived`) | Aus dem Gerätenamen übernommen. Die Antwort enthält kein Modellfeld. |
+| Zustandscodes (`packState`) | Offen (`hypothesis`) | Code 2 entspricht in den Beobachtungen der Entladung. Code 1 kommt auch im Ruhezustand vor. Code 0 nicht beobachtet. Siehe Abschnitt 13. |
+| Abfrage-Intervalle 10, 30 und 60 s | Gemessen | Alle Antworten HTTP 200. Keine Drosselung gesehen. Frische der Werte nicht belegt. Siehe Abschnitt 14. |
+| Akku-Energiesummen (berechnet) | Wahrscheinlich (`derived`) | Aus der Akku-Leistung zwischen den Abfragen integriert. Schätzung mit Abtastfehler. Siehe Abschnitt 15. |
 
 ## 2. Methode
 
@@ -167,7 +170,7 @@ Alle PV-Felder waren in jeder Ablesung null, weil im Messfenster keine Sonne sch
 | `todayEnergy` | Energie heute (Wh) | hypothesis | Siehe Abschnitt 5. |
 | `chargePower` (live) | Live-Ladeleistung | hypothesis | Eine Spitze von 1084 W für 3 s ohne Änderung der Akkufelder. Integral 0,90 Wh über 10 Minuten. Nicht identifiziert. |
 | `outputPower` (live) | Live-Ausgangsleistung | hypothesis | Ein Ereignis mit 800 W für etwa 27 s, passend zum Ausgang zum Haus. Integral 5,66 Wh. Bleibt Hypothese (Abschnitt 12). |
-| `packState` | Zustandscode des Akkus | hypothesis | Cloud-Dokumentation: 0 Standby, 1 Eingang, 2 Ausgang. Andere Quellen stimmen überein. Passt zu Abschnitt 4. Nicht mit der App verglichen. |
+| `packState` | Zustandscode des Akkus | hypothesis | Cloud-Dokumentation: 0 Standby, 1 Eingang, 2 Ausgang. Die Beobachtungen stützen 1 nicht als einzige Bedeutung (1 kommt auch im Ruhezustand vor), siehe Abschnitt 13. Für 2 passt es zu Abschnitt 4. Nicht mit der App verglichen. |
 | `gridState` | Zustand der Netzverbindung | hypothesis | Als Verbindungszustand benannt. Die Zuordnung 1 = verbunden ist nur indirekt. |
 | `faultLevel` | Fehlerschwere | hypothesis | Eine Quelle nennt es. Stufen unbekannt. In allen Ablesungen null. |
 | `mode`, `chargeMode`, `LCNState` | nicht zugeordnet | hypothesis | In den MQTT-Meldungen gesehen, nicht im Testfixture. Im Fenster konstant (0, 0, 1). Bedeutung unbekannt. |
@@ -244,7 +247,42 @@ Tests, die den Betrieb des Geräts verändern, führt der Eigentümer der Anlage
 | Exportschalter | Nicht Teil dieser Tests. Nur mit ausdrücklicher Freigabe des Eigentümers. | Nicht umgeschaltet. |
 | Dauermitschnitt | Nach mindestens 60 Minuten auswerten: Änderungen je Feld und ihre Zeitpunkte, nur aggregiert. | Läuft. Noch nicht ausgewertet. |
 
-## 13. Reproduzierbarkeit
+## 13. Zustandscodes
+
+`packState` (Akku), `gridState` (Netzverbindung) und `faultLevel` (Fehlerschwere) sind Hypothesen. Sie werden deaktiviert angelegt, in der Diagnose-Kategorie.
+
+| Feld und Code | Beobachtung | Einstufung |
+|---|---|---|
+| `packState` 0 | Nicht beobachtet. | Offen. Bedeutung nicht gesichert. Die Cloud-Dokumentation nennt es „Standby“. |
+| `packState` 1 | Beim Laden und im Ruhezustand gesehen. | Die Dokumentation nennt es „Eingang“. Eine einzige Bedeutung passt nicht zu beiden Fällen, deshalb wird 1 nicht als „Laden“ gelesen. |
+| `packState` 2 | Passt in den Beobachtungen zuverlässig zur Entladung. | Passt zur Entladerichtung in Abschnitt 4. Nicht mit der App verglichen, deshalb bleibt der Status `hypothesis`. |
+| `gridState`, `faultLevel` | Keine neuen Beobachtungen in diesem Release. | Unverändert, siehe Abschnitt 8. |
+
+Der Wert wird unverändert als Zahl angezeigt. Eine Textbezeichnung wäre eine Deutung, die die Daten noch nicht stützen.
+
+## 14. Abfrage-Intervalle
+
+Das Abfrage-Intervall der Cloud wurde auf 10, 30 und 60 Sekunden gesetzt. Jede Einstellung lief 5 Minuten, alle Antworten waren erfolgreich.
+
+| Intervall | Anfragen in 5 Minuten | HTTP-Status | Mediane Antwortzeit |
+|---|---|---|---|
+| 10 s | 30 | 200 in allen Fällen | 203 ms |
+| 30 s | 10 | 200 in allen Fällen | 140 ms |
+| 60 s | 5 | 200 in allen Fällen | 145 ms |
+
+- Keine Drosselung beobachtet.
+- Der Test zeigt, dass die Cloud in allen drei Intervallen antwortet. Er zeigt nicht, dass die Werte bei kürzeren Intervallen frischer sind. **Die Frische ist nicht belegt.** Die Aktualisierungsrate der Cloud ist aus diesem Test nicht bekannt.
+- Quelle: Testnotizen des Betreuers. Die Rohdaten liegen nicht im Repository, und das Testdatum ist nicht festgehalten. Die Werte gelten als vorläufig, bis aggregierte Daten veröffentlicht sind.
+
+## 15. Energiesummen
+
+- `sf_pack_charge_total_kwh` und `sf_pack_discharge_total_kwh` werden aus der Akku-Leistung integriert: Laden aus Fluss A (`outputPackPower`), Entladen aus Fluss B (`packInputPower`). Die Integration verwendet die Trapezregel zwischen zwei aufeinanderfolgenden Abfragen. Eine Lücke über 180 Sekunden wird nicht integriert, weil die Leistung dazwischen unbekannt ist.
+- `sf_pv_total_kwh` wird aus der PV-Leistungshypothese integriert. Es ist eine Hypothese und standardmäßig deaktiviert.
+- Die Cloud liefert keinen Energiezähler für Akku oder PV. Die Summen sind daher Schätzungen, und der Abtastfehler des Abfrage-Intervalls bleibt.
+- Die Zählerprüfung in Abschnitt 7 ergibt -5 % für eine Integration derselben Art über 603 Sekunden mit Minutenproben. Für die Akku-Summen gibt es keinen Vergleich mit der App oder einem Zähler; ihr Fehler ist daher nicht gemessen.
+- Status: Akku-Summen `derived` (abgeleitet); PV-Summe `hypothesis` (Hypothese).
+
+## 16. Reproduzierbarkeit
 
 **Im Repository.** `custom_components/zendure_cloud/client/mapping.py` enthält die Zuordnung und den Status jedes Felds. `tests/test_mapping.py` schlägt fehl, wenn ein Cloud-Feld weder zugeordnet noch mit Begründung ausgelassen ist. `tests/fixtures/snapshot.json` ist ein Test-Payload. [entity-catalog.de.md](entity-catalog.de.md) zeigt, welches Feld zu welcher Entität wird und warum andere nicht.
 

@@ -11,7 +11,7 @@ Une intégration Home Assistant en lecture seule pour le cloud Zendure : Smart M
 
 ## Statut
 
-**Bêta.** L'interface du cloud Zendure n'est pas documentée officiellement, donc l'intégration reste en bêta. Version 0.6.0 (depuis [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence : Apache License 2.0. Non affiliée à Zendure.
+**Bêta.** L'interface du cloud Zendure n'est pas documentée officiellement, donc l'intégration reste en bêta. Version 0.7.0 (depuis [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence : Apache License 2.0. Non affiliée à Zendure.
 
 Domaine : `zendure_cloud`.
 
@@ -22,7 +22,7 @@ Domaine : `zendure_cloud`.
   - Smart Meter D0 (type de produit 25)
   - SolarFlow 800 Pro2 (type de produit 22)
 - **Appareils propres et partagés.** Les appareils de votre compte et les appareils partagés avec lui (accès invité ou accès famille via le système domestique) sont trouvés. Les deux comptes affichent le même système.
-- **Valeurs en direct.** Le broker MQTT du cloud Zendure fournit les valeurs en direct du Smart Meter et du SolarFlow. Le cloud est en outre interrogé toutes les 60 secondes.
+- **Valeurs en direct.** Le broker MQTT du cloud Zendure fournit les valeurs en direct du Smart Meter et du SolarFlow. Le cloud est en outre interrogé toutes les 60 secondes par défaut (réglable, voir la section Intervalle d'interrogation).
 - **Statut de preuve.** Chaque capteur possède l'attribut `evidence_status` :
 
 | Valeur | Signification |
@@ -31,7 +31,7 @@ Domaine : `zendure_cloud`.
 | `derived` | Découle de la structure des données ou d'une mesure cohérente. Non comparée à l'application. |
 | `hypothesis` | Plausible d'après les noms ou libellés des champs. Non validée. Ne pas utiliser pour les automatisations. |
 
-- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : les entrées PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour et les deux valeurs en direct du SolarFlow.
+- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : les entrées PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour, le total d'énergie PV et les deux valeurs en direct du SolarFlow.
 
 Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en deviennent pas, est décrit dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
 
@@ -66,6 +66,13 @@ Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en dev
 **Modifier les identifiants de connexion ou la clé de l'application.** Paramètres, Appareils et services, Zendure Cloud, les trois points, **Reconfigurer**. Les nouvelles valeurs sont vérifiées avant d'être enregistrées.
 
 **Se reconnecter.** Si le cloud refuse le mot de passe enregistré, Home Assistant crée la réparation "Zendure sign-in required" et demande à nouveau le mot de passe. Ouvrez la réparation et reconnectez-vous. La réparation disparaît après une connexion réussie.
+
+## Intervalle d'interrogation
+
+L'intégration interroge le cloud Zendure à intervalle fixe. Pour le modifier, ouvrez **Paramètres > Appareils et services > Zendure Cloud (read-only) > Configurer** et réglez le champ **Intervalle d'interrogation**.
+
+- **Valeur par défaut :** 60 secondes. **Plage :** 10 à 300 secondes.
+- **Charge pour le cloud.** Un intervalle plus court envoie davantage de requêtes au cloud Zendure. Conservez la valeur par défaut, sauf si vous avez besoin de mises à jour plus rapides.
 
 ## Comptes et application Zendure
 
@@ -126,17 +133,30 @@ Les noms des entités proviennent des traductions de l'intégration. La liste co
 | Groupe | Exemples | Statut | Activée par défaut |
 |---|---|---|---|
 | Smart Meter D0 | Puissance totale, puissance par phase (1 à 3), énergie totale, injection totale, énergie du jour, injection du jour | `derived` | oui |
-| Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, firmware | `verified`, `derived` | oui |
+| Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, totaux d'énergie de charge et de décharge (calculés), firmware | `verified`, `derived` | oui |
 | Sortie et limites SolarFlow | Limite de sortie, puissance maximale de l'onduleur, sortie vers la maison, nombre d'entrées PV | `derived` | oui |
 | SolarFlow, vérifié | Prise hors réseau | `verified` | oui |
-| SolarFlow, non vérifié | Entrées PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
+| SolarFlow, non vérifié | Entrées PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), total d'énergie PV (calculé), codes d'état | `hypothesis` | non |
 | Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
 
 Les deux entités MQTT du SolarFlow apparaissent après le premier message en direct. Voir [Sources de données et fraîcheur](#sources-de-données-et-fraîcheur).
 
+## Tableau de bord énergie
+
+L'intégration fournit deux totaux calculés de la batterie pour le tableau de bord énergie de Home Assistant :
+
+- **Batterie chargée totale (calculée) :** énergie entrée dans la batterie.
+- **Batterie déchargée totale (calculée) :** énergie sortie de la batterie.
+
+Ajoutez-les dans la section batterie du tableau de bord énergie : le total chargé comme énergie entrant dans la batterie, le total déchargé comme énergie sortant de la batterie.
+
+- Les valeurs sont **calculées** à partir de la puissance de la batterie. Ce sont des estimations, pas des relevés de compteur. Comparez-les à l'application Zendure avant de vous y fier.
+- Le total d'énergie PV (calculé, non vérifié) est une hypothèse et est désactivé par défaut.
+- **Installations existantes :** les capteurs auxiliaires que vous avez créés pour les totaux de la batterie ne sont plus nécessaires. Vérifiez d'abord les nouveaux capteurs par rapport à l'application, puis supprimez les capteurs auxiliaires si vous ne les utilisez plus.
+
 ## Sources de données et fraîcheur
 
-- **Interrogation du cloud.** Toutes les 60 secondes, avec une session par compte. Une nouvelle connexion n'a lieu que lorsque le cloud rejette la session.
+- **Interrogation du cloud.** À l'intervalle d'interrogation (60 secondes par défaut, voir la section Intervalle d'interrogation), avec une session par compte. Une nouvelle connexion n'a lieu que lorsque le cloud rejette la session.
 - **Valeurs en direct via MQTT.** Après la connexion, l'intégration se connecte au broker MQTT du cloud, si la réponse de connexion contient les données du broker. Elle s'abonne aux messages du Smart Meter et du SolarFlow. Elle ne fait que s'abonner et ne publie jamais rien.
 - Les valeurs en direct mettent à jour les entités entre deux interrogations. Une valeur en direct de plus de 120 secondes n'est plus utilisée. Les entités qui proviennent aussi de l'interrogation affichent alors à nouveau la valeur interrogée. Les deux entités MQTT du SolarFlow n'ont pas de valeur interrogée et affichent "unavailable" à la place. Si la requête de détail du cloud pour un appareil échoue, ses dernières valeurs restent au maximum 120 secondes, puis ses entités affichent "unavailable".
 
@@ -165,7 +185,8 @@ Les deux entités MQTT du SolarFlow apparaissent après le premier message en di
   - l'énergie du jour en Wh : le bilan quotidien de l'application n'a pas été reproduit,
   - l'affectation des canaux PV,
   - la remise à zéro quotidienne des compteurs journaliers du Smart Meter,
-  - les unités de certains champs.
+  - les unités de certains champs,
+  - la signification des codes d'état (`packState`, `gridState`, `faultLevel`).
 
 ## Appareils pris en charge
 

@@ -156,7 +156,7 @@ Los números de serie, las claves de dispositivo y las direcciones de red nunca 
 
 | Elemento | Valor |
 |---|---|
-| Intervalo de la consulta a la nube | 60 s (`UPDATE_INTERVAL`) |
+| Intervalo de la consulta a la nube | 60 s por defecto, ajustable de 10 s a 300 s (`DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S`) |
 | Solicitudes por consulta | Normalmente 2 + S + D. S es el número de sistemas domésticos de la primera página, D el número de dispositivos compatibles. Durante la pausa de la ruta compartida: 1 + D. |
 | Tiempo de espera por solicitud | 30 s |
 | Tiempo total de validación de la configuración | 65 s |

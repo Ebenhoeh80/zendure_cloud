@@ -16,7 +16,7 @@ This page describes how the integration works: its components and data flow, its
 | Key and signature | `client/crypto.py` | Reads the app public key from the config entry and builds the signature header of each request. |
 | Live feed | `client/mqtt_live.py`, `client/mqtt_feed.py` | Subscribes to the cloud MQTT broker with paho-mqtt in its own thread. Parses messages. Never publishes. |
 | Mapping | `client/mapping.py` | Turns raw payloads into `Measurement` objects with key, unit and evidence status. |
-| Coordinator | `coordinator.py` | Polls every 60 s, owns the session, starts and stops the live feed, holds values, raises the repair and the reauthentication flow. |
+| Coordinator | `coordinator.py` | Polls at the configured interval (default 60 s), owns the session, starts and stops the live feed, holds values, raises the repair and the reauthentication flow. |
 | Entities | `sensor.py`, `entity.py` | One sensor per device and measurement key. Availability and unique IDs. |
 | Config flow | `config_flow.py` | Setup, reauthentication and reconfiguration. Checks key, sign-in and device list before saving. |
 | Repairs | `repairs.py` | Fixable issue `reauth_required` after the stored password was rejected. |
@@ -61,7 +61,7 @@ All values are read from the code.
 
 | Constant | Value | Where | Purpose |
 |---|---|---|---|
-| `UPDATE_INTERVAL` | 60 s | `const.py` | Interval of the cloud poll. |
+| `DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S` | 60 s default, 10 s to 300 s | `const.py` | Default and range of the cloud poll interval, set under Configure. |
 | `REQUEST_TIMEOUT_S` | 30 s | `client/api.py` | Total timeout of each HTTP request. |
 | `VALIDATE_TIMEOUT_S` | 65 s | `const.py` | Total time for sign-in and device list in the config flow. |
 | `SHARED_RETRY_S` | 600 s | `client/api.py` | Pause before the shared path is requested again after a failure. |
@@ -88,7 +88,7 @@ Other fixed values: `MQTT_PORT` is 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_MI
 
 | Failure | Effect | Recovery |
 |---|---|---|
-| Network error or timeout on a request of the poll | The poll fails (`UpdateFailed`). All entities of the entry become unavailable. | The next poll, after 60 s. There is no retry within the same poll. |
+| Network error or timeout on a request of the poll | The poll fails (`UpdateFailed`). All entities of the entry become unavailable. | The next poll, after the poll interval. There is no retry within the same poll. |
 | HTTP error or unexpected response code | As above. The log contains the code only. | The next poll. |
 | Session rejected during a poll (HTTP 401 or code 401) | One new sign-in and one retry of the poll. | Automatic. If the retry is rejected too, the reauthentication row applies. |
 | Stored password rejected (at sign-in or after the retry) | `ConfigEntryAuthFailed`. Repair issue `reauth_required`. Live feed stopped. Polling ends. | The user confirms the repair and enters the password. The reauthentication reloads the entry. |

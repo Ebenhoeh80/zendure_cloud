@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+- L'intervalle d'interrogation du cloud est réglable : Paramètres > Appareils et services > Zendure Cloud (read-only) > Configurer, champ « Intervalle d'interrogation ». Valeur par défaut : 60 secondes ; plage : 10 à 300 secondes. Des intervalles plus courts envoient davantage de requêtes au cloud Zendure.
+- Totaux d'énergie calculés de la batterie pour le tableau de bord énergie : « Batterie chargée totale (calculée) » et « Batterie déchargée totale (calculée) ». Ils sont intégrés à partir de la puissance de la batterie entre deux interrogations (règle des trapèzes). Un écart de plus de 180 secondes n'est pas intégré, car la puissance pendant cet intervalle est inconnue. Le total d'énergie PV (calculé, non vérifié) est une hypothèse et est désactivé par défaut.
+- Un appareil ne peut être supprimé que si le cloud ne le fournit plus.
+- Les messages d'erreur utilisent des clés de traduction dans le bloc exceptions : ils sont donc traduisibles.
+- Constat : certains identifiants d'entités existants ne correspondent pas à leur nom. La cause est une nomination ancienne. L'affectation des valeurs se fait par l'identifiant unique, pas par l'identifiant d'entité. Les identifiants restent inchangés pour que les automatisations ne cassent pas : `akku_ladeleistung` est la puissance de décharge de la batterie, `akku_entladeleistung` est la puissance de charge de la batterie, `netzeinspeisung` est la puissance d'entrée CA totale.
+- Constat : le code d'état de la batterie 2 correspond de façon fiable à la décharge ; 1 apparaît aussi bien pendant la charge qu'au repos ; 0 n'a pas été observé. La valeur est affichée telle quelle, sous forme de nombre ; il n'y a pas de correspondance textuelle.
+- Mesure : des intervalles d'interrogation de 10, 30 et 60 secondes ont été testés pendant 5 minutes chacun. Toutes les réponses étaient réussies. La fraîcheur des valeurs n'est pas établie par ce test.
+
 ## [0.6.0] - 2026-12-10
 
 - Français et espagnol pour l'interface de l'intégration (configuration, entités, réparations, messages d'erreur) et pour tous les documents publics. L'anglais reste la version principale ; l'allemand, le français et l'espagnol ont un contenu équivalent. Les traductions sont produites par machine et n'ont pas encore été relues par des locuteurs natifs.

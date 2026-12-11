@@ -18,11 +18,23 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 - **Akkuflüsse nach Richtung benannt.** `outputPackPower` ist die Ladeleistung: gegen einen App-Wert bestätigt (11 W beim Laden), externe Projekte stimmen überein. `packInputPower` ist die Entladeleistung: aus externen Projekten und einem gemessenen Entladeereignis abgeleitet, nicht mit der App verglichen. Die Akku-Leistung (Summe, positiv = Laden) bleibt eine Hypothese.
 - **Entfernte Entitäten kommen ohne Neustart zurück.** Eine aus dem Entitätenregister entfernte Entität wird beim nächsten Update wieder angelegt, solange das Gerät ihren Wert liefert. Abgedeckt durch `tests_ha/test_sensor_platform.py`.
 
+## Seit 0.6.0 erledigt (in 0.7.0)
+
+- **Einstellbares Abfrage-Intervall.** Einstellungen > Geräte & Dienste > Zendure Cloud (read-only) > Konfigurieren, Feld „Abfrage-Intervall“. Standard 60 Sekunden, Bereich 10 bis 300 Sekunden. Gemessen bei 10, 30 und 60 Sekunden: alle Antworten erfolgreich. Die Frische der Werte ist nicht belegt (siehe [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 14). Abgedeckt durch `tests_ha/test_options.py`.
+- **Berechnete Energiesummen des Akkus.** „Akku geladen gesamt“ und „Akku entladen gesamt“ für das Energie-Dashboard, aus der Akku-Leistung integriert. Abgedeckt durch `tests/test_energy.py` und `tests_ha/test_energy_sensors.py`. Es sind Schätzungen, noch nicht mit der App verglichen.
+- **Entfernen von Geräten, die die Cloud nicht mehr liefert.** Ein Gerät lässt sich nur entfernen, wenn die Cloud es nicht mehr liefert. Abgedeckt durch `tests_ha/test_devices.py`.
+- **Übersetzbare Fehlermeldungen.** Fehlermeldungen nutzen Schlüssel im exceptions-Block. Abgedeckt durch `tests_ha/test_translations.py`, das prüft, dass jede Sprache dieselben Schlüssel hat.
+- **Erkenntnisse dokumentiert.** Entitäts-IDs, die nicht zum Namen passen, stehen in der [Entitätenübersicht](entity-catalog.de.md). Die Zustandscodes des Akkus und die Intervall-Messungen stehen in [FINDINGS.de.md](FINDINGS.de.md), Abschnitte 13 und 14.
+
 ## Als Nächstes
 
 1. **Prüfung der Akkurichtung.** Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Das Laden aus PV-Überschuss oder aus dem Netz ist nicht geprüft. Eine Entladung unter bekannter Last wurde noch nicht mit der App verglichen. Beides ist offen.
 2. **Prüfung der PV-Kanäle.** In den abgerufenen Daten waren PV1 bis PV4 0 (ohne Sonne, Dezember). Die Zuordnung der Kanäle ist nicht geprüft. Eine Messung bei Tageslicht gegen die App entscheidet, ob die Kanalwerte echt sind.
 3. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
+4. **Einheit der Akku-Temperatur.** Es gibt drei Lesarten (Kelvin, Offset-Formel, reine Division durch 10). Ein Abgleich mit der App bei bekannter Temperatur entscheidet.
+5. **Testabdeckung über 95 Prozent.** Mehrere Module liegen unter 95 Prozent (Koordinator, Kryptografie, MQTT-Feed).
+6. **Platinum-Regeln.** Die asynchrone Abhängigkeit (paho-mqtt läuft in einem eigenen Thread) und die strikte Typisierung sind noch nicht erfüllt.
+7. **Muttersprachlerprüfung der Übersetzungen.** Die Übersetzungen sind maschinell erstellt und noch nicht von Muttersprachlern geprüft.
 
 ## Nicht im Umfang
 
