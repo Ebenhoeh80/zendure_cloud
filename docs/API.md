@@ -156,7 +156,7 @@ Serial numbers, device keys and network addresses are never stored as entities.
 
 | Item | Value |
 |---|---|
-| Cloud poll interval | 60 s (`UPDATE_INTERVAL`) |
+| Cloud poll interval | 60 s by default, adjustable from 10 s to 300 s (`DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S`) |
 | Requests per poll | Normally 2 + S + D. S is the number of home systems on the first page, D the number of supported devices. During the shared-path pause: 1 + D. |
 | Timeout per request | 30 s |
 | Total time for setup validation | 65 s |

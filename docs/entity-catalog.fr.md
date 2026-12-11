@@ -36,9 +36,12 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 - `todayEnergy` : énergie du jour en Wh ; `hypothesis` (hypothèse), non vérifié. La valeur est restée à 0,57 Wh pendant une décharge de 10 minutes et ne correspond pas au bilan journalier de l'appli (239 Wh en entrée, 77 Wh en sortie). L'entité est désactivée par défaut. Les versions antérieures de cette page le listaient comme `verified` (vérifié) ; c'était faux.
 - `remainOutTime` : temps de sortie restant, unité supposée en minutes ; `hypothesis` (hypothèse). La valeur 59940 (999 heures) est une valeur de substitution signifiant « pas d'estimation » et est affichée comme indisponible.
 
+- `sf_pack_charge_total_kwh` (« Batterie chargée totale (calculée) ») et `sf_pack_discharge_total_kwh` (« Batterie déchargée totale (calculée) ») : énergie intégrée à partir de la puissance de la batterie entre deux interrogations (règle des trapèzes). Les écarts de plus de 180 secondes ne sont pas intégrés. `derived` (dérivé) ; activées par défaut. Le cloud ne fournit pas de compteur d'énergie pour la batterie : ce sont donc des estimations.
+- `sf_pv_total_kwh` (« Énergie PV totale (calculée, non vérifiée) ») : intégrée à partir de l'hypothèse de puissance PV. `hypothesis` (hypothèse) ; désactivée par défaut ; catégorie de diagnostic.
+
 ## États et défauts
 
-`packState`, `gridState`, `faultLevel` : codes d'état, signification non établie (`hypothesis` (hypothèses), catégorie de diagnostic).
+`packState`, `gridState`, `faultLevel` : codes d'état, signification non établie (`hypothesis` (hypothèses), catégorie de diagnostic). Observations et verdicts : [FINDINGS.fr.md](FINDINGS.fr.md), section 13.
 
 ## Valeurs en direct via MQTT
 
@@ -71,6 +74,18 @@ Le broker MQTT du cloud envoie des messages en direct pour le compteur (smart me
 `outputPower` et `chargePower` ne sont pas associés depuis le détail HTTP. Le message d'énergie MQTT portant les mêmes noms de champs alimente les deux entités en direct ci-dessus.
 
 Les numéros de série, les clés d'appareil et les adresses réseau ne sont jamais exposés comme entités.
+
+## Identifiants d'entités qui ne correspondent pas au nom
+
+Certains identifiants d'entités ont été créés avec un nom antérieur et n'ont pas été modifiés lors de la correction des noms. L'intégration affecte les valeurs par l'identifiant unique (clé de l'appareil et du champ), et non par l'identifiant d'entité. Les identifiants d'entités restent inchangés pour que les automatisations et les tableaux de bord ne cassent pas.
+
+| Identifiant d'entité se termine par | Nom actuel | Clé | Remarque |
+|---|---|---|---|
+| `akku_ladeleistung` | Puissance de décharge de la batterie | `sf_pack_input_power_w` | L'identifiant indique la charge ; le champ mesure la décharge. |
+| `akku_entladeleistung` | Puissance de charge de la batterie | `sf_pack_output_power_w` | L'identifiant indique la décharge ; le champ mesure la charge. |
+| `netzeinspeisung` | Puissance d'entrée CA totale (non vérifié) | `sf_grid_input_w` | L'identifiant suggère une injection réseau ; le champ mesure la puissance d'entrée CA totale. |
+
+La cause est une nomination ancienne. Les renommages n'ont modifié que les noms affichés (voir [CHANGELOG.fr.md](../CHANGELOG.fr.md), 0.3.0b2 et 0.3.0b3).
 
 ## Points ouverts
 

@@ -55,6 +55,18 @@
       "wrong_account": "This login belongs to a different Zendure account than the one set up. Use the original account, or remove this entry and add the other account."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval_s": "Poll interval"
+        },
+        "data_description": {
+          "poll_interval_s": "Interval for cloud polling in seconds (10 to 300, default 60). Shorter intervals send more requests to the Zendure cloud."
+        }
+      }
+    }
+  },
   "issues": {
     "reauth_required": {
       "title": "Zendure sign-in required",
@@ -195,6 +207,15 @@
       },
       "sf_today_energy_kwh": {
         "name": "Today's energy (Wh) (unverified)"
+      },
+      "sf_pack_charge_total_kwh": {
+        "name": "Battery charged total (calculated)"
+      },
+      "sf_pack_discharge_total_kwh": {
+        "name": "Battery discharged total (calculated)"
+      },
+      "sf_pv_total_kwh": {
+        "name": "PV energy total (calculated, unverified)"
       },
       "sf_remaining_output_min": {
         "name": "Remaining output time (unverified)"

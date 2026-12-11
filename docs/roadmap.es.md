@@ -18,11 +18,23 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 - **Flujos de batería nombrados por dirección.** `outputPackPower` es la potencia de carga: confirmada frente a un valor de la aplicación (11 W cargando), y otros proyectos externos coinciden. `packInputPower` es la potencia de descarga: derivada de proyectos externos y de un evento de descarga medido, no comparada con la aplicación. La suma de potencia de la batería (positiva = carga) sigue siendo una hipótesis.
 - **Las entidades eliminadas vuelven sin reiniciar.** Una entidad eliminada del registro de entidades se vuelve a crear en la siguiente actualización, siempre que el dispositivo siga entregando su valor. Cubierto por `tests_ha/test_sensor_platform.py`.
 
+## Terminado desde 0.6.0 (en 0.7.0)
+
+- **Intervalo de consulta ajustable.** Ajustes > Dispositivos y servicios > Zendure Cloud (read-only) > Configurar, campo «Intervalo de consulta». Predeterminado: 60 segundos; rango: de 10 a 300 segundos. Medido con 10, 30 y 60 segundos: todas las respuestas fueron correctas. La frescura de los valores no está demostrada (véase [FINDINGS.es.md](FINDINGS.es.md), sección 14). Cubierto por `tests_ha/test_options.py`.
+- **Totales de energía de batería calculados.** «Batería cargada total» y «Batería descargada total» para el panel de energía, integrados a partir de la potencia de la batería. Cubierto por `tests/test_energy.py` y `tests_ha/test_energy_sensors.py`. Son estimaciones y aún no se han comparado con la app.
+- **Eliminación de dispositivos que la nube ya no proporciona.** Un dispositivo solo puede eliminarse cuando la nube ya no lo entrega. Cubierto por `tests_ha/test_devices.py`.
+- **Mensajes de error traducibles.** Los errores usan claves del bloque exceptions. Cubierto por `tests_ha/test_translations.py`, que comprueba que todos los idiomas tienen las mismas claves.
+- **Hallazgos documentados.** Los IDs de entidad que no coinciden con su nombre figuran en el [catálogo de entidades](entity-catalog.es.md). Los códigos de estado de la batería y las mediciones de intervalo están en [FINDINGS.es.md](FINDINGS.es.md), secciones 13 y 14.
+
 ## Siguiente
 
 1. **Verificación del sentido de la batería.** El flujo de carga coincidió una vez con la aplicación (11 W cargando). La carga desde excedente FV o desde la red no se ha comprobado. Una descarga con una carga conocida no se ha comparado con la aplicación. Ambas cosas están pendientes.
 2. **Verificación de los canales PV.** En los datos obtenidos, PV1 a PV4 eran 0 (sin sol, diciembre). La asignación de canales no se ha comprobado. Una medición con luz de día frente a la aplicación decidirá si los valores de los canales son reales.
 3. **Configuración solo con invitado.** La cuenta de invitado funciona, pero se rechaza una segunda entrada para los mismos dispositivos. Eliminar primero la entrada de la cuenta principal permitiría una configuración solo con invitado. Esto necesita una decisión del propietario de la instalación.
+4. **Unidad de la temperatura de la batería.** Hay tres lecturas (kelvin, fórmula con desfase, división simple entre 10). Una comparación con la app a una temperatura conocida lo decidirá.
+5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía, feed MQTT).
+6. **Reglas Platinum.** La dependencia asíncrona (paho-mqtt se ejecuta en su propio hilo) y el tipado estricto aún no están cumplidos.
+7. **Revisión de las traducciones por hablantes nativos.** Las traducciones son automáticas y aún no han sido revisadas por hablantes nativos.
 
 ## Fuera de alcance
 

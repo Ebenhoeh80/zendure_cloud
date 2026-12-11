@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-11 against release 0.6.0. Update on every release.
+# Reviewed on 2026-12-11 against release 0.7.0. Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -9,7 +9,7 @@ rules:
     comment: The integration provides no actions.
   appropriate-polling:
     status: done
-    comment: Polls the cloud every 60 seconds; live values arrive over MQTT between polls.
+    comment: Polls the cloud at the configured interval (default 60 seconds, 10 to 300 seconds); live values arrive over MQTT between polls.
   brands:
     status: done
     comment: Brand assets are in the brand folder of the integration.
@@ -73,8 +73,8 @@ rules:
     status: done
     comment: async_unload_entry unloads the platforms and stops the MQTT feed.
   docs-configuration-parameters:
-    status: exempt
-    comment: The integration has no options flow; reconfiguration is covered by reconfiguration-flow.
+    status: done
+    comment: The polling interval options are documented in README, section Polling interval.
   docs-installation-parameters:
     status: done
     comment: README describes every field asked during setup.
@@ -154,7 +154,7 @@ rules:
     comment: Entities use the default icons of their device classes.
   reconfiguration-flow:
     status: done
-    comment: Reconfigure from the entry menu.
+    comment: Reconfigure from the entry menu. The poll interval is changed in the options flow (Configure).
   repair-issues:
     status: done
     comment: Repair issue for a new sign-in.

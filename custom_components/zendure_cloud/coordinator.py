@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field, replace
+from datetime import timedelta
 from time import monotonic
+from time import time as wall_time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import (
+    DERIVED,
+    HYPOTHESIS,
     LIVE_ENERGY,
     LIVE_REPORT,
     ApiError,
@@ -34,11 +39,15 @@ from .const import (
     CONF_ACCOUNT,
     CONF_APP_KEY,
     CONF_PASSWORD,
+    CONF_POLL_INTERVAL_S,
+    DEFAULT_POLL_INTERVAL_S,
     DOMAIN,
+    MAX_POLL_INTERVAL_S,
+    MIN_POLL_INTERVAL_S,
     MODEL_METER,
     MODEL_SOLARFLOW,
-    UPDATE_INTERVAL,
 )
+from .energy import MAX_GAP_S, EnergyTotals
 from .repairs import async_create_reauth_issue
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,6 +60,34 @@ MQTT_MAX_AGE_S = 120
 
 # After a failed detail request, the last values of a device are kept for this long at most.
 DETAIL_MAX_AGE_S = 120
+
+ENERGY_STORE_VERSION = 1
+ENERGY_SAVE_INTERVAL_S = 600
+
+# (sensor key, channel, power measurement it is integrated from, status, evidence)
+ENERGY_CHANNELS: tuple[tuple[str, str, str, str, str], ...] = (
+    (
+        "sf_pack_charge_total_kwh",
+        "charge",
+        "sf_pack_output_power_w",
+        DERIVED,
+        "integral of the charge power over one-minute samples; estimate, not compared with app",
+    ),
+    (
+        "sf_pack_discharge_total_kwh",
+        "discharge",
+        "sf_pack_input_power_w",
+        DERIVED,
+        "integral of the discharge power over one-minute samples; estimate, not compared with app",
+    ),
+    (
+        "sf_pv_total_kwh",
+        "pv",
+        "sf_pv_power_w",
+        HYPOTHESIS,
+        "integral of the PV power over one-minute samples; PV power itself is a hypothesis",
+    ),
+)
 
 
 @dataclass
@@ -67,7 +104,11 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(
-            hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=poll_interval_of(entry),
         )
         try:
             key = parse_spki_base64(entry.data[CONF_APP_KEY])
@@ -87,7 +128,14 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._live: dict[int, tuple[float, dict[str, Measurement]]] = {}
         self._detail_seen: dict[int, float] = {}
         self._malformed_devices: set[int] = set()
+        self._energy = EnergyTotals()
+        self._energy_loaded = False
+        self._energy_saved_at: float | None = None
+        self._energy_store: Store[dict[str, Any]] = Store(
+            hass, ENERGY_STORE_VERSION, f"{DOMAIN}.energy.{entry.entry_id}"
+        )
         entry.async_on_unload(self._async_stop_live)
+        entry.async_on_unload(self._async_save_energy)
 
     async def _async_update_data(self) -> dict[int, DeviceData]:
         try:
@@ -127,6 +175,8 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
     async def _async_fetch(self) -> dict[int, DeviceData]:
         previous = self.data or {}
         result: dict[int, DeviceData] = {}
+        if not self._energy_loaded:
+            await self._async_load_energy()
         devices = await self._api.list_devices()
         await self._async_sync_live(devices)
         for device in devices:
@@ -168,6 +218,10 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 continue
             self._malformed_devices.discard(device.device_id)
             self._detail_seen[device.device_id] = monotonic()
+            if kind == KIND_SOLARFLOW:
+                values.update(
+                    {m.key: m for m in self._energy_measurements(device.device_id, values)}
+                )
             result[device.device_id] = DeviceData(
                 device_id=device.device_id,
                 kind=kind,
@@ -175,6 +229,9 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 name=device.name or model,
                 values=values,
             )
+        saved_at = self._energy_saved_at
+        if saved_at is None or monotonic() - saved_at >= ENERGY_SAVE_INTERVAL_S:
+            await self._async_save_energy()
         return self._with_live_values(result)
 
     def _keep_held_values(
@@ -183,6 +240,47 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         seen = self._detail_seen.get(device_id)
         if device_id in previous and seen is not None and monotonic() - seen <= DETAIL_MAX_AGE_S:
             result[device_id] = previous[device_id]
+
+    def _energy_measurements(
+        self, device_id: int, values: dict[str, Measurement]
+    ) -> list[Measurement]:
+        now_s = wall_time()
+        device_key = str(device_id)
+        # A gap is integrated up to three poll intervals, so a long interval is not lost.
+        max_gap_s = max(MAX_GAP_S, 3 * poll_interval_of(self.config_entry).total_seconds())
+        out: list[Measurement] = []
+        for total_key, channel, source_key, status, evidence in ENERGY_CHANNELS:
+            power = values.get(source_key)
+            if power is not None and isinstance(power.value, float):
+                self._energy.update(device_key, channel, power.value, now_s, max_gap_s)
+            out.append(
+                Measurement(
+                    total_key, self._energy.total(device_key, channel), "kWh", status, evidence
+                )
+            )
+        return out
+
+    async def _async_load_energy(self) -> None:
+        self._energy_loaded = True
+        try:
+            stored = await self._energy_store.async_load()
+            if stored is not None:
+                self._energy = EnergyTotals.from_dict(stored)
+        except (OSError, ValueError) as err:
+            self._energy = EnergyTotals()
+            _LOGGER.warning(
+                "Stored energy totals could not be restored (%s), counting starts at zero",
+                type(err).__name__,
+            )
+
+    async def _async_save_energy(self) -> None:
+        if not self._energy_loaded:
+            return
+        self._energy_saved_at = monotonic()
+        try:
+            await self._energy_store.async_save(self._energy.to_dict())
+        except OSError as err:
+            _LOGGER.warning("Energy totals could not be saved (%s)", type(err).__name__)
 
     async def _async_sync_live(self, devices: list[DeviceRef]) -> None:
         """Start or restart the live feed after a sign-in or a device change. Never raises."""
@@ -247,6 +345,11 @@ def _live_measurements(kind: str, payload: dict[str, Any]) -> list[Measurement]:
     if kind == LIVE_ENERGY:
         return map_mqtt_energy(properties)
     return []
+
+
+def poll_interval_of(entry: ConfigEntry) -> timedelta:
+    seconds = entry.options.get(CONF_POLL_INTERVAL_S, DEFAULT_POLL_INTERVAL_S)
+    return timedelta(seconds=min(max(seconds, MIN_POLL_INTERVAL_S), MAX_POLL_INTERVAL_S))
 
 
 def _update_failed(err: ApiError) -> UpdateFailed:

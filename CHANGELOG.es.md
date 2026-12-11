@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+- El intervalo de consulta de la nube es ajustable: Ajustes > Dispositivos y servicios > Zendure Cloud (read-only) > Configurar, campo «Intervalo de consulta». Predeterminado: 60 segundos; rango: de 10 a 300 segundos. Los intervalos más cortos envían más solicitudes a la nube de Zendure.
+- Totales de energía calculados de la batería para el panel de energía: «Batería cargada total (calculada)» y «Batería descargada total (calculada)». Se integran a partir de la potencia de la batería entre dos consultas (regla del trapecio). Un hueco de más de 180 segundos no se integra, porque la potencia en ese intervalo es desconocida. El total de energía FV (calculado, no verificado) es una hipótesis y está desactivado de forma predeterminada.
+- Un dispositivo solo puede eliminarse si la nube ya no lo proporciona.
+- Los mensajes de error usan claves de traducción en el bloque exceptions, por lo que se pueden traducir.
+- Hallazgo: algunos ID de entidades existentes no coinciden con su nombre. La causa es una denominación temprana. La asignación de valores se hace por el ID único, no por el ID de entidad. Los ID se mantienen sin cambios para que las automatizaciones no se rompan: `akku_ladeleistung` es la potencia de descarga de la batería, `akku_entladeleistung` es la potencia de carga de la batería, `netzeinspeisung` es la potencia de entrada CA total.
+- Hallazgo: el código de estado de la batería 2 coincide de forma fiable con la descarga; 1 aparece tanto durante la carga como en reposo; 0 no se ha observado. El valor se muestra sin cambios como número; no hay traducción a texto.
+- Medición: los intervalos de consulta de 10, 30 y 60 segundos se probaron durante 5 minutos cada uno. Todas las respuestas fueron correctas. La frescura de los valores no queda demostrada con esta prueba.
+
 ## [0.6.0] - 2026-12-10
 
 - Francés y español para la interfaz de la integración (configuración, entidades, reparaciones, mensajes de error) y para todos los documentos públicos. El inglés sigue siendo la versión principal; el alemán, el francés y el español tienen contenido equivalente. Las traducciones son automáticas y aún no han sido revisadas por hablantes nativos.

@@ -18,11 +18,23 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 - **Battery flows named by direction.** `outputPackPower` is the charge power: verified against one app value (11 W while charging), and external projects agree. `packInputPower` is the discharge power: derived from external projects and one measured discharge event, not compared with the app. The battery power sum (positive = charging) stays a hypothesis.
 - **Removed entities return without a restart.** An entity removed from the entity registry is created again at the next update, as long as the device delivers its value. Covered by `tests_ha/test_sensor_platform.py`.
 
+## Done since 0.6.0 (in 0.7.0)
+
+- **Adjustable polling interval.** Settings > Devices & services > Zendure Cloud (read-only) > Configure, field "Poll interval". Default 60 seconds, range 10 to 300 seconds. Measured at 10, 30 and 60 seconds: all answers were successful. The freshness of the values is not established (see [FINDINGS.md](FINDINGS.md), section 14). Covered by `tests_ha/test_options.py`.
+- **Calculated battery energy totals.** "Battery charged total" and "Battery discharged total" for the Energy dashboard, integrated from the battery power. Covered by `tests/test_energy.py` and `tests_ha/test_energy_sensors.py`. They are estimates and not yet compared with the app.
+- **Removal of devices the cloud no longer provides.** A device can only be removed when the cloud no longer delivers it. Covered by `tests_ha/test_devices.py`.
+- **Translatable error messages.** Errors use keys in the exceptions block. Covered by `tests_ha/test_translations.py`, which checks that every language has the same keys.
+- **Findings documented.** Entity IDs that do not match their names are listed in the [entity catalog](entity-catalog.md). Battery state codes and the interval measurements are in [FINDINGS.md](FINDINGS.md), sections 13 and 14.
+
 ## Next
 
 1. **Verification of the battery direction.** The charge flow matched the app once (11 W while charging). Charging from PV surplus or from the grid has not been checked. A discharge under a known load has not been compared with the app. Both are open.
 2. **Verification of the PV channels.** In the retrieved data, PV1 to PV4 were 0 (no sun, December). The channel assignment has not been checked. A daylight measurement against the app decides whether the channel values are real.
 3. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
+4. **Battery temperature unit.** Three readings exist (Kelvin, offset formula, plain division by 10). A comparison with the app at a known temperature decides.
+5. **Test coverage above 95 percent.** Several modules are below 95 percent (coordinator, crypto, MQTT feed).
+6. **Platinum rules.** The async dependency (paho-mqtt runs in its own thread) and strict typing are not yet done.
+7. **Native-speaker review of the translations.** The translations are machine-made and not yet reviewed by native speakers.
 
 ## Out of scope
 

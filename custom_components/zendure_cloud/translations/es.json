@@ -55,6 +55,18 @@
       "wrong_account": "Este inicio de sesión pertenece a una cuenta de Zendure distinta de la configurada. Usa la cuenta original, o elimina esta entrada y añade la otra cuenta."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval_s": "Intervalo de consulta"
+        },
+        "data_description": {
+          "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure."
+        }
+      }
+    }
+  },
   "issues": {
     "reauth_required": {
       "title": "Se requiere iniciar sesión en Zendure",
@@ -195,6 +207,15 @@
       },
       "sf_today_energy_kwh": {
         "name": "Energía de hoy (Wh) (no verificado)"
+      },
+      "sf_pack_charge_total_kwh": {
+        "name": "Batería cargada total (calculada)"
+      },
+      "sf_pack_discharge_total_kwh": {
+        "name": "Batería descargada total (calculada)"
+      },
+      "sf_pv_total_kwh": {
+        "name": "Energía FV total (calculada, no verificada)"
       },
       "sf_remaining_output_min": {
         "name": "Tiempo de salida restante (no verificado)"

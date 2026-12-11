@@ -16,7 +16,7 @@ Cette page décrit le fonctionnement de l'intégration : ses composants et son f
 | Clé et signature | `client/crypto.py` | Lit la clé publique de l'application dans l'entrée de configuration et construit l'en-tête de signature de chaque requête. |
 | Flux en direct | `client/mqtt_live.py`, `client/mqtt_feed.py` | S'abonne au broker MQTT du cloud avec paho-mqtt, dans son propre thread. Analyse les messages. Ne publie jamais. |
 | Correspondance | `client/mapping.py` | Transforme les données brutes en objets `Measurement` avec clé, unité et statut de preuve. |
-| Coordinateur | `coordinator.py` | Interroge toutes les 60 s, gère la session, démarre et arrête le flux en direct, conserve les valeurs, déclenche la réparation et le flux de réauthentification. |
+| Coordinateur | `coordinator.py` | Interroge à l'intervalle réglé (60 s par défaut), gère la session, démarre et arrête le flux en direct, conserve les valeurs, déclenche la réparation et le flux de réauthentification. |
 | Entités | `sensor.py`, `entity.py` | Une entité par appareil et clé de mesure. Disponibilité et identifiants uniques. |
 | Flux de configuration | `config_flow.py` | Configuration, réauthentification et reconfiguration. Vérifie la clé, la connexion et la liste d'appareils avant l'enregistrement. |
 | Réparations | `repairs.py` | Problème réparable `reauth_required` lorsque le mot de passe enregistré a été refusé. |
@@ -61,7 +61,7 @@ Toutes les valeurs sont lues dans le code.
 
 | Constante | Valeur | Emplacement | Rôle |
 |---|---|---|---|
-| `UPDATE_INTERVAL` | 60 s | `const.py` | Intervalle de l'interrogation du cloud. |
+| `DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S` | 60 s par défaut, 10 s à 300 s | `const.py` | Valeur par défaut et plage de l'intervalle d'interrogation du cloud, réglable sous Configurer. |
 | `REQUEST_TIMEOUT_S` | 30 s | `client/api.py` | Délai total de chaque requête HTTP. |
 | `VALIDATE_TIMEOUT_S` | 65 s | `const.py` | Durée totale de la connexion et de la liste d'appareils dans le flux de configuration. |
 | `SHARED_RETRY_S` | 600 s | `client/api.py` | Pause avant une nouvelle requête du chemin partagé après un échec. |
@@ -88,7 +88,7 @@ Autres valeurs fixes : `MQTT_PORT` vaut 1883 (`client/mqtt_live.py`). `NO_ESTIMA
 
 | Défaillance | Effet | Reprise |
 |---|---|---|
-| Erreur réseau ou délai dépassé sur une requête de l'interrogation | L'interrogation échoue (`UpdateFailed`). Toutes les entités de l'entrée deviennent indisponibles. | La prochaine interrogation, après 60 s. Il n'y a pas de nouvel essai dans la même interrogation. |
+| Erreur réseau ou délai dépassé sur une requête de l'interrogation | L'interrogation échoue (`UpdateFailed`). Toutes les entités de l'entrée deviennent indisponibles. | La prochaine interrogation, après l'intervalle d'interrogation. Il n'y a pas de nouvel essai dans la même interrogation. |
 | Erreur HTTP ou code de réponse inattendu | Comme ci-dessus. Le journal ne contient que le code. | La prochaine interrogation. |
 | Session refusée pendant une interrogation (HTTP 401 ou code 401) | Une nouvelle connexion et une nouvelle tentative de l'interrogation. | Automatique. Si la nouvelle tentative est aussi refusée, la ligne de réauthentification s'applique. |
 | Mot de passe enregistré refusé (lors de la connexion ou après la nouvelle tentative) | `ConfigEntryAuthFailed`. Problème de réparation `reauth_required`. Flux en direct arrêté. L'interrogation s'arrête. | L'utilisateur confirme la réparation et saisit le mot de passe. La réauthentification recharge l'entrée. |

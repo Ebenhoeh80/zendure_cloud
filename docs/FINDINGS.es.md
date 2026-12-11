@@ -2,7 +2,7 @@
 
 > English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: this page
 
-Estado: 2026-12-10. Las mediciones son del 2026-12-10, salvo que se indique otra fecha. Proceden de una sola instalación: un SolarFlow 800 Pro2 y un Smart Meter D0. Relacionados: [ENGINEERING.md](ENGINEERING.es.md), [API.md](API.es.md), [entity-catalog.es.md](entity-catalog.es.md), [CHANGELOG.md](../CHANGELOG.es.md).
+Estado: 2026-12-11. Las mediciones son del 2026-12-10, salvo que se indique otra fecha. Proceden de una sola instalación: un SolarFlow 800 Pro2 y un Smart Meter D0. Relacionados: [ENGINEERING.md](ENGINEERING.es.md), [API.md](API.es.md), [entity-catalog.es.md](entity-catalog.es.md), [CHANGELOG.md](../CHANGELOG.es.md).
 
 Esta página recoge lo que muestran los datos de la cloud de Zendure en la integración, cómo lo sabemos y qué sigue abierto. Cada campo lleva el mismo estado que en la integración (`evidence_status`). La sección 3 define los estados.
 
@@ -29,6 +29,9 @@ Esta página recoge lo que muestran los datos de la cloud de Zendure en la integ
 | Límites y tarifa (4 ajustes) | Seguro: `verified` (verificado) | Mismos valores en la app y en la cloud el 2026-12-10. |
 | Interruptor de exportación «off» | Probable: `derived` (derivado) | Los valores de la cloud encajan con «off». El interruptor no se probó. |
 | Nombre del modelo | Probable: `derived` (derivado) | Tomado del nombre del equipo. La respuesta no tiene campo de modelo. |
+| Códigos de estado (`packState`) | Abierto: `hypothesis` (hipótesis) | El código 2 coincide con la descarga en las observaciones. El código 1 aparece también en reposo. El código 0 no se ha observado. Véase la sección 13. |
+| Intervalos de consulta 10, 30 y 60 s | Medido | Todas las respuestas HTTP 200. Sin limitación observada. Frescura de los valores no demostrada. Véase la sección 14. |
+| Totales de energía de la batería (calculados) | Probable: `derived` (derivado) | Integrados a partir de la potencia de la batería entre consultas. Estimación con error de muestreo. Véase la sección 15. |
 
 ## 2. Método
 
@@ -167,7 +170,7 @@ Todos los campos PV fueron cero en todas las lecturas, porque no hubo sol en las
 | `todayEnergy` | energía del día (Wh) | `hypothesis` (hipótesis) | Véase la sección 5. |
 | `chargePower` (en vivo) | potencia de carga en vivo | `hypothesis` (hipótesis) | Un pico de 1084 W durante 3 s sin cambios en los campos de la batería. Integral de 0,90 Wh en 10 minutos. No identificado. |
 | `outputPower` (en vivo) | potencia de salida en vivo | `hypothesis` (hipótesis) | Un evento de 800 W durante unos 27 s, coincidente con la salida a la casa. Integral de 5,66 Wh. Se mantiene como hipótesis (sección 12). |
-| `packState` | código de estado de la batería | `hypothesis` (hipótesis) | Documentación de la cloud: 0 reposo, 1 entrada, 2 salida. Otras fuentes coinciden. Coherente con la sección 4. No comparado con la app. |
+| `packState` | código de estado de la batería | `hypothesis` (hipótesis) | Documentación de la cloud: 0 reposo, 1 entrada, 2 salida. Las observaciones no respaldan 1 como significado único (1 aparece también en reposo), véase la sección 13. Para 2, coherente con la sección 4. No comparado con la app. |
 | `gridState` | estado de la conexión a la red | `hypothesis` (hipótesis) | Nombrado como estado de conexión. La correspondencia de 1 con «conectado» es solo indirecta. |
 | `faultLevel` | gravedad del fallo | `hypothesis` (hipótesis) | Una fuente lo nombra. Niveles desconocidos. Cero en todas las lecturas. |
 | `mode`, `chargeMode`, `LCNState` | no asignados | `hypothesis` (hipótesis) | Vistos en los mensajes MQTT, no en el fixture de prueba. Constantes en la ventana (0, 0, 1). Significado desconocido. |
@@ -244,7 +247,42 @@ Las pruebas que cambian el funcionamiento del equipo las realiza el propietario 
 | Interruptor de exportación | No forma parte de estas pruebas. Solo con la aprobación explícita del propietario. | No conmutado. |
 | Grabación continua | Evaluar tras al menos 60 minutos: cambios por campo y sus horas, solo de forma agregada. | En curso. Aún no evaluado. |
 
-## 13. Reproducibilidad
+## 13. Códigos de estado
+
+`packState` (batería), `gridState` (conexión a la red) y `faultLevel` (gravedad del fallo) son hipótesis. Se crean desactivados, en la categoría de diagnóstico.
+
+| Campo y código | Observación | Valoración |
+|---|---|---|
+| `packState` 0 | No observado. | Abierto. Significado no establecido. La documentación de la cloud lo nombra «reposo». |
+| `packState` 1 | Visto durante la carga y en reposo. | La documentación lo nombra «entrada». Un único significado no encaja con ambos casos, así que 1 no se lee como «carga». |
+| `packState` 2 | Coincide de forma fiable con la descarga en las observaciones. | Coherente con el sentido de descarga de la sección 4. No comparado con la app; el estado sigue siendo `hypothesis` (hipótesis). |
+| `gridState`, `faultLevel` | Ninguna observación nueva en esta versión. | Sin cambios, véase la sección 8. |
+
+El valor se muestra sin cambios como número. Una etiqueta de texto sería una interpretación que los datos aún no respaldan.
+
+## 14. Intervalos de consulta
+
+El intervalo de consulta de la nube se fijó en 10, 30 y 60 segundos. Cada ajuste duró 5 minutos y todas las respuestas fueron correctas.
+
+| Intervalo | Solicitudes en 5 minutos | Estado HTTP | Tiempo de respuesta mediano |
+|---|---|---|---|
+| 10 s | 30 | 200 en todos los casos | 203 ms |
+| 30 s | 10 | 200 en todos los casos | 140 ms |
+| 60 s | 5 | 200 en todos los casos | 145 ms |
+
+- No se observó limitación de peticiones.
+- La prueba muestra que la nube responde en los tres intervalos. No muestra que los valores sean más frescos con intervalos más cortos. **La frescura no está demostrada.** Con esta prueba no se conoce la frecuencia de actualización de la nube.
+- Fuente: notas de prueba del mantenedor. Los datos brutos no están en el repositorio y la fecha de la prueba no está registrada. Considérense preliminares las cifras hasta que se publiquen los datos agregados.
+
+## 15. Totales de energía
+
+- `sf_pack_charge_total_kwh` y `sf_pack_discharge_total_kwh` se integran a partir de la potencia de la batería: carga desde el flujo A (`outputPackPower`), descarga desde el flujo B (`packInputPower`). La integración usa la regla del trapecio entre dos consultas consecutivas. Un hueco de más de 180 segundos no se integra, porque la potencia en ese intervalo es desconocida.
+- `sf_pv_total_kwh` se integra a partir de la hipótesis de potencia FV. Es una hipótesis y está desactivado por defecto.
+- La cloud no proporciona un contador de energía para la batería ni para la FV. Los totales son, por tanto, estimaciones, y el error de muestreo del intervalo de consulta sigue presente.
+- La comprobación del contador (sección 7) da -5 % para una integración del mismo tipo durante 603 segundos con muestras de un minuto. Los totales de batería no tienen comparación con la app ni con un contador, así que su error no está medido.
+- Estado: totales de batería `derived` (derivado); total FV `hypothesis` (hipótesis).
+
+## 16. Reproducibilidad
 
 **En el repositorio.** `custom_components/zendure_cloud/client/mapping.py` contiene la asignación y el estado de cada campo. `tests/test_mapping.py` falla cuando un campo de la cloud no está asignado ni listado con un motivo. `tests/fixtures/snapshot.json` es una carga de prueba. [entity-catalog.es.md](entity-catalog.es.md) indica qué campo se convierte en qué entidad, y por qué los demás no.
 

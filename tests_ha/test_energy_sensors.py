@@ -1,0 +1,166 @@
+"""Calculated SolarFlow energy totals: entities for the energy dashboard, and a restart.
+
+The Zendure cloud is replaced by a fake with the same async interface as ZendureApi.
+"""
+
+import json
+import pathlib
+from unittest.mock import patch
+
+import pytest
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import EntityCategory, UnitOfEnergy
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.zendure_cloud import coordinator as coordinator_module
+from custom_components.zendure_cloud.client import DeviceRef, Session
+from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.energy import KWH_PER_WS
+from custom_components.zendure_cloud.sensor import SENSORS
+from tests.test_crypto import E, N, build_spki_base64
+
+FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
+SF_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["solarflow_detail"]
+SAMPLE_DETAIL = {
+    **SF_DETAIL,
+    "outputPackPower": 800,
+    "packInputPower": 300,
+    "solarInputPower": 500,
+}
+CONFIG = {
+    CONF_ACCOUNT: "user@example.invalid",
+    CONF_PASSWORD: "correct-password",
+    CONF_APP_KEY: build_spki_base64(N, E),
+}
+STORE_KEY_PREFIX = f"{DOMAIN}.energy."
+
+
+class FakeApi:
+    """Same async interface as ZendureApi, no network. One SolarFlow device."""
+
+    def __init__(self, session, key, base_url=None, timeout_s=None):
+        self._key = key
+
+    async def login(self, account, password):
+        return Session(
+            token="fake-token",
+            base_url="https://fake.invalid/v2/",
+            user_id="user-1",
+            iot_url="",
+            iot_user="",
+            iot_password_enc="",
+        )
+
+    async def list_devices(self):
+        return [DeviceRef(2, 22, "O", "pk2", "dk2", "")]
+
+    async def solarflow_detail(self, device):
+        return SAMPLE_DETAIL
+
+
+async def _setup_entry(hass, entry: MockConfigEntry) -> MockConfigEntry:
+    entry.add_to_hass(hass)
+    with patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    return entry
+
+
+def _totals(entry: MockConfigEntry) -> dict[str, float]:
+    values = entry.runtime_data.data[2].values
+    return {
+        "charge": values["sf_pack_charge_total_kwh"].value,
+        "discharge": values["sf_pack_discharge_total_kwh"].value,
+        "pv": values["sf_pv_total_kwh"].value,
+    }
+
+
+async def test_totals_are_energy_sensors_for_the_energy_dashboard(hass, enable_custom_integrations):
+    await _setup_entry(hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1"))
+    registry = er.async_get(hass)
+    for key in ("sf_pack_charge_total_kwh", "sf_pack_discharge_total_kwh"):
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"2_{key}")
+        assert entity_id is not None, key
+        state = hass.states.get(entity_id)
+        assert state is not None, key
+        assert state.attributes["device_class"] == "energy"
+        assert state.attributes["state_class"] == "total_increasing"
+        assert state.attributes["unit_of_measurement"] == "kWh"
+        assert registry.async_get(entity_id).disabled_by is None
+
+
+async def test_pv_total_is_disabled_and_diagnostic_as_a_hypothesis(
+    hass, enable_custom_integrations
+):
+    await _setup_entry(hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1"))
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_pv_total_kwh")
+    assert entity_id is not None
+    entry = registry.async_get(entity_id)
+    assert entry.disabled_by is not None
+    assert entry.entity_category is EntityCategory.DIAGNOSTIC
+    description = next(d for d in SENSORS if d.key == "sf_pv_total_kwh")
+    assert description.device_class is SensorDeviceClass.ENERGY
+    assert description.state_class is SensorStateClass.TOTAL_INCREASING
+    assert description.native_unit_of_measurement == UnitOfEnergy.KILO_WATT_HOUR
+
+
+async def test_totals_grow_by_the_trapezoid_of_each_poll(hass, enable_custom_integrations):
+    clock = [1000.0]
+    with patch.object(coordinator_module, "wall_time", lambda: clock[0]):
+        entry = await _setup_entry(
+            hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+        )
+        for _ in range(2):
+            clock[0] += 60
+            await entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+    totals = _totals(entry)
+    assert totals["charge"] == pytest.approx(2 * 800 * 60 * KWH_PER_WS)
+    assert totals["discharge"] == pytest.approx(2 * 300 * 60 * KWH_PER_WS)
+    assert totals["pv"] == pytest.approx(2 * 500 * 60 * KWH_PER_WS)
+
+
+async def test_totals_survive_a_restart(hass, enable_custom_integrations, hass_storage):
+    clock = [1000.0]
+    with patch.object(coordinator_module, "wall_time", lambda: clock[0]):
+        entry = await _setup_entry(
+            hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+        )
+        for _ in range(2):
+            clock[0] += 60
+            await entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+        before = _totals(entry)
+
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
+        stored = hass_storage[f"{STORE_KEY_PREFIX}{entry.entry_id}"]["data"]
+        assert stored["2"]["charge"]["kwh"] == pytest.approx(before["charge"])
+
+        clock[0] += 60
+        with patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi):
+            assert await hass.config_entries.async_setup(entry.entry_id)
+            await hass.async_block_till_done()
+    after = _totals(entry)
+    assert after["charge"] == pytest.approx(before["charge"] + 800 * 60 * KWH_PER_WS)
+    assert after["discharge"] == pytest.approx(before["discharge"] + 300 * 60 * KWH_PER_WS)
+    assert after["pv"] == pytest.approx(before["pv"] + 500 * 60 * KWH_PER_WS)
+
+
+async def test_unreadable_stored_totals_start_at_zero(
+    hass, enable_custom_integrations, hass_storage, caplog
+):
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+    hass_storage[f"{STORE_KEY_PREFIX}{entry.entry_id}"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": f"{STORE_KEY_PREFIX}{entry.entry_id}",
+        "data": ["not a totals structure"],
+    }
+    await _setup_entry(hass, entry)
+    assert all(value == 0.0 for value in _totals(entry).values())
+    messages = [r.getMessage() for r in caplog.records if r.name.startswith("custom_components")]
+    assert any("could not be restored" in message for message in messages)
+    assert not any("not a totals structure" in message for message in messages)

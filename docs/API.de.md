@@ -156,7 +156,7 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 
 | Punkt | Wert |
 |---|---|
-| Abstand der Cloud-Abfrage | 60 s (`UPDATE_INTERVAL`) |
+| Abstand der Cloud-Abfrage | Standard 60 s, einstellbar von 10 s bis 300 s (`DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S`) |
 | Anfragen je Abruf | Normal 2 + S + D. S ist die Anzahl der Heimsysteme auf der ersten Seite, D die Anzahl der unterstützten Geräte. Während der Pause des geteilten Pfads: 1 + D. |
 | Timeout je Anfrage | 30 s |
 | Gesamtzeit der Prüfung bei der Einrichtung | 65 s |

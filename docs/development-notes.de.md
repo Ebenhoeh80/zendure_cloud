@@ -20,7 +20,7 @@ Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests
 
 **Home-Assistant-Integration** (`custom_components/zendure_cloud/`):
 
-- `coordinator.py`: ein `DataUpdateCoordinator`, der alle 60 Sekunden abfragt (`UPDATE_INTERVAL` in `const.py`). Die blockierenden Client-Aufrufe laufen im Executor.
+- `coordinator.py`: ein `DataUpdateCoordinator`, der im eingestellten Intervall abfragt (Standard 60 Sekunden, `DEFAULT_POLL_INTERVAL_S` in `const.py`; Bereich 10 bis 300 Sekunden, `MIN_POLL_INTERVAL_S` und `MAX_POLL_INTERVAL_S`). Die blockierenden Client-Aufrufe laufen im Executor.
   - Eine Anmeldung pro Sitzung. Nicht unterstützte Gerätetypen werden übersprungen.
   - Nach der Anmeldung startet der Koordinator den MQTT-Feed, wenn die Anmeldeantwort Broker-Daten enthält. Live-Werte, die älter als 120 Sekunden sind (`MQTT_MAX_AGE_S`), werden nicht mehr verwendet. Ein ausgefallener Feed stoppt die Abfrage nicht. Schlägt die Detailabfrage eines Geräts fehl, behält es seine letzten Werte höchstens 120 Sekunden (`DETAIL_MAX_AGE_S`); danach fällt es aus dem Ergebnis, und seine Entitäten zeigen „nicht verfügbar“.
   - Lehnt die Cloud die Sitzung ab (`AuthError`), meldet sich der Koordinator einmal neu an und wiederholt die Abfrage.

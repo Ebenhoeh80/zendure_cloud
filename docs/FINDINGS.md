@@ -2,7 +2,7 @@
 
 > English primary version: this page · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: [FINDINGS.es.md](FINDINGS.es.md)
 
-Status: 2026-12-10. Measurements are from 2026-12-10 unless a date is given. They come from one installation: one SolarFlow 800 Pro2 and one Smart Meter D0. Related: [ENGINEERING.md](ENGINEERING.md), [API.md](API.md), [entity-catalog.md](entity-catalog.md), [CHANGELOG.md](../CHANGELOG.md).
+Status: 2026-12-11. Measurements are from 2026-12-10 unless a date is given. They come from one installation: one SolarFlow 800 Pro2 and one Smart Meter D0. Related: [ENGINEERING.md](ENGINEERING.md), [API.md](API.md), [entity-catalog.md](entity-catalog.md), [CHANGELOG.md](../CHANGELOG.md).
 
 This page records what the integration's data from the Zendure cloud shows, how we know it, and what is still open. Each field carries the same status as in the integration (`evidence_status`). Section 3 defines the statuses.
 
@@ -29,6 +29,9 @@ This page records what the integration's data from the Zendure cloud shows, how 
 | Limits and tariff (4 settings) | Sure (`verified`) | Same values in the app and in the cloud on 2026-12-10. |
 | Export switch "off" | Probable (`derived`) | Cloud values fit "off". The switch was not tested. |
 | Model name | Probable (`derived`) | Taken from the device name. The payload has no model field. |
+| Status codes (`packState`) | Open (`hypothesis`) | Code 2 matches discharging in the observations. Code 1 also occurs at rest. Code 0 not observed. See section 13. |
+| Polling intervals 10, 30 and 60 s | Measured | All answers HTTP 200. No throttling seen. Freshness of the values not established. See section 14. |
+| Battery energy totals (calculated) | Probable (`derived`) | Integrated from the battery power between polls. An estimate with sampling error. See section 15. |
 
 ## 2. Method
 
@@ -167,7 +170,7 @@ All PV fields were zero in every reading, because there was no sunshine in the m
 | `todayEnergy` | energy of the day (Wh) | hypothesis | See section 5. |
 | `chargePower` (live) | live charge power | hypothesis | One spike of 1084 W for 3 s with no change in the battery fields. Integral 0.90 Wh over 10 minutes. Not identified. |
 | `outputPower` (live) | live output power | hypothesis | One event of 800 W for about 27 s, matching the output to home. Integral 5.66 Wh. Kept as hypothesis (section 12). |
-| `packState` | battery state code | hypothesis | Cloud documentation: 0 standby, 1 input, 2 output. Other sources agree. Consistent with section 4. Not compared with the app. |
+| `packState` | battery state code | hypothesis | Cloud documentation: 0 standby, 1 input, 2 output. The observations do not support 1 as a single meaning (1 also occurs at rest), see section 13. For 2, consistent with section 4. Not compared with the app. |
 | `gridState` | grid connection state | hypothesis | Named as connection state. The mapping of 1 to "connected" is only indirect. |
 | `faultLevel` | fault severity | hypothesis | One source names it. Levels unknown. Zero in all readings. |
 | `mode`, `chargeMode`, `LCNState` | not mapped | hypothesis | Seen in the MQTT messages, not in the test fixture. Constant in the window (0, 0, 1). Meaning unknown. |
@@ -244,7 +247,42 @@ Tests that change how the device operates are carried out by the owner of the sy
 | Export switch | Not part of these tests. Only with the explicit approval of the owner. | Not switched. |
 | Continuous recording | Evaluate after at least 60 minutes: changes per field and their times, aggregated only. | Running. Not yet evaluated. |
 
-## 13. Reproducibility
+## 13. Status codes
+
+`packState` (battery), `gridState` (grid connection) and `faultLevel` (fault severity) are hypotheses. They are created disabled, in the diagnostic category.
+
+| Field and code | Observation | Verdict |
+|---|---|---|
+| `packState` 0 | Not observed. | Open. Meaning not established. The cloud documentation names it "standby". |
+| `packState` 1 | Seen while charging and at rest. | The documentation names it "input". One meaning does not fit both cases, so 1 is not read as "charging". |
+| `packState` 2 | Matches discharging reliably in the observations. | Consistent with the discharge direction in section 4. Not compared with the app, so the status stays `hypothesis`. |
+| `gridState`, `faultLevel` | No new observations in this release. | Unchanged, see section 8. |
+
+The value is shown unchanged as a number. A text label would be an interpretation that the data does not support yet.
+
+## 14. Polling intervals
+
+The cloud poll interval was set to 10, 30 and 60 seconds. Each setting ran for 5 minutes, and all answers were successful.
+
+| Interval | Requests in 5 minutes | HTTP status | Median response time |
+|---|---|---|---|
+| 10 s | 30 | 200 in all | 203 ms |
+| 30 s | 10 | 200 in all | 140 ms |
+| 60 s | 5 | 200 in all | 145 ms |
+
+- No throttling was observed.
+- The test shows that the cloud answers at all three intervals. It does not show that the values are fresher at shorter intervals. **Freshness is not established.** The update rate of the cloud is not known from this test.
+- Source: the maintainer's test notes. The raw data are not in the repository, and the test date is not recorded. Treat the figures as preliminary until the aggregated data are published.
+
+## 15. Energy totals
+
+- `sf_pack_charge_total_kwh` and `sf_pack_discharge_total_kwh` are integrated from the battery power: charging from flow A (`outputPackPower`), discharging from flow B (`packInputPower`). The integration uses the trapezoidal rule between two consecutive polls. A gap longer than 180 seconds is not integrated, because the power in between is unknown.
+- `sf_pv_total_kwh` is integrated from the PV power hypothesis. It is a hypothesis and disabled by default.
+- The cloud provides no energy counter for the battery or the PV. The totals are therefore estimates, and the sampling error of the poll interval remains.
+- The meter check in section 7 gives -5 % for the same kind of integration over 603 seconds with one-minute samples. The battery totals have no comparison with the app or with a counter, so their error is not measured.
+- Status: battery totals `derived`; PV total `hypothesis`.
+
+## 16. Reproducibility
 
 **In the repository.** `custom_components/zendure_cloud/client/mapping.py` holds the mapping and the status of every field. `tests/test_mapping.py` fails when a cloud field is neither mapped nor listed with a reason. `tests/fixtures/snapshot.json` is one test payload. [entity-catalog.md](entity-catalog.md) lists which field becomes which entity, and why others do not.
 

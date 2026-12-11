@@ -13,7 +13,7 @@ cloud service as the Zendure app. Status: beta, because the cloud interface is n
 - **Own and shared devices:** devices shared with your account (guest or family access through the
   home system) are found as well. A guest account works when the system is shared with it.
 - **Live values:** the MQTT broker of the Zendure cloud delivers live values for the smart meter and
-  the SolarFlow, between the polls every 60 seconds. The integration only reads them.
+  the SolarFlow, between the polls (60 seconds by default). The integration only reads them.
 - Unverified values (hypotheses) are created, but disabled by default. Each sensor has an
   `evidence_status` attribute (`verified`, `derived` or `hypothesis`).
 
@@ -22,6 +22,7 @@ cloud service as the Zendure app. Status: beta, because the cloud interface is n
 1. Settings, Devices and services, **Add integration**, search for "Zendure Cloud (read-only)".
 2. Enter the account, the password and the Zendure app public key. The key is not included in
    this project; you need to obtain it yourself.
+3. Optional: change the poll interval under Settings > Devices & services > Zendure Cloud (read-only) > Configure. Default 60 seconds, range 10 to 300 seconds. Shorter intervals send more requests to the cloud.
 
 ## Limits
 

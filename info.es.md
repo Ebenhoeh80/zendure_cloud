@@ -9,13 +9,14 @@ Integración de Home Assistant solo de lectura para dispositivos Zendure de tu c
 - **Smart Meter D0:** potencia total, potencia por fase, energía total y exportación, energía de hoy.
 - **SolarFlow 800 Pro2:** estado de carga y límites de la batería, temperatura de la batería, límite de salida, potencia máxima del inversor.
 - **Dispositivos propios y compartidos:** también se encuentran los dispositivos compartidos con tu cuenta (acceso de invitado o acceso familiar a través del sistema del hogar). Una cuenta de invitado funciona cuando el sistema se comparte con ella.
-- **Valores en vivo:** el broker MQTT de la nube de Zendure entrega valores en vivo del Smart Meter y del SolarFlow, entre las consultas cada 60 segundos. La integración solo los lee.
+- **Valores en vivo:** el broker MQTT de la nube de Zendure entrega valores en vivo del Smart Meter y del SolarFlow, entre las consultas (60 segundos por defecto). La integración solo los lee.
 - Los valores no confirmados (hipótesis) se crean, pero están desactivados por defecto. Cada sensor tiene el atributo `evidence_status` (`verified`, `derived` o `hypothesis`).
 
 ## Configuración
 
 1. Ajustes, Dispositivos y servicios, **Añadir integración**, buscar "Zendure Cloud (read-only)".
 2. Introduce la cuenta, la contraseña y la clave pública de la app de Zendure. La clave no forma parte de este proyecto; tienes que obtenerla tú mismo.
+3. Opcional: cambia el intervalo de consulta en Ajustes > Dispositivos y servicios > Zendure Cloud (solo lectura) > Configurar. Predeterminado: 60 segundos; rango de 10 a 300 segundos. Los intervalos más cortos envían más solicitudes a la nube.
 
 ## Límites
 

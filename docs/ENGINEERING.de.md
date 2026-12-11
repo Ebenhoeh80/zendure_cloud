@@ -16,7 +16,7 @@ Diese Seite beschreibt, wie die Integration arbeitet: Komponenten und Datenfluss
 | Schlüssel und Signatur | `client/crypto.py` | Liest den öffentlichen App-Schlüssel aus dem Konfigurationseintrag und baut den Signatur-Header jeder Anfrage. |
 | Live-Feed | `client/mqtt_live.py`, `client/mqtt_feed.py` | Abonniert den MQTT-Broker der Cloud mit paho-mqtt in einem eigenen Thread. Verarbeitet Nachrichten. Veröffentlicht nie. |
 | Zuordnung | `client/mapping.py` | Macht aus Rohdaten `Measurement`-Objekte mit Schlüssel, Einheit und Belegstatus. |
-| Coordinator | `coordinator.py` | Fragt alle 60 s ab, verwaltet die Sitzung, startet und stoppt den Live-Feed, hält Werte und löst Reparatur und erneute Anmeldung aus. |
+| Coordinator | `coordinator.py` | Fragt im eingestellten Intervall ab (Standard 60 s), verwaltet die Sitzung, startet und stoppt den Live-Feed, hält Werte und löst Reparatur und erneute Anmeldung aus. |
 | Entitäten | `sensor.py`, `entity.py` | Ein Sensor je Gerät und Messwertschlüssel. Verfügbarkeit und eindeutige IDs. |
 | Konfigurationsablauf | `config_flow.py` | Einrichtung, erneute Anmeldung und Neukonfiguration. Prüft Schlüssel, Anmeldung und Geräte-Liste vor dem Speichern. |
 | Reparaturen | `repairs.py` | Behebbares Problem `reauth_required`, wenn das gespeicherte Passwort abgelehnt wurde. |
@@ -61,7 +61,7 @@ Alle Werte sind aus dem Code abgelesen.
 
 | Konstante | Wert | Ort | Zweck |
 |---|---|---|---|
-| `UPDATE_INTERVAL` | 60 s | `const.py` | Abstand der Cloud-Abfrage. |
+| `DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S` | Standard 60 s, 10 s bis 300 s | `const.py` | Standard und Bereich des Abfrage-Intervalls, einstellbar unter Konfigurieren. |
 | `REQUEST_TIMEOUT_S` | 30 s | `client/api.py` | Gesamt-Timeout jeder HTTP-Anfrage. |
 | `VALIDATE_TIMEOUT_S` | 65 s | `const.py` | Gesamtzeit für Anmeldung und Geräte-Liste im Konfigurationsablauf. |
 | `SHARED_RETRY_S` | 600 s | `client/api.py` | Pause, bevor der geteilte Pfad nach einem Fehler erneut angefragt wird. |
@@ -88,7 +88,7 @@ Weitere feste Werte: `MQTT_PORT` ist 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_
 
 | Fehlerbild | Wirkung | Erholung |
 |---|---|---|
-| Netzwerkfehler oder Timeout bei einer Anfrage des Abrufs | Der Abruf schlägt fehl (`UpdateFailed`). Alle Entitäten des Eintrags werden nicht verfügbar. | Der nächste Abruf nach 60 s. Innerhalb desselben Abrufs gibt es keinen Wiederholungsversuch. |
+| Netzwerkfehler oder Timeout bei einer Anfrage des Abrufs | Der Abruf schlägt fehl (`UpdateFailed`). Alle Entitäten des Eintrags werden nicht verfügbar. | Der nächste Abruf nach dem Abfrage-Intervall. Innerhalb desselben Abrufs gibt es keinen Wiederholungsversuch. |
 | HTTP-Fehler oder unerwarteter Antwortcode | Wie oben. Das Protokoll enthält nur den Code. | Der nächste Abruf. |
 | Sitzung während eines Abrufs abgelehnt (HTTP 401 oder Code 401) | Eine neue Anmeldung und ein Wiederholungsversuch des Abrufs. | Automatisch. Wird auch der Wiederholungsversuch abgelehnt, gilt die Zeile zur erneuten Anmeldung. |
 | Gespeichertes Passwort abgelehnt (bei der Anmeldung oder nach dem Wiederholungsversuch) | `ConfigEntryAuthFailed`. Reparatur-Issue `reauth_required`. Live-Feed gestoppt. Der Abruf endet. | Die Nutzerin oder der Nutzer bestätigt die Reparatur und gibt das Passwort ein. Die erneute Anmeldung lädt den Eintrag neu. |

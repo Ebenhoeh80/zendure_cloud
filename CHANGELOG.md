@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+- The cloud poll interval is adjustable: Settings > Devices & services > Zendure Cloud (read-only) > Configure, field "Poll interval". Default 60 seconds, range 10 to 300 seconds. Shorter intervals send more requests to the Zendure cloud.
+- Calculated battery energy totals for the Energy dashboard: "Battery charged total (calculated)" and "Battery discharged total (calculated)". They are integrated from the battery power between two polls (trapezoidal rule). A gap longer than 180 seconds is not integrated, because the power in between is unknown. The PV energy total (calculated, unverified) is a hypothesis and disabled by default.
+- A device can only be removed if the cloud no longer provides it.
+- Error messages use translation keys in the exceptions block, so they can be translated.
+- Finding: some existing entity IDs do not match their names. The cause is early naming. The integration assigns values by the unique ID, not by the entity ID. The IDs stay unchanged so that automations do not break: `akku_ladeleistung` is the battery discharge power, `akku_entladeleistung` is the battery charge power, `netzeinspeisung` is the AC total input power.
+- Finding: battery state code 2 reliably matches discharging; code 1 occurs both while charging and at rest; code 0 was not observed. The value is shown unchanged as a number; there is no text mapping.
+- Measurement: poll intervals of 10, 30 and 60 seconds were tested for 5 minutes each. All responses were successful. The freshness of the values is not established by this test.
+
 ## [0.6.0] - 2026-12-10
 
 - French and Spanish for the integration interface (setup, entities, repairs, error messages) and for all public documents. English stays the primary version; German, French and Spanish have equivalent content. The translations are machine-made and not yet reviewed by native speakers.

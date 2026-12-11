@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
+- Das Abfrage-Intervall der Cloud ist einstellbar: Einstellungen > Geräte & Dienste > Zendure Cloud (read-only) > Konfigurieren, Feld „Abfrage-Intervall“. Standard 60 Sekunden, Bereich 10 bis 300 Sekunden. Kürzere Intervalle senden mehr Anfragen an die Zendure-Cloud.
+- Berechnete Energiesummen des Akkus für das Energie-Dashboard: „Akku geladen gesamt (berechnet)“ und „Akku entladen gesamt (berechnet)“. Sie werden aus der Akku-Leistung zwischen zwei Abfragen integriert (Trapezregel). Eine Lücke länger als 180 Sekunden wird nicht integriert, weil die Leistung dazwischen unbekannt ist. Die PV-Energiesumme (berechnet, unbestätigt) ist eine Hypothese und standardmäßig deaktiviert.
+- Ein Gerät kann nur entfernt werden, wenn die Cloud es nicht mehr liefert.
+- Fehlermeldungen nutzen Übersetzungsschlüssel im exceptions-Block und sind damit übersetzbar.
+- Erkenntnis: Einige bestehende Entitäts-IDs stimmen nicht mit ihren Namen überein. Ursache ist die frühe Namensgebung. Die Zuordnung der Werte erfolgt über die eindeutige ID, nicht über die Entitäts-ID. Die IDs bleiben unverändert, damit Automationen nicht brechen: `akku_ladeleistung` ist die Akku-Entladeleistung, `akku_entladeleistung` ist die Akku-Ladeleistung, `netzeinspeisung` ist die AC-Gesamteingangsleistung.
+- Erkenntnis: Der Akku-Zustandscode 2 entspricht zuverlässig der Entladung; 1 kommt sowohl beim Laden als auch im Ruhezustand vor; 0 wurde nicht beobachtet. Der Wert wird unverändert als Zahl angezeigt; es gibt keine Klartext-Zuordnung.
+- Messung: Abfrage-Intervalle von 10, 30 und 60 Sekunden wurden je 5 Minuten getestet. Alle Antworten waren erfolgreich. Die Frische der Werte ist damit nicht belegt.
+
 ## [0.6.0] - 2026-12-10
 
 - Französisch und Spanisch für die Oberfläche der Integration (Einrichtung, Entitäten, Reparaturen, Fehlermeldungen) und für alle öffentlichen Dokumente. Englisch bleibt die Primärfassung; Deutsch, Französisch und Spanisch haben gleichwertigen Inhalt. Die Übersetzungen sind maschinell erstellt und noch nicht von Muttersprachlern geprüft.

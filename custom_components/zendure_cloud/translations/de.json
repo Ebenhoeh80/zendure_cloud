@@ -55,6 +55,18 @@
       "wrong_account": "Diese Anmeldung gehört zu einem anderen Zendure-Konto als das eingerichtete. Verwende das ursprüngliche Konto oder entferne diesen Eintrag und richte das andere Konto ein."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "poll_interval_s": "Abfrage-Intervall"
+        },
+        "data_description": {
+          "poll_interval_s": "Abstand der Cloud-Abfrage in Sekunden (10 bis 300, Standard 60). Kürzere Abstände senden mehr Anfragen an die Zendure-Cloud."
+        }
+      }
+    }
+  },
   "issues": {
     "reauth_required": {
       "title": "Zendure-Anmeldung erforderlich",
@@ -195,6 +207,15 @@
       },
       "sf_today_energy_kwh": {
         "name": "Tagesenergie (Wh) (unbestätigt)"
+      },
+      "sf_pack_charge_total_kwh": {
+        "name": "Akku geladen gesamt (berechnet)"
+      },
+      "sf_pack_discharge_total_kwh": {
+        "name": "Akku entladen gesamt (berechnet)"
+      },
+      "sf_pv_total_kwh": {
+        "name": "PV-Energie gesamt (berechnet, unbestätigt)"
       },
       "sf_remaining_output_min": {
         "name": "Verbleibende Ausgangszeit (unbestätigt)"

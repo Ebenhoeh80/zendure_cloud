@@ -11,7 +11,7 @@ A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and
 
 ## Status
 
-**Beta.** The Zendure cloud interface is not officially documented, so the integration stays in beta. Version 0.6.0 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The Zendure cloud interface is not officially documented, so the integration stays in beta. Version 0.7.0 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
 
 Domain: `zendure_cloud`.
 
@@ -22,7 +22,7 @@ Domain: `zendure_cloud`.
   - Smart Meter D0 (product type 25)
   - SolarFlow 800 Pro2 (product type 22)
 - **Own and shared devices.** Devices of your account and devices shared with it (guest or family access through the home system) are found. Both accounts show the same system.
-- **Live values.** The MQTT broker of the Zendure cloud delivers live values for the smart meter and the SolarFlow. The cloud is also polled every 60 seconds.
+- **Live values.** The MQTT broker of the Zendure cloud delivers live values for the smart meter and the SolarFlow. The cloud is also polled every 60 seconds by default (adjustable, see Polling interval below).
 - **Evidence status.** Each sensor has the attribute `evidence_status`:
 
 | Value | Meaning |
@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
 | `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
 
-- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV inputs, the battery power sum, the grid values, the energy of the day and the two live SolarFlow values.
+- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV inputs, the battery power sum, the grid values, the energy of the day, the PV energy total and the two live SolarFlow values.
 
 Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
 
@@ -66,6 +66,13 @@ Which cloud field becomes which entity, and why some fields do not, is described
 **Changing the login or the app key.** Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. The new values are checked before they are saved.
 
 **Signing in again.** If the cloud rejects the stored password, Home Assistant creates the repair "Zendure sign-in required" and asks for the password again. Open the repair and sign in again. The repair disappears after a successful sign-in.
+
+## Polling interval
+
+The integration polls the Zendure cloud at a fixed interval. To change it, open **Settings > Devices & services > Zendure Cloud (read-only) > Configure** and set the field **Poll interval**.
+
+- **Default:** 60 seconds. **Range:** 10 to 300 seconds.
+- **Load on the cloud.** A shorter interval sends more requests to the Zendure cloud. Use the default unless you need faster updates.
 
 ## Accounts and the Zendure app
 
@@ -126,17 +133,30 @@ Entity names come from the integration's translations. The full list is in [docs
 | Group | Examples | Status | Enabled by default |
 |---|---|---|---|
 | Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `derived` | yes |
-| SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, firmware | `verified`, `derived` | yes |
+| SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, charge and discharge energy totals (calculated), firmware | `verified`, `derived` | yes |
 | SolarFlow output and limits | Output limit, maximum inverter power, output to home, number of PV inputs | `derived` | yes |
 | SolarFlow, verified | Off-grid outlet | `verified` | yes |
-| SolarFlow, unverified | PV inputs, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| SolarFlow, unverified | PV inputs, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), PV energy total (calculated), state codes | `hypothesis` | no |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
 
+## Energy dashboard
+
+The integration provides two calculated battery totals for the Energy dashboard of Home Assistant:
+
+- **Battery charged total (calculated):** energy that went into the battery.
+- **Battery discharged total (calculated):** energy that came out of the battery.
+
+Add them in the battery section of the Energy dashboard: the charged total as energy going into the battery, the discharged total as energy coming out of it.
+
+- The values are **calculated** from the battery power. They are estimates, not counter readings. Compare them with the Zendure app before you rely on them.
+- The PV energy total (calculated, unverified) is a hypothesis and disabled by default.
+- **Existing installations:** helper sensors that you created for the battery totals are no longer needed. Check the new sensors against the app first, then remove the helpers if you do not use them any more.
+
 ## Data sources and freshness
 
-- **Cloud polling.** Every 60 seconds, using one session per account. A new sign-in happens only when the cloud rejects the session.
+- **Cloud polling.** At the polling interval (60 seconds by default, see Polling interval), using one session per account. A new sign-in happens only when the cloud rejects the session.
 - **Live values over MQTT.** After sign-in, the integration connects to the MQTT broker of the cloud, if the sign-in answer contains the broker data. It subscribes to the messages of the smart meter and the SolarFlow. It only subscribes and never publishes.
 - Live values update the entities between two polls. A live value older than 120 seconds is no longer used. Entities that also come from polling then show the polled value again. The two SolarFlow MQTT entities have no polled value and show "unavailable" instead. If the cloud detail request of one device fails, its last values stay for at most 120 seconds, then its entities show "unavailable".
 
@@ -165,7 +185,8 @@ The two SolarFlow MQTT entities appear after the first live message. See [Data s
   - the energy of the day in Wh: the app's daily balance was not reproduced,
   - the assignment of the PV channels,
   - the daily reset of the meter's daily counters,
-  - the units of individual fields.
+  - the units of individual fields,
+  - the meaning of the state codes (`packState`, `gridState`, `faultLevel`).
 
 ## Supported devices
 

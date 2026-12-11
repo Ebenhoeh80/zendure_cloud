@@ -11,13 +11,31 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .client import ApiError, AuthError, ZendureApi, parse_spki_base64
-from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN, VALIDATE_TIMEOUT_S
+from .const import (
+    CONF_ACCOUNT,
+    CONF_APP_KEY,
+    CONF_PASSWORD,
+    CONF_POLL_INTERVAL_S,
+    DEFAULT_POLL_INTERVAL_S,
+    DOMAIN,
+    MAX_POLL_INTERVAL_S,
+    MIN_POLL_INTERVAL_S,
+    VALIDATE_TIMEOUT_S,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,12 +56,34 @@ def _title_for(account: str) -> str:
     return account
 
 
+def _poll_interval_schema(current: int) -> vol.Schema:
+    """Out-of-range values are refused by the selector and shown as a field error."""
+    return vol.Schema(
+        {
+            vol.Required(CONF_POLL_INTERVAL_S, default=current): NumberSelector(
+                NumberSelectorConfig(
+                    min=MIN_POLL_INTERVAL_S,
+                    max=MAX_POLL_INTERVAL_S,
+                    step=1,
+                    unit_of_measurement="s",
+                    mode=NumberSelectorMode.BOX,
+                )
+            )
+        }
+    )
+
+
 class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a Zendure account with its public app key."""
 
     VERSION = 1
 
     _device_ids: set[int] = set()
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> ZendureOptionsFlow:
+        return ZendureOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for account, password and app key, then validate them."""
@@ -181,3 +221,15 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                 ):
                     return True
         return False
+
+
+class ZendureOptionsFlow(OptionsFlow):
+    """Set how often the Zendure cloud is polled."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(
+                data={CONF_POLL_INTERVAL_S: int(user_input[CONF_POLL_INTERVAL_S])}
+            )
+        current = self.config_entry.options.get(CONF_POLL_INTERVAL_S, DEFAULT_POLL_INTERVAL_S)
+        return self.async_show_form(step_id="init", data_schema=_poll_interval_schema(current))

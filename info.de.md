@@ -14,7 +14,7 @@ Cloud-Dienst wie die Zendure-App. Status: Beta, weil die Cloud-Schnittstelle nic
   Familienzugang über das Home-System), werden ebenfalls gefunden. Ein Gastkonto funktioniert, wenn
   die Anlage ihm freigegeben ist.
 - **Live-Werte:** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für Smart Meter und SolarFlow,
-  zwischen den Abfragen alle 60 Sekunden. Die Integration liest sie nur.
+  zwischen den Abfragen (standardmäßig alle 60 Sekunden). Die Integration liest sie nur.
 - Nicht bestätigte Werte (Hypothesen) werden angelegt, sind aber standardmäßig deaktiviert. Jeder
   Sensor hat das Attribut `evidence_status` (`verified`, `derived` oder `hypothesis`).
 
@@ -23,6 +23,7 @@ Cloud-Dienst wie die Zendure-App. Status: Beta, weil die Cloud-Schnittstelle nic
 1. Einstellungen, Geräte und Dienste, **Integration hinzufügen**, nach "Zendure Cloud (read-only)" suchen.
 2. Konto, Passwort und den App-Public-Key der Zendure-App eingeben. Der Schlüssel ist nicht Teil
    dieses Projekts; du musst ihn selbst beschaffen.
+3. Optional: Das Abfrage-Intervall unter Einstellungen > Geräte & Dienste > Zendure Cloud (read-only) > Konfigurieren ändern. Standard 60 Sekunden, Bereich 10 bis 300 Sekunden. Kürzere Intervalle senden mehr Anfragen an die Cloud.
 
 ## Grenzen
 
