@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-11
+
+- Fehlerbehebung: Eine fehlerhafte Live-Nachricht beendet den MQTT-Empfang nicht mehr; fehlerhafte Schlüsseldaten melden einen klaren Fehler.
+- Tests: Die Fehlerpfade des MQTT-Feeds, der Schlüsselauswertung und der Ausfälle der Cloud sind abgedeckt.
+- Qualität: Ein Gerät, das nach der Einrichtung erscheint, wird ohne Neuladen hinzugefügt (getestet).
+
 ## [0.7.2] - 2026-12-11
 
 - PV2 und PV4 sind gegen die App bestätigt (verifiziert). Grundlage ist eine Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben), die für beide Kanäle 0 W zeigte; die Integration zeigte ebenfalls 0 W. Beide Entitäten sind bei Neuinstallationen standardmäßig aktiv; bestehende Entitäten behalten ihre Einstellung. Ein Abgleich bei einem Wert ungleich 0 steht noch aus. Die PV-Summe bleibt eine Hypothese.

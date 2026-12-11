@@ -107,6 +107,8 @@ Autres valeurs fixes : `MQTT_PORT` vaut 1883 (`client/mqtt_live.py`). `NO_ESTIMA
 | Le flux de configuration dure plus de 65 s | Erreur `cannot_connect`. | L'utilisateur soumet à nouveau le formulaire. |
 | La clé d'application enregistrée ne peut pas être lue | Erreur de configuration (`ConfigEntryError`). | Reconfigurer avec une clé valide. |
 
+Si la liste des appareils ne peut pas être lue, les appareils deviennent indisponibles immédiatement (comportement par défaut de Home Assistant). La durée de conservation de 120 s ne s'applique qu'à une requête de détail échouée d'un seul appareil.
+
 ## 5. Sémantique des données et modèle de statut
 
 Chaque mesure a l'un des trois statuts de preuve. Le statut est défini champ par champ dans `client/mapping.py`.

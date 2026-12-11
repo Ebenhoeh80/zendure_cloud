@@ -107,6 +107,8 @@ Weitere feste Werte: `MQTT_PORT` ist 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_
 | Konfigurationsablauf dauert länger als 65 s | Fehler `cannot_connect`. | Die Nutzerin oder der Nutzer sendet das Formular erneut. |
 | Gespeicherter App-Schlüssel lässt sich nicht lesen | Einrichtungsfehler (`ConfigEntryError`). | Neu konfigurieren mit einem gültigen Schlüssel. |
 
+Wenn die Geräte-Liste nicht gelesen werden kann, werden die Geräte sofort nicht verfügbar (Standard von Home Assistant). Die Haltefrist von 120 s gilt nur für eine fehlgeschlagene Detail-Anfrage eines einzelnen Geräts.
+
 ## 5. Datensemantik und Statusmodell
 
 Jeder Messwert hat einen von drei Belegstatus. Der Status wird je Feld in `client/mapping.py` gesetzt.

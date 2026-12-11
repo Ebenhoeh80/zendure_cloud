@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-11
+
+- Correctif : un message en direct mal formé ne met plus fin à l'écoute MQTT ; des données de clé mal formées lèvent une erreur claire.
+- Tests : les chemins d'erreur du flux MQTT, de l'analyse des clés et des pannes du cloud sont couverts.
+- Qualité : un appareil qui apparaît après la configuration est ajouté sans rechargement (testé).
+
 ## [0.7.2] - 2026-12-11
 
 - Les puissances PV2 et PV4 sont vérifiées par rapport à l'appli. La base est un relevé de l'appli le 2026-12-11 (heure non notée), qui indiquait 0 W pour les deux canaux ; l'intégration indiquait également 0 W. Les deux entités sont activées par défaut pour les nouvelles installations ; les entités existantes conservent leur réglage. Une comparaison à une valeur non nulle reste à faire. La somme PV reste une hypothèse.

@@ -107,6 +107,8 @@ Other fixed values: `MQTT_PORT` is 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_MI
 | Config flow takes longer than 65 s | Error `cannot_connect`. | The user submits the form again. |
 | Stored app key cannot be parsed | Setup error (`ConfigEntryError`). | Reconfigure with a valid key. |
 
+If the device list cannot be read, the devices become unavailable at once (Home Assistant default). The hold time of 120 s applies only to a failing detail request of one device.
+
 ## 5. Data semantics and status model
 
 Each measurement has one of three evidence statuses. The status is set per field in `client/mapping.py`.
