@@ -149,7 +149,7 @@
         "name": "PV1 power"
       },
       "sf_pv2_power_w": {
-        "name": "PV2 power (unverified)"
+        "name": "PV2 power"
       },
       "sf_battery_power_w": {
         "name": "Battery power (positive = charging)"
@@ -182,7 +182,7 @@
         "name": "PV3 power"
       },
       "sf_pv4_power_w": {
-        "name": "PV4 power (unverified)"
+        "name": "PV4 power"
       },
       "sf_pack_input_power_w": {
         "name": "Battery discharge power"

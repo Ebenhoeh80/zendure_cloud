@@ -223,20 +223,13 @@ async def test_hypothesis_entities_are_disabled_and_diagnostic(hass, enable_cust
     assert entry.entity_category is EntityCategory.DIAGNOSTIC
 
 
-async def test_verified_pv_channels_are_enabled_and_the_others_are_not(
-    hass, enable_custom_integrations
-):
+async def test_verified_pv_channels_are_enabled_by_default(hass, enable_custom_integrations):
     await _setup_entry(hass)
     registry = er.async_get(hass)
-    for key, enabled in (
-        ("sf_pv1_power_w", True),
-        ("sf_pv3_power_w", True),
-        ("sf_pv2_power_w", False),
-        ("sf_pv4_power_w", False),
-    ):
+    for key in ("sf_pv1_power_w", "sf_pv2_power_w", "sf_pv3_power_w", "sf_pv4_power_w"):
         entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"2_{key}")
         assert entity_id is not None, key
-        assert (registry.async_get(entity_id).disabled_by is None) is enabled, key
+        assert registry.async_get(entity_id).disabled_by is None, key
 
 
 async def test_rejected_login_starts_reauth(hass, enable_custom_integrations):

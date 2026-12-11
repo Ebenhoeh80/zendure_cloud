@@ -375,8 +375,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_pv2_power_w",
             _num(detail.get("pvPower2")),
             "W",
-            HYPOTHESIS,
-            "not compared with the app; zero during test",
+            VERIFIED,
+            "matched the app display of 0 W on 2026-12-11 (user reading); not yet compared at a non-zero value",
         ),
         Measurement(
             "sf_pv3_power_w",
@@ -389,8 +389,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_pv4_power_w",
             _num(detail.get("pvPower4")),
             "W",
-            HYPOTHESIS,
-            "field present, zero during test",
+            VERIFIED,
+            "matched the app display of 0 W on 2026-12-11 (user reading); not yet compared at a non-zero value",
         ),
         Measurement(
             "sf_battery_power_w",

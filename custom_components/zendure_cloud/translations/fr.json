@@ -149,7 +149,7 @@
         "name": "Puissance PV1"
       },
       "sf_pv2_power_w": {
-        "name": "Puissance PV2 (non vérifié)"
+        "name": "Puissance PV2"
       },
       "sf_battery_power_w": {
         "name": "Puissance de la batterie (positive = charge)"
@@ -182,7 +182,7 @@
         "name": "Puissance PV3"
       },
       "sf_pv4_power_w": {
-        "name": "Puissance PV4 (non vérifié)"
+        "name": "Puissance PV4"
       },
       "sf_pack_input_power_w": {
         "name": "Puissance de décharge de la batterie"

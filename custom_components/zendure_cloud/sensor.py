@@ -155,9 +155,9 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     # Mostly hypotheses: created disabled until validated against the app.
     _power("sf_pv_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pv1_power_w", KIND_SOLARFLOW, VERIFIED, DIAG),
-    _power("sf_pv2_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pv2_power_w", KIND_SOLARFLOW, VERIFIED, DIAG),
     _power("sf_pv3_power_w", KIND_SOLARFLOW, VERIFIED, DIAG),
-    _power("sf_pv4_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_pv4_power_w", KIND_SOLARFLOW, VERIFIED, DIAG),
     _power("sf_battery_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_pack_input_power_w", KIND_SOLARFLOW, DERIVED, DIAG),
     _power("sf_pack_output_power_w", KIND_SOLARFLOW, VERIFIED, DIAG),
