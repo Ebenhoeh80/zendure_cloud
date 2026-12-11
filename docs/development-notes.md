@@ -43,7 +43,7 @@ The client package does not import Home Assistant. This is what allows the libra
 
 Hypotheses are created but **disabled by default** (`entity_registry_enabled_default` in `sensor.py`). Reasons:
 
-- Their meaning (sign convention, PV1/PV2 assignment, which label means which flow) is not validated.
+- Their meaning (sign convention, assignment of PV2 and PV4, which label means which flow) is not validated.
 - Several of them were zero during the tests, so the tests do not show whether they work.
 - Automations built on a wrong value would act on incorrect data without any visible error.
 

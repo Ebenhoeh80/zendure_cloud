@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-11
+
+- PV1 and PV3 power are verified against the app: 110 W in the app and 111 W in the integration for PV1, 125 W and 126 W for PV3 (2026-12-11, 09:12). Both entities are enabled by default. PV2 and PV4 stay hypotheses, and so does the PV sum.
+- Finding: the comparison with the app is documented: for each field the reading time, the app value, the integration value and the deviation. See [FINDINGS.md](docs/FINDINGS.md), section 17, and the [entity catalog](docs/entity-catalog.md). Daily totals are not compared yet.
+- Correction: the app's grid feed-in (2.8 kWh) does not match the feed-in counter (0 kWh); still open. The daily grid draw matches the app (29.03 kWh).
+
 ## [0.7.0] - 2026-12-11
 
 - The cloud poll interval is adjustable: Settings > Devices & services > Zendure Cloud (read-only) > Configure, field "Poll interval". Default 60 seconds, range 10 to 300 seconds. Shorter intervals send more requests to the Zendure cloud.

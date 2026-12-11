@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-11
+
+- PV1 und PV3 sind gegen die App bestätigt (verifiziert): Die App zeigte 110 W für PV1 und 125 W für PV3, die Integration 111 W und 126 W (2026-12-11, 09:12). Beide Entitäten sind standardmäßig aktiv. PV2 und PV4 bleiben Hypothesen, ebenso die PV-Summe.
+- Erkenntnis: Der Abgleich mit der App ist in der Dokumentation aufgenommen: je Feld Ablesezeit, App-Wert, Integrationswert und Abweichung. Siehe [FINDINGS.de.md](docs/FINDINGS.de.md), Abschnitt 17, und den [Entitätskatalog](docs/entity-catalog.de.md). Tageswerte sind noch nicht verglichen.
+- Korrektur: Die Netzeinspeisung der App (2,8 kWh) stimmt nicht mit dem Einspeisezähler überein (0 kWh); offen. Die Netzbezug-Summe stimmt mit der App überein (29,03 kWh).
+
 ## [0.7.0] - 2026-12-11
 
 - Das Abfrage-Intervall der Cloud ist einstellbar: Einstellungen > Geräte & Dienste > Zendure Cloud (read-only) > Konfigurieren, Feld „Abfrage-Intervall“. Standard 60 Sekunden, Bereich 10 bis 300 Sekunden. Kürzere Intervalle senden mehr Anfragen an die Zendure-Cloud.

@@ -16,7 +16,7 @@ Endet der Name einer Entität auf „(unbestätigt)“, ist die Bedeutung noch n
 
 ## PV-Eingänge
 
-Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind jetzt Entitäten. Ihre Werte waren in allen bisherigen Abrufen null (ohne Sonne im Dezember), deshalb ist die Zuordnung der Kanäle nicht geprüft.
+Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind Entitäten. Am 2026-12-11 stimmten PV1 (`sf_pv1_power_w`) und PV3 (`sf_pv3_power_w`) bei einer Ablesung mit der Anzeige der App überein. Sie sind verifiziert und standardmäßig aktiv. PV2, PV4 und die PV-Summe sind Hypothesen und standardmäßig deaktiviert. Details: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
 
 ## Akku
 
@@ -87,9 +87,23 @@ Einige Entitäts-IDs wurden mit einem früheren Namen angelegt und beim Korrigie
 
 Die Ursache ist die frühe Namensgebung. Umbenennungen haben nur die Anzeigenamen geändert (siehe [CHANGELOG.de.md](../CHANGELOG.de.md), 0.3.0b2 und 0.3.0b3).
 
+## Abgleich mit der App
+
+Am 2026-12-11 wurden die Werte der folgenden Entitäten mit der App verglichen (Eingang PC am 2026-12-10). Methode, Hinweise und offene Punkte stehen in [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
+
+| Entität (Schlüssel) | Ablesezeit | App | Integration | Abweichung | Status |
+|---|---|---|---|---|---|
+| PV1-Leistung (`sf_pv1_power_w`) | 09:12 | 110 W | 111 W | +1 W | verified |
+| PV3-Leistung (`sf_pv3_power_w`) | 09:12 | 125 W | 126 W | +1 W | verified |
+| PV-Summe (`sf_pv_power_w`) | 09:15 | 266 W | 270 W | +4 W | hypothesis |
+| Akku-Ladeleistung (`sf_pack_output_power_w`) | 09:15 | 64 W | 67 W | +3 W | verified |
+| Ausgang zum Haus (`sf_home_power_w`) | 09:15 | 202 W | 203 W | +1 W | derived |
+| Netzbezug heute (`meter_energy_today_kwh`) | 09:21 | 29,03 kWh | 29,03 kWh | 0 kWh | derived |
+| Eingang PC, Energie des Tages (`sf_today_energy_kwh`) | 2026-12-10, 16:30 | 0,57 Wh | 0,57 Wh | 0 Wh | hypothesis |
+
 ## Offene Punkte
 
-- Die Werte der PV-Eingänge, der Akkuleistung und der Ausgangsfelder müssen bei Tageslicht und während des Ladens und Entladens gegen die App geprüft werden.
+- Die Werte von PV2, PV4, der PV-Summe, der Akkuleistung und der Ausgangsfelder müssen bei Tageslicht und während des Ladens und Entladens gegen die App geprüft werden. Tageswerte sind noch nicht verglichen (siehe [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17).
 - Die Richtung der Live-Werte `sf_output_power_w` und `sf_charge_power_w` muss gegen die App geprüft werden.
 - `sf_output_power_w`: Ein gemessenes Ereignis (800 W) deutet auf Ausgang ins Haus. Der Status bleibt vorerst `hypothesis`, weil die Umstellung auf `derived` die Entität auch standardmäßig aktivieren würde. Das ist eine eigene Entscheidung.
 - Entladerichtung: bestätigen durch eine Entladung unter bekannter Last, bei gleichzeitiger Aufzeichnung des Ladestands.

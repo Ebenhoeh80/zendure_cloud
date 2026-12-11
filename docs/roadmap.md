@@ -26,10 +26,14 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 - **Translatable error messages.** Errors use keys in the exceptions block. Covered by `tests_ha/test_translations.py`, which checks that every language has the same keys.
 - **Findings documented.** Entity IDs that do not match their names are listed in the [entity catalog](entity-catalog.md). Battery state codes and the interval measurements are in [FINDINGS.md](FINDINGS.md), sections 13 and 14.
 
+## Done since 0.7.0 (in 0.7.1)
+
+- **Verification of PV1 and PV3 against the app.** One reading on 2026-12-11 matched the app for each (110 vs 111 W, 125 vs 126 W). Both are enabled by default. Covered by `tests/test_mapping.py` and `tests_ha/test_integration.py`. Method and limits: [FINDINGS.md](FINDINGS.md), section 17.
+
 ## Next
 
 1. **Verification of the battery direction.** The charge flow matched the app once (11 W while charging). Charging from PV surplus or from the grid has not been checked. A discharge under a known load has not been compared with the app. Both are open.
-2. **Verification of the PV channels.** In the retrieved data, PV1 to PV4 were 0 (no sun, December). The channel assignment has not been checked. A daylight measurement against the app decides whether the channel values are real.
+2. **Verification of the PV channels.** PV2 and PV4 were 0 in the app and in the cloud, so they are not tested. PV1 and PV3 matched the app at one reading only. Daylight measurements against the app are still needed for all channels; they decide whether the values are real.
 3. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
 4. **Battery temperature unit.** Three readings exist (Kelvin, offset formula, plain division by 10). A comparison with the app at a known temperature decides.
 5. **Test coverage above 95 percent.** Several modules are below 95 percent (coordinator, crypto, MQTT feed).

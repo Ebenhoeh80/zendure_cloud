@@ -11,7 +11,7 @@ A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and
 
 ## Status
 
-**Beta.** The Zendure cloud interface is not officially documented, so the integration stays in beta. Version 0.7.0 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The Zendure cloud interface is not officially documented, so the integration stays in beta. Version 0.7.1 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
 
 Domain: `zendure_cloud`.
 
@@ -31,7 +31,7 @@ Domain: `zendure_cloud`.
 | `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
 | `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
 
-- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV inputs, the battery power sum, the grid values, the energy of the day, the PV energy total and the two live SolarFlow values.
+- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV inputs 2 and 4, the PV sum, the battery power sum, the grid values, the energy of the day, the PV energy total and the two live SolarFlow values.
 
 Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
 
@@ -135,8 +135,8 @@ Entity names come from the integration's translations. The full list is in [docs
 | Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `derived` | yes |
 | SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, charge and discharge energy totals (calculated), firmware | `verified`, `derived` | yes |
 | SolarFlow output and limits | Output limit, maximum inverter power, output to home, number of PV inputs | `derived` | yes |
-| SolarFlow, verified | Off-grid outlet | `verified` | yes |
-| SolarFlow, unverified | PV inputs, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), PV energy total (calculated), state codes | `hypothesis` | no |
+| SolarFlow, verified | Off-grid outlet, PV inputs 1 and 3 | `verified` | yes |
+| SolarFlow, unverified | PV inputs 2 and 4, PV sum, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), PV energy total (calculated), state codes | `hypothesis` | no |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).

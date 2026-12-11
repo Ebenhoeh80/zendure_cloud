@@ -26,10 +26,14 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 - **Mensajes de error traducibles.** Los errores usan claves del bloque exceptions. Cubierto por `tests_ha/test_translations.py`, que comprueba que todos los idiomas tienen las mismas claves.
 - **Hallazgos documentados.** Los IDs de entidad que no coinciden con su nombre figuran en el [catálogo de entidades](entity-catalog.es.md). Los códigos de estado de la batería y las mediciones de intervalo están en [FINDINGS.es.md](FINDINGS.es.md), secciones 13 y 14.
 
+## Terminado desde 0.7.0 (en 0.7.1)
+
+- **Verificación de PV1 y PV3 frente a la app.** Una lectura el 2026-12-11 coincidió con la app en cada una (110 frente a 111 W, 125 frente a 126 W). Ambas están activadas por defecto. Cubierto por `tests/test_mapping.py` y `tests_ha/test_integration.py`. Método y límites: [FINDINGS.es.md](FINDINGS.es.md), sección 17.
+
 ## Siguiente
 
 1. **Verificación del sentido de la batería.** El flujo de carga coincidió una vez con la aplicación (11 W cargando). La carga desde excedente FV o desde la red no se ha comprobado. Una descarga con una carga conocida no se ha comparado con la aplicación. Ambas cosas están pendientes.
-2. **Verificación de los canales PV.** En los datos obtenidos, PV1 a PV4 eran 0 (sin sol, diciembre). La asignación de canales no se ha comprobado. Una medición con luz de día frente a la aplicación decidirá si los valores de los canales son reales.
+2. **Verificación de los canales PV.** PV2 y PV4 eran 0 en la app y en la nube, así que no están probados. PV1 y PV3 coincidieron con la app solo en una lectura. Siguen haciendo falta mediciones con luz de día frente a la app para todos los canales; decidirán si los valores son reales.
 3. **Configuración solo con invitado.** La cuenta de invitado funciona, pero se rechaza una segunda entrada para los mismos dispositivos. Eliminar primero la entrada de la cuenta principal permitiría una configuración solo con invitado. Esto necesita una decisión del propietario de la instalación.
 4. **Unidad de la temperatura de la batería.** Hay tres lecturas (kelvin, fórmula con desfase, división simple entre 10). Una comparación con la app a una temperatura conocida lo decidirá.
 5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía, feed MQTT).

@@ -43,7 +43,7 @@ El paquete cliente no importa Home Assistant. Esto es lo que permite ejecutar la
 
 Las hipótesis se crean, pero **desactivadas por defecto** (`entity_registry_enabled_default` en `sensor.py`). Motivos:
 
-- Su significado (convención de signos, asignación PV1/PV2, qué etiqueta indica qué flujo) no está validado.
+- Su significado (convención de signos, asignación de los canales PV2 y PV4, qué etiqueta indica qué flujo) no está validado.
 - Varias de ellas eran cero durante las pruebas, por lo que las pruebas no muestran si funcionan.
 - Las automatizaciones basadas en un valor erróneo actuarían sobre datos incorrectos sin ningún error visible.
 

@@ -20,7 +20,8 @@ Cette page consigne ce que montrent les données du cloud Zendure dans l'intégr
 | Sortie vers la maison (`outputHomePower`) | Probable : `derived` (dérivé) | Nommée dans la documentation officielle du cloud. 799 W lors d'un événement, correspondant à la sortie en direct. |
 | Intégrale du compteur (smart meter) | Probable : `derived` (dérivé) | L'intégrale sur environ 10 minutes se situe à -5 % près du compteur d'énergie. |
 | Nombre d'entrées PV (`pvNum`) | Probable : `derived` (dérivé) | Constant à 4 dans tous les relevés. Aucune autre source ne nomme la clé. |
-| Valeurs des canaux PV | Ouvert : `hypothesis` (hypothèse) | Nulles dans tous les relevés (pas de soleil). Affectation des canaux non vérifiée. |
+| Puissance PV1 et PV3 | Sûr : `verified` (vérifié) | Une comparaison avec l'appli le 2026-12-11 à 09 h 12 (110 contre 111 W ; 125 contre 126 W). Section 17. |
+| Puissance PV2 et PV4, somme PV | Ouvert : `hypothesis` (hypothèse) | PV2 et PV4 étaient nulles dans l'appli et dans le cloud. La somme PV différait de 4 W sur un relevé. Section 17. |
 | Température du pack (`pack.maxTemp`) | Ouvert : `hypothesis` (hypothèse) | Unité contestée : kelvins dans la documentation officielle, formule avec décalage dans d'autres projets. |
 | Énergie du jour (`todayEnergy`) | Ouvert : `hypothesis` (hypothèse) | Correspond à une valeur de l'appli. Constante pendant une décharge. Bilan journalier de l'appli non reproduit. |
 | Temps de sortie restant (`remainOutTime`) | Ouvert : `hypothesis` (hypothèse) | Unité (minutes) indiquée uniquement par d'autres projets. |
@@ -135,12 +136,13 @@ L'appli affiche des totaux journaliers pour l'entrée et la sortie de la batteri
 | `pvNum` | non | nombre d'entrées PV | `derived` (dérivé) | 4 dans chaque relevé. Aucune autre source ne nomme la clé. |
 | `solarInputPower` | oui, « solar input power » (total) | total PV | `hypothesis` (hypothèse) | Nul dans tous les relevés (pas de soleil). |
 | `solarPower1`, `solarPower2` | oui, « Solar1 / Solar2 input power » | non associés, listés comme incertains | `hypothesis` (hypothèse) | Nommés dans la documentation du cloud. Nuls dans tous les relevés. |
-| `pvPower1` à `pvPower4` | non | une entité par entrée | `hypothesis` (hypothèse) | Nommés par un seul autre projet. Aucune source ne les relie à `solarPower1` à `solarPower4`. |
+| `pvPower1`, `pvPower3` | non | une entité par entrée | `verified` (vérifié) | Une comparaison avec l'appli le 2026-12-11 à 09 h 12 (section 17). |
+| `pvPower2`, `pvPower4` | non | une entité par entrée | `hypothesis` (hypothèse) | Nommés par un seul autre projet. Aucune source ne les relie à `solarPower1` à `solarPower4`. Non comparés à l'appli. |
 | `solarPower3`, `solarPower4` | non | non associés | `hypothesis` (hypothèse) | Nommés dans les listes de propriétés d'autres projets. |
 
-> **Avertissement.** L'intégration associe `pvPower1` à `pvPower4`, dont les noms proviennent d'un seul autre projet. La documentation du cloud nomme à la place `solarPower1` et `solarPower2`, que l'intégration n'associe pas. Quels champs portent les vraies valeurs de canal n'est pas tranché. N'utilisez pas les entités PV dans les automatisations.
+> **Avertissement.** L'intégration associe `pvPower1` à `pvPower4`, dont les noms proviennent d'un seul autre projet. La documentation du cloud nomme à la place `solarPower1` et `solarPower2`, que l'intégration n'associe pas. Quels champs portent les vraies valeurs de canal n'est pas tranché. La comparaison avec l'appli a porté sur `pvPower1` et `pvPower3` lors d'un seul relevé ; `pvPower2` et `pvPower4` ne sont pas testés. N'utilisez pas `pvPower2`, `pvPower4` ni la somme PV dans les automatisations, et `pvPower1` et `pvPower3` avec prudence.
 
-Tous les champs PV étaient nuls dans chaque relevé, car il n'y avait pas de soleil pendant les fenêtres de mesure. Dans un instantané, `solarInputPower` indiquait 11 W alors que les quatre champs `pvPower` indiquaient 0 (section 11). Un test en plein jour est nécessaire : relever tous les champs PV et la valeur de l'appli pour chaque entrée au même moment (section 12).
+Tous les champs PV étaient nuls dans chaque relevé avant le 2026-12-11, car il n'y avait pas de soleil pendant les fenêtres de mesure. Dans un instantané, `solarInputPower` indiquait 11 W alors que les quatre champs `pvPower` indiquaient 0 (section 11). Le 2026-12-11 en plein jour, `pvPower1` et `pvPower3` ont été comparés à l'appli. `pvPower2` et `pvPower4` indiquaient 0 dans l'appli et dans le cloud : ils ne sont donc pas testés. Des tests en plein jour pour les quatre entrées restent nécessaires (section 12).
 
 ## 7. Réseau, prise hors réseau et sortie vers la maison
 
@@ -221,7 +223,7 @@ L'intégration nomme l'appareil **SolarFlow 800 Pro2**. Ce nom est une constante
 | 3 | Signe de la valeur nette | Une autre intégration utilise le positif pour la décharge. Cette intégration utilise le positif pour la charge. | Cette page utilise le signe de l'intégration. Vérifier le signe avant de comparer des valeurs. |
 | 4 | Unité de la température du pack | Trois lectures (section 8). | Ouvert. Une comparaison avec l'appli est nécessaire. |
 | 5 | Statut des champs d'état de charge | L'intégration et le catalogue d'entités qualifient `electricLevel`, `minSoc` et `socSet` de `verified` (vérifié) par rapport à l'appli. Aucune comparaison de ces champs avec l'appli n'est documentée. | Résolu en 0.5.0 : l'intégration les classe désormais `derived` (dérivé), comme cette page. |
-| 6 | Noms des champs PV | La documentation du cloud nomme `solarPower1` et `solarPower2`. L'intégration associe `pvPower1` à `pvPower4` (un autre projet) et classe `solarPower1` et `solarPower2` comme incertains. | Ouvert. L'association doit être revue. Cette page ne change rien. |
+| 6 | Noms des champs PV | La documentation du cloud nomme `solarPower1` et `solarPower2`. L'intégration associe `pvPower1` à `pvPower4` (un autre projet) et classe `solarPower1` et `solarPower2` comme incertains. | Partiellement résolu pour `pvPower1` et `pvPower3` par la comparaison du 2026-12-11 (section 17, un relevé chacun). Ouvert pour `pvPower2` et `pvPower4`, et pour l'association de `solarPower1` et `solarPower2`. |
 | 7 | Statut des valeurs du compteur | L'intégration classe les valeurs du compteur comme `verified` (vérifié). Cette page dispose d'un contrôle par intégrale (-5 %), mais aucune comparaison documentée des valeurs du compteur avec l'appli. | Résolu en 0.5.0 : l'intégration classe désormais les valeurs du compteur comme `derived` (dérivé), comme le suggère le contrôle par intégrale. |
 | 8 | Énergie du jour | Les versions antérieures la classaient `verified` (vérifié). Corrigé en 0.5.0. La clé d'entité contient « kWh », mais l'unité est le Wh. | `hypothesis` (hypothèse). Les clés ne sont pas renommées, car cela changerait les identifiants d'entités. |
 | 9 | Flux A pendant la décharge | Le flux A indiquait 0 W pendant l'événement de décharge. | Pas une contradiction. La lecture de charge prédit 0 W pendant une décharge. |
@@ -238,7 +240,7 @@ Les tests qui modifient le fonctionnement de l'appareil sont réalisés par le p
 | Sens et valeur de charge | Charger à partir de l'excédent PV ou du réseau. Relever la valeur de charge de l'appli au début et à la fin. Noter `outputPackPower`, `electricLevel` et `todayEnergy`. | Non observé. |
 | Décharge avec une charge connue | Allumer un consommateur connu, de puissance connue, pendant que la batterie l'alimente. Relever l'appli et le cloud en même temps. | Un seul événement. |
 | Signe de la valeur nette de batterie | Découle des deux tests ci-dessus. | Ouvert. |
-| Entrées PV | Plein jour. Relever `solarInputPower`, `pvPower1` à `pvPower4`, `solarPower1` et `solarPower2`, ainsi que la valeur de l'appli pour chaque entrée au même moment. | Non testable en décembre sans soleil. |
+| Entrées PV | Plein jour. Relever `solarInputPower`, `pvPower1` à `pvPower4`, `solarPower1` et `solarPower2`, ainsi que la valeur de l'appli pour chaque entrée au même moment. | `pvPower1` et `pvPower3` comparés une fois le 2026-12-11 (section 17). `pvPower2` et `pvPower4` indiquaient 0 et ne sont pas testés. Ouvert. |
 | Unité de la température du pack | Deux relevés à des températures connues, comparés à l'appli. | Ouvert. |
 | Énergie du jour | Reproduire le bilan journalier de l'appli en Wh sur une fenêtre définie. Vérifier si `todayEnergy` suit une entrée. | Non reproduit. |
 | Temps de sortie restant | Comparer à l'affichage de l'appli pendant une décharge. Confirmer l'unité. | Ouvert. |
@@ -298,3 +300,32 @@ L'intervalle d'interrogation du cloud a été réglé sur 10, 30 et 60 secondes.
 6. Ne publier que des résultats agrégés. Pas de dumps bruts contenant des identifiants.
 
 **Limites.** Un échantillon d'une minute ne peut pas dater des événements plus courts qu'une minute. La datation des événements courts ne provient que des messages MQTT.
+
+## 17. Vérification par rapport à l'appli
+
+Le 2026-12-11, les valeurs affichées dans l'appli ont été relevées à la main et comparées aux valeurs de l'intégration. Chaque ligne indique l'heure du relevé, la valeur de l'appli, la valeur de l'intégration et l'écart (intégration moins appli). Le statut est celui que l'intégration attribue au champ.
+
+| Champ | Heure du relevé | Appli | Intégration | Écart | Statut |
+|---|---|---|---|---|---|
+| Puissance PV1 (`pvPower1`) | 2026-12-11, 09 h 12 | 110 W | 111 W | +1 W | `verified` (vérifié) |
+| Puissance PV3 (`pvPower3`) | 2026-12-11, 09 h 12 | 125 W | 126 W | +1 W | `verified` (vérifié) |
+| Puissance PV1 (`pvPower1`) | 2026-12-11, 09 h 15 | non relevée | 136 W | non comparée | voir 09 h 12 |
+| Puissance PV3 (`pvPower3`) | 2026-12-11, 09 h 15 | non relevée | 134 W | non comparée | voir 09 h 12 |
+| Somme PV (`solarInputPower`) | 2026-12-11, 09 h 15 | 266 W | 270 W | +4 W | `hypothesis` (hypothèse) |
+| Puissance de charge de la batterie (`outputPackPower`) | 2026-12-11, 09 h 15 | 64 W | 67 W | +3 W | `verified` (vérifié) |
+| Sortie vers la maison (`outputHomePower`) | 2026-12-11, 09 h 15 | 202 W | 203 W | +1 W | `derived` (dérivé) |
+| Soutirage réseau du jour, somme des circuits du compteur (`meter_energy_today_kwh`) | 2026-12-11, 09 h 21 | 29,03 kWh | 29,03 kWh | 0 kWh | `derived` (dérivé) |
+| Entrée PC, énergie du jour (`todayEnergy`) | 2026-12-10, 16 h 30 | 0,57 Wh | 0,57 Wh | 0 Wh | `hypothesis` (hypothèse) |
+
+**Remarques sur le tableau.**
+
+- Les valeurs de l'appli ont été relevées à la main, à des moments légèrement différents. Les heures sont approximatives.
+- À 09 h 15, l'intégration indiquait 136 W pour PV1 et 134 W pour PV3, soit 270 W ensemble. L'appli indiquait 266 W pour la somme. Les valeurs par canal de l'appli à 09 h 15 n'ont pas été relevées ; la comparaison par canal repose donc sur le relevé de 09 h 12.
+- L'appli indique une injection réseau de 2,8 kWh. Le compteur d'injection du smart meter (`meter_export_today_kwh`) indique 0 kWh. Les deux ne correspondent pas. Ouvert.
+- L'appli indique en outre un total journalier de 29,18 kWh de soutirage réseau ; il n'a pas été comparé directement.
+
+**Méthode.** Une valeur instantanée est comparée à la valeur de l'appli relevée au même moment. Les totaux journaliers sont intégrés à partir des statistiques (moyennes horaires) depuis 0 h, une fois les heures closes. La comparaison des totaux journaliers reste à faire.
+
+**Points explicitement ouverts.** Énergies solaires journalières, énergie chargée et déchargée de la batterie, sortie vers la maison et prise hors réseau. Les valeurs de l'appli pour la prise hors réseau sont 60,05 Wh, 29,93 Wh, 16,5 Wh, 32,89 Wh et 115,17 Wh. Aucune n'a été comparée à l'intégration.
+
+**Limites.** Un relevé par champ n'est pas un test de stabilité. La vérification PV repose sur un seul relevé.

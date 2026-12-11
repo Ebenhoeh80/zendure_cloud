@@ -43,7 +43,7 @@ Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests
 
 Hypothesen werden angelegt, aber **standardmäßig deaktiviert** (`entity_registry_enabled_default` in `sensor.py`). Gründe:
 
-- Ihre Bedeutung (Vorzeichenkonvention, Zuordnung PV1/PV2, welche Beschriftung welchen Fluss meint) ist nicht geprüft.
+- Ihre Bedeutung (Vorzeichenkonvention, Zuordnung der Kanäle PV2 und PV4, welche Beschriftung welchen Fluss meint) ist nicht geprüft.
 - Mehrere waren während der Tests null, deshalb zeigen die Tests nicht, ob sie funktionieren.
 - Automationen auf einem falschen Wert würden ohne sichtbaren Fehler auf falschen Daten handeln.
 

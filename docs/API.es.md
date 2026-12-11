@@ -95,7 +95,8 @@ Los valores de estado siguen [entity-catalog.md](entity-catalog.es.md) y `client
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | derivado |
 | `pvNum` | Número | `sf_pv_num` | derivado |
 | `solarInputPower` | W | `sf_pv_power_w` | hipótesis |
-| `pvPower1` a `pvPower4` | W | `sf_pv1_power_w` a `sf_pv4_power_w` | hipótesis |
+| `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verificado (una lectura de la app, 2026-12-11) |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | hipótesis |
 | `outputPackPower` (flujo A) | W. Potencia de carga. | `sf_pack_output_power_w` | verificado (una comparación con la aplicación) |
 | `packInputPower` (flujo B) | W. Potencia de descarga. | `sf_pack_input_power_w` | derivado |
 | Flujo A menos flujo B | W. Positiva durante la carga. | `sf_battery_power_w` | hipótesis |

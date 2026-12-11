@@ -20,7 +20,8 @@ Esta página recoge lo que muestran los datos de la cloud de Zendure en la integ
 | Salida a la casa (`outputHomePower`) | Probable: `derived` (derivado) | Nombrada en la documentación oficial de la cloud. 799 W en un evento, coincidente con la salida en vivo. |
 | Integral del contador (smart meter) | Probable: `derived` (derivado) | La integral durante unos 10 minutos está dentro de -5 % del contador de energía. |
 | Número de entradas PV (`pvNum`) | Probable: `derived` (derivado) | Constante en 4 en todas las lecturas. Ninguna otra fuente nombra la clave. |
-| Valores de canal PV | Abierto: `hypothesis` (hipótesis) | Cero en todas las lecturas (sin sol). Asignación de canales no comprobada. |
+| Potencia PV1 y PV3 | Seguro: `verified` (verificado) | Una comparación con la app el 2026-12-11 a las 09:12 (110 frente a 111 W; 125 frente a 126 W). Sección 17. |
+| Potencia PV2 y PV4, suma PV | Abierto: `hypothesis` (hipótesis) | PV2 y PV4 fueron cero en la app y en la nube. La suma PV difirió 4 W en una lectura. Sección 17. |
 | Temperatura del pack (`pack.maxTemp`) | Abierto: `hypothesis` (hipótesis) | Unidad discutida: kelvin en la documentación oficial, fórmula con desfase en otros proyectos. |
 | Energía del día (`todayEnergy`) | Abierto: `hypothesis` (hipótesis) | Coincide con un valor de la app. Constante durante una descarga. El balance diario de la app no se reproduce. |
 | Tiempo de salida restante (`remainOutTime`) | Abierto: `hypothesis` (hipótesis) | Unidad (minutos) indicada solo por otros proyectos. |
@@ -135,12 +136,13 @@ La app muestra totales diarios de entrada y salida de la batería, de entrada y 
 | `pvNum` | no | número de entradas PV | `derived` (derivado) | 4 en cada lectura. Ninguna otra fuente nombra la clave. |
 | `solarInputPower` | sí, «solar input power» (total) | total PV | `hypothesis` (hipótesis) | Cero en todas las lecturas (sin sol). |
 | `solarPower1`, `solarPower2` | sí, «Solar1 / Solar2 input power» | no asignados, listados como inciertos | `hypothesis` (hipótesis) | Nombrados en la documentación de la cloud. Cero en todas las lecturas. |
-| `pvPower1` a `pvPower4` | no | una entidad por entrada | `hypothesis` (hipótesis) | Nombrados solo por otro proyecto. Ninguna fuente los vincula con `solarPower1` a `solarPower4`. |
+| `pvPower1`, `pvPower3` | no | una entidad por entrada | `verified` (verificado) | Una comparación con la app el 2026-12-11 a las 09:12 (sección 17). |
+| `pvPower2`, `pvPower4` | no | una entidad por entrada | `hypothesis` (hipótesis) | Nombrados solo por otro proyecto. Ninguna fuente los vincula con `solarPower1` a `solarPower4`. No comparados con la app. |
 | `solarPower3`, `solarPower4` | no | no asignados | `hypothesis` (hipótesis) | Nombrados en listas de propiedades de otros proyectos. |
 
-> **Advertencia.** La integración asigna `pvPower1` a `pvPower4`, cuyos nombres proceden de un único otro proyecto. La documentación de la cloud nombra en cambio `solarPower1` y `solarPower2`, y la integración no los asigna. No está decidido qué campos llevan los valores reales de canal. No utilice las entidades PV en automatizaciones.
+> **Advertencia.** La integración asigna `pvPower1` a `pvPower4`, cuyos nombres proceden de un único otro proyecto. La documentación de la cloud nombra en cambio `solarPower1` y `solarPower2`, y la integración no los asigna. No está decidido qué campos llevan los valores reales de canal. La comparación con la app confirmó `pvPower1` y `pvPower3` en una sola lectura; `pvPower2` y `pvPower4` no están probados. No utilice `pvPower2`, `pvPower4` ni la suma PV en automatizaciones, y use `pvPower1` y `pvPower3` con cautela.
 
-Todos los campos PV fueron cero en todas las lecturas, porque no hubo sol en las ventanas de medición. En una instantánea, `solarInputPower` marcó 11 W mientras los cuatro campos `pvPower` marcaron 0 (sección 11). Hace falta una prueba con luz de día: lea todos los campos PV y el valor de la app de cada entrada al mismo tiempo (sección 12).
+Todos los campos PV fueron cero en todas las lecturas anteriores al 2026-12-11, porque no hubo sol en las ventanas de medición. En una instantánea, `solarInputPower` marcó 11 W mientras los cuatro campos `pvPower` marcaron 0 (sección 11). El 2026-12-11 con luz de día se compararon `pvPower1` y `pvPower3` con la app. `pvPower2` y `pvPower4` marcaron 0 en la app y en la nube, así que no se probaron. Siguen haciendo falta pruebas con luz de día para las cuatro entradas (sección 12).
 
 ## 7. Red, fuera de red y salida a la casa
 
@@ -221,7 +223,7 @@ La integración denomina el equipo **SolarFlow 800 Pro2**. El nombre es una cons
 | 3 | Signo del valor neto | Otra integración usa positivo para descarga. Esta integración usa positivo para carga. | Esta página usa el signo de la integración. Compruebe el signo antes de comparar valores. |
 | 4 | Unidad de la temperatura del pack | Tres lecturas (sección 8). | Abierto. Hace falta una comparación con la app. |
 | 5 | Estado de los campos de estado de carga | La integración y el catálogo de entidades califican `electricLevel`, `minSoc` y `socSet` de `verified` (verificado) frente a la app. No hay comparación documentada de estos campos con la app. | Resuelto en 0.5.0: la integración ahora los clasifica como `derived` (derivado), como esta página. |
-| 6 | Nombres de los campos PV | La documentación de la cloud nombra `solarPower1` y `solarPower2`. La integración asigna `pvPower1` a `pvPower4` (otro proyecto) y lista `solarPower1` y `solarPower2` como inciertos. | Abierto. La asignación necesita revisión. Esta página no cambia nada. |
+| 6 | Nombres de los campos PV | La documentación de la cloud nombra `solarPower1` y `solarPower2`. La integración asigna `pvPower1` a `pvPower4` (otro proyecto) y lista `solarPower1` y `solarPower2` como inciertos. | Parcialmente resuelto para `pvPower1` y `pvPower3` mediante la comparación del 2026-12-11 (sección 17, una lectura cada uno). Abierto para `pvPower2` y `pvPower4` y para la asignación de `solarPower1` y `solarPower2`. |
 | 7 | Estado de los valores del contador | La integración clasifica los valores del contador como `verified` (verificado). Esta página tiene una comprobación por integral (-5 %), pero no hay comparación documentada de los valores del contador con la app. | Resuelto en 0.5.0: la integración ahora clasifica los valores del contador como `derived` (derivado), como sugiere la comprobación por integral. |
 | 8 | Energía del día | Versiones anteriores la clasificaron como `verified` (verificado). Corregido en 0.5.0. La clave de la entidad contiene «kWh», pero la unidad es Wh. | `hypothesis` (hipótesis). Las claves no se renombran, porque eso cambiaría los IDs de las entidades. |
 | 9 | Flujo A durante la descarga | El flujo A marcó 0 W durante el evento de descarga. | No es una contradicción. La lectura de carga predice 0 W durante una descarga. |
@@ -238,7 +240,7 @@ Las pruebas que cambian el funcionamiento del equipo las realiza el propietario 
 | Sentido y valor de carga | Cargar desde excedente FV o desde la red. Leer el valor de carga de la app al inicio y al final. Registrar `outputPackPower`, `electricLevel` y `todayEnergy`. | No observado. |
 | Descarga con carga conocida | Encender un consumidor conocido de potencia conocida mientras la batería lo alimenta. Leer la app y la cloud a la vez. | Solo un evento. |
 | Signo del valor neto de la batería | Se deduce de las dos pruebas anteriores. | Abierto. |
-| Entradas PV | Luz de día. Leer `solarInputPower`, `pvPower1` a `pvPower4`, `solarPower1` y `solarPower2`, y el valor de la app de cada entrada al mismo tiempo. | No comprobable en diciembre sin sol. |
+| Entradas PV | Luz de día. Leer `solarInputPower`, `pvPower1` a `pvPower4`, `solarPower1` y `solarPower2`, y el valor de la app de cada entrada al mismo tiempo. | `pvPower1` y `pvPower3` comparados una vez el 2026-12-11 (sección 17). `pvPower2` y `pvPower4` marcaron 0 y no están probados. Abierto. |
 | Unidad de la temperatura del pack | Dos lecturas a temperaturas conocidas, comparadas con la app. | Abierto. |
 | Energía del día | Reproducir el balance diario de la app en Wh durante una ventana definida. Comprobar si `todayEnergy` sigue alguna entrada. | No reproducido. |
 | Tiempo de salida restante | Comparar con la pantalla de la app durante una descarga. Confirmar la unidad. | Abierto. |
@@ -298,3 +300,32 @@ El intervalo de consulta de la nube se fijó en 10, 30 y 60 segundos. Cada ajust
 6. Publique solo resultados agregados. Sin volcados en bruto con identificadores.
 
 **Límites.** Una muestra de un minuto no puede fechar eventos más cortos que un minuto. La hora de los eventos cortos solo procede de los mensajes MQTT.
+
+## 17. Verificación frente a la app
+
+El 2026-12-11 los valores mostrados en la app se anotaron a mano y se compararon con los de la integración. Cada fila indica la hora de la lectura de la app, el valor de la app, el valor de la integración y la desviación (integración menos app). El estado es el que la integración asigna al campo.
+
+| Campo | Hora de la lectura | App | Integración | Desviación | Estado |
+|---|---|---|---|---|---|
+| Potencia PV1 (`pvPower1`) | 2026-12-11, 09:12 | 110 W | 111 W | +1 W | `verified` (verificado) |
+| Potencia PV3 (`pvPower3`) | 2026-12-11, 09:12 | 125 W | 126 W | +1 W | `verified` (verificado) |
+| Potencia PV1 (`pvPower1`) | 2026-12-11, 09:15 | no leída | 136 W | no comparada | ver 09:12 |
+| Potencia PV3 (`pvPower3`) | 2026-12-11, 09:15 | no leída | 134 W | no comparada | ver 09:12 |
+| Suma PV (`solarInputPower`) | 2026-12-11, 09:15 | 266 W | 270 W | +4 W | `hypothesis` (hipótesis) |
+| Potencia de carga de la batería (`outputPackPower`) | 2026-12-11, 09:15 | 64 W | 67 W | +3 W | `verified` (verificado) |
+| Salida a la casa (`outputHomePower`) | 2026-12-11, 09:15 | 202 W | 203 W | +1 W | `derived` (derivado) |
+| Energía tomada de la red hoy, suma de los circuitos del contador (`meter_energy_today_kwh`) | 2026-12-11, 09:21 | 29,03 kWh | 29,03 kWh | 0 kWh | `derived` (derivado) |
+| Entrada PC, energía del día (`todayEnergy`) | 2026-12-10, 16:30 | 0,57 Wh | 0,57 Wh | 0 Wh | `hypothesis` (hipótesis) |
+
+**Notas sobre la tabla.**
+
+- Los valores de la app se leyeron a mano en momentos ligeramente distintos. Las horas son aproximadas.
+- A las 09:15 la integración mostró 136 W para PV1 y 134 W para PV3, es decir, 270 W en conjunto. La app mostró 266 W como suma. Los valores por canal de la app a las 09:15 no se leyeron; la comparación por canal se apoya, por tanto, en la lectura de las 09:12.
+- La app muestra una inyección a la red de 2,8 kWh. El contador de inyección del contador (`meter_export_today_kwh`) marca 0 kWh. No coinciden. Abierto.
+- La app muestra además un total del día de 29,18 kWh de consumo de red; no se comparó directamente.
+
+**Método.** Un valor instantáneo se compara con el valor de la app leído en el mismo momento. Los totales diarios se integran a partir de las estadísticas (medias horarias) desde las 0:00, una vez cerradas las horas. La comparación de los totales diarios sigue pendiente.
+
+**Explícitamente abiertos.** Energía solar diaria, energía cargada y descargada de la batería, salida a la casa y toma fuera de red. Los valores de la app para la toma fuera de red son 60,05 Wh, 29,93 Wh, 16,5 Wh, 32,89 Wh y 115,17 Wh. Ninguno se ha comparado con la integración.
+
+**Límites.** Una lectura por campo no es una prueba de estabilidad. La verificación PV se apoya en una sola lectura.

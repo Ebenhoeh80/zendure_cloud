@@ -95,7 +95,8 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | dérivé |
 | `pvNum` | Nombre | `sf_pv_num` | dérivé |
 | `solarInputPower` | W | `sf_pv_power_w` | hypothèse |
-| `pvPower1` à `pvPower4` | W | `sf_pv1_power_w` à `sf_pv4_power_w` | hypothèse |
+| `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | vérifié (un relevé de l'appli, 2026-12-11) |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | hypothèse |
 | `outputPackPower` (flux A) | W. Puissance de charge. | `sf_pack_output_power_w` | vérifié (une comparaison avec l'application) |
 | `packInputPower` (flux B) | W. Puissance de décharge. | `sf_pack_input_power_w` | dérivé |
 | Flux A moins flux B | W. Positive pendant la charge. | `sf_battery_power_w` | hypothèse |
