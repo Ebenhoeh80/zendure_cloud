@@ -5,8 +5,9 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceEntry
 
-from .const import CONF_ACCOUNT
+from .const import CONF_ACCOUNT, DOMAIN
 from .coordinator import ZendureCoordinator
 from .repairs import async_delete_reauth_issue
 
@@ -32,3 +33,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> None:
     async_delete_reauth_issue(hass, entry)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, config_entry: ZendureConfigEntry, device_entry: DeviceEntry
+) -> bool:
+    coordinator = getattr(config_entry, "runtime_data", None)
+    # Without a loaded coordinator and its data, nothing shows that a device is gone.
+    if coordinator is None or coordinator.data is None:
+        return False
+    active = {str(device_id) for device_id in coordinator.data}
+    return not any(
+        domain == DOMAIN and identifier in active for domain, identifier in device_entry.identifiers
+    )

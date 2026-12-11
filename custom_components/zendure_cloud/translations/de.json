@@ -72,6 +72,20 @@
       }
     }
   },
+  "exceptions": {
+    "invalid_app_key": {
+      "message": "Der gespeicherte öffentliche App-Schlüssel ist ungültig. Konfiguriere die Integration neu."
+    },
+    "auth_rejected": {
+      "message": "Die Zendure-Cloud hat die gespeicherten Anmeldedaten abgelehnt"
+    },
+    "cannot_connect": {
+      "message": "Die Zendure-Cloud ist nicht erreichbar"
+    },
+    "api_error": {
+      "message": "Zendure-API-Fehler {code}"
+    }
+  },
   "entity": {
     "sensor": {
       "meter_power_w": {

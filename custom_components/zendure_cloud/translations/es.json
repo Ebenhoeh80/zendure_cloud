@@ -72,6 +72,20 @@
       }
     }
   },
+  "exceptions": {
+    "invalid_app_key": {
+      "message": "La clave pública de la app guardada no es válida. Vuelve a configurar la integración."
+    },
+    "auth_rejected": {
+      "message": "La nube de Zendure rechazó el inicio de sesión guardado"
+    },
+    "cannot_connect": {
+      "message": "La nube de Zendure no está disponible"
+    },
+    "api_error": {
+      "message": "Error de la API de Zendure {code}"
+    }
+  },
   "entity": {
     "sensor": {
       "meter_power_w": {

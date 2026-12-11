@@ -83,6 +83,14 @@ def test_config_entity_and_issue_keys_match_english_in_every_language():
             assert actual == expected, f"{language} {section}: {sorted(expected ^ actual)}"
 
 
+def test_exception_keys_exist_in_every_language():
+    reference = _key_paths(_load(COMPONENT / "translations/en.json")["exceptions"])
+    assert reference
+    for language in LANGUAGES:
+        translated = _load(COMPONENT / f"translations/{language}.json")
+        assert _key_paths(translated["exceptions"]) == reference, language
+
+
 def test_unverified_names_match_the_reasons_list():
     for language in LANGUAGES:
         names = _sensor_names(f"translations/{language}.json")

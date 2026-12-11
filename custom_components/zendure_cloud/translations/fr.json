@@ -72,6 +72,20 @@
       }
     }
   },
+  "exceptions": {
+    "invalid_app_key": {
+      "message": "La clé publique de l'application enregistrée est invalide. Reconfigurez l'intégration."
+    },
+    "auth_rejected": {
+      "message": "Le cloud Zendure a rejeté les identifiants de connexion enregistrés"
+    },
+    "cannot_connect": {
+      "message": "Le cloud Zendure est injoignable"
+    },
+    "api_error": {
+      "message": "Erreur de l'API Zendure {code}"
+    }
+  },
   "entity": {
     "sensor": {
       "meter_power_w": {

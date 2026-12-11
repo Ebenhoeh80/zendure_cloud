@@ -72,6 +72,20 @@
       }
     }
   },
+  "exceptions": {
+    "invalid_app_key": {
+      "message": "The stored app public key is invalid. Reconfigure the integration."
+    },
+    "auth_rejected": {
+      "message": "Zendure rejected the stored credentials"
+    },
+    "cannot_connect": {
+      "message": "Zendure cloud is not reachable"
+    },
+    "api_error": {
+      "message": "Zendure API error {code}"
+    }
+  },
   "entity": {
     "sensor": {
       "meter_power_w": {

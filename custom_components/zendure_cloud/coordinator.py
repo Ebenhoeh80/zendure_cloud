@@ -73,7 +73,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             key = parse_spki_base64(entry.data[CONF_APP_KEY])
         except (ValueError, IndexError, KeyError, TypeError) as err:
             raise ConfigEntryError(
-                "The stored app public key is invalid. Reconfigure the integration."
+                translation_domain=DOMAIN, translation_key="invalid_app_key"
             ) from err
         self._key = key
         self._api = ZendureApi(async_get_clientsession(hass), key)
@@ -113,7 +113,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         async_create_reauth_issue(self.hass, self.config_entry)
         # The live feed still uses the rejected token. Stop it; the reauth reloads the entry.
         self.hass.async_create_task(self._async_stop_live())
-        return ConfigEntryAuthFailed("Zendure rejected the stored credentials")
+        return ConfigEntryAuthFailed(translation_domain=DOMAIN, translation_key="auth_rejected")
 
     async def _async_login(self) -> None:
         try:
@@ -251,5 +251,9 @@ def _live_measurements(kind: str, payload: dict[str, Any]) -> list[Measurement]:
 
 def _update_failed(err: ApiError) -> UpdateFailed:
     if err.code is None:
-        return UpdateFailed("Zendure cloud is not reachable")
-    return UpdateFailed(f"Zendure API error {err.code}")
+        return UpdateFailed(translation_domain=DOMAIN, translation_key="cannot_connect")
+    return UpdateFailed(
+        translation_domain=DOMAIN,
+        translation_key="api_error",
+        translation_placeholders={"code": str(err.code)},
+    )
