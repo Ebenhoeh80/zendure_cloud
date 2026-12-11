@@ -11,7 +11,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError, HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -62,7 +62,7 @@ MQTT_MAX_AGE_S = 120
 DETAIL_MAX_AGE_S = 120
 
 ENERGY_STORE_VERSION = 1
-ENERGY_SAVE_INTERVAL_S = 600
+ENERGY_SAVE_DELAY_S = 60
 
 # (sensor key, channel, power measurement it is integrated from, status, evidence)
 ENERGY_CHANNELS: tuple[tuple[str, str, str, str, str], ...] = (
@@ -130,7 +130,6 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._malformed_devices: set[int] = set()
         self._energy = EnergyTotals()
         self._energy_loaded = False
-        self._energy_saved_at: float | None = None
         self._energy_store: Store[dict[str, Any]] = Store(
             hass, ENERGY_STORE_VERSION, f"{DOMAIN}.energy.{entry.entry_id}"
         )
@@ -229,9 +228,8 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 name=device.name or model,
                 values=values,
             )
-        saved_at = self._energy_saved_at
-        if saved_at is None or monotonic() - saved_at >= ENERGY_SAVE_INTERVAL_S:
-            await self._async_save_energy()
+        if self._energy_loaded:
+            self._energy_store.async_delay_save(lambda: self._energy.to_dict(), ENERGY_SAVE_DELAY_S)
         return self._with_live_values(result)
 
     def _keep_held_values(
@@ -244,6 +242,9 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
     def _energy_measurements(
         self, device_id: int, values: dict[str, Measurement]
     ) -> list[Measurement]:
+        if not self._energy_loaded:
+            # Without the stored totals a total would start at zero; the sensors stay unknown instead.
+            return []
         now_s = wall_time()
         device_key = str(device_id)
         # A gap is integrated up to three poll intervals, so a long interval is not lost.
@@ -261,22 +262,28 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         return out
 
     async def _async_load_energy(self) -> None:
-        self._energy_loaded = True
         try:
             stored = await self._energy_store.async_load()
-            if stored is not None:
-                self._energy = EnergyTotals.from_dict(stored)
-        except (OSError, ValueError) as err:
+        except (OSError, HomeAssistantError) as err:
+            # The file may still be intact: keep the state, and read it again on the next poll.
+            _LOGGER.warning(
+                "Stored energy totals could not be read (%s), retrying on the next poll",
+                type(err).__name__,
+            )
+            return
+        try:
+            self._energy = EnergyTotals.from_dict(stored) if stored is not None else EnergyTotals()
+        except ValueError as err:
             self._energy = EnergyTotals()
             _LOGGER.warning(
                 "Stored energy totals could not be restored (%s), counting starts at zero",
                 type(err).__name__,
             )
+        self._energy_loaded = True
 
     async def _async_save_energy(self) -> None:
         if not self._energy_loaded:
             return
-        self._energy_saved_at = monotonic()
         try:
             await self._energy_store.async_save(self._energy.to_dict())
         except OSError as err:
