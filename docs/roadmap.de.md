@@ -26,10 +26,14 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 - **Übersetzbare Fehlermeldungen.** Fehlermeldungen nutzen Schlüssel im exceptions-Block. Abgedeckt durch `tests_ha/test_translations.py`, das prüft, dass jede Sprache dieselben Schlüssel hat.
 - **Erkenntnisse dokumentiert.** Entitäts-IDs, die nicht zum Namen passen, stehen in der [Entitätenübersicht](entity-catalog.de.md). Die Zustandscodes des Akkus und die Intervall-Messungen stehen in [FINDINGS.de.md](FINDINGS.de.md), Abschnitte 13 und 14.
 
+## Seit 0.7.0 erledigt (in 0.7.1)
+
+- **Abgleich von PV1 und PV3 mit der App.** Je eine Ablesung am 2026-12-11 stimmte mit der App überein (110 zu 111 W, 125 zu 126 W). Beide sind standardmäßig aktiv. Abgedeckt durch `tests/test_mapping.py` und `tests_ha/test_integration.py`. Methode und Grenzen: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
+
 ## Als Nächstes
 
 1. **Prüfung der Akkurichtung.** Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Das Laden aus PV-Überschuss oder aus dem Netz ist nicht geprüft. Eine Entladung unter bekannter Last wurde noch nicht mit der App verglichen. Beides ist offen.
-2. **Prüfung der PV-Kanäle.** In den abgerufenen Daten waren PV1 bis PV4 0 (ohne Sonne, Dezember). Die Zuordnung der Kanäle ist nicht geprüft. Eine Messung bei Tageslicht gegen die App entscheidet, ob die Kanalwerte echt sind.
+2. **Prüfung der PV-Kanäle.** PV2 und PV4 waren in der App und in der Cloud 0 und sind daher ungeprüft. PV1 und PV3 stimmten nur bei einer Ablesung mit der App überein. Messungen bei Tageslicht gegen die App sind für alle Kanäle weiter nötig; sie entscheiden, ob die Werte echt sind.
 3. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
 4. **Einheit der Akku-Temperatur.** Es gibt drei Lesarten (Kelvin, Offset-Formel, reine Division durch 10). Ein Abgleich mit der App bei bekannter Temperatur entscheidet.
 5. **Testabdeckung über 95 Prozent.** Mehrere Module liegen unter 95 Prozent (Koordinator, Kryptografie, MQTT-Feed).

@@ -43,7 +43,7 @@ Le paquet client n'importe pas Home Assistant. C'est ce qui permet de lancer les
 
 Les hypothèses sont créées, mais **désactivées par défaut** (`entity_registry_enabled_default` dans `sensor.py`). Raisons :
 
-- Leur signification (convention de signe, affectation PV1/PV2, quel libellé désigne quel flux) n'est pas validée.
+- Leur signification (convention de signe, affectation des canaux PV2 et PV4, quel libellé désigne quel flux) n'est pas validée.
 - Plusieurs d'entre elles valaient zéro pendant les tests, donc les tests ne montrent pas si elles fonctionnent.
 - Des automatisations construites sur une valeur erronée agiraient sur des données incorrectes sans aucune erreur visible.
 

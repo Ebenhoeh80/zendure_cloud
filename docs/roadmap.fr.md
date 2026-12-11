@@ -26,10 +26,14 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 - **Messages d'erreur traduisibles.** Les erreurs utilisent des clés du bloc exceptions. Couvert par `tests_ha/test_translations.py`, qui vérifie que chaque langue a les mêmes clés.
 - **Constats documentés.** Les identifiants d'entités qui ne correspondent pas à leur nom figurent dans le [catalogue des entités](entity-catalog.fr.md). Les codes d'état de la batterie et les mesures d'intervalle figurent dans [FINDINGS.fr.md](FINDINGS.fr.md), sections 13 et 14.
 
+## Terminé depuis 0.7.0 (dans 0.7.1)
+
+- **Vérification de PV1 et PV3 par rapport à l'appli.** Un relevé le 2026-12-11 correspondait à l'appli pour chacune (110 contre 111 W, 125 contre 126 W). Les deux sont activées par défaut. Couvert par `tests/test_mapping.py` et `tests_ha/test_integration.py`. Méthode et limites : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
+
 ## Ensuite
 
 1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). La charge à partir du surplus PV ou du réseau n'a pas été vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. Les deux points sont ouverts.
-2. **Vérification des canaux PV.** Dans les données récupérées, PV1 à PV4 étaient à 0 (pas de soleil, décembre). L'affectation des canaux n'a pas été vérifiée. Une mesure en plein jour, comparée à l'application, permettra de savoir si les valeurs des canaux sont réelles.
+2. **Vérification des canaux PV.** PV2 et PV4 étaient à 0 dans l'appli et dans le cloud, elles ne sont donc pas testées. PV1 et PV3 ne correspondaient à l'appli que sur un relevé. Des mesures en plein jour, comparées à l'appli, restent nécessaires pour tous les canaux ; elles diront si les valeurs sont réelles.
 3. **Configuration en invité seul.** Le compte invité fonctionne, mais une seconde entrée pour les mêmes appareils est refusée. Supprimer d'abord l'entrée du compte principal permettrait une configuration avec le compte invité seul. Cette décision revient au propriétaire de l'installation.
 4. **Unité de la température de la batterie.** Il existe trois lectures (kelvins, formule avec décalage, division simple par 10). Une comparaison avec l'application à une température connue tranchera.
 5. **Couverture des tests au-delà de 95 %.** Plusieurs modules sont en dessous de 95 % (coordinateur, cryptographie, flux MQTT).

@@ -146,7 +146,7 @@
         "name": "PV power (unverified)"
       },
       "sf_pv1_power_w": {
-        "name": "PV1 power (unverified)"
+        "name": "PV1 power"
       },
       "sf_pv2_power_w": {
         "name": "PV2 power (unverified)"
@@ -179,7 +179,7 @@
         "name": "Lowest cell voltage"
       },
       "sf_pv3_power_w": {
-        "name": "PV3 power (unverified)"
+        "name": "PV3 power"
       },
       "sf_pv4_power_w": {
         "name": "PV4 power (unverified)"

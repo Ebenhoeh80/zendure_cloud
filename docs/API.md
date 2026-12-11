@@ -95,7 +95,8 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | derived |
 | `pvNum` | Count | `sf_pv_num` | derived |
 | `solarInputPower` | W | `sf_pv_power_w` | hypothesis |
-| `pvPower1` to `pvPower4` | W | `sf_pv1_power_w` to `sf_pv4_power_w` | hypothesis |
+| `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verified (one app reading, 2026-12-11) |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | hypothesis |
 | `outputPackPower` (flow A) | W. Charge power. | `sf_pack_output_power_w` | verified (one app comparison) |
 | `packInputPower` (flow B) | W. Discharge power. | `sf_pack_input_power_w` | derived |
 | Flow A minus flow B | W. Positive while charging. | `sf_battery_power_w` | hypothesis |

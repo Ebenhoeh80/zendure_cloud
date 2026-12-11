@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-11
+
+- Les puissances PV1 et PV3 sont vérifiées par rapport à l'appli : l'appli affiche 110 W pour PV1 et 125 W pour PV3, l'intégration 111 W et 126 W (2026-12-11, 09 h 12). Les deux entités sont activées par défaut. PV2 et PV4 restent des hypothèses, de même que la somme PV.
+- Constat : la comparaison avec l'appli est documentée : pour chaque champ, l'heure du relevé, la valeur de l'appli, la valeur de l'intégration et l'écart. Voir [FINDINGS.fr.md](docs/FINDINGS.fr.md), section 17, et le [catalogue des entités](docs/entity-catalog.fr.md). Les totaux journaliers ne sont pas encore comparés.
+- Correction : l'injection réseau de l'appli (2,8 kWh) ne correspond pas au compteur d'injection (0 kWh) ; point ouvert. La somme du soutirage réseau correspond à l'appli (29,03 kWh).
+
 ## [0.7.0] - 2026-12-11
 
 - L'intervalle d'interrogation du cloud est réglable : Paramètres > Appareils et services > Zendure Cloud (read-only) > Configurer, champ « Intervalle d'interrogation ». Valeur par défaut : 60 secondes ; plage : 10 à 300 secondes. Des intervalles plus courts envoient davantage de requêtes au cloud Zendure.

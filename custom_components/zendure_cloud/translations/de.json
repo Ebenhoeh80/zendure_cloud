@@ -146,7 +146,7 @@
         "name": "PV-Leistung (unbestätigt)"
       },
       "sf_pv1_power_w": {
-        "name": "PV1-Leistung (unbestätigt)"
+        "name": "PV1-Leistung"
       },
       "sf_pv2_power_w": {
         "name": "PV2-Leistung (unbestätigt)"
@@ -179,7 +179,7 @@
         "name": "Niedrigste Zellspannung"
       },
       "sf_pv3_power_w": {
-        "name": "PV3-Leistung (unbestätigt)"
+        "name": "PV3-Leistung"
       },
       "sf_pv4_power_w": {
         "name": "PV4-Leistung (unbestätigt)"

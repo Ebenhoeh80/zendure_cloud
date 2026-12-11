@@ -74,7 +74,14 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(self.values["sf_pv_num"]["value"], 4)
         for key in ("sf_pv1_power_w", "sf_pv2_power_w", "sf_pv3_power_w", "sf_pv4_power_w"):
             self.assertIn(key, self.values, key)
-            self.assertEqual(self.values[key]["status"], "hypothesis", key)
+
+    def test_pv1_and_pv3_are_verified_against_the_app(self):
+        self.assertEqual(self.values["sf_pv1_power_w"]["status"], "verified")
+        self.assertEqual(self.values["sf_pv3_power_w"]["status"], "verified")
+
+    def test_pv2_and_pv4_stay_hypotheses(self):
+        self.assertEqual(self.values["sf_pv2_power_w"]["status"], "hypothesis")
+        self.assertEqual(self.values["sf_pv4_power_w"]["status"], "hypothesis")
 
     def test_pv_input_count_is_a_whole_number_without_unit(self):
         value = self.values["sf_pv_num"]

@@ -22,9 +22,7 @@ UNVERIFIED_MARKERS = {
 # Sensors whose name carries an "unverified" marker, with the reason (kept in English).
 UNVERIFIED_REASONS = {
     "sf_pv_power_w": "total PV: external meaning, but zero and inconsistent values in the test",
-    "sf_pv1_power_w": "PV channel 1: channel assignment not established externally",
     "sf_pv2_power_w": "PV channel 2: channel assignment not established externally",
-    "sf_pv3_power_w": "PV channel 3: field present, zero in the test",
     "sf_pv4_power_w": "PV channel 4: field present, zero in the test",
     "sf_grid_input_w": "grid input: external support only from the generic table; zero in the test",
     "sf_ac_output_power_w": "AC output: cloud documentation for another model only",

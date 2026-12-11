@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-11
+
+- La potencia PV1 y PV3 está verificada frente a la app: la app muestra 110 W para PV1 y 125 W para PV3, la integración 111 W y 126 W (2026-12-11, 09:12). Ambas entidades están activadas por defecto. PV2 y PV4 siguen siendo hipótesis, al igual que la suma PV.
+- Hallazgo: la comparación con la app está documentada: para cada campo, la hora de la lectura, el valor de la app, el valor de la integración y la desviación. Véase [FINDINGS.es.md](docs/FINDINGS.es.md), sección 17, y el [catálogo de entidades](docs/entity-catalog.es.md). Los totales diarios todavía no se han comparado.
+- Corrección: la inyección a la red de la app (2,8 kWh) no coincide con el contador de inyección (0 kWh); sigue abierto. La suma de la energía tomada de la red coincide con la app (29,03 kWh).
+
 ## [0.7.0] - 2026-12-11
 
 - El intervalo de consulta de la nube es ajustable: Ajustes > Dispositivos y servicios > Zendure Cloud (read-only) > Configurar, campo «Intervalo de consulta». Predeterminado: 60 segundos; rango: de 10 a 300 segundos. Los intervalos más cortos envían más solicitudes a la nube de Zendure.

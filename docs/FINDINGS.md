@@ -20,7 +20,8 @@ This page records what the integration's data from the Zendure cloud shows, how 
 | Output to home (`outputHomePower`) | Probable (`derived`) | Named in the official cloud documentation. 799 W in one event, matching the live output. |
 | Smart meter integral | Probable (`derived`) | Integral over about 10 minutes is within -5 % of the energy counter. |
 | PV input count (`pvNum`) | Probable (`derived`) | Constant 4 in all readings. No other source names the key. |
-| PV channel values | Open (`hypothesis`) | Zero in all readings (no sun). Channel assignment not checked. |
+| PV1 and PV3 power | Sure (`verified`) | One app comparison on 2026-12-11 at 09:12 (110 vs 111 W; 125 vs 126 W). Section 17. |
+| PV2 and PV4 power, PV sum | Open (`hypothesis`) | PV2 and PV4 were zero in the app and in the cloud. The PV sum differed by 4 W at one reading. Section 17. |
 | Pack temperature (`pack.maxTemp`) | Open (`hypothesis`) | Unit disputed: Kelvin in the official documentation, offset formula in other projects. |
 | Energy of the day (`todayEnergy`) | Open (`hypothesis`) | Matches one app value. Constant during a discharge. App daily balance not reproduced. |
 | Remaining output time (`remainOutTime`) | Open (`hypothesis`) | Unit (minutes) named only by other projects. |
@@ -135,12 +136,13 @@ The app shows daily totals for the battery input and output, the input and outpu
 | `pvNum` | no | number of PV inputs | derived | 4 in every reading. No other source names the key. |
 | `solarInputPower` | yes, "solar input power" (total) | PV total | hypothesis | Zero in all readings (no sun). |
 | `solarPower1`, `solarPower2` | yes, "Solar1 / Solar2 input power" | not mapped, listed as unclear | hypothesis | Named in the cloud documentation. Zero in all readings. |
-| `pvPower1` to `pvPower4` | no | one entity per input | hypothesis | Named by one other project only. No source links them to `solarPower1` to `solarPower4`. |
+| `pvPower1`, `pvPower3` | no | one entity per input | verified | One app comparison on 2026-12-11 at 09:12 (section 17). |
+| `pvPower2`, `pvPower4` | no | one entity per input | hypothesis | Named by one other project only. No source links them to `solarPower1` to `solarPower4`. Not compared with the app. |
 | `solarPower3`, `solarPower4` | no | not mapped | hypothesis | Named in property lists of other projects. |
 
-> **Warning.** The integration maps `pvPower1` to `pvPower4`, whose names come from one other project. The cloud documentation names `solarPower1` and `solarPower2` instead, and the integration does not map them. Which fields carry the real channel values is not decided. Do not use the PV entities in automations.
+> **Warning.** The integration maps `pvPower1` to `pvPower4`, whose names come from one other project. The cloud documentation names `solarPower1` and `solarPower2` instead, and the integration does not map them. Which fields carry the real channel values is not decided. The app comparison matched `pvPower1` and `pvPower3` at one reading; `pvPower2` and `pvPower4` are untested. Do not use `pvPower2`, `pvPower4` or the PV sum in automations, and use `pvPower1` and `pvPower3` with care.
 
-All PV fields were zero in every reading, because there was no sunshine in the measurement windows. In one snapshot, `solarInputPower` read 11 W while all four `pvPower` fields read 0 (section 11). A daylight test is needed: read all PV fields and the app's value for each input at the same time (section 12).
+All PV fields were zero in every reading before 2026-12-11, because there was no sunshine in the measurement windows. In one snapshot, `solarInputPower` read 11 W while all four `pvPower` fields read 0 (section 11). On 2026-12-11 in daylight, `pvPower1` and `pvPower3` were compared with the app. `pvPower2` and `pvPower4` read 0 in the app and in the cloud, so they were not tested. Daylight tests for all four inputs are still needed (section 12).
 
 ## 7. Grid, off-grid and home output
 
@@ -221,7 +223,7 @@ The integration names the device **SolarFlow 800 Pro2**. The name is a fixed con
 | 3 | Sign of the net value | One other integration uses positive for discharging. This integration uses positive for charging. | This page uses the integration's sign. Check the sign before comparing values. |
 | 4 | Pack temperature unit | Three readings (section 8). | Open. An app comparison is needed. |
 | 5 | Status of the state-of-charge fields | The integration and the entity catalog call `electricLevel`, `minSoc` and `socSet` verified against the app. No app comparison of these fields is documented. | Resolved in 0.5.0: the integration now rates them `derived`, as this page does. |
-| 6 | PV field names | The cloud documentation names `solarPower1` and `solarPower2`. The integration maps `pvPower1` to `pvPower4` (one other project) and lists `solarPower1` and `solarPower2` as unclear. | Open. The mapping needs review. This page changes nothing. |
+| 6 | PV field names | The cloud documentation names `solarPower1` and `solarPower2`. The integration maps `pvPower1` to `pvPower4` (one other project) and lists `solarPower1` and `solarPower2` as unclear. | Partly resolved for `pvPower1` and `pvPower3` by the comparison of 2026-12-11 (section 17, one reading each). Open for `pvPower2` and `pvPower4`, and for the mapping of `solarPower1` and `solarPower2`. |
 | 7 | Status of the meter values | The integration rates the meter values `verified`. This page has an integral check (-5 %), but no documented app comparison of the meter values. | Resolved in 0.5.0: the integration now rates the meter values `derived`, as the integral check suggests. |
 | 8 | Energy of the day | Earlier versions rated it `verified`. Corrected in 0.5.0. The entity key contains "kWh", but the unit is Wh. | `hypothesis`. Keys are not renamed, because that would change entity IDs. |
 | 9 | Flow A during the discharge | Flow A read 0 W during the discharge event. | Not a contradiction. The charging reading predicts 0 W during a discharge. |
@@ -238,7 +240,7 @@ Tests that change how the device operates are carried out by the owner of the sy
 | Charging direction and value | Charge from PV surplus or from the grid. Read the app's charge value at the start and at the end. Record `outputPackPower`, `electricLevel` and `todayEnergy`. | Not observed. |
 | Discharge with a known load | Switch on a known consumer with a known wattage while the battery supplies it. Read the app and the cloud at the same time. | One event only. |
 | Sign of the net battery value | Follows from the two tests above. | Open. |
-| PV inputs | Daylight. Read `solarInputPower`, `pvPower1` to `pvPower4`, `solarPower1` and `solarPower2`, and the app's value for each input at the same time. | Not testable in December without sun. |
+| PV inputs | Daylight. Read `solarInputPower`, `pvPower1` to `pvPower4`, `solarPower1` and `solarPower2`, and the app's value for each input at the same time. | `pvPower1` and `pvPower3` compared once on 2026-12-11 (section 17). `pvPower2` and `pvPower4` read 0 and are not tested. Open. |
 | Pack temperature unit | Two readings at known temperatures, compared with the app. | Open. |
 | Energy of the day | Reproduce the app's daily balance in Wh over a defined window. Check whether `todayEnergy` follows any input. | Not reproduced. |
 | Remaining output time | Compare with the app's display during a discharge. Confirm the unit. | Open. |
@@ -298,3 +300,32 @@ The cloud poll interval was set to 10, 30 and 60 seconds. Each setting ran for 5
 6. Publish only aggregated results. No raw dumps with identifiers.
 
 **Limits.** A one-minute sample cannot time events shorter than a minute. The timing of short events comes only from the MQTT messages.
+
+## 17. Verification against the app
+
+On 2026-12-11 the values shown in the app were noted by hand and compared with the values of the integration. Each row gives the time of the app reading, the app value, the integration value and the deviation (integration minus app). The status is the one the integration assigns to the field.
+
+| Field | Time of reading | App | Integration | Deviation | Status |
+|---|---|---|---|---|---|
+| PV1 power (`pvPower1`) | 2026-12-11, 09:12 | 110 W | 111 W | +1 W | verified |
+| PV3 power (`pvPower3`) | 2026-12-11, 09:12 | 125 W | 126 W | +1 W | verified |
+| PV1 power (`pvPower1`) | 2026-12-11, 09:15 | not read | 136 W | not compared | see 09:12 |
+| PV3 power (`pvPower3`) | 2026-12-11, 09:15 | not read | 134 W | not compared | see 09:12 |
+| PV sum (`solarInputPower`) | 2026-12-11, 09:15 | 266 W | 270 W | +4 W | hypothesis |
+| Battery charge power (`outputPackPower`) | 2026-12-11, 09:15 | 64 W | 67 W | +3 W | verified |
+| Output to home (`outputHomePower`) | 2026-12-11, 09:15 | 202 W | 203 W | +1 W | derived |
+| Grid draw today, sum of the meter circuits (`meter_energy_today_kwh`) | 2026-12-11, 09:21 | 29.03 kWh | 29.03 kWh | 0 kWh | derived |
+| Input PC, energy of the day (`todayEnergy`) | 2026-12-10, 16:30 | 0.57 Wh | 0.57 Wh | 0 Wh | hypothesis |
+
+**Notes on the table.**
+
+- The app values were read by hand at slightly different times. The times are approximate.
+- At 09:15 the integration showed 136 W for PV1 and 134 W for PV3, 270 W together. The app showed 266 W as a sum. The app's channel values at 09:15 were not read, so the channel comparison rests on the 09:12 reading.
+- The app shows a grid feed-in of 2.8 kWh. The feed-in counter of the meter (`meter_export_today_kwh`) shows 0 kWh. The two do not match. Open.
+- The app also shows a day value of 29.18 kWh grid consumption. It was not compared directly.
+
+**Method.** A momentary value is compared with the app value read at the same time. Daily totals are integrated from the statistics (hourly means) since 00:00, once the hours are closed. The comparison of the daily totals is still open.
+
+**Explicitly open.** Daily solar energy, battery energy charged and discharged, output to home and the off-grid outlet. The app values for the off-grid outlet are 60.05 Wh, 29.93 Wh, 16.5 Wh, 32.89 Wh and 115.17 Wh. None of them has been compared with the integration.
+
+**Limits.** One reading per field is not a test of stability. The PV verification rests on one reading.
