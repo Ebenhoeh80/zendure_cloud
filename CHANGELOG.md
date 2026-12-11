@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-11
+
+- PV2 and PV4 power are verified against the app. The basis is one reading of the app on 2026-12-11 (time not recorded), which showed 0 W for both channels; the integration showed 0 W too. Both entities are enabled by default. A comparison at a non-zero value is still open. The PV sum stays a hypothesis.
+- The "(unverified)" marker is removed from the names "PV2 power" and "PV4 power". Entity keys and unique IDs are unchanged.
+- Documentation: the verification record ([FINDINGS.md](docs/FINDINGS.md), section 17) and the [entity catalog](docs/entity-catalog.md) record PV2 and PV4 at 0 W. The README lists both as verified PV inputs, with the note "0 W at the time of the reading".
+
 ## [0.7.1] - 2026-12-11
 
 - PV1 and PV3 power are verified against the app: 110 W in the app and 111 W in the integration for PV1, 125 W and 126 W for PV3 (2026-12-11, 09:12). Both entities are enabled by default. PV2 and PV4 stay hypotheses, and so does the PV sum.

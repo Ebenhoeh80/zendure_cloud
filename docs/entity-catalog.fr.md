@@ -16,7 +16,7 @@ Un nom d'entité qui se termine par « (unverified) » indique une signification
 
 ## Entrées PV
 
-Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à `pvPower4`, et le total `solarInputPower`. Toutes sont des entités. Le 2026-12-11, PV1 (`sf_pv1_power_w`) et PV3 (`sf_pv3_power_w`) correspondaient à l'affichage de l'appli sur un relevé. Elles sont vérifiées et activées par défaut. PV2, PV4 et le total PV sont des hypothèses et sont désactivés par défaut. Détails : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
+Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à `pvPower4`, et le total `solarInputPower`. Toutes sont des entités. Le 2026-12-11, PV1 (`sf_pv1_power_w`) et PV3 (`sf_pv3_power_w`) correspondaient à l'affichage de l'appli sur un relevé. Elles sont vérifiées et activées par défaut. PV2 (`sf_pv2_power_w`) et PV4 (`sf_pv4_power_w`) indiquaient 0 W sur un relevé de l'appli le 2026-12-11 (heure non notée) ; elles sont vérifiées et activées par défaut, mais pas encore comparées à une valeur non nulle. Le total PV est une hypothèse et est désactivé par défaut. Détails : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
 
 ## Batterie
 
@@ -95,6 +95,8 @@ Le 2026-12-11, les valeurs des entités ci-dessous ont été comparées à l'app
 |---|---|---|---|---|---|
 | Puissance PV1 (`sf_pv1_power_w`) | 09 h 12 | 110 W | 111 W | +1 W | `verified` (vérifié) |
 | Puissance PV3 (`sf_pv3_power_w`) | 09 h 12 | 125 W | 126 W | +1 W | `verified` (vérifié) |
+| Puissance PV2 (`sf_pv2_power_w`) | 2026-12-11, heure non notée | 0 W | 0 W | 0 W | `verified` (vérifié) |
+| Puissance PV4 (`sf_pv4_power_w`) | 2026-12-11, heure non notée | 0 W | 0 W | 0 W | `verified` (vérifié) |
 | Somme PV (`sf_pv_power_w`) | 09 h 15 | 266 W | 270 W | +4 W | `hypothesis` (hypothèse) |
 | Puissance de charge de la batterie (`sf_pack_output_power_w`) | 09 h 15 | 64 W | 67 W | +3 W | `verified` (vérifié) |
 | Sortie vers la maison (`sf_home_power_w`) | 09 h 15 | 202 W | 203 W | +1 W | `derived` (dérivé) |
@@ -103,7 +105,7 @@ Le 2026-12-11, les valeurs des entités ci-dessous ont été comparées à l'app
 
 ## Points ouverts
 
-- Les valeurs de PV2, PV4, de la somme PV, de la puissance de la batterie et des champs de sortie doivent être comparées à l'appli en plein jour, et pendant la charge et la décharge de la batterie. Les totaux journaliers ne sont pas encore comparés (voir [FINDINGS.fr.md](FINDINGS.fr.md), section 17).
+- PV2 et PV4 à des valeurs non nulles : pas encore comparés. Les valeurs de la somme PV, de la puissance de la batterie et des champs de sortie doivent être comparées à l'appli en plein jour, et pendant la charge et la décharge de la batterie. Les totaux journaliers ne sont pas encore comparés (voir [FINDINGS.fr.md](FINDINGS.fr.md), section 17).
 - Le sens des valeurs en direct `sf_output_power_w` et `sf_charge_power_w` doit être comparé à l'appli.
 - `sf_output_power_w` : un événement mesuré (800 W) indique une sortie vers la maison. Le statut reste `hypothesis` (hypothèse) pour l'instant, car le passer à `derived` (dérivé) activerait aussi l'entité par défaut. C'est une décision distincte.
 - Sens de la décharge : le confirmer par une décharge sous charge connue, en enregistrant l'état de charge.

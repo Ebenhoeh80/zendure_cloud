@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-11
+
+- Les puissances PV2 et PV4 sont vérifiées par rapport à l'appli. La base est un relevé de l'appli le 2026-12-11 (heure non notée), qui indiquait 0 W pour les deux canaux ; l'intégration indiquait également 0 W. Les deux entités sont activées par défaut. Une comparaison à une valeur non nulle reste à faire. La somme PV reste une hypothèse.
+- La mention « (non vérifié) » est retirée des noms « Puissance PV2 » et « Puissance PV4 ». Les clés des entités et les identifiants uniques ne changent pas.
+- Documentation : le relevé de vérification ([FINDINGS.fr.md](docs/FINDINGS.fr.md), section 17) et le [catalogue des entités](docs/entity-catalog.fr.md) consignent PV2 et PV4 à 0 W. Le README les liste comme entrées PV vérifiées, avec la mention « 0 W au moment du relevé ».
+
 ## [0.7.1] - 2026-12-11
 
 - Les puissances PV1 et PV3 sont vérifiées par rapport à l'appli : l'appli affiche 110 W pour PV1 et 125 W pour PV3, l'intégration 111 W et 126 W (2026-12-11, 09 h 12). Les deux entités sont activées par défaut. PV2 et PV4 restent des hypothèses, de même que la somme PV.

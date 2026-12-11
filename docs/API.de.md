@@ -96,7 +96,7 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `pvNum` | Anzahl | `sf_pv_num` | abgeleitet |
 | `solarInputPower` | W | `sf_pv_power_w` | Hypothese |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verifiziert (eine App-Ablesung, 2026-12-11) |
-| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | Hypothese |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | verifiziert (nur 0 W, eine App-Ablesung, 2026-12-11) |
 | `outputPackPower` (Fluss A) | W. Ladeleistung. | `sf_pack_output_power_w` | verifiziert (ein App-Vergleich) |
 | `packInputPower` (Fluss B) | W. Entladeleistung. | `sf_pack_input_power_w` | abgeleitet |
 | Fluss A minus Fluss B | W. Positiv beim Laden. | `sf_battery_power_w` | Hypothese |
