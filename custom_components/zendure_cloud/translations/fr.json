@@ -146,7 +146,7 @@
         "name": "Puissance PV (non vérifié)"
       },
       "sf_pv1_power_w": {
-        "name": "Puissance PV1 (non vérifié)"
+        "name": "Puissance PV1"
       },
       "sf_pv2_power_w": {
         "name": "Puissance PV2 (non vérifié)"
@@ -179,7 +179,7 @@
         "name": "Tension de cellule la plus basse"
       },
       "sf_pv3_power_w": {
-        "name": "Puissance PV3 (non vérifié)"
+        "name": "Puissance PV3"
       },
       "sf_pv4_power_w": {
         "name": "Puissance PV4 (non vérifié)"

@@ -146,7 +146,7 @@
         "name": "Potencia FV (no verificado)"
       },
       "sf_pv1_power_w": {
-        "name": "Potencia FV1 (no verificado)"
+        "name": "Potencia FV1"
       },
       "sf_pv2_power_w": {
         "name": "Potencia FV2 (no verificado)"
@@ -179,7 +179,7 @@
         "name": "Voltaje de celda más bajo"
       },
       "sf_pv3_power_w": {
-        "name": "Potencia FV3 (no verificado)"
+        "name": "Potencia FV3"
       },
       "sf_pv4_power_w": {
         "name": "Potencia FV4 (no verificado)"
