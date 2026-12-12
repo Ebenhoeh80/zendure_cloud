@@ -10,7 +10,7 @@ El repositorio tiene dos capas.
 
 **Biblioteca cliente** (`custom_components/zendure_cloud/client/`):
 
-- `crypto.py`: lee la clave pública de la aplicación (Base64, SPKI), construye la firma de las solicitudes y el cifrado RSA usado para el inicio de sesión.
+- `crypto.py`: procesa la clave pública incluida de la aplicación (Base64, SPKI), construye la firma de las solicitudes y el cifrado RSA usado para el inicio de sesión.
 - `api.py`: cliente HTTP (`ZendureApi`), gestión de sesiones, búsqueda de dispositivos, tipos de error `ApiError` y `AuthError`.
 - `mapping.py`: convierte los datos brutos de la nube en objetos `Measurement` con clave, valor, unidad, estado de evidencia y una breve nota de origen.
 - `mqtt_feed.py`: analizador de los mensajes en vivo `/report` y de energía, y el enrutamiento de los temas. Cubierto por pruebas.
@@ -29,9 +29,9 @@ El paquete cliente no importa Home Assistant. Esto es lo que permite ejecutar la
   - Un inicio de sesión rechazado detiene el flujo MQTT (`_auth_failed`), porque el flujo sigue usando el token rechazado. La reautenticación vuelve a cargar la entrada.
   - Los errores están aislados por dispositivo. Un error de API o datos inesperados en la respuesta de un dispositivo no detienen a los demás. Los datos inesperados se registran una vez por dispositivo.
   - Dispositivos compartidos (acceso de invitado o familiar): un fallo se registra una vez, a nivel informativo. La parte compartida no se vuelve a solicitar durante 10 minutos (`SHARED_RETRY_S` en `client/api.py`). Los dispositivos compartidos del último éxito se conservan durante 3600 segundos como máximo (`SHARED_CACHE_MAX_S`).
-- `config_flow.py`: solicita la cuenta, la contraseña y la clave pública de la aplicación. Antes de guardar, comprueba la clave, el inicio de sesión y la lista de dispositivos. También contiene el paso de reautenticación para una contraseña cambiada.
+- `config_flow.py`: solicita la cuenta y la contraseña, y comprueba el inicio de sesión y la lista de dispositivos con la clave incluida. También contiene el paso de reautenticación para una contraseña cambiada. En las entradas de versión 1 se elimina la copia de la clave si coincide con la integrada; las claves antiguas personalizadas y distintas se conservan por compatibilidad.
 - `sensor.py`: un sensor por clave de medición. Cada sensor lleva el atributo `evidence_status`. La plataforma recuerda los IDs únicos que ha creado. Una entidad eliminada del registro de entidades se vuelve a crear en la siguiente actualización, siempre que el dispositivo siga entregando su valor. `PARALLEL_UPDATES = 0`, porque las entidades solo leen datos del coordinador.
-- `translations/`, `strings.json`: textos de la interfaz en inglés y alemán.
+- `translations/`, `strings.json`: textos de la interfaz en inglés, alemán, francés y español.
 
 ### Estado de evidencia
 
@@ -75,7 +75,8 @@ Las pruebas de integración usan el arnés de pruebas de Home Assistant (`pytest
 ## 3. Límites conocidos
 
 - **Contadores diarios:** el reinicio de los contadores diarios del medidor (energía hoy, exportación hoy) aún no se ha observado.
-- **Valores no validados:** las entradas PV, la suma de potencia de la batería, los valores de red y la energía del día no están validados frente a la aplicación. Su estado es `hypothesis`. La potencia de descarga de la batería y la salida hacia la casa son `derived`. La potencia de carga de la batería está `verified` frente a un valor de la aplicación (11 W cargando).
+- **Límites de las pruebas:** PV1 y PV3 están `verified` mediante una lectura de la app para cada una; PV2 y PV4 solo a 0 W, pendientes de comparación con valores distintos de cero. La potencia FV total (`solarInputPower`) y la salida a la casa (`outputHomePower`) están cada una `verified` mediante una comparación aproximadamente simultánea con la app; la salida a la casa no es el consumo total ni solo la potencia de la batería. Estas observaciones no demuestran la igualdad entre la potencia FV total y los canales ni el sentido de consumo o inyección de la red.
+- **Otras mediciones:** la potencia de carga de la batería está `verified` frente a un valor de la app (11 W cargando); la potencia de descarga es `derived`, no verificada con la app. La entrada CA total de SolarFlow (`gridInputPower`) es `derived` de una fase de carga comparada con un enchufe medidor, sin comparación con la app; otros modos siguen pendientes. La suma de potencia de la batería y la energía del día siguen siendo `hypothesis`; otros campos no verificados y las comparaciones de energía diaria siguen pendientes. La energía FV calculada integra PV1–PV4 y no se ha comparado con el total solar diario de la app. Véase [FINDINGS.es.md](FINDINGS.es.md), secciones 7 y 17.
 - **Límite de salida:** el valor del límite de salida cambió entre las pruebas. Se desconoce la causa.
 - **Sesión única:** en nuestras pruebas, iniciar sesión con la integración cerró la sesión de la aplicación Zendure en el teléfono.
 - **Endpoints no documentados:** Zendure no documenta los endpoints ni el esquema de firma. Un cambio en el servidor puede romper la integración sin aviso.
@@ -89,6 +90,6 @@ Las pruebas de integración usan el arnés de pruebas de Home Assistant (`pytest
 
 ## 5. Nota metodológica
 
-La firma de las solicitudes y el comportamiento de los endpoints se dedujeron de la aplicación Android distribuida públicamente y se comprobaron frente a las respuestas de la nube. Este repositorio no contiene código de la aplicación, claves ni tráfico capturado. La clave pública de la aplicación la introduce el usuario durante la configuración.
+La firma de las solicitudes y el comportamiento de los endpoints se dedujeron de la app de Android de Zendure distribuida públicamente y se comprobaron frente a respuestas de la nube. La clave RSA pública del protocolo de la app versión 7.2.0 está incluida en este repositorio; es un dato público del protocolo, no una credencial de cuenta. El repositorio no contiene código de la app, claves privadas, credenciales de cuenta ni tráfico capturado. Una rotación de clave o cambio del protocolo del servidor requerirá actualizar la integración.
 
 Licencia: Apache License 2.0 (véase [LICENSE](../LICENSE)).

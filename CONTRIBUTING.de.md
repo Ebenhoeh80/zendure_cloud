@@ -33,9 +33,7 @@ Danke, dass du diese Home-Assistant-Integration verbessern möchtest. Beiträge 
 ## Qualitätsanspruch
 
 - Orientiere dich an der [Qualitätsskala für Home-Assistant-Integrationen](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-- Protokolliere niemals Passwörter oder Tokens. Committe nie den App-Public-Key oder Geräte-Kennungen.
-  Der Konfigurationseintrag speichert das Passwort bewusst (siehe [SECURITY.de.md](SECURITY.de.md));
-  füge keine weitere Speicherung von Passwörtern oder Tokens hinzu.
+- Protokolliere niemals Passwörter oder Tokens. Der eingebettete App-Public-Key ist bewusst ein öffentlicher Protokollwert; füge keine privaten Schlüssel, Kontozugangsdaten oder Geräte-Kennungen hinzu. Der Konfigurationseintrag speichert das Passwort bewusst (siehe [SECURITY.de.md](SECURITY.de.md)); füge keine weitere Speicherung von Passwörtern oder Tokens hinzu.
 - Keine Abhängigkeiten in `manifest.json`, die Home Assistant ohnehin mitbringt.
 
 ## KI-gestützte Beiträge
@@ -48,8 +46,7 @@ KI-Assistenten dürfen verwendet werden, mit diesen Regeln:
   reiche keine ungeprüfte KI-Ausgabe ein.
 - **Teste mit echten Geräten oder der echten Cloud**, wenn die Änderung sie berührt. Behaupte
   keinen Test, den du nicht ausgeführt hast.
-- **Keine Geheimnisse** in Prompts, Logs oder Beispielen (Passwörter, Tokens, App-Schlüssel,
-  Kontodaten, Seriennummern, Geräte-Kennungen).
+- **Keine Geheimnisse oder personenbezogenen Daten** in Prompts, Logs oder Beispielen (Passwörter, Tokens, private Schlüssel, Kontodaten, Seriennummern, Geräte-Kennungen). Der eingebettete öffentliche App-Schlüssel ist kein Geheimnis.
 
 Der Maintainer arbeitet ebenfalls mit KI-Werkzeugen. Jede Änderung wird vor der Veröffentlichung
 von einem Menschen geprüft und getestet; Pull Requests und Issues, die so entstehen, enthalten

@@ -28,7 +28,7 @@ Gracias por querer mejorar esta integración de Home Assistant. Las contribucion
 ## Nivel de calidad exigido
 
 - Sigue la [escala de calidad de las integraciones de Home Assistant](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-- No registres nunca contraseñas ni tokens. No hagas commit nunca de la clave pública de la aplicación ni de los identificadores de dispositivo. La entrada de configuración guarda la contraseña por diseño (véase [SECURITY.es.md](SECURITY.es.md)); no añadas más almacenamiento de contraseñas o tokens.
+- No registres nunca contraseñas ni tokens. La clave pública incluida es un dato público intencional del protocolo; no añadas claves privadas, credenciales de cuenta ni identificadores de dispositivo. La entrada de configuración guarda la contraseña por diseño (véase [SECURITY.es.md](SECURITY.es.md)); no añadas más almacenamiento de contraseñas o tokens.
 - No incluyas en `manifest.json` dependencias que Home Assistant ya proporciona.
 
 ## Contribuciones asistidas por IA
@@ -38,7 +38,7 @@ El uso de asistentes de IA está permitido, con estas reglas:
 - **Indícalo** en la pull request o en el issue (por ejemplo, «preparado con un asistente de IA»), para que los revisores sepan que deben mirar con atención.
 - **Eres responsable** de tu contribución. Lee, entiende y prueba todo lo que envíes; no envíes resultados de IA sin revisar.
 - **Prueba con dispositivos reales o con la nube real** cuando el cambio les afecte. No afirmes una prueba que no hayas ejecutado.
-- **Ningún secreto** en los prompts, los registros ni los ejemplos (contraseñas, tokens, claves de aplicación, datos de cuenta, números de serie, identificadores de dispositivo).
+- **Ningún secreto ni dato personal** en prompts, registros o ejemplos (contraseñas, tokens, claves privadas, datos de cuenta, números de serie, identificadores de dispositivo). La clave pública incluida no es un secreto.
 
 El mantenedor también trabaja con herramientas de IA. Cada cambio es revisado y probado por una persona antes de publicarse, y las pull requests e issues creados de esa forma llevan una nota.
 

@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+- Der öffentliche RSA-Schlüssel aus dem Protokoll der Zendure-Android-App ist in der Integration enthalten; Einrichtung und Neu-Konfiguration fragen ihn nicht mehr ab. Bei Einträgen der Version 1 wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht; abweichende alte Schlüssel bleiben aus Kompatibilitätsgründen erhalten. Der öffentliche Schlüssel ist Teil des öffentlichen Integrationscodes; Kontozugangsdaten bleiben lokal. Der Schlüssel stammt aus Protokollversion 7.2.0; andere Plattform- oder Regionsvarianten wurden nicht unabhängig geprüft, und eine serverseitige Rotation kann ein Update erfordern.
+- Die SolarFlow-AC-Eingangsleistung (`gridInputPower`, `sf_grid_input_w`) ist `derived`, nicht per App verifiziert: In einer natürlichen Ladephase am 2026-12-11 gegen 16:38:20 zeigte sie 1000 W gegenüber ca. 999,7 W an der Messsteckdose. Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Das ist weder Netzeinspeisung noch gesamter Hausnetzbezug; die Steckdose zeigt in beiden Richtungen positive Werte, weitere Betriebsarten bleiben ungeprüft.
+
+- Der Ausgang zum Haus (`outputHomePower`, `sf_home_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: App 202 W, direkte Home-Assistant-Entität 203 W. Das ist der Ausgang zum Haus, nicht der Gesamtverbrauch oder die Akkuleistung allein; die Richtung von Netzbezug und Einspeisung ist damit nicht bestätigt.
+
+- Die PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: App 266 W, direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Die PV-Energie wird weiterhin aus PV1–PV4 integriert und ist noch nicht mit den Tagessummen der App verglichen.
+
 ## [0.8.0] - 2026-12-11
 
 - Neu: Die PV-Energie gesamt wird aus den vier PV-Kanälen berechnet und bei neuen Installationen standardmäßig aktiviert. Sie kann im Energie-Dashboard als Solarquelle gewählt werden. Der Wert ist eine Schätzung; er wird noch nicht mit den Tagessummen der App verglichen.

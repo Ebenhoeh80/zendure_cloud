@@ -13,7 +13,7 @@ This page describes how the integration works: its components and data flow, its
 | Component | File | Role |
 |---|---|---|
 | HTTP client | `client/api.py` | Signed, read-only requests to the cloud (sign-in, device lists, details). Uses the aiohttp session that Home Assistant shares. |
-| Key and signature | `client/crypto.py` | Reads the app public key from the config entry and builds the signature header of each request. |
+| Key and signature | `client/crypto.py`, `const.py` | Parses the bundled Zendure Android app public RSA key and builds each request's signature header. The key is public protocol data, not a credential. |
 | Live feed | `client/mqtt_live.py`, `client/mqtt_feed.py` | Subscribes to the cloud MQTT broker with paho-mqtt in its own thread. Parses messages. Never publishes. |
 | Mapping | `client/mapping.py` | Turns raw payloads into `Measurement` objects with key, unit and evidence status. |
 | Coordinator | `coordinator.py` | Polls at the configured interval (default 60 s), owns the session, starts and stops the live feed, holds values, raises the repair and the reauthentication flow. |
@@ -105,7 +105,7 @@ Other fixed values: `MQTT_PORT` is 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_MI
 | Sign-in answer without usable broker data, or broker password cannot be decrypted | No feed. Cloud polling only. | Broker data is read again at the next sign-in. |
 | Region URL in the sign-in answer is not HTTPS | The default base URL is used. | Not needed. |
 | Config flow takes longer than 65 s | Error `cannot_connect`. | The user submits the form again. |
-| Stored app key cannot be parsed | Setup error (`ConfigEntryError`). | Reconfigure with a valid key. |
+| Bundled app key cannot be parsed | Setup error (`ConfigEntryError`). | Update the integration or report the issue. |
 
 If the device list cannot be read, the devices become unavailable at once (Home Assistant default). The hold time of 120 s applies only to a failing detail request of one device.
 
@@ -161,7 +161,7 @@ The workflows contain no mypy step and no coverage threshold.
 
 - Lint and tests pass in CI.
 - Documentation and CHANGELOG are updated in every language version the repository has.
-- No account data, device identifiers, serial numbers, tokens or app keys in code, documentation, tests or logs (pull request template).
+- No account data, device identifiers, serial numbers, tokens, passwords or private keys in code, documentation, tests or logs. The bundled public app RSA key is the documented protocol-key exception.
 
 ## 7. Rejected options
 

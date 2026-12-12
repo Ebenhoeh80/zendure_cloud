@@ -66,7 +66,7 @@ Paths are relative to the base URL. The fields that are read are listed in this 
 
 The sign-in answer also gives `userId`. The integration uses it as the unique ID of the config entry.
 
-The sign-in answer contains `accessToken` (the session token) and `iotPassword`. The password for the MQTT broker is returned encrypted. The integration decrypts it with the app public key that the user enters during setup. The decryption method is not documented here.
+The sign-in answer contains `accessToken` (the session token) and `iotPassword`. The password for the MQTT broker is returned encrypted. The integration processes it with the public RSA key bundled from the Zendure Android app protocol. The key is public protocol data, not an account credential; the decryption method is not documented here.
 
 ## 5. Field reference
 
@@ -94,14 +94,14 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `outputLimit` | W | `sf_output_limit_w` | derived |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | derived |
 | `pvNum` | Count | `sf_pv_num` | derived |
-| `solarInputPower` | W | `sf_pv_power_w` | hypothesis |
+| `solarInputPower` | W | `sf_pv_power_w` | verified (one approximate app comparison on 2026-12-11 around 09:15: 266 W vs direct entity 270 W; recorder 09:15:10) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verified (one app reading, 2026-12-11) |
 | `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | verified (0 W only, one app reading, 2026-12-11) |
 | `outputPackPower` (flow A) | W. Charge power. | `sf_pack_output_power_w` | verified (one app comparison) |
 | `packInputPower` (flow B) | W. Discharge power. | `sf_pack_input_power_w` | derived |
 | Flow A minus flow B | W. Positive while charging. | `sf_battery_power_w` | hypothesis |
-| `gridInputPower` | W | `sf_grid_input_w` | hypothesis |
-| `outputHomePower` | W. Output to the house. | `sf_home_power_w` | derived |
+| `gridInputPower` | W. SolarFlow AC input, not grid export or total household grid draw. | `sf_grid_input_w` | derived (one charging observation on 2026-12-11 around 16:38:20: 1000 W vs measuring plug ~999.7 W; not compared with app) |
+| `outputHomePower` | W. Output to the house, not total consumption or battery power alone. | `sf_home_power_w` | verified (one approximate app comparison on 2026-12-11 around 09:15: 202 W vs direct HA entity 203 W; not a grid-direction check) |
 | `gridOffPower` | W | `sf_off_grid_w` | verified (user confirmation) |
 | `gridOffPower2` | W | not mapped | not present on this device |
 | `acOutputPower` | W | `sf_ac_output_power_w` | hypothesis |
@@ -118,6 +118,10 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `packDataList[0].maxVol` | Divided by 100, shown as V per cell | `sf_cell_max_voltage_v` | derived |
 | `packDataList[0].minVol` | Divided by 100, shown as V per cell | `sf_cell_min_voltage_v` | derived |
 | `packDataList[0].version` | Text | `sf_battery_firmware` | derived |
+
+SolarFlow AC input is enabled by default for new installations; existing registry entries keep their setting. The measuring plug shows positive values in both directions; this one charging observation does not validate other operating modes.
+
+PV total power is enabled by default for new installations; existing registry entries keep their setting. The separate calculated PV energy total integrates PV1–PV4, not `solarInputPower`; its daily comparison and non-zero comparisons of PV2 and PV4 remain open. The earlier 11 W snapshot with PV1–PV4 at 0 W remains unresolved.
 
 Voltages are read from the first pack only. Every other numeric or boolean field of the SolarFlow answer is either in this table or listed with its reason in [entity-catalog.md](entity-catalog.md). A test enforces this for each new field.
 
@@ -143,7 +147,7 @@ Serial numbers, device keys and network addresses are never stored as entities.
 - The client signs in once per session and reuses the session token for all requests.
 - A new sign-in happens only when the session is rejected (HTTP or code 401). The coordinator retries the poll once after a new sign-in. If that is rejected too, the stored password is treated as invalid and the reauthentication flow starts.
 - **Observed:** in tests, signing in with the integration signed the Zendure app out on the phone. This suggests one active session per account. Not verified independently. The cloud does not document it.
-- The session token is kept in memory. The password and the app public key are stored in the config entry. [SECURITY.md](../SECURITY.md) describes this.
+- The session token is kept in memory. The account password is stored in the config entry; the app public key is bundled in the integration source. Version 1 entries drop a duplicate copy when it matches the bundled key; different legacy overrides are preserved for compatibility. [SECURITY.md](../SECURITY.md) describes the security model.
 
 ## 8. Shared access
 
@@ -172,7 +176,7 @@ The poll has no backoff of its own. After a failed poll the next poll follows th
 ## 10. Not documented on purpose
 
 - **Other endpoints.** The integration only calls read endpoints. Endpoints for changing device settings or for other actions are not documented.
-- **Signing and key handling.** The signature procedure, the decryption of the broker password and the handling of the app key are not documented.
+- **Cryptographic details.** The signature construction and broker-password decryption algorithm are not documented. The bundled public key is described above; private or account-specific keys are not included.
 - **Device control.** Controlling devices is not part of this integration and is not described.
 
 ## Related documents

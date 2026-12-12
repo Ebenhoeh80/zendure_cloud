@@ -17,16 +17,17 @@ Diese Seite hält fest, was die Daten der Zendure-Cloud in der Integration zeige
 | Netto-Akkuleistung (Summe) | Offen (`hypothesis`) | Vorzeichenkonvention nicht bestätigt. |
 | Ladestand, Untergrenze und Ziel | Wahrscheinlich (`derived`) | Skala 0,1 % passt zu den Daten. Kein Abgleich mit der App dokumentiert. |
 | Akku-Spannung (`totalVol`) | Wahrscheinlich (`derived`) | Skala 0,01 V. Passt zu den Zellwerten und zum Spannungseinbruch beim Entladeereignis. |
-| Ausgang zum Haus (`outputHomePower`) | Wahrscheinlich (`derived`) | In der offiziellen Cloud-Dokumentation benannt. 799 W in einem Ereignis, passend zum Live-Ausgang. |
+| Ausgang zum Haus (`outputHomePower`) | Sicher (`verified`) | Ein ungefähr zeitgleicher Vergleich am 2026-12-11 gegen 09:15: App 202 W, direkte HA-Entität 203 W. Nicht Gesamtverbrauch oder Akkuleistung allein. |
 | Zählerintegral Smart Meter | Wahrscheinlich (`derived`) | Integral über etwa 10 Minuten liegt innerhalb -5 % des Energiezählers. |
 | Anzahl PV-Eingänge (`pvNum`) | Wahrscheinlich (`derived`) | In allen Ablesungen konstant 4. Keine andere Quelle nennt den Schlüssel. |
 | PV1- und PV3-Leistung | Sicher (`verified`) | Ein App-Vergleich am 2026-12-11 um 09:12 (110 zu 111 W; 125 zu 126 W). Abschnitt 17. |
 | PV2- und PV4-Leistung | Sicher (`verified`), nur bei 0 W | Eine Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) zeigte 0 W, die Integration 0 W. Noch nicht bei einem Wert ungleich 0 verglichen. Abschnitt 17. |
-| PV-Summe | Offen (`hypothesis`) | Die PV-Summe wich bei einer Ablesung um 4 W ab. Abschnitt 17. |
+| PV-Gesamtleistung (`solarInputPower`) | Sicher (`verified`) | Ein ungefähr zeitgleicher Vergleich: App 266 W, direkte HA-Entität 270 W am 2026-12-11 gegen 09:15; Recorder 09:15:10. Abschnitt 17. |
 | Akku-Temperatur (`pack.maxTemp`) | Offen (`hypothesis`) | Einheit umstritten: Kelvin in der offiziellen Dokumentation, Offset-Formel in anderen Projekten. |
 | Energie heute (`todayEnergy`) | Offen (`hypothesis`) | Stimmt mit einem App-Wert überein. Bei einer Entladung konstant. App-Tagesbilanz nicht reproduziert. |
 | Verbleibende Ausgangszeit (`remainOutTime`) | Offen (`hypothesis`) | Einheit (Minuten) nur aus anderen Projekten. |
-| Netz- und AC/DC-Ausgänge | Offen (`hypothesis`) | In allen Ablesungen null. Kein Netzladen beobachtet. |
+| SolarFlow-AC-Eingang (`gridInputPower`) | Wahrscheinlich (`derived`) | Eine Ladephase am 2026-12-11 gegen 16:38:20: 1000 W gegenüber ca. 999,7 W an der Messsteckdose. Kein App-Vergleich; weitere Betriebsarten bleiben offen. |
+| AC/DC-Ausgänge | Offen (`hypothesis`) | In den früheren Ablesungen null. |
 | Off-Grid-Steckdose (`gridOffPower`) | Sicher (`verified`) | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Siehe Abschnitt 7. |
 | Grenzen und Tarif (4 Einstellungen) | Sicher (`verified`) | Gleiche Werte in App und Cloud am 2026-12-10. |
 | Exportschalter „Aus“ | Wahrscheinlich (`derived`) | Die Cloud-Werte passen zu „Aus“. Der Schalter wurde nicht getestet. |
@@ -72,7 +73,7 @@ Mehrere dieser Quellen beschreiben dieselben Feldnamen für andere Produkte oder
 
 - Die Messungen stammen aus einer Anlage und überwiegend von einem Tag im Dezember.
 - Alle Messungen sind nur lesend. Es wurde nichts geschrieben oder gesteuert.
-- Im Messfenster wurde kein Laden beobachtet, weder aus PV-Überschuss noch aus dem Netz. Die Laderichtung stützt sich auf einen App-Wert.
+- In den früheren Messfenstern wurde kein Laden beobachtet, weder aus PV-Überschuss noch aus dem Netz. Eine spätere natürliche Ladephase stützt die Deutung des AC-Eingangs (Abschnitt 7); die Laderichtung stützt sich auch auf einen App-Wert.
 - Im Messfenster gab es keine Sonne, deshalb waren alle PV-Werte null.
 - Es gab ein Entladeereignis: rund 27 Sekunden Ausgang mit 800 W.
 - App-Ablesungen wurden von Hand gemacht. Die Uhrzeiten sind ungefähr.
@@ -132,26 +133,28 @@ Die App zeigt Tagessummen für Akku-Eingang und -Ausgang, Ein- und Ausgang zum H
 
 ## 6. PV-Eingänge
 
+Eine messende Smart-Steckdose ist nach Nutzerangabe am Schuko-Anschluss des SolarFlow angeschlossen. Die physische Anschlussrichtung und ein möglicher Off-Grid-Betrieb sind nicht nachgewiesen.
+
 | Feld | In der Cloud-Dokumentation genannt | Integration | Status | Beleg |
 |---|---|---|---|---|
 | `pvNum` | nein | Anzahl der PV-Eingänge | derived | In jeder Ablesung 4. Keine andere Quelle nennt den Schlüssel. |
-| `solarInputPower` | ja, „solar input power“ (Summe) | PV-Summe | hypothesis | In allen Ablesungen null (keine Sonne). |
+| `solarInputPower` | ja, „solar input power“ (Summe) | PV-Gesamtleistung | verified | Ein ungefähr zeitgleicher Vergleich: App 266 W, direkte HA-Entität 270 W am 2026-12-11 gegen 09:15; Recorder 09:15:10. Abschnitt 17. |
 | `solarPower1`, `solarPower2` | ja, „Solar1 / Solar2 input power“ | nicht zugeordnet, als unklar geführt | hypothesis | In der Cloud-Dokumentation genannt. In allen Ablesungen null. |
 | `pvPower1`, `pvPower3` | nein | je eine Entität pro Eingang | verified | Ein App-Vergleich am 2026-12-11 um 09:12 (Abschnitt 17). |
 | `pvPower2`, `pvPower4` | nein | je eine Entität pro Eingang | verified bei 0 W | Nur von einem anderen Projekt genannt. Keine Quelle verknüpft sie mit `solarPower1` bis `solarPower4`. Nur bei 0 W mit der App verglichen, eine Ablesung am 2026-12-11 (Abschnitt 17). Noch nicht bei einem Wert ungleich 0 verglichen. |
 | `solarPower3`, `solarPower4` | nein | nicht zugeordnet | hypothesis | In Eigenschaftslisten anderer Projekte genannt. |
 
-> **Warnung.** Die Integration ordnet `pvPower1` bis `pvPower4` zu, deren Namen von einem einzigen anderen Projekt stammen. Die Cloud-Dokumentation nennt stattdessen `solarPower1` und `solarPower2`, und die Integration ordnet diese nicht zu. Welche Felder die echten Kanalwerte tragen, ist nicht entschieden. Der App-Vergleich hat `pvPower1` und `pvPower3` bei einer Ablesung bestätigt, `pvPower2` und `pvPower4` nur bei 0 W. Werte ungleich 0 von `pvPower2` und `pvPower4` sind nicht verglichen. Verwende die PV-Summe nicht in Automationen, und nutze alle vier Kanalfelder mit Vorsicht, bis sie bei Werten ungleich 0 verglichen sind.
+> **Warnung.** Die Integration ordnet `pvPower1` bis `pvPower4` zu, deren Namen von einem einzigen anderen Projekt stammen. Die Cloud-Dokumentation nennt stattdessen `solarPower1` und `solarPower2`, die nicht zugeordnet werden. Der App-Vergleich bestätigte `pvPower1` und `pvPower3` bei einer Ablesung, `pvPower2` und `pvPower4` nur bei 0 W. Weitere Vergleiche bei Werten ungleich 0 sind nötig, insbesondere für PV2 und PV4. Der Vergleich der Gesamtleistung belegt keine Gleichheit mit den Kanälen.
 
-Alle PV-Felder waren vor dem 2026-12-11 in jeder Ablesung null, weil im Messfenster keine Sonne schien. In einer Momentaufnahme zeigte `solarInputPower` 11 W, während alle vier `pvPower`-Felder 0 zeigten (Abschnitt 11). Am 2026-12-11 bei Tageslicht wurden `pvPower1` und `pvPower3` mit der App verglichen. `pvPower2` und `pvPower4` zeigten in der App und in der Integration 0 W. Das ist nur eine Übereinstimmung bei 0 W und prüft ihre Werte nicht. Tests bei Tageslicht mit Werten ungleich 0 für alle vier Eingänge sind weiter nötig (Abschnitt 12).
+In einer früheren Momentaufnahme zeigte `solarInputPower` 11 W, während alle vier `pvPower`-Felder 0 zeigten; das bleibt ungeklärt (Abschnitt 11). Am 2026-12-11 wurde die Gesamtleistung separat direkt mit der App verglichen und PV1 und PV3 bei Tageslicht. PV2 und PV4 stimmten nur bei 0 W überein (Abschnitt 17).
 
 ## 7. Netz, Off-Grid und Ausgang
 
 | Feld | Bedeutung | Status | Beleg |
 |---|---|---|---|
-| `outputHomePower` | Ausgang zum Haus | derived | In der Cloud-Dokumentation benannt. Eine Abfrage mit 799 W um 15:23:39, während der Live-Ausgang bis 15:23:14 bei 800 W gelegen hatte (die Abfrage wurde 25 s nach Ende des Live-Ereignisses genommen). |
+| `outputHomePower` | Ausgang zum Haus, nicht Gesamtverbrauch oder Akkuleistung allein | verified | Ein ungefähr zeitgleicher Vergleich am 2026-12-11 gegen 09:15: App 202 W und direkte HA-Entität 203 W. Das bestätigt nicht die Richtung von Netzbezug oder Einspeisung. Eine frühere Abfrage mit 799 W um 15:23:39 folgte 25 s nach einem Live-Ausgang von 800 W. |
 | `outputLimit`, `inverseMaxPower` | Ausgangsgrenze und maximale Wechselrichterleistung | derived | Gleiche Bedeutung in der Cloud-Dokumentation und in anderen Projekten. Beide 800 W, passend zur Entladegrenze (Abschnitt 9). |
-| `gridInputPower` | Netzeingang (Laden aus dem Netz) | hypothesis | In allen Ablesungen null, auch bei der Entladung. Die Cloud-Dokumentation führt es nur für andere Modelle. |
+| `gridInputPower` (`sf_grid_input_w`) | SolarFlow-AC-Eingang, nicht Netzeinspeisung oder gesamter Hausnetzbezug | derived | Eine natürliche Ladephase am 2026-12-11 gegen 16:38:20: 1000 W; Messsteckdose ca. 999,7 W, Akku-Ladeleistung 1000 W, Ausgang zum Haus und Off-Grid je 0 W, D0-Leistung von ca. 158 auf ca. 1179 W gestiegen. Der Nutzer bestätigte die Messsteckdose am SolarFlow-Schuko-Anschluss. Die Steckdose zeigt in beiden Richtungen positive Leistung. Kein App-Vergleich und keine Bestätigung weiterer Betriebsarten. Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. |
 | `gridOffPower` | Ausgang an der Off-Grid-Steckdose | verified | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Die Entität zeigt Leistung, der App-Wert ist eine Tagesenergie; ein Leistungsvergleich ist noch offen. |
 | `gridOffPower2` | zweiter Off-Grid-Ausgang | nicht am Gerät vorhanden | Das Gerät hat nur eine Off-Grid-Steckdose (Nutzerbestätigung). Das Feld ist immer 0. Nicht zugeordnet. |
 | `acOutputPower`, `dcOutputPower` | AC- und DC-Ausgang | hypothesis | Die Cloud-Dokumentation führt sie für andere Modelle. In allen Ablesungen null. |
@@ -238,7 +241,7 @@ Tests, die den Betrieb des Geräts verändern, führt der Eigentümer der Anlage
 
 | Punkt | Bedingung für den Test | Status |
 |---|---|---|
-| Laderichtung und Ladewert | Laden aus PV-Überschuss oder aus dem Netz. Den Ladewert der App zu Beginn und am Ende ablesen. `outputPackPower`, `electricLevel` und `todayEnergy` mitschreiben. | Nicht beobachtet. |
+| Laderichtung und Ladewert | Laden aus PV-Überschuss oder aus dem Netz. Den Ladewert der App zu Beginn und am Ende ablesen. `outputPackPower`, `electricLevel` und `todayEnergy` mitschreiben. | Eine natürliche AC-Ladephase beobachtet (Abschnitt 7); der geplante App-Vergleich und Laden aus PV-Überschuss bleiben offen. |
 | Entladung mit bekannter Last | Einen bekannten Verbraucher mit bekannter Leistung einschalten, während der Akku ihn versorgt. App und Cloud gleichzeitig ablesen. | Nur ein Ereignis. |
 | Vorzeichen des Netto-Akkuwerts | Ergibt sich aus den beiden vorstehenden Tests. | Offen. |
 | PV-Eingänge | Tageslicht. `solarInputPower`, `pvPower1` bis `pvPower4`, `solarPower1` und `solarPower2` sowie den App-Wert je Eingang gleichzeitig ablesen. | `pvPower1` und `pvPower3` einmal am 2026-12-11 verglichen (Abschnitt 17). `pvPower2` und `pvPower4` nur bei 0 W verglichen. Offen. |
@@ -284,7 +287,7 @@ Das Abfrage-Intervall der Cloud wurde auf 10, 30 und 60 Sekunden gesetzt. Jede E
 - `sf_pv_total_kwh` ist die Summe der vier PV-Kanäle (Felder `pvPower1` bis `pvPower4`, dargestellt als `sf_pv1_power_w` bis `sf_pv4_power_w`), über das Abfrageintervall integriert. Sie verwendet nicht `solarInputPower`. Status `derived`; standardmäßig aktiviert. Die Kanäle 2 und 4 sind noch nicht bei einem Wert ungleich 0 verglichen.
 - Die Cloud liefert keinen Energiezähler für Akku oder PV. Die Summen sind daher Schätzungen, und der Abtastfehler des Abfrage-Intervalls bleibt.
 - Die Zählerprüfung in Abschnitt 7 ergibt -5 % für eine Integration derselben Art über 603 Sekunden mit Minutenproben. Für die Akku-Summen gibt es keinen Vergleich mit der App oder einem Zähler; ihr Fehler ist daher nicht gemessen.
-- Status: Akku-Summen und PV-Summe `derived` (abgeleitet). Offen für die PV-Summe: der Vergleich mit den Tagessummen der App und Werte ungleich 0 bei den Kanälen 2 und 4.
+- Status: Berechnete Akku-Energiesummen und PV-Energiesumme `derived` (abgeleitet). Offen für die PV-Energie: der Vergleich mit den Tagessummen der App und Werte ungleich 0 bei den Kanälen 2 und 4.
 
 ## 16. Reproduzierbarkeit
 
@@ -315,9 +318,9 @@ Am 2026-12-11 wurden die Werte der App von Hand notiert und mit den Werten der I
 | PV4-Leistung (`pvPower4`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | verified |
 | PV1-Leistung (`pvPower1`) | 2026-12-11, 09:15 | nicht abgelesen | 136 W | nicht verglichen | siehe 09:12 |
 | PV3-Leistung (`pvPower3`) | 2026-12-11, 09:15 | nicht abgelesen | 134 W | nicht verglichen | siehe 09:12 |
-| PV-Summe (`solarInputPower`) | 2026-12-11, 09:15 | 266 W | 270 W | +4 W | hypothesis |
+| PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) | 2026-12-11, gegen 09:15 | 266 W | 270 W (direkte HA-Entität; Recorder 09:15:10) | +4 W | verified |
 | Akku-Ladeleistung (`outputPackPower`) | 2026-12-11, 09:15 | 64 W | 67 W | +3 W | verified |
-| Ausgang zum Haus (`outputHomePower`) | 2026-12-11, 09:15 | 202 W | 203 W | +1 W | derived |
+| Ausgang zum Haus (`outputHomePower`, `sf_home_power_w`) | 2026-12-11, gegen 09:15 | 202 W | 203 W (direkte HA-Entität) | +1 W | verified |
 | Netzbezug heute, Summe der Messkreise (`meter_energy_today_kwh`) | 2026-12-11, 09:21 | 29,03 kWh | 29,03 kWh | 0 kWh | derived |
 | Eingang PC, Energie des Tages (`todayEnergy`) | 2026-12-10, 16:30 | 0,57 Wh | 0,57 Wh | 0 Wh | hypothesis |
 
@@ -325,11 +328,11 @@ Am 2026-12-11 wurden die Werte der App von Hand notiert und mit den Werten der I
 
 - Die Werte der App wurden von Hand zu leicht unterschiedlichen Zeiten abgelesen. Die Zeiten sind ungefähr.
 - PV2 und PV4: App und Integration zeigten je 0 W (Ablesung 2026-12-11, Uhrzeit nicht angegeben). Der Vergleich umfasst nur 0 W. Ein Vergleich bei einem Wert ungleich 0 steht noch aus.
-- Um 09:15 zeigte die Integration 136 W für PV1 und 134 W für PV3, zusammen 270 W. Die App zeigte 266 W als Summe. Die Kanalwerte der App um 09:15 wurden nicht abgelesen; der Kanalvergleich stützt sich daher auf die Ablesung um 09:12.
+- Gegen 09:15 zeigte die direkte HA-Gesamtleistungsentität aus `solarInputPower` separat 270 W, im Recorder um 09:15:10 belegt; die ungefähr zeitgleich abgelesene App zeigte 266 W. PV1 und PV3 zeigten ebenfalls 136 W und 134 W, zusammen 270 W; diese Summe ist nicht die Grundlage für den direkten Feldvergleich und belegt keine Gleichheit mit den Kanälen. Deren App-Werte um 09:15 wurden nicht abgelesen; der Kanalvergleich stützt sich auf 09:12.
 - Die App zeigt eine Netzeinspeisung von 2,8 kWh. Der Einspeisezähler des Zählers (`meter_export_today_kwh`) zeigt 0 kWh. Beide stimmen nicht überein. Offen.
 - Die App zeigt außerdem einen Tageswert von 29,18 kWh Netzverbrauch. Er wurde nicht direkt verglichen.
 
-**Methode.** Ein Momentanwert wird mit dem App-Wert verglichen, der zur selben Zeit abgelesen wurde. Tageswerte werden aus der Statistik (Stundenmittel) seit 0:00 integriert, sobald die Stunden geschlossen sind. Der Abgleich der Tageswerte steht noch aus.
+**Methode.** Ein Momentanwert wird mit einem ungefähr zeitgleich abgelesenen App-Wert verglichen. Tageswerte werden aus der Statistik (Stundenmittel) seit 0:00 integriert, sobald die Stunden geschlossen sind. Der Abgleich der Tageswerte steht noch aus.
 
 **Ausdrücklich offen.** PV2 und PV4 bei Werten ungleich 0: noch nicht verglichen. Tagesenergien Solar, Akku geladen und entladen, Ausgang zum Haus und Inselstrom (Off-Grid-Steckdose). Die Werte der App für die Off-Grid-Steckdose sind 60,05 Wh, 29,93 Wh, 16,5 Wh, 32,89 Wh und 115,17 Wh. Keiner davon ist mit der Integration verglichen.
 

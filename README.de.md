@@ -31,14 +31,14 @@ Domain: `zendure_cloud`.
 | `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung. Nicht mit der App verglichen. |
 | `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel. Nicht geprüft. Nicht für Automationen verwenden. |
 
-- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die PV-Summe, die Akku-Leistung (Summe), die Netzwerte, die Energie heute und die beiden Live-Werte des SolarFlow.
+- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die Akku-Leistung (Summe), die Energie heute und die beiden Live-Werte des SolarFlow.
 
 Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
 
 ## Voraussetzungen
 
 - Ein Zendure-Konto: das Hauptkonto, dem die Anlage gehört, oder ein Gastkonto, dem die Anlage freigegeben ist.
-- Der **öffentliche App-Schlüssel** der Zendure-App im Base64-Format (SPKI). **Dieses Projekt enthält diesen Schlüssel nicht und veröffentlicht ihn nicht.** Du brauchst den öffentlichen Schlüssel der Zendure-App.
+- Der öffentliche RSA-Schlüssel aus dem Protokoll der Zendure-Android-App ist in dieser Integration enthalten und im Quellcode sowie ZIP sichtbar. Er ist kein Kontozugang. Der Schlüssel stammt aus Protokollversion 7.2.0; andere Plattform- oder Regionsvarianten wurden nicht unabhängig geprüft. Bei einer serverseitigen Rotation oder Protokolländerung muss die Integration aktualisiert werden.
 - Home Assistant 2026.10.0 oder neuer, wie in [`hacs.json`](hacs.json) angegeben.
 
 ## Installation
@@ -56,14 +56,14 @@ Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übern
 ## Einrichtung
 
 1. Einstellungen, Geräte und Dienste, **Integration hinzufügen**, nach „Zendure Cloud (read-only)“ suchen.
-2. Konto, Passwort und den öffentlichen App-Schlüssel eintragen.
-3. Vor dem Speichern prüft die Integration Anmeldung, App-Schlüssel und Geräteliste.
+2. Konto und Passwort eintragen; ein App-Schlüsselfeld wird nicht angezeigt.
+3. Vor dem Speichern prüft die Integration die Anmeldung mit dem eingebetteten App-Schlüssel und die Geräteliste.
 
 **Gastkonto.** Die Anlage muss dem Gastkonto freigegeben sein. Das Gastkonto sieht dann dieselben Geräte wie das Hauptkonto.
 
 **Ein Eintrag je Geräteset.** Ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Verwende den vorhandenen Eintrag oder entferne ihn zuerst.
 
-**Anmeldedaten oder App-Schlüssel ändern.** Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfigurieren**. Die neuen Werte werden vor dem Speichern geprüft.
+**Anmeldedaten ändern.** Einstellungen, Geräte und Dienste, Zendure Cloud, die drei Punkte, **Neu konfigurieren**. Der eingebettete öffentliche Schlüssel wird weiterverwendet; änderbar sind nur Konto und Passwort.
 
 **Erneut anmelden.** Lehnt die Cloud das gespeicherte Passwort ab, legt Home Assistant die Reparatur „Zendure-Anmeldung erforderlich“ an und fragt erneut nach dem Passwort. Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung.
 
@@ -102,7 +102,7 @@ Schritte (die genauen Menünamen hängen von der App-Version ab, suche in der Ap
 1. **Zweites Konto anlegen.** Verwende eine zweite E-Mail-Adresse. Ein Alias deiner eigenen Adresse (zum Beispiel `du+zendure@example.com`) funktioniert oft, wenn dein Mail-Anbieter das unterstützt.
 2. **Anlage teilen.** Melde dich in der Zendure-App mit dem **Hauptkonto** an, öffne die Anlage und teile sie mit dem zweiten Konto. Die App nennt das je nach Version Familienzugang oder Gastzugang.
 3. **Freigabe prüfen.** Melde dich einmal mit dem zweiten Konto in der Zendure-App an und prüfe, dass dieselben Geräte sichtbar sind. Danach kannst du dich mit dem zweiten Konto wieder abmelden.
-4. **Integration mit dem zweiten Konto einrichten.** Trage bei der Einrichtung das zweite Konto, sein Passwort und den öffentlichen App-Schlüssel ein.
+4. **Integration mit dem zweiten Konto einrichten.** Trage nur das zweite Konto und das Passwort ein; der eingebettete App-Schlüssel wird automatisch verwendet.
 
 Das bringt dir:
 
@@ -134,11 +134,17 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 |---|---|---|---|
 | Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `derived` | ja |
 | SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Energiesummen Laden und Entladen (berechnet), Firmware | `verified`, `derived` | ja |
-| SolarFlow-Ausgang und Grenzen | Ausgangsgrenze, maximale Wechselrichterleistung, Ausgang zum Haus, Anzahl PV-Eingänge | `derived` | ja |
-| SolarFlow, bestätigt | Off-Grid-Steckdose, PV-Eingänge 1 und 3, PV-Eingänge 2 und 4 (0 W zum Zeitpunkt der Ablesung) | `verified` | ja |
+| SolarFlow-Ausgang und Grenzen | AC-Eingangsleistung, Ausgangsgrenze, maximale Wechselrichterleistung, Anzahl PV-Eingänge | `derived` | ja |
+| SolarFlow, bestätigt | Ausgang zum Haus, Off-Grid-Steckdose (Leistungsvergleich noch offen), PV-Gesamtleistung, PV-Eingänge 1 und 3, PV-Eingänge 2 und 4 (0 W zum Zeitpunkt der Ablesung) | `verified` | ja |
 | SolarFlow, PV-Energie gesamt | PV-Energie gesamt (berechnet): Summe der vier PV-Eingänge | `derived` | ja |
-| SolarFlow, nicht bestätigt | PV-Summe, Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), Netz, AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| SolarFlow, nicht bestätigt | Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
 | Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
+
+Die PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: Die App zeigte 266 W, die direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Bei Neuinstallationen ist sie standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Das bestätigt weder die berechnete PV-Energie noch löst es die frühere 11-W-Abweichung zu den Kanälen auf.
+
+Der Ausgang zum Haus (`outputHomePower`, `sf_home_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: App 202 W, direkte Home-Assistant-Entität 203 W. Er ist nicht der Gesamtverbrauch oder die Akkuleistung allein und bestätigt nicht die Richtung von Netzbezug und Einspeisung.
+
+Der SolarFlow-AC-Eingang (`gridInputPower`, `sf_grid_input_w`) ist aus einer natürlichen Ladephase am 2026-12-11 gegen 16:38:20 `derived` (abgeleitet): 1000 W gegenüber ca. 999,7 W an einer Messsteckdose. Kein App-Vergleich und keine Bestätigung weiterer Betriebsarten; die Steckdose zeigt in beiden Richtungen positive Werte. Es ist nicht Netzeinspeisung oder gesamter Hausnetzbezug. Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung.
 
 Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
 
@@ -166,7 +172,7 @@ Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ al
 
 ## Sicherheit und Datenschutz
 
-- **Im Klartext gespeichert.** Das Konto-Passwort und der öffentliche App-Schlüssel liegen im Klartext im Konfigurationseintrag von Home Assistant. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann beides lesen.
+- **Im Klartext gespeichert.** Das Konto-Passwort liegt im Klartext im Home-Assistant-Konfigurationseintrag. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann es lesen. Der öffentliche App-Schlüssel ist im Quellcode enthalten und kein Kontozugang; bei Version-1-Einträgen wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht. Abweichende benutzerdefinierte Alt-Schlüssel bleiben aus Kompatibilitätsgründen erhalten.
 - **MQTT ohne Verschlüsselung.** Die Integration verbindet sich als unverschlüsseltes TCP auf Port 1883 mit dem MQTT-Broker der Cloud. Der Code verwendet kein TLS. Ob der Broker TLS anbietet, ist nicht geprüft. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über diese Verbindung. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
 - **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
 - **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
@@ -181,7 +187,7 @@ Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ al
 - **Kein lokaler Zugriff.** Die Integration spricht ausschließlich die Zendure-Cloud an. Sie greift nicht auf die Geräte in deinem Netzwerk zu.
 - **Nicht kalibriert.** Die Werte sind nicht kalibriert. Nicht zur Abrechnung verwenden.
 - **Nicht bestätigt:**
-  - die Richtung der Akkuflüsse. Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Ein Laden aus PV-Überschuss oder aus dem Netz ist nicht geprüft. Der Entladefluss ist aus externen Quellen und einem gemessenen Ereignis abgeleitet und nicht mit der App verglichen,
+  - die Richtung der Akkuflüsse. Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Laden aus PV-Überschuss ist nicht geprüft; eine natürliche AC-Ladephase wurde ohne App-Vergleich beobachtet. Der Entladefluss ist aus externen Quellen und einem gemessenen Ereignis abgeleitet und nicht mit der App verglichen,
   - die Akku-Leistung (Summe, positiv = Laden) und die Live-Werte für Ausgangs- und Ladeleistung; sie sind noch Hypothesen,
   - die Energie heute in Wh: Die Tagesbilanz der App wurde nicht reproduziert,
   - die Zuordnung der PV-Kanäle,
@@ -245,7 +251,7 @@ Die Entitäts-ID hängt von deinem Gerätenamen und der Sprache von Home Assista
 | Reparatur „Zendure-Anmeldung erforderlich“ | Öffne die Reparatur und melde dich erneut an. Die Reparatur verschwindet nach erfolgreicher Anmeldung. |
 | „Die Zendure-Cloud hat nicht rechtzeitig geantwortet.“ | Prüfe, ob dein Home-Assistant-System Internetzugang hat und `app.zendure.tech` auflösen kann. Dann erneut versuchen. |
 | „Die Anmeldung wurde abgelehnt. Prüfe Konto und Passwort.“ | Verwende dieselben Anmeldedaten wie in der Zendure-App. |
-| „Der öffentliche App-Schlüssel konnte nicht gelesen werden.“ | Kopiere den gesamten Schlüssel erneut. Es ist ein langer Base64-Text. |
+| „Der eingebettete Zendure-App-Schlüssel ist ungültig.“ | Aktualisiere die Integration. Bleibt der Fehler bestehen, melde ihn mit geschwärzter Diagnose. |
 | „Für dieses Konto wurden keine Geräte gefunden.“ | Prüfe, ob die Geräte in der Zendure-App diesem Konto zugeordnet sind. Ein Gastkonto braucht eine Freigabe der Anlage. |
 | „Diese Anmeldung gehört zu einem anderen Zendure-Konto als das eingerichtete.“ | Verwende das ursprüngliche Konto, oder entferne diesen Eintrag und richte das andere Konto ein. |
 | Entitäten zeigen „nicht verfügbar“ | Lade die Diagnose herunter (Menü des Eintrags, Diagnose herunterladen). Sie zeigt die letzten Werte und den Status jedes Werts, ohne Anmeldedaten. |

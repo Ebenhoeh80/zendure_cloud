@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+- The Zendure Android app public RSA key is bundled in the integration; setup and reconfiguration no longer ask for it. Version 1 entries remove a duplicate key copy when it matches the bundled key; different legacy overrides are preserved for compatibility. The public key is part of the public integration source; account credentials remain local. The key was taken from app protocol version 7.2.0; other platform or region variants were not independently checked, and a server-side rotation may require an update.
+- SolarFlow AC input power (`gridInputPower`, `sf_grid_input_w`) is `derived`, not app-verified: during one natural charging phase on 2026-12-11 around 16:38:20 it showed 1000 W versus ~999.7 W at the measuring plug. Enabled by default for new installations; existing registry entries keep their setting. This is neither grid export nor total household grid draw; the plug displays positive values in both directions, and other operating modes remain unverified.
+
+- Output to home (`outputHomePower`, `sf_home_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: app 202 W, direct Home Assistant entity 203 W. This is output to the home, not total consumption or battery power alone; it does not confirm grid import/export direction.
+
+- PV total power (`solarInputPower`, `sf_pv_power_w`) is verified against one approximately simultaneous comparison on 2026-12-11 around 09:15: app 266 W, direct Home Assistant entity 270 W (recorder at 09:15:10). Enabled by default for new installations; existing registry entries keep their setting. PV energy remains integrated from PV1–PV4 and has not been compared with the app's daily totals.
+
 ## [0.8.0] - 2026-12-11
 
 - New: the PV energy total is calculated from the four PV channels and enabled by default for new installations. It can be used as the solar source in the Energy dashboard. The value is an estimate; it is not yet compared with the daily app totals.

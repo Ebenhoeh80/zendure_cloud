@@ -30,8 +30,7 @@ Assistant itself. Please report those to the respective vendor or project.
 
 ## Notes for this integration
 
-- The account password and the app public key are stored in Home Assistant's configuration
-  storage. Protect access to your Home Assistant configuration and backups accordingly.
+- The account password is stored in Home Assistant's configuration storage. The public RSA app key is bundled in the integration source and release ZIP; it is public protocol data, not an account credential. Protect access to your Home Assistant configuration and backups because they contain the password.
 - Passwords, tokens, account data and device identifiers must never appear in logs or
   diagnostics. The diagnostics download redacts them. If you find one that does not, that is a
   vulnerability: please report it privately.
@@ -40,4 +39,4 @@ Assistant itself. Please report those to the respective vendor or project.
   token therefore travel unencrypted over the network, and the token is used as the MQTT client ID.
   Anyone who can read the traffic between your Home Assistant host and the broker can read both.
   Whether the integration can fix this depends on whether the broker offers TLS.
-- Do not post the app public key or device identifiers in issues or pull requests.
+- The bundled app public key is public by design. Do not post account passwords, session or broker tokens, account data, or device identifiers in issues or pull requests.

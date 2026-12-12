@@ -17,16 +17,17 @@ This page records what the integration's data from the Zendure cloud shows, how 
 | Net battery power (sum) | Open (`hypothesis`) | Sign convention not confirmed. |
 | State of charge, minimum and target | Probable (`derived`) | Scale of 0.1 % consistent with the data. No app comparison documented. |
 | Battery voltage (`totalVol`) | Probable (`derived`) | Scale of 0.01 V. Consistent with the cell values and the voltage drop during the discharge event. |
-| Output to home (`outputHomePower`) | Probable (`derived`) | Named in the official cloud documentation. 799 W in one event, matching the live output. |
+| Output to home (`outputHomePower`) | Sure (`verified`) | One approximate comparison on 2026-12-11 around 09:15: app 202 W, direct HA entity 203 W. Not total consumption or battery power alone. |
 | Smart meter integral | Probable (`derived`) | Integral over about 10 minutes is within -5 % of the energy counter. |
 | PV input count (`pvNum`) | Probable (`derived`) | Constant 4 in all readings. No other source names the key. |
 | PV1 and PV3 power | Sure (`verified`) | One app comparison on 2026-12-11 at 09:12 (110 vs 111 W; 125 vs 126 W). Section 17. |
 | PV2 and PV4 power | Sure (`verified`), at 0 W only | One app reading on 2026-12-11 (time not recorded) showed 0 W, the integration 0 W. Not yet compared at a non-zero value. Section 17. |
-| PV sum | Open (`hypothesis`) | The PV sum differed by 4 W at one reading. Section 17. |
+| PV total power (`solarInputPower`) | Sure (`verified`) | One approximately simultaneous comparison: app 266 W, direct HA entity 270 W on 2026-12-11 around 09:15; recorder 09:15:10. Section 17. |
 | Pack temperature (`pack.maxTemp`) | Open (`hypothesis`) | Unit disputed: Kelvin in the official documentation, offset formula in other projects. |
 | Energy of the day (`todayEnergy`) | Open (`hypothesis`) | Matches one app value. Constant during a discharge. App daily balance not reproduced. |
 | Remaining output time (`remainOutTime`) | Open (`hypothesis`) | Unit (minutes) named only by other projects. |
-| Grid and AC/DC outputs | Open (`hypothesis`) | Zero in all readings. No grid charging observed. |
+| SolarFlow AC input (`gridInputPower`) | Probable (`derived`) | One charging phase on 2026-12-11 around 16:38:20: 1000 W versus ~999.7 W at the measuring plug. No app comparison; other modes remain open. |
+| AC/DC outputs | Open (`hypothesis`) | Zero in the earlier readings. |
 | Off-grid outlet (`gridOffPower`) | Sure (`verified`) | User confirmation; the device has one off-grid outlet. App daily total 179.51 Wh on 2026-12-10. See section 7. |
 | Limits and tariff (4 settings) | Sure (`verified`) | Same values in the app and in the cloud on 2026-12-10. |
 | Export switch "off" | Probable (`derived`) | Cloud values fit "off". The switch was not tested. |
@@ -72,7 +73,7 @@ Several of these sources describe the same field names for other products or fir
 
 - The measurements come from one installation and mostly from one day in December.
 - All measurements are read-only. Nothing was written or controlled.
-- No charging was observed in the measurement windows, neither from PV surplus nor from the grid. The charging direction rests on one app value.
+- In the earlier measurement windows no charging was observed, neither from PV surplus nor from the grid. One later natural charging phase supports the AC input interpretation (section 7); the charging direction also rests on one app value.
 - There was no sunshine in the windows, so all PV values were zero.
 - There was one discharge event: about 27 seconds of output at 800 W.
 - App readings were taken by hand. Their times are approximate.
@@ -132,26 +133,28 @@ The app shows daily totals for the battery input and output, the input and outpu
 
 ## 6. PV inputs
 
+A measuring smart plug was reported to be connected at the SolarFlow Schuko connector. The physical connection direction and whether the system is in off-grid mode are not established.
+
 | Field | Named in the cloud documentation | Integration | Status | Basis |
 |---|---|---|---|---|
 | `pvNum` | no | number of PV inputs | derived | 4 in every reading. No other source names the key. |
-| `solarInputPower` | yes, "solar input power" (total) | PV total | hypothesis | Zero in all readings (no sun). |
+| `solarInputPower` | yes, "solar input power" (total) | PV total power | verified | One approximate comparison: app 266 W, direct HA entity 270 W on 2026-12-11 around 09:15; recorder 09:15:10. Section 17. |
 | `solarPower1`, `solarPower2` | yes, "Solar1 / Solar2 input power" | not mapped, listed as unclear | hypothesis | Named in the cloud documentation. Zero in all readings. |
 | `pvPower1`, `pvPower3` | no | one entity per input | verified | One app comparison on 2026-12-11 at 09:12 (section 17). |
 | `pvPower2`, `pvPower4` | no | one entity per input | verified at 0 W | Named by one other project only. No source links them to `solarPower1` to `solarPower4`. Compared with the app at 0 W only, one reading on 2026-12-11 (section 17). Not yet compared at a non-zero value. |
 | `solarPower3`, `solarPower4` | no | not mapped | hypothesis | Named in property lists of other projects. |
 
-> **Warning.** The integration maps `pvPower1` to `pvPower4`, whose names come from one other project. The cloud documentation names `solarPower1` and `solarPower2` instead, and the integration does not map them. Which fields carry the real channel values is not decided. The app comparison matched `pvPower1` and `pvPower3` at one reading, and `pvPower2` and `pvPower4` at 0 W only. Non-zero values of `pvPower2` and `pvPower4` are not compared. Do not use the PV sum in automations, and use all four channel fields with care until they are compared at non-zero values.
+> **Warning.** The integration maps `pvPower1` to `pvPower4`, whose names come from one other project. The cloud documentation instead names `solarPower1` and `solarPower2`, which are not mapped. The app comparison matched `pvPower1` and `pvPower3` at one reading, and `pvPower2` and `pvPower4` at 0 W only. Further non-zero comparisons remain necessary, particularly for PV2 and PV4. The total power comparison does not establish equality with the channels.
 
-All PV fields were zero in every reading before 2026-12-11, because there was no sunshine in the measurement windows. In one snapshot, `solarInputPower` read 11 W while all four `pvPower` fields read 0 (section 11). On 2026-12-11 in daylight, `pvPower1` and `pvPower3` were compared with the app. `pvPower2` and `pvPower4` read 0 W in the app and in the integration. That is a match at 0 W only; it does not test their values. Daylight tests at non-zero values for all four inputs are still needed (section 12).
+In an earlier snapshot `solarInputPower` read 11 W while all four `pvPower` fields read 0; this remains unresolved (section 11). On 2026-12-11 the total power was separately compared directly with the app, and PV1 and PV3 were compared at daylight. PV2 and PV4 matched at 0 W only (section 17).
 
 ## 7. Grid, off-grid and home output
 
 | Field | Meaning | Status | Basis |
 |---|---|---|---|
-| `outputHomePower` | output to the home | derived | Named in the cloud documentation. One sample of 799 W at 15:23:39, when the live output had read 800 W until 15:23:14 (the sample was taken 25 s after the live event ended). |
+| `outputHomePower` | output to the home, not total consumption or battery power alone | verified | One approximate comparison on 2026-12-11 around 09:15: app 202 W and direct HA entity 203 W. This does not confirm grid import/export direction. An earlier sample of 799 W at 15:23:39 followed a live output of 800 W ending 25 s earlier. |
 | `outputLimit`, `inverseMaxPower` | output limit and maximum inverter power | derived | Same meaning in the cloud documentation and in other projects. Both 800 W, matching the discharge limit (section 9). |
-| `gridInputPower` | grid input (charging from the grid) | hypothesis | Zero in all readings, also during the discharge. The cloud documentation lists it only for other models. |
+| `gridInputPower` (`sf_grid_input_w`) | SolarFlow AC input, not grid export or total household grid draw | derived | One natural charging phase on 2026-12-11 around 16:38:20: 1000 W; measuring plug ~999.7 W, battery charge power 1000 W, output to home and off-grid 0 W each, D0 power rising from ~158 to ~1179 W. User confirmed the plug measures the SolarFlow Schuko connection. The plug reports positive power in both directions. No app comparison or validation of other modes. Enabled by default for new installations; existing registry entries keep their setting. |
 | `gridOffPower` | output at the off-grid outlet | verified | User confirmation: the device has one off-grid outlet. App daily total 179.51 Wh on 2026-12-10. The entity shows power; the app value is a daily energy total, so a power comparison is still open. |
 | `gridOffPower2` | second off-grid output | not present on this device | The device has one off-grid outlet only (user confirmation). The field is always 0. Not mapped. |
 | `acOutputPower`, `dcOutputPower` | AC and DC output | hypothesis | The cloud documentation lists them for other models. Zero in all readings. |
@@ -238,7 +241,7 @@ Tests that change how the device operates are carried out by the owner of the sy
 
 | Item | Condition for the test | Status |
 |---|---|---|
-| Charging direction and value | Charge from PV surplus or from the grid. Read the app's charge value at the start and at the end. Record `outputPackPower`, `electricLevel` and `todayEnergy`. | Not observed. |
+| Charging direction and value | Charge from PV surplus or from the grid. Read the app's charge value at the start and at the end. Record `outputPackPower`, `electricLevel` and `todayEnergy`. | One natural AC charging phase observed (section 7); the planned app comparison and PV-surplus charging remain open. |
 | Discharge with a known load | Switch on a known consumer with a known wattage while the battery supplies it. Read the app and the cloud at the same time. | One event only. |
 | Sign of the net battery value | Follows from the two tests above. | Open. |
 | PV inputs | Daylight. Read `solarInputPower`, `pvPower1` to `pvPower4`, `solarPower1` and `solarPower2`, and the app's value for each input at the same time. | `pvPower1` and `pvPower3` compared once on 2026-12-11 (section 17). `pvPower2` and `pvPower4` compared at 0 W only. Open. |
@@ -284,7 +287,7 @@ The cloud poll interval was set to 10, 30 and 60 seconds. Each setting ran for 5
 - `sf_pv_total_kwh` is the sum of the four PV channels (`pvPower1` to `pvPower4`, exposed as `sf_pv1_power_w` to `sf_pv4_power_w`), integrated over the poll interval. It does not use `solarInputPower`. Status `derived`; enabled by default. Channels 2 and 4 are not yet compared at a non-zero value.
 - The cloud provides no energy counter for the battery or the PV. The totals are therefore estimates, and the sampling error of the poll interval remains.
 - The meter check in section 7 gives -5 % for the same kind of integration over 603 seconds with one-minute samples. The battery totals have no comparison with the app or with a counter, so their error is not measured.
-- Status: battery totals and PV total `derived`. Open for the PV total: the comparison with the app's daily totals, and non-zero values of channels 2 and 4.
+- Status: calculated battery energy totals and PV energy total are `derived`. Open for PV energy: comparison with the app's daily totals and non-zero values of channels 2 and 4.
 
 ## 16. Reproducibility
 
@@ -315,9 +318,9 @@ On 2026-12-11 the values shown in the app were noted by hand and compared with t
 | PV4 power (`pvPower4`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
 | PV1 power (`pvPower1`) | 2026-12-11, 09:15 | not read | 136 W | not compared | see 09:12 |
 | PV3 power (`pvPower3`) | 2026-12-11, 09:15 | not read | 134 W | not compared | see 09:12 |
-| PV sum (`solarInputPower`) | 2026-12-11, 09:15 | 266 W | 270 W | +4 W | hypothesis |
+| PV total power (`solarInputPower`, `sf_pv_power_w`) | 2026-12-11, about 09:15 | 266 W | 270 W (direct HA entity; recorder 09:15:10) | +4 W | verified |
 | Battery charge power (`outputPackPower`) | 2026-12-11, 09:15 | 64 W | 67 W | +3 W | verified |
-| Output to home (`outputHomePower`) | 2026-12-11, 09:15 | 202 W | 203 W | +1 W | derived |
+| Output to home (`outputHomePower`, `sf_home_power_w`) | 2026-12-11, about 09:15 | 202 W | 203 W (direct HA entity) | +1 W | verified |
 | Grid draw today, sum of the meter circuits (`meter_energy_today_kwh`) | 2026-12-11, 09:21 | 29.03 kWh | 29.03 kWh | 0 kWh | derived |
 | Input PC, energy of the day (`todayEnergy`) | 2026-12-10, 16:30 | 0.57 Wh | 0.57 Wh | 0 Wh | hypothesis |
 
@@ -325,11 +328,11 @@ On 2026-12-11 the values shown in the app were noted by hand and compared with t
 
 - The app values were read by hand at slightly different times. The times are approximate.
 - PV2 and PV4: the app and the integration both showed 0 W (reading of 2026-12-11, time not recorded). The comparison covers 0 W only. A comparison at a non-zero value is still open.
-- At 09:15 the integration showed 136 W for PV1 and 134 W for PV3, 270 W together. The app showed 266 W as a sum. The app's channel values at 09:15 were not read, so the channel comparison rests on the 09:12 reading.
+- Around 09:15 the direct HA total power entity sourced from `solarInputPower` separately showed 270 W, recorded at 09:15:10, versus the app's approximately simultaneous 266 W. PV1 and PV3 also showed 136 W and 134 W, summing to 270 W; that sum is not the basis for the direct-field comparison and does not establish equality with the channels. Their app values at 09:15 were not read, so the channel comparison rests on the 09:12 reading.
 - The app shows a grid feed-in of 2.8 kWh. The feed-in counter of the meter (`meter_export_today_kwh`) shows 0 kWh. The two do not match. Open.
 - The app also shows a day value of 29.18 kWh grid consumption. It was not compared directly.
 
-**Method.** A momentary value is compared with the app value read at the same time. Daily totals are integrated from the statistics (hourly means) since 00:00, once the hours are closed. The comparison of the daily totals is still open.
+**Method.** A momentary value is compared with an approximately simultaneous app reading. Daily totals are integrated from the statistics (hourly means) since 00:00, once the hours are closed. The comparison of the daily totals is still open.
 
 **Explicitly open.** PV2 and PV4 at non-zero values: not yet compared. Daily solar energy, battery energy charged and discharged, output to home and the off-grid outlet. The app values for the off-grid outlet are 60.05 Wh, 29.93 Wh, 16.5 Wh, 32.89 Wh and 115.17 Wh. None of them has been compared with the integration.
 

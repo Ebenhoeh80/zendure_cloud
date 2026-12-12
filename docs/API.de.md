@@ -66,7 +66,7 @@ Die Pfade sind relativ zur Basis-URL. Die gelesenen Felder stehen in diesem Absc
 
 Die Anmeldeantwort enthält außerdem `userId`. Die Integration nutzt ihn als eindeutige ID des Konfigurationseintrags.
 
-Die Anmeldeantwort enthält `accessToken` (das Sitzungstoken) und `iotPassword`. Das Passwort für den MQTT-Broker kommt verschlüsselt zurück. Die Integration entschlüsselt es mit dem öffentlichen App-Schlüssel, den die Nutzerin oder der Nutzer bei der Einrichtung eingibt. Das Entschlüsselungsverfahren ist hier nicht dokumentiert.
+Die Anmeldeantwort enthält `accessToken` (das Sitzungstoken) und `iotPassword`. Das Passwort für den MQTT-Broker kommt verschlüsselt zurück. Die Integration verarbeitet es mit dem eingebetteten öffentlichen RSA-Schlüssel aus dem Zendure-Android-App-Protokoll. Der Schlüssel ist ein öffentlicher Protokollwert, kein Kontozugang; das Verfahren ist hier nicht dokumentiert.
 
 ## 5. Feld-Referenz
 
@@ -94,14 +94,14 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `outputLimit` | W | `sf_output_limit_w` | abgeleitet |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | abgeleitet |
 | `pvNum` | Anzahl | `sf_pv_num` | abgeleitet |
-| `solarInputPower` | W | `sf_pv_power_w` | Hypothese |
+| `solarInputPower` | W | `sf_pv_power_w` | verifiziert (ein ungefähr zeitgleicher App-Vergleich am 2026-12-11 gegen 09:15: 266 W gegen direkte Entität 270 W; Recorder 09:15:10) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verifiziert (eine App-Ablesung, 2026-12-11) |
 | `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | verifiziert (nur 0 W, eine App-Ablesung, 2026-12-11) |
 | `outputPackPower` (Fluss A) | W. Ladeleistung. | `sf_pack_output_power_w` | verifiziert (ein App-Vergleich) |
 | `packInputPower` (Fluss B) | W. Entladeleistung. | `sf_pack_input_power_w` | abgeleitet |
 | Fluss A minus Fluss B | W. Positiv beim Laden. | `sf_battery_power_w` | Hypothese |
-| `gridInputPower` | W | `sf_grid_input_w` | Hypothese |
-| `outputHomePower` | W. Ausgang zum Haus. | `sf_home_power_w` | abgeleitet |
+| `gridInputPower` | W. SolarFlow-AC-Eingang, nicht Netzeinspeisung oder gesamter Hausnetzbezug. | `sf_grid_input_w` | abgeleitet (eine Ladebeobachtung am 2026-12-11 gegen 16:38:20: 1000 W gegen Messsteckdose ca. 999,7 W; kein App-Vergleich) |
+| `outputHomePower` | W. Ausgang zum Haus, nicht Gesamtverbrauch oder Akkuleistung allein. | `sf_home_power_w` | verifiziert (ein ungefähr zeitgleicher App-Vergleich am 2026-12-11 gegen 09:15: 202 W gegen direkte HA-Entität 203 W; keine Prüfung der Netzrichtung) |
 | `gridOffPower` | W | `sf_off_grid_w` | verifiziert (Nutzerbestätigung) |
 | `gridOffPower2` | W | nicht zugeordnet | am Gerät nicht vorhanden |
 | `acOutputPower` | W | `sf_ac_output_power_w` | Hypothese |
@@ -118,6 +118,10 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `packDataList[0].maxVol` | Durch 100 geteilt, angezeigt als V je Zelle | `sf_cell_max_voltage_v` | abgeleitet |
 | `packDataList[0].minVol` | Durch 100 geteilt, angezeigt als V je Zelle | `sf_cell_min_voltage_v` | abgeleitet |
 | `packDataList[0].version` | Text | `sf_battery_firmware` | abgeleitet |
+
+Der SolarFlow-AC-Eingang ist bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Die Messsteckdose zeigt in beiden Richtungen positive Werte; die eine Ladebeobachtung bestätigt keine weiteren Betriebsarten.
+
+Die PV-Gesamtleistung ist bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Die separate berechnete PV-Energie integriert PV1–PV4, nicht `solarInputPower`; der Tagesvergleich und Vergleiche von PV2 und PV4 bei Werten ungleich 0 stehen aus. Die frühere 11-W-Momentaufnahme bei PV1–PV4 mit 0 W bleibt ungeklärt.
 
 Spannungen werden nur aus dem ersten Pack gelesen. Jedes andere numerische oder boolesche Feld der SolarFlow-Antwort steht in dieser Tabelle oder ist mit seiner Begründung in [entity-catalog.de.md](entity-catalog.de.md) aufgeführt. Ein Test erzwingt das für jedes neue Feld.
 
@@ -143,7 +147,7 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 - Der Client meldet sich einmal je Sitzung an und nutzt das Sitzungstoken für alle Anfragen.
 - Eine erneute Anmeldung erfolgt nur, wenn die Sitzung abgelehnt wird (HTTP oder Code 401). Der Coordinator wiederholt den Abruf nach einer neuen Anmeldung einmal. Wird auch das abgelehnt, gilt das gespeicherte Passwort als ungültig, und der Ablauf zur erneuten Anmeldung startet.
 - **Beobachtet:** In Tests hat eine Anmeldung über die Integration die Zendure-App auf dem Telefon abgemeldet. Das spricht für eine aktive Sitzung je Konto. Nicht unabhängig geprüft. Die Cloud dokumentiert das nicht.
-- Das Sitzungstoken wird im Speicher gehalten. Passwort und öffentlicher App-Schlüssel werden im Konfigurationseintrag gespeichert. [SECURITY.de.md](../SECURITY.de.md) beschreibt das.
+- Das Sitzungstoken bleibt im Speicher. Das Konto-Passwort wird im Konfigurationseintrag gespeichert; der öffentliche App-Schlüssel ist im Integrationscode enthalten. Bei Einträgen der Version 1 wird eine doppelte Schlüsselkopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht; abweichende alte Schlüssel bleiben aus Kompatibilitätsgründen erhalten. [SECURITY.de.md](../SECURITY.de.md) beschreibt das Sicherheitsmodell.
 
 ## 8. Geteilter Zugang
 
@@ -172,7 +176,7 @@ Der Abruf hat keinen eigenen Backoff. Nach einem fehlgeschlagenen Abruf folgt de
 ## 10. Bewusst nicht dokumentiert
 
 - **Andere Endpunkte.** Die Integration ruft nur lesende Endpunkte auf. Endpunkte zum Ändern von Geräteeinstellungen oder für andere Aktionen sind nicht dokumentiert.
-- **Signatur und Schlüsselbehandlung.** Das Signaturverfahren, die Entschlüsselung des Broker-Passworts und der Umgang mit dem App-Schlüssel sind nicht dokumentiert.
+- **Kryptografische Details.** Die Signaturbildung und der Entschlüsselungsalgorithmus des Broker-Passworts sind nicht dokumentiert. Der eingebettete öffentliche Schlüssel ist oben beschrieben; private oder kontospezifische Schlüssel sind nicht enthalten.
 - **Gerätesteuerung.** Das Steuern von Geräten gehört nicht zu dieser Integration und wird nicht beschrieben.
 
 ## Verwandte Dokumente

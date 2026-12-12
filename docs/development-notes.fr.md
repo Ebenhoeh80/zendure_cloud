@@ -10,7 +10,7 @@ Le dépôt comporte deux couches.
 
 **Bibliothèque client** (`custom_components/zendure_cloud/client/`) :
 
-- `crypto.py` : lit la clé publique de l'application (Base64, SPKI), construit la signature des requêtes et le chiffrement RSA utilisé pour la connexion.
+- `crypto.py` : traite la clé publique intégrée de l'application (Base64, SPKI), construit la signature des requêtes et le chiffrement RSA utilisé pour la connexion.
 - `api.py` : client HTTP (`ZendureApi`), gestion de session, recherche d'appareils, types d'erreurs `ApiError` et `AuthError`.
 - `mapping.py` : transforme les données brutes du cloud en objets `Measurement` avec clé, valeur, unité, statut de preuve et une courte note d'origine.
 - `mqtt_feed.py` : analyseur des messages en direct `/report` et énergie, ainsi que l'acheminement des sujets. Couvert par des tests.
@@ -29,9 +29,9 @@ Le paquet client n'importe pas Home Assistant. C'est ce qui permet de lancer les
   - Une connexion refusée arrête le flux MQTT (`_auth_failed`), car le flux utilise encore le jeton refusé. La réauthentification recharge l'entrée.
   - Les erreurs sont isolées par appareil. Une erreur d'API ou des données inattendues dans la réponse pour un appareil n'arrêtent pas les autres appareils. Les données inattendues sont journalisées une fois par appareil.
   - Appareils partagés (accès invité ou famille) : un échec est journalisé une fois, au niveau information. La partie partagée n'est plus demandée pendant 10 minutes (`SHARED_RETRY_S` dans `client/api.py`). Les appareils partagés de la dernière réussite sont conservés pendant 3600 secondes au maximum (`SHARED_CACHE_MAX_S`).
-- `config_flow.py` : demande le compte, le mot de passe et la clé publique de l'application. Avant l'enregistrement, il vérifie la clé, la connexion et la liste des appareils. Il contient aussi l'étape de réauthentification en cas de mot de passe modifié.
+- `config_flow.py` : demande le compte et le mot de passe, puis vérifie la connexion et la liste des appareils avec la clé intégrée. Il contient aussi l'étape de réauthentification en cas de mot de passe modifié. Pour les entrées de version 1, la copie de clé est supprimée si elle correspond à la clé intégrée ; les anciennes clés personnalisées différentes sont conservées pour compatibilité.
 - `sensor.py` : un capteur par clé de mesure. Chaque capteur porte l'attribut `evidence_status`. La plateforme mémorise les ID uniques qu'elle a créés. Une entité retirée du registre des entités est de nouveau créée à la mise à jour suivante, tant que l'appareil fournit sa valeur. `PARALLEL_UPDATES = 0`, car les entités ne font que lire les données du coordinateur.
-- `translations/`, `strings.json` : textes de l'interface en anglais et en allemand.
+- `translations/`, `strings.json` : textes de l'interface en anglais, allemand, français et espagnol.
 
 ### Statut des preuves
 
@@ -75,7 +75,8 @@ Les tests d'intégration utilisent le harnais de test de Home Assistant (`pytest
 ## 3. Limites connues
 
 - **Compteurs journaliers :** la remise à zéro des compteurs journaliers du compteur (énergie aujourd'hui, injection aujourd'hui) n'a pas encore été observée.
-- **Valeurs non validées :** les entrées PV, la somme de puissance de la batterie, les valeurs du réseau et l'énergie du jour ne sont pas validées par rapport à l'application. Leur statut est `hypothesis`. La puissance de décharge de la batterie et la sortie vers la maison sont `derived`. La puissance de charge de la batterie est `verified` par rapport à une valeur de l'application (11 W en charge).
+- **Limites des preuves :** PV1 et PV3 sont `verified` sur la base d'un relevé de l'appli pour chacune ; PV2 et PV4 uniquement à 0 W, les comparaisons à des valeurs non nulles restant ouvertes. La puissance PV totale (`solarInputPower`) et la sortie vers la maison (`outputHomePower`) sont chacune `verified` par une comparaison approximativement simultanée avec l'appli ; la sortie vers la maison n'est ni la consommation totale ni la puissance de la batterie seule. Ces observations ne prouvent ni l'égalité entre puissance PV totale et canaux ni le sens du soutirage ou de l'injection réseau.
+- **Autres mesures :** la puissance de charge de la batterie est `verified` par rapport à une valeur de l'appli (11 W en charge) ; la puissance de décharge est `derived`, non vérifiée par l'appli. L'entrée CA totale du SolarFlow (`gridInputPower`) est `derived` d'une phase de charge comparée à une prise de mesure, sans comparaison avec l'appli ; les autres modes restent ouverts. La somme de puissance de la batterie et l'énergie du jour restent `hypothesis` ; d'autres champs non vérifiés et les comparaisons d'énergie journalière restent ouverts. L'énergie PV calculée intègre PV1–PV4 et n'a pas été comparée au total solaire journalier de l'appli. Voir [FINDINGS.fr.md](FINDINGS.fr.md), sections 7 et 17.
 - **Limite de sortie :** la valeur de la limite de sortie a changé entre les tests. La cause est inconnue.
 - **Session unique :** dans nos tests, la connexion avec l'intégration a déconnecté l'application Zendure du téléphone.
 - **Points de terminaison non documentés :** Zendure ne documente ni les points de terminaison ni le schéma de signature. Une modification côté serveur peut casser l'intégration sans préavis.
@@ -89,6 +90,6 @@ Les tests d'intégration utilisent le harnais de test de Home Assistant (`pytest
 
 ## 5. Note méthodologique
 
-La signature des requêtes et le comportement des endpoints ont été déduits de l'application Android publiquement distribuée, puis vérifiés par rapport aux réponses du cloud. Ce dépôt ne contient aucun code de l'application, aucune clé et aucun flux de données capturé. La clé publique de l'application est saisie par l'utilisateur lors de la configuration.
+La signature des requêtes et le comportement des endpoints ont été déduits de l'application Android Zendure distribuée publiquement, puis vérifiés par rapport aux réponses du cloud. La clé RSA publique du protocole de l'application version 7.2.0 est intégrée à ce dépôt ; c'est une donnée publique du protocole, pas un identifiant de compte. Le dépôt ne contient aucun code de l'application, aucune clé privée, identifiant de compte ni trafic capturé. Une rotation de clé ou modification du protocole côté serveur nécessitera une mise à jour de l'intégration.
 
 Licence : Apache License 2.0 (voir [LICENSE](../LICENSE)).

@@ -13,7 +13,7 @@ Esta página describe cómo funciona la integración: sus componentes y su flujo
 | Componente | Archivo | Función |
 |---|---|---|
 | Cliente HTTP | `client/api.py` | Solicitudes firmadas, de solo lectura, a la nube (inicio de sesión, listas de dispositivos, detalles). Usa la sesión aiohttp que comparte Home Assistant. |
-| Clave y firma | `client/crypto.py` | Lee la clave pública de la aplicación de la entrada de configuración y construye el encabezado de firma de cada solicitud. |
+| Clave y firma | `client/crypto.py`, `const.py` | Procesa la clave RSA pública incluida del protocolo de la app de Android de Zendure y construye el encabezado de firma de cada solicitud. Es un dato público del protocolo, no una credencial. |
 | Flujo en vivo | `client/mqtt_live.py`, `client/mqtt_feed.py` | Se suscribe al broker MQTT de la nube con paho-mqtt en su propio hilo. Analiza los mensajes. Nunca publica. |
 | Asignación | `client/mapping.py` | Convierte los datos brutos en objetos `Measurement` con clave, unidad y estado de evidencia. |
 | Coordinador | `coordinator.py` | Consulta con el intervalo configurado (60 s por defecto), gestiona la sesión, inicia y detiene el flujo en vivo, mantiene los valores y activa la reparación y el flujo de reautenticación. |

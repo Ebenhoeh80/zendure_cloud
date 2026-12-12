@@ -17,16 +17,17 @@ Cette page consigne ce que montrent les données du cloud Zendure dans l'intégr
 | Puissance nette de la batterie (somme) | Ouvert : `hypothesis` (hypothèse) | Convention de signe non confirmée. |
 | État de charge, minimum et cible | Probable : `derived` (dérivé) | Échelle de 0,1 % cohérente avec les données. Aucune comparaison avec l'appli documentée. |
 | Tension de la batterie (`totalVol`) | Probable : `derived` (dérivé) | Échelle de 0,01 V. Cohérente avec les valeurs des cellules et avec la chute de tension lors de l'événement de décharge. |
-| Sortie vers la maison (`outputHomePower`) | Probable : `derived` (dérivé) | Nommée dans la documentation officielle du cloud. 799 W lors d'un événement, correspondant à la sortie en direct. |
+| Sortie vers la maison (`outputHomePower`) | Sûr : `verified` (vérifié) | Une comparaison approximative le 2026-12-11 vers 09 h 15 : appli 202 W, entité HA directe 203 W. Pas la consommation totale ni la puissance de la batterie seule. |
 | Intégrale du compteur (smart meter) | Probable : `derived` (dérivé) | L'intégrale sur environ 10 minutes se situe à -5 % près du compteur d'énergie. |
 | Nombre d'entrées PV (`pvNum`) | Probable : `derived` (dérivé) | Constant à 4 dans tous les relevés. Aucune autre source ne nomme la clé. |
 | Puissance PV1 et PV3 | Sûr : `verified` (vérifié) | Une comparaison avec l'appli le 2026-12-11 à 09 h 12 (110 contre 111 W ; 125 contre 126 W). Section 17. |
 | Puissance PV2 et PV4 | Sûr : `verified` (vérifié), à 0 W seulement | Un relevé de l'appli le 2026-12-11 (heure non notée) indiquait 0 W, l'intégration 0 W. Pas encore comparé à une valeur non nulle. Section 17. |
-| Somme PV | Ouvert : `hypothesis` (hypothèse) | La somme PV différait de 4 W sur un relevé. Section 17. |
+| Puissance PV totale (`solarInputPower`) | Sûr : `verified` (vérifié) | Une comparaison approximativement simultanée : appli 266 W, entité HA directe 270 W le 2026-12-11 vers 09 h 15 ; recorder à 09 h 15 min 10 s. Section 17. |
 | Température du pack (`pack.maxTemp`) | Ouvert : `hypothesis` (hypothèse) | Unité contestée : kelvins dans la documentation officielle, formule avec décalage dans d'autres projets. |
 | Énergie du jour (`todayEnergy`) | Ouvert : `hypothesis` (hypothèse) | Correspond à une valeur de l'appli. Constante pendant une décharge. Bilan journalier de l'appli non reproduit. |
 | Temps de sortie restant (`remainOutTime`) | Ouvert : `hypothesis` (hypothèse) | Unité (minutes) indiquée uniquement par d'autres projets. |
-| Sorties réseau et AC/DC | Ouvert : `hypothesis` (hypothèse) | Nulles dans tous les relevés. Aucune charge depuis le réseau observée. |
+| Entrée CA du SolarFlow (`gridInputPower`) | Probable : `derived` (dérivé) | Une phase de charge le 2026-12-11 vers 16 h 38 min 20 s : 1000 W contre environ 999,7 W à la prise de mesure. Pas de comparaison avec l'appli ; autres modes ouverts. |
+| Sorties CA/CC | Ouvert : `hypothesis` (hypothèse) | Nulles dans les relevés antérieurs. |
 | Prise hors réseau (`gridOffPower`) | Sûr : `verified` (vérifié) | Confirmation de l'utilisateur ; l'appareil a une seule prise hors réseau. Total journalier de l'appli : 179,51 Wh le 2026-12-10. Voir la section 7. |
 | Limites et tarif (4 réglages) | Sûr : `verified` (vérifié) | Mêmes valeurs dans l'appli et dans le cloud le 2026-12-10. |
 | Interrupteur d'export « off » | Probable : `derived` (dérivé) | Les valeurs du cloud correspondent à « off ». L'interrupteur n'a pas été testé. |
@@ -72,7 +73,7 @@ Plusieurs de ces sources décrivent les mêmes noms de champs pour d'autres prod
 
 - Les mesures proviennent d'une seule installation et surtout d'une journée de décembre.
 - Toutes les mesures sont en lecture seule. Rien n'a été écrit ni commandé.
-- Aucune charge n'a été observée pendant les fenêtres de mesure, ni à partir de l'excédent PV, ni depuis le réseau. Le sens de charge repose sur une seule valeur de l'appli.
+- Aucune charge n'a été observée pendant les fenêtres de mesure antérieures, ni à partir de l'excédent PV, ni depuis le réseau. Une phase naturelle de charge ultérieure étaye l'interprétation de l'entrée CA (section 7) ; le sens de charge repose aussi sur une valeur de l'appli.
 - Il n'y avait pas de soleil pendant les fenêtres, donc toutes les valeurs PV étaient nulles.
 - Il y a eu un seul événement de décharge : environ 27 secondes de sortie à 800 W.
 - Les relevés de l'appli ont été faits à la main. Leurs heures sont approximatives.
@@ -132,26 +133,28 @@ L'appli affiche des totaux journaliers pour l'entrée et la sortie de la batteri
 
 ## 6. Entrées PV
 
+Une prise connectée de mesure serait raccordée au connecteur Schuko du SolarFlow, selon l'utilisateur. Le sens du raccordement physique et un éventuel fonctionnement hors réseau ne sont pas établis.
+
 | Champ | Nommé dans la documentation du cloud | Intégration | Statut | Fondement |
 |---|---|---|---|---|
 | `pvNum` | non | nombre d'entrées PV | `derived` (dérivé) | 4 dans chaque relevé. Aucune autre source ne nomme la clé. |
-| `solarInputPower` | oui, « solar input power » (total) | total PV | `hypothesis` (hypothèse) | Nul dans tous les relevés (pas de soleil). |
+| `solarInputPower` | oui, « solar input power » (total) | puissance PV totale | `verified` (vérifié) | Une comparaison approximative : appli 266 W, entité HA directe 270 W le 2026-12-11 vers 09 h 15 ; recorder à 09 h 15 min 10 s. Section 17. |
 | `solarPower1`, `solarPower2` | oui, « Solar1 / Solar2 input power » | non associés, listés comme incertains | `hypothesis` (hypothèse) | Nommés dans la documentation du cloud. Nuls dans tous les relevés. |
 | `pvPower1`, `pvPower3` | non | une entité par entrée | `verified` (vérifié) | Une comparaison avec l'appli le 2026-12-11 à 09 h 12 (section 17). |
 | `pvPower2`, `pvPower4` | non | une entité par entrée | `verified` (vérifié) à 0 W | Nommés par un seul autre projet. Aucune source ne les relie à `solarPower1` à `solarPower4`. Comparés à l'appli à 0 W seulement, un relevé le 2026-12-11 (section 17). Pas encore comparés à une valeur non nulle. |
 | `solarPower3`, `solarPower4` | non | non associés | `hypothesis` (hypothèse) | Nommés dans les listes de propriétés d'autres projets. |
 
-> **Avertissement.** L'intégration associe `pvPower1` à `pvPower4`, dont les noms proviennent d'un seul autre projet. La documentation du cloud nomme à la place `solarPower1` et `solarPower2`, que l'intégration n'associe pas. Quels champs portent les vraies valeurs de canal n'est pas tranché. La comparaison avec l'appli a porté sur `pvPower1` et `pvPower3` lors d'un seul relevé, et `pvPower2` et `pvPower4` à 0 W seulement. Les valeurs non nulles de `pvPower2` et `pvPower4` ne sont pas comparées. N'utilisez pas la somme PV dans les automatisations, et utilisez les quatre champs de canal avec prudence tant qu'ils ne sont pas comparés à des valeurs non nulles.
+> **Avertissement.** L'intégration associe `pvPower1` à `pvPower4`, dont les noms proviennent d'un seul autre projet. La documentation du cloud nomme à la place `solarPower1` et `solarPower2`, qui ne sont pas associés. La comparaison avec l'appli a porté sur `pvPower1` et `pvPower3` lors d'un relevé, et sur `pvPower2` et `pvPower4` à 0 W seulement. D'autres comparaisons à des valeurs non nulles restent nécessaires, notamment pour PV2 et PV4. La comparaison de la puissance totale ne prouve pas l'égalité avec les canaux.
 
-Tous les champs PV étaient nuls dans chaque relevé avant le 2026-12-11, car il n'y avait pas de soleil pendant les fenêtres de mesure. Dans un instantané, `solarInputPower` indiquait 11 W alors que les quatre champs `pvPower` indiquaient 0 (section 11). Le 2026-12-11 en plein jour, `pvPower1` et `pvPower3` ont été comparés à l'appli. `pvPower2` et `pvPower4` indiquaient 0 W dans l'appli et dans l'intégration. Cela ne correspond qu'à 0 W et ne teste pas leurs valeurs. Des tests en plein jour à des valeurs non nulles pour les quatre entrées restent nécessaires (section 12).
+Dans un ancien instantané, `solarInputPower` indiquait 11 W alors que les quatre champs `pvPower` indiquaient 0 ; cela reste inexpliqué (section 11). Le 2026-12-11, la puissance totale a été comparée séparément et directement à l'appli, et PV1 et PV3 en plein jour. PV2 et PV4 ne correspondaient qu'à 0 W (section 17).
 
 ## 7. Réseau, prise hors réseau et sortie vers la maison
 
 | Champ | Signification | Statut | Fondement |
 |---|---|---|---|
-| `outputHomePower` | sortie vers la maison | `derived` (dérivé) | Nommé dans la documentation du cloud. Un échantillon de 799 W à 15:23:39, alors que la sortie en direct avait affiché 800 W jusqu'à 15:23:14 (l'échantillon a été pris 25 s après la fin de l'événement en direct). |
+| `outputHomePower` | sortie vers la maison, pas consommation totale ni puissance de la batterie seule | `verified` (vérifié) | Une comparaison approximative le 2026-12-11 vers 09 h 15 : appli 202 W et entité HA directe 203 W. Cela ne confirme pas le sens du soutirage ou de l'injection réseau. Un ancien échantillon à 799 W à 15:23:39 suivait de 25 s une sortie en direct de 800 W. |
 | `outputLimit`, `inverseMaxPower` | limite de sortie et puissance maximale de l'onduleur | `derived` (dérivé) | Même sens dans la documentation du cloud et dans d'autres projets. Toutes deux à 800 W, correspondant à la limite de décharge (section 9). |
-| `gridInputPower` | entrée réseau (charge depuis le réseau) | `hypothesis` (hypothèse) | Nul dans tous les relevés, y compris pendant la décharge. La documentation du cloud ne le mentionne que pour d'autres modèles. |
+| `gridInputPower` (`sf_grid_input_w`) | entrée CA du SolarFlow, pas injection réseau ni soutirage total du foyer | `derived` (dérivé) | Une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s : 1000 W ; prise de mesure environ 999,7 W, charge batterie 1000 W, sortie vers la maison et hors réseau à 0 W chacune, puissance D0 passée d'environ 158 à 1179 W. L'utilisateur confirme que la prise mesure le branchement Schuko du SolarFlow. Elle affiche une puissance positive dans les deux sens. Pas de comparaison avec l'appli ni de validation des autres modes. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. |
 | `gridOffPower` | sortie à la prise hors réseau | `verified` (vérifié) | Confirmation de l'utilisateur : l'appareil a une seule prise hors réseau. Total journalier de l'appli : 179,51 Wh le 2026-12-10. L'entité affiche une puissance ; la valeur de l'appli est une énergie journalière totale, donc une comparaison de puissance reste ouverte. |
 | `gridOffPower2` | deuxième sortie hors réseau | absent de cet appareil | L'appareil n'a qu'une seule prise hors réseau (confirmation de l'utilisateur). Le champ est toujours à 0. Non associé. |
 | `acOutputPower`, `dcOutputPower` | sortie AC et DC | `hypothesis` (hypothèse) | La documentation du cloud les mentionne pour d'autres modèles. Nul dans tous les relevés. |
@@ -238,7 +241,7 @@ Les tests qui modifient le fonctionnement de l'appareil sont réalisés par le p
 
 | Point | Condition du test | Statut |
 |---|---|---|
-| Sens et valeur de charge | Charger à partir de l'excédent PV ou du réseau. Relever la valeur de charge de l'appli au début et à la fin. Noter `outputPackPower`, `electricLevel` et `todayEnergy`. | Non observé. |
+| Sens et valeur de charge | Charger à partir de l'excédent PV ou du réseau. Relever la valeur de charge de l'appli au début et à la fin. Noter `outputPackPower`, `electricLevel` et `todayEnergy`. | Une phase naturelle de charge CA observée (section 7) ; la comparaison prévue avec l'appli et la charge sur surplus PV restent ouvertes. |
 | Décharge avec une charge connue | Allumer un consommateur connu, de puissance connue, pendant que la batterie l'alimente. Relever l'appli et le cloud en même temps. | Un seul événement. |
 | Signe de la valeur nette de batterie | Découle des deux tests ci-dessus. | Ouvert. |
 | Entrées PV | Plein jour. Relever `solarInputPower`, `pvPower1` à `pvPower4`, `solarPower1` et `solarPower2`, ainsi que la valeur de l'appli pour chaque entrée au même moment. | `pvPower1` et `pvPower3` comparés une fois le 2026-12-11 (section 17). `pvPower2` et `pvPower4` comparés à 0 W seulement. Ouvert. |
@@ -284,7 +287,7 @@ L'intervalle d'interrogation du cloud a été réglé sur 10, 30 et 60 secondes.
 - `sf_pv_total_kwh` est la somme des quatre entrées PV (champs `pvPower1` à `pvPower4`, exposés sous `sf_pv1_power_w` à `sf_pv4_power_w`), intégrée sur l'intervalle d'interrogation. Elle n'utilise pas `solarInputPower`. Statut `derived` ; activée par défaut. Les entrées 2 et 4 ne sont pas encore comparées à une valeur non nulle.
 - Le cloud ne fournit pas de compteur d'énergie pour la batterie ni pour le PV. Les totaux sont donc des estimations, et l'erreur d'échantillonnage de l'intervalle d'interrogation demeure.
 - Le contrôle du compteur (section 7) donne -5 % pour une intégration du même type sur 603 secondes avec des échantillons d'une minute. Les totaux de batterie n'ont pas de comparaison avec l'appli ni avec un compteur ; leur erreur n'est donc pas mesurée.
-- Statut : totaux de batterie et total PV `derived` (dérivé). Ouvert pour le total PV : la comparaison avec les totaux journaliers de l'application et les valeurs non nulles des entrées 2 et 4.
+- Statut : totaux d'énergie calculés de la batterie et énergie PV totale `derived` (dérivés). Pour l'énergie PV, la comparaison avec les totaux journaliers de l'application et les valeurs non nulles des entrées 2 et 4 restent ouvertes.
 
 ## 16. Reproductibilité
 
@@ -315,9 +318,9 @@ Le 2026-12-11, les valeurs affichées dans l'appli ont été relevées à la mai
 | Puissance PV4 (`pvPower4`) | 2026-12-11, heure non notée | 0 W | 0 W | 0 W | `verified` (vérifié) |
 | Puissance PV1 (`pvPower1`) | 2026-12-11, 09 h 15 | non relevée | 136 W | non comparée | voir 09 h 12 |
 | Puissance PV3 (`pvPower3`) | 2026-12-11, 09 h 15 | non relevée | 134 W | non comparée | voir 09 h 12 |
-| Somme PV (`solarInputPower`) | 2026-12-11, 09 h 15 | 266 W | 270 W | +4 W | `hypothesis` (hypothèse) |
+| Puissance PV totale (`solarInputPower`, `sf_pv_power_w`) | 2026-12-11, vers 09 h 15 | 266 W | 270 W (entité HA directe ; recorder à 09 h 15 min 10 s) | +4 W | `verified` (vérifié) |
 | Puissance de charge de la batterie (`outputPackPower`) | 2026-12-11, 09 h 15 | 64 W | 67 W | +3 W | `verified` (vérifié) |
-| Sortie vers la maison (`outputHomePower`) | 2026-12-11, 09 h 15 | 202 W | 203 W | +1 W | `derived` (dérivé) |
+| Sortie vers la maison (`outputHomePower`, `sf_home_power_w`) | 2026-12-11, vers 09 h 15 | 202 W | 203 W (entité HA directe) | +1 W | `verified` (vérifié) |
 | Soutirage réseau du jour, somme des circuits du compteur (`meter_energy_today_kwh`) | 2026-12-11, 09 h 21 | 29,03 kWh | 29,03 kWh | 0 kWh | `derived` (dérivé) |
 | Entrée PC, énergie du jour (`todayEnergy`) | 2026-12-10, 16 h 30 | 0,57 Wh | 0,57 Wh | 0 Wh | `hypothesis` (hypothèse) |
 
@@ -325,11 +328,11 @@ Le 2026-12-11, les valeurs affichées dans l'appli ont été relevées à la mai
 
 - Les valeurs de l'appli ont été relevées à la main, à des moments légèrement différents. Les heures sont approximatives.
 - PV2 et PV4 : l'appli et l'intégration indiquaient chacune 0 W (relevé du 2026-12-11, heure non notée). La comparaison ne porte que sur 0 W. Une comparaison à une valeur non nulle reste à faire.
-- À 09 h 15, l'intégration indiquait 136 W pour PV1 et 134 W pour PV3, soit 270 W ensemble. L'appli indiquait 266 W pour la somme. Les valeurs par canal de l'appli à 09 h 15 n'ont pas été relevées ; la comparaison par canal repose donc sur le relevé de 09 h 12.
+- Vers 09 h 15, l'entité HA directe de puissance totale issue de `solarInputPower` indiquait séparément 270 W, enregistré à 09 h 15 min 10 s, contre 266 W dans l'appli à un moment approximativement simultané. PV1 et PV3 indiquaient aussi 136 W et 134 W, soit 270 W ; cette somme ne fonde pas la comparaison du champ direct et ne prouve pas l'égalité avec les canaux. Leurs valeurs dans l'appli à 09 h 15 n'ont pas été relevées ; la comparaison par canal repose sur 09 h 12.
 - L'appli indique une injection réseau de 2,8 kWh. Le compteur d'injection du smart meter (`meter_export_today_kwh`) indique 0 kWh. Les deux ne correspondent pas. Ouvert.
 - L'appli indique en outre un total journalier de 29,18 kWh de soutirage réseau ; il n'a pas été comparé directement.
 
-**Méthode.** Une valeur instantanée est comparée à la valeur de l'appli relevée au même moment. Les totaux journaliers sont intégrés à partir des statistiques (moyennes horaires) depuis 0 h, une fois les heures closes. La comparaison des totaux journaliers reste à faire.
+**Méthode.** Une valeur instantanée est comparée à une valeur de l'appli relevée à un moment approximativement simultané. Les totaux journaliers sont intégrés à partir des statistiques (moyennes horaires) depuis 0 h, une fois les heures closes. La comparaison des totaux journaliers reste à faire.
 
 **Points explicitement ouverts.** PV2 et PV4 à des valeurs non nulles : pas encore comparés. Énergies solaires journalières, énergie chargée et déchargée de la batterie, sortie vers la maison et prise hors réseau. Les valeurs de l'appli pour la prise hors réseau sont 60,05 Wh, 29,93 Wh, 16,5 Wh, 32,89 Wh et 115,17 Wh. Aucune n'a été comparée à l'intégration.
 

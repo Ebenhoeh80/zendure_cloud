@@ -25,7 +25,7 @@ Fuera del alcance: las vulnerabilidades del servicio en la nube del fabricante, 
 
 ## Notas sobre esta integración
 
-- La contraseña de la cuenta y la clave pública de la aplicación se guardan en el almacenamiento de configuración de Home Assistant. Protege en consecuencia el acceso a tu configuración de Home Assistant y a tus copias de seguridad.
+- La contraseña de la cuenta se guarda en el almacenamiento de configuración de Home Assistant. La clave RSA pública de la app está incluida en el código y en el ZIP publicado; es un dato público del protocolo, no una credencial de cuenta. Protege el acceso a tu configuración de Home Assistant y a las copias de seguridad, que contienen la contraseña.
 - Las contraseñas, los tokens, los datos de la cuenta y los identificadores de dispositivo nunca deben aparecer en los registros ni en los diagnósticos. La descarga de diagnósticos los oculta. Si encuentras alguno que no esté oculto, es una vulnerabilidad: notifícalo en privado.
 - La conexión MQTT en tiempo real va al broker de la nube de Zendure mediante TCP sin cifrado (puerto 1883). El código no utiliza TLS. No se ha comprobado si el broker ofrece TLS. Por tanto, la contraseña del broker y el token de sesión viajan sin cifrar por la red, y el token se usa como ID de cliente MQTT. Quien pueda leer el tráfico entre tu host de Home Assistant y el broker puede leer ambos. Que la integración pueda corregir esto depende de si el broker ofrece TLS.
-- No publiques la clave pública de la aplicación ni los identificadores de dispositivo en issues ni en pull requests.
+- La clave pública de la app es pública por diseño. No publiques contraseñas, tokens de sesión o del broker, datos de cuenta ni identificadores de dispositivo en issues ni en pull requests.

@@ -31,14 +31,14 @@ Dominio: `zendure_cloud`.
 | `derived` | Se deriva de la estructura de los datos o de una medición coherente. No comparado con la app. |
 | `hypothesis` | Plausible según los nombres o etiquetas de los campos. No validado. No usar para automatizaciones. |
 
-- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están la suma PV, la suma de potencia de la batería, los valores de la red, la energía del día y los dos valores en vivo del SolarFlow.
+- **Las hipótesis están desactivadas por defecto.** Se crean, pero desactivadas. Entre ellas están la suma de potencia de la batería, la energía del día y los dos valores en vivo del SolarFlow.
 
 Qué campo de la nube se convierte en qué entidad, y por qué algunos campos no, se describe en [docs/entity-catalog.md](docs/entity-catalog.es.md).
 
 ## Requisitos
 
 - Una cuenta de Zendure: la cuenta principal que es propietaria del sistema, o una cuenta de invitado con la que se comparte el sistema.
-- La **clave pública de la app** de Zendure, en formato Base64 (SPKI). **Este proyecto no incluye ni publica esta clave.** Necesitas la clave pública de la app de Zendure.
+- La clave RSA pública del protocolo de la app de Android de Zendure está integrada y es visible en el código fuente y el ZIP publicado. No es una credencial de cuenta. Procede del protocolo de la app versión 7.2.0; las variantes de otras plataformas o regiones no se han verificado por separado. Una rotación o cambio del protocolo del servidor requiere actualizar la integración.
 - Home Assistant 2026.10.0 o posterior, tal como se declara en [`hacs.json`](hacs.json).
 
 ## Instalación
@@ -56,14 +56,14 @@ Qué campo de la nube se convierte en qué entidad, y por qué algunos campos no
 ## Configuración
 
 1. Ve a **Ajustes, Dispositivos y servicios**, selecciona **Añadir integración** y busca "Zendure Cloud (read-only)".
-2. Introduce la cuenta, la contraseña y la clave pública de la app.
-3. Antes de guardar la entrada, la integración comprueba el inicio de sesión, la clave de la app y la lista de dispositivos.
+2. Introduce la cuenta y la contraseña; no se muestra ningún campo de clave de la app.
+3. Antes de guardar, la integración comprueba el inicio de sesión con la clave incluida y la lista de dispositivos.
 
 **Cuenta de invitado.** El sistema debe estar compartido con la cuenta de invitado. La cuenta de invitado ve entonces los mismos dispositivos que la cuenta principal.
 
 **Una entrada por conjunto de dispositivos.** Una segunda entrada para los mismos dispositivos se rechaza con un mensaje. Usa la entrada existente o elimínala primero.
 
-**Cambiar las credenciales de inicio de sesión o la clave de la app.** Ajustes, Dispositivos y servicios, Zendure Cloud, los tres puntos, **Reconfigurar**. Los nuevos valores se comprueban antes de guardarse.
+**Cambiar las credenciales de inicio de sesión.** Ajustes, Dispositivos y servicios, Zendure Cloud, los tres puntos, **Reconfigurar**. Se usa la misma clave pública incluida; solo se pueden cambiar la cuenta y la contraseña.
 
 **Volver a iniciar sesión.** Si la nube rechaza la contraseña guardada, Home Assistant crea la reparación "Zendure sign-in required" y vuelve a pedir la contraseña. Abre la reparación e inicia sesión de nuevo. La reparación desaparece tras un inicio de sesión correcto.
 
@@ -102,7 +102,7 @@ Pasos (los nombres exactos de los menús dependen de la versión de la app, así
 1. **Crea una segunda cuenta.** Usa una segunda dirección de correo electrónico. Un alias de tu propia dirección (por ejemplo `you+zendure@example.com`) suele funcionar, si tu proveedor de correo lo admite.
 2. **Comparte el sistema.** En la app de Zendure, con la sesión iniciada con tu cuenta **principal**, abre el sistema y compártelo con la segunda cuenta. La app puede llamarlo acceso familiar o acceso de invitado.
 3. **Comprueba el uso compartido.** Inicia sesión una vez en la app de Zendure con la segunda cuenta y comprueba que muestra los mismos dispositivos. Después puedes cerrar la sesión de la app con la segunda cuenta.
-4. **Añade la integración con la segunda cuenta.** Introduce en la configuración la segunda cuenta, su contraseña y la clave pública de la app.
+4. **Añade la integración con la segunda cuenta.** Introduce solo la segunda cuenta y su contraseña; la clave pública incluida se usa automáticamente.
 
 Lo que esto te aporta:
 
@@ -134,11 +134,17 @@ Los nombres de las entidades provienen de las traducciones de la integración. L
 |---|---|---|---|
 | Smart Meter D0 | Potencia total, potencia por fase (1 a 3), energía total, exportación total, energía hoy, exportación hoy | `derived` | sí |
 | Batería SolarFlow | Estado de carga, estado de carga mínimo y objetivo, tensión de la batería, tensiones de celda, potencia de carga y descarga, totales de energía de carga y descarga (calculados), firmware | `verified`, `derived` | sí |
-| Salida y límites de SolarFlow | Límite de salida, potencia máxima del inversor, salida a la casa, número de entradas PV | `derived` | sí |
-| SolarFlow, verificado | Toma fuera de red, entradas PV 1 y 3, entradas PV 2 y 4 (0 W en el momento de la lectura) | `verified` | sí |
+| Salida y límites de SolarFlow | Potencia de entrada CA, límite de salida, potencia máxima del inversor, número de entradas PV | `derived` | sí |
+| SolarFlow, verificado | Salida a la casa, toma fuera de red (comparación de potencia aún pendiente), potencia FV total, entradas PV 1 y 3, entradas PV 2 y 4 (0 W en el momento de la lectura) | `verified` | sí |
 | SolarFlow, total de energía FV | Total de energía FV (calculado): suma de las cuatro entradas FV | `derived` | sí |
-| SolarFlow, no verificado | Suma PV, potencia de la batería (suma), temperatura de la batería (unidad sin resolver), red, salida AC y DC, tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
+| SolarFlow, no verificado | Potencia de la batería (suma), temperatura de la batería (unidad sin resolver), salida AC y DC, tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
 | Valores en vivo por MQTT | Los valores del Smart Meter actualizan las entidades existentes. La potencia de salida y la potencia de carga del SolarFlow son dos entidades nuevas. | `derived` (Smart Meter); `hypothesis` (SolarFlow) | sí (Smart Meter); no (SolarFlow) |
+
+La potencia FV total (`solarInputPower`, `sf_pv_power_w`) está verificada mediante una comparación aproximadamente simultánea el 2026-12-11 hacia las 09:15: la app mostró 266 W y la entidad directa de Home Assistant 270 W (recorder a las 09:15:10). Está activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. Esto no verifica la energía FV calculada ni resuelve la anterior discrepancia de 11 W con los canales.
+
+La salida a la casa (`outputHomePower`, `sf_home_power_w`) está verificada mediante una comparación aproximadamente simultánea el 2026-12-11 hacia las 09:15: app 202 W, entidad directa de Home Assistant 203 W. No es el consumo total ni solo la potencia de la batería y no confirma el sentido de consumo o inyección de la red.
+
+La entrada CA de SolarFlow (`gridInputPower`, `sf_grid_input_w`) es `derived` (derivada) de una fase natural de carga el 2026-12-11 hacia las 16:38:20: 1000 W frente a unos 999,7 W de un enchufe medidor. Sin comparación con la app ni validación de otros modos; el enchufe muestra valores positivos en ambos sentidos. No es la inyección a la red ni el consumo total de la vivienda desde la red. Activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste.
 
 Las dos entidades MQTT del SolarFlow aparecen tras el primer mensaje en vivo. Véase [Fuentes de datos y actualidad](#fuentes-de-datos-y-actualidad).
 
@@ -166,7 +172,7 @@ Añádelos en la sección de batería del panel de energía: el total cargado co
 
 ## Seguridad y privacidad
 
-- **Almacenados en texto plano.** La contraseña de la cuenta y la clave pública de la app se guardan en texto plano en la entrada de configuración de Home Assistant. El almacenamiento es local, pero no está cifrado. Cualquiera con acceso a tu configuración de Home Assistant o a una copia de seguridad puede leerlos.
+- **Almacenada en texto plano.** La contraseña de la cuenta se guarda en texto plano en la entrada de configuración de Home Assistant. El almacenamiento es local, pero no está cifrado. Cualquiera con acceso a tu configuración de Home Assistant o a una copia de seguridad puede leerla. La clave pública de la app está en el código fuente y no es una credencial de cuenta; la migración de entradas de versión 1 elimina la copia si coincide con la clave incluida. Las claves antiguas personalizadas que sean distintas se conservan por compatibilidad.
 - **MQTT no está cifrado.** La integración se conecta al broker MQTT de la nube como TCP sin cifrar en el puerto 1883. El código no usa TLS. No se ha comprobado si el broker ofrece TLS. El nombre de usuario del broker, la contraseña del broker (descifrada de la respuesta de inicio de sesión) y el token de sesión (usado como ID de cliente) viajan sin cifrar por esta conexión. Cualquiera que pueda leer el tráfico entre tu host de Home Assistant y el broker puede leerlos.
 - **Registros.** La integración no escribe la contraseña ni los tokens en el registro de Home Assistant.
 - **Diagnósticos.** La descarga de diagnósticos oculta la cuenta, la contraseña, la clave de la app, y el identificador y el título de la entrada. Los dispositivos aparecen solo como `device_1`, `device_2` y así sucesivamente, sin ID ni nombres de dispositivo.
@@ -181,7 +187,7 @@ Añádelos en la sección de batería del panel de energía: el total cargado co
 - **Sin acceso local.** La integración solo se comunica con la nube de Zendure. No llega a los dispositivos de tu red.
 - **No calibrados.** Los valores no están calibrados. No los uses para facturación.
 - **Sin confirmar:**
-  - la dirección de los flujos de la batería. El flujo de carga coincidió una vez con la app (11 W durante la carga). No se ha comprobado la carga desde el excedente FV ni desde la red. El flujo de descarga se deriva de fuentes externas y de un evento medido, y no se ha comparado con la app,
+  - la dirección de los flujos de la batería. El flujo de carga coincidió una vez con la app (11 W durante la carga). No se ha comprobado la carga desde el excedente FV; se observó una fase natural de carga CA sin comparación con la app. El flujo de descarga se deriva de fuentes externas y de un evento medido, y no se ha comparado con la app,
   - la potencia de la batería (suma, positiva = carga) y los valores en vivo de salida y carga, que siguen siendo hipótesis,
   - la energía del día en Wh: el balance diario de la app no se pudo reproducir,
   - la asignación de los canales FV,
@@ -245,7 +251,7 @@ El ID de la entidad depende del nombre de tu dispositivo y del idioma de Home As
 | Reparación "Zendure sign-in required" | Abre la reparación e inicia sesión de nuevo. La reparación desaparece tras un inicio de sesión correcto. |
 | "The Zendure cloud did not answer in time." | Comprueba que tu host de Home Assistant tiene acceso a Internet y puede resolver `app.zendure.tech`. Luego inténtalo de nuevo. |
 | "Sign-in was rejected. Check the account and the password." | Usa la misma cuenta y contraseña que en la app de Zendure. |
-| "The app public key could not be read." | Copia de nuevo la clave completa. Es un texto Base64 largo. |
+| «La clave pública de Zendure incluida no es válida.» | Actualiza la integración. Si el error persiste, informa del problema con diagnósticos redactados. |
 | "No devices were found for this account." | Comprueba que los dispositivos están asignados a la cuenta en la app de Zendure. Una cuenta de invitado necesita que el sistema se comparta con ella. |
 | "This login belongs to a different Zendure account than the one set up." | Usa la cuenta original, o elimina esta entrada y configura la otra cuenta. |
 | Las entidades muestran "unavailable" | Descarga los diagnósticos (menú de la entrada, Descargar diagnósticos). Muestran los últimos valores y el estado de cada uno, sin credenciales. |

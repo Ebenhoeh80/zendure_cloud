@@ -25,7 +25,7 @@ Hors du périmètre : les vulnérabilités du service cloud du fabricant, du fir
 
 ## Remarques concernant cette intégration
 
-- Le mot de passe du compte et la clé publique de l'application sont stockés dans le stockage de configuration de Home Assistant. Protégez en conséquence l'accès à votre configuration Home Assistant et à vos sauvegardes.
+- Le mot de passe du compte est stocké dans la configuration de Home Assistant. La clé RSA publique de l'application est intégrée au code et au ZIP publié ; c'est une donnée publique du protocole, pas un identifiant de compte. Protégez l'accès à votre configuration Home Assistant et à vos sauvegardes, qui contiennent le mot de passe.
 - Les mots de passe, tokens, données de compte et identifiants d'appareil ne doivent jamais apparaître dans les journaux ni dans les diagnostics. Le téléchargement des diagnostics les masque. Si vous en trouvez un qui ne l'est pas, c'est une vulnérabilité : veuillez le signaler en privé.
 - La connexion MQTT en direct passe par le broker du Cloud Zendure en TCP en clair (port 1883). Le code n'utilise pas TLS. Il n'a pas été vérifié si le broker propose TLS. Le mot de passe du broker et le token de session circulent donc non chiffrés sur le réseau, et le token sert d'identifiant client MQTT (client ID). Quiconque peut lire le trafic entre votre hôte Home Assistant et le broker peut lire les deux. Le fait que l'intégration puisse corriger cela dépend de la question de savoir si le broker propose TLS.
-- Ne publiez pas la clé publique de l'application ni les identifiants d'appareil dans les issues ni dans les pull requests.
+- La clé publique de l'application est publique par conception. Ne publiez pas les mots de passe, tokens de session ou du broker, données de compte ni identifiants d'appareil dans les issues ou les pull requests.

@@ -40,8 +40,8 @@ body:
       description: |
         Paste the relevant log lines (debug logging enabled) and attach the diagnostics download
         (Settings → Devices & services → the integration → ⋮ → Download diagnostics).
-        Remove anything personal first: passwords, tokens, the app public key, serial numbers
-        and device identifiers.
+        Remove anything personal first: passwords, tokens, account data, serial numbers
+        and device identifiers. The bundled public app key is public protocol data.
       render: text
     validations:
       required: false

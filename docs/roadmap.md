@@ -32,7 +32,7 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 ## Next
 
-1. **Verification of the battery direction.** The charge flow matched the app once (11 W while charging). Charging from PV surplus or from the grid has not been checked. A discharge under a known load has not been compared with the app. Both are open.
+1. **Verification of the battery direction.** The charge flow matched the app once (11 W while charging). One natural AC charging phase was observed against a measuring plug, without an app comparison; charging from PV surplus remains unchecked. A discharge under a known load has not been compared with the app. Further comparisons remain open.
 2. **Verification of the PV channels.** PV1 and PV3 matched the app at one reading. PV2 and PV4 matched the app at 0 W only (one reading). Daylight measurements against the app at non-zero values are still needed for all channels; they decide whether the values are real.
 3. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
 4. **Battery temperature unit.** Three readings exist (Kelvin, offset formula, plain division by 10). A comparison with the app at a known temperature decides.
