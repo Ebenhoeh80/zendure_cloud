@@ -16,9 +16,9 @@ from typing import Any
 MAX_GAP_S = 180
 KWH_PER_WS = 1 / 3600000
 
-# The PV energy total is the sum of these four channels, not solarInputPower: summing in a field
-# whose meaning is not confirmed would integrate unconfirmed values. Channels 1 and 3 matched the
-# app; channels 2 and 4 read 0 W and are not yet compared at a non-zero value.
+# The PV energy total uses these four channels, not solarInputPower: differences between that field
+# and the sum of the individual channels have been observed. Channels 1 and 3 matched the app;
+# channels 2 and 4 read 0 W and are not yet compared at a non-zero value.
 PV_CHANNEL_KEYS: tuple[str, ...] = (
     "sf_pv1_power_w",
     "sf_pv2_power_w",

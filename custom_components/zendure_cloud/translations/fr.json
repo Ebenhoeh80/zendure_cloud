@@ -3,16 +3,14 @@
     "step": {
       "user": {
         "title": "Connecter le compte Zendure",
-        "description": "Saisissez l'identifiant de connexion de votre compte de l'application Zendure ainsi que la clé publique de l'application. **Avertissement :** Zendure n'autorise qu'une seule session d'application active par compte. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone ; vous devez donc vous reconnecter dans l'application.",
+        "description": "Saisissez votre compte Zendure et son mot de passe. L'intégration utilise la clé RSA publique intégrée au protocole de l'application Android Zendure. **Avertissement :** Zendure n'autorise qu'une seule session d'application active par compte. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone ; vous devez donc vous reconnecter dans l'application.",
         "data": {
           "account": "Compte",
-          "password": "Mot de passe",
-          "app_public_key": "Clé publique de l'application"
+          "password": "Mot de passe"
         },
         "data_description": {
           "account": "Identifiant de connexion de votre compte de l'application Zendure.",
-          "password": "Mot de passe de votre compte de l'application Zendure.",
-          "app_public_key": "Clé publique de l'application Zendure au format Base64 (SPKI). Ce projet ne la fournit pas."
+          "password": "Mot de passe de votre compte de l'application Zendure."
         }
       },
       "reauth_confirm": {
@@ -27,21 +25,19 @@
       },
       "reconfigure": {
         "title": "Modifier la connexion Zendure",
-        "description": "Modifiez l'identifiant de connexion ou la clé de l'application. L'entrée est vérifiée avant l'enregistrement de la modification. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone.",
+        "description": "Modifiez le compte et le mot de passe. L'intégration utilise automatiquement la clé RSA publique intégrée. L'entrée est vérifiée avant l'enregistrement de la modification. Dans nos tests, la connexion ici a déconnecté l'application Zendure de votre smartphone.",
         "data": {
           "account": "Compte",
-          "password": "Mot de passe",
-          "app_public_key": "Clé publique de l'application"
+          "password": "Mot de passe"
         },
         "data_description": {
           "account": "Identifiant de connexion de votre compte de l'application Zendure.",
-          "password": "Mot de passe de votre compte de l'application Zendure.",
-          "app_public_key": "Clé publique de l'application Zendure au format Base64 (SPKI)."
+          "password": "Mot de passe de votre compte de l'application Zendure."
         }
       }
     },
     "error": {
-      "invalid_key": "La clé publique de l'application n'a pas pu être lue. Vérifiez que vous l'avez copiée en entier (Base64, format SPKI).",
+      "invalid_key": "La clé publique Zendure intégrée est invalide. Mettez à jour l'intégration ou signalez le problème.",
       "invalid_auth": "La connexion a été refusée. Vérifiez le compte et le mot de passe.",
       "cannot_connect": "Le cloud Zendure n'a pas répondu à temps. Vérifiez la connexion Internet de votre hôte Home Assistant et réessayez.",
       "no_devices": "Aucun appareil n'a été trouvé pour ce compte. Vérifiez que le compte a accès à l'installation, en tant que propriétaire ou via un accès invité partagé.",
@@ -86,7 +82,7 @@
   },
   "exceptions": {
     "invalid_app_key": {
-      "message": "La clé publique de l'application enregistrée est invalide. Reconfigurez l'intégration."
+      "message": "La clé publique Zendure intégrée est invalide. Mettez à jour l'intégration ou signalez le problème."
     },
     "auth_rejected": {
       "message": "Le cloud Zendure a rejeté les identifiants de connexion enregistrés"
@@ -143,7 +139,7 @@
         "name": "Puissance maximale de l'onduleur"
       },
       "sf_pv_power_w": {
-        "name": "Puissance PV (non vérifié)"
+        "name": "Puissance PV"
       },
       "sf_pv1_power_w": {
         "name": "Puissance PV1"
@@ -155,7 +151,7 @@
         "name": "Puissance de la batterie (positive = charge)"
       },
       "sf_grid_input_w": {
-        "name": "Puissance d'entrée CA totale (non vérifié)"
+        "name": "Puissance d'entrée CA totale"
       },
       "sf_home_power_w": {
         "name": "Sortie vers la maison"

@@ -13,8 +13,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud.client import DeviceRef, Session
-from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
-from tests.test_crypto import E, N, build_spki_base64
+from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 SNAPSHOT = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -25,7 +24,6 @@ SOLARFLOW = DeviceRef(2, 22, "O", "pk2", "dk2", "")
 CONFIG = {
     CONF_ACCOUNT: "user@example.invalid",
     CONF_PASSWORD: "synthetic-password",
-    CONF_APP_KEY: build_spki_base64(N, E),
 }
 
 

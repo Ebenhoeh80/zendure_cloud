@@ -3,16 +3,14 @@
     "step": {
       "user": {
         "title": "Connect Zendure account",
-        "description": "Enter the login of your Zendure app account and the public app key. **Warning:** Zendure allows only one active app session per account. In our tests, signing in here logged out the Zendure app on your smartphone, so you have to sign in there again.",
+        "description": "Enter your Zendure account and password. The integration uses the bundled public RSA key from the Zendure Android app protocol. **Warning:** Zendure allows only one active app session per account. In our tests, signing in here logged out the Zendure app on your smartphone, so you have to sign in there again.",
         "data": {
           "account": "Account",
-          "password": "Password",
-          "app_public_key": "App public key"
+          "password": "Password"
         },
         "data_description": {
           "account": "Login name of your Zendure app account.",
-          "password": "Password of your Zendure app account.",
-          "app_public_key": "Public key of the Zendure app in Base64 (SPKI) format. This project does not provide it."
+          "password": "Password of your Zendure app account."
         }
       },
       "reauth_confirm": {
@@ -27,21 +25,19 @@
       },
       "reconfigure": {
         "title": "Change Zendure connection",
-        "description": "Change the login or the app key. The entry is checked before the change is saved. In our tests, signing in here logged out the Zendure app on your smartphone.",
+        "description": "Change the login credentials. The bundled public RSA key is reused automatically. The entry is checked before the change is saved. In our tests, signing in here logged out the Zendure app on your smartphone.",
         "data": {
           "account": "Account",
-          "password": "Password",
-          "app_public_key": "App public key"
+          "password": "Password"
         },
         "data_description": {
           "account": "Login name of your Zendure app account.",
-          "password": "Password of your Zendure app account.",
-          "app_public_key": "Public key of the Zendure app in Base64 (SPKI) format."
+          "password": "Password of your Zendure app account."
         }
       }
     },
     "error": {
-      "invalid_key": "The app public key could not be read. Check that you copied all of it (Base64, SPKI format).",
+      "invalid_key": "The bundled Zendure app public key is invalid. Update the integration or report the issue.",
       "invalid_auth": "Sign-in was rejected. Check the account and the password.",
       "cannot_connect": "The Zendure cloud did not answer in time. Check the internet connection of your Home Assistant host and try again.",
       "no_devices": "No devices were found for this account. Check that the account has access to the system, either as owner or through shared guest access.",
@@ -86,7 +82,7 @@
   },
   "exceptions": {
     "invalid_app_key": {
-      "message": "The stored app public key is invalid. Reconfigure the integration."
+      "message": "The bundled Zendure app public key is invalid. Update the integration or report the issue."
     },
     "auth_rejected": {
       "message": "Zendure rejected the stored credentials"
@@ -143,7 +139,7 @@
         "name": "Maximum inverter power"
       },
       "sf_pv_power_w": {
-        "name": "PV power (unverified)"
+        "name": "PV power"
       },
       "sf_pv1_power_w": {
         "name": "PV1 power"
@@ -155,7 +151,7 @@
         "name": "Battery power (positive = charging)"
       },
       "sf_grid_input_w": {
-        "name": "AC total input power (unverified)"
+        "name": "AC total input power"
       },
       "sf_home_power_w": {
         "name": "Output to home"

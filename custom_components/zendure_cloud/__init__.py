@@ -7,13 +7,27 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
-from .const import CONF_ACCOUNT, DOMAIN
+from .const import APP_PUBLIC_KEY_B64, CONF_ACCOUNT, CONF_APP_KEY, DOMAIN
 from .coordinator import ZendureCoordinator, poll_interval_of
 from .repairs import async_delete_reauth_issue
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 type ZendureConfigEntry = ConfigEntry[ZendureCoordinator]
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Remove the legacy per-entry key; the integration now uses its bundled app key."""
+    if entry.version == 1:
+        data = dict(entry.data)
+        legacy_key = data.get(CONF_APP_KEY)
+        if isinstance(legacy_key, str) and "".join(legacy_key.split()) == "".join(
+            APP_PUBLIC_KEY_B64.split()
+        ):
+            data.pop(CONF_APP_KEY)
+        hass.config_entries.async_update_entry(entry, data=data, version=2)
+        return True
+    return entry.version == 2
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> bool:

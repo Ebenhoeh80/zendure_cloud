@@ -3,16 +3,14 @@
     "step": {
       "user": {
         "title": "Conectar cuenta de Zendure",
-        "description": "Introduce el inicio de sesión de tu cuenta de la app de Zendure y la clave pública de la app. **Advertencia:** Zendure solo permite una sesión activa de la app por cuenta. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone, así que tienes que volver a iniciar sesión allí.",
+        "description": "Introduce tu cuenta de Zendure y la contraseña. La integración usa la clave RSA pública incluida del protocolo de la app de Zendure para Android. **Advertencia:** Zendure solo permite una sesión activa de la app por cuenta. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone, así que tienes que volver a iniciar sesión allí.",
         "data": {
           "account": "Cuenta",
-          "password": "Contraseña",
-          "app_public_key": "Clave pública de la app"
+          "password": "Contraseña"
         },
         "data_description": {
           "account": "Nombre de inicio de sesión de tu cuenta de la app de Zendure.",
-          "password": "Contraseña de tu cuenta de la app de Zendure.",
-          "app_public_key": "Clave pública de la app de Zendure en formato Base64 (SPKI). Este proyecto no la proporciona."
+          "password": "Contraseña de tu cuenta de la app de Zendure."
         }
       },
       "reauth_confirm": {
@@ -27,21 +25,19 @@
       },
       "reconfigure": {
         "title": "Cambiar conexión con Zendure",
-        "description": "Cambia el nombre de inicio de sesión o la clave de la app. La entrada se comprueba antes de guardar el cambio. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone.",
+        "description": "Cambia la cuenta y la contraseña. La integración usa automáticamente la clave RSA pública incluida. La entrada se comprueba antes de guardar el cambio. En nuestras pruebas, el inicio de sesión aquí cerró la sesión de la app de Zendure en tu smartphone.",
         "data": {
           "account": "Cuenta",
-          "password": "Contraseña",
-          "app_public_key": "Clave pública de la app"
+          "password": "Contraseña"
         },
         "data_description": {
           "account": "Nombre de inicio de sesión de tu cuenta de la app de Zendure.",
-          "password": "Contraseña de tu cuenta de la app de Zendure.",
-          "app_public_key": "Clave pública de la app de Zendure en formato Base64 (SPKI)."
+          "password": "Contraseña de tu cuenta de la app de Zendure."
         }
       }
     },
     "error": {
-      "invalid_key": "No se pudo leer la clave pública de la app. Comprueba que la has copiado completa (Base64, formato SPKI).",
+      "invalid_key": "La clave pública de Zendure incluida no es válida. Actualiza la integración o informa del problema.",
       "invalid_auth": "El inicio de sesión fue rechazado. Comprueba la cuenta y la contraseña.",
       "cannot_connect": "La nube de Zendure no respondió a tiempo. Comprueba la conexión a internet de tu equipo con Home Assistant e inténtalo de nuevo.",
       "no_devices": "No se encontraron dispositivos para esta cuenta. Comprueba que la cuenta tiene acceso al sistema, como propietario o mediante acceso de invitado compartido.",
@@ -86,7 +82,7 @@
   },
   "exceptions": {
     "invalid_app_key": {
-      "message": "La clave pública de la app guardada no es válida. Vuelve a configurar la integración."
+      "message": "La clave pública de Zendure incluida no es válida. Actualiza la integración o informa del problema."
     },
     "auth_rejected": {
       "message": "La nube de Zendure rechazó el inicio de sesión guardado"
@@ -143,7 +139,7 @@
         "name": "Potencia máxima del inversor"
       },
       "sf_pv_power_w": {
-        "name": "Potencia FV (no verificado)"
+        "name": "Potencia FV"
       },
       "sf_pv1_power_w": {
         "name": "Potencia FV1"
@@ -155,7 +151,7 @@
         "name": "Potencia de la batería (positiva = carga)"
       },
       "sf_grid_input_w": {
-        "name": "Potencia total de entrada CA (no verificado)"
+        "name": "Potencia total de entrada CA"
       },
       "sf_home_power_w": {
         "name": "Salida a la casa"

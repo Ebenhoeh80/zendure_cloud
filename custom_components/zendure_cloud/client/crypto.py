@@ -1,7 +1,7 @@
 """RSA helpers for the request signature used by the Zendure app (stdlib only).
 
-The public key is not stored in this repository. It is read from a local file
-(see README) that contains the base64-encoded X.509 SubjectPublicKeyInfo.
+The integration bundles the app's public RSA key as Base64-encoded X.509
+SubjectPublicKeyInfo. It is public protocol data, not an account credential.
 """
 
 from __future__ import annotations

@@ -21,8 +21,6 @@ UNVERIFIED_MARKERS = {
 
 # Sensors whose name carries an "unverified" marker, with the reason (kept in English).
 UNVERIFIED_REASONS = {
-    "sf_pv_power_w": "total PV: external meaning, but zero and inconsistent values in the test",
-    "sf_grid_input_w": "grid input: external support only from the generic table; zero in the test",
     "sf_ac_output_power_w": "AC output: cloud documentation for another model only",
     "sf_dc_output_power_w": "DC output: cloud documentation for another model only",
     "sf_inverter_output_power_w": "inverter output: one source only",
@@ -36,6 +34,22 @@ UNVERIFIED_REASONS = {
     "sf_charge_power_w": "MQTT charge: peak without battery change, not confirmed",
     "sf_today_energy_kwh": "app daily balance not reproduced; value constant during a discharge",
     "sf_pack_temperature_c": "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin",
+}
+
+GRID_INPUT_NAMES = {
+    "strings.json": "AC total input power",
+    "translations/en.json": "AC total input power",
+    "translations/de.json": "AC-Gesamteingangsleistung",
+    "translations/fr.json": "Puissance d'entrée CA totale",
+    "translations/es.json": "Potencia total de entrada CA",
+}
+
+PV_POWER_NAMES = {
+    "strings.json": "PV power",
+    "translations/en.json": "PV power",
+    "translations/de.json": "PV-Leistung",
+    "translations/fr.json": "Puissance PV",
+    "translations/es.json": "Potencia FV",
 }
 
 PV_TOTAL_NAMES = {
@@ -103,6 +117,18 @@ def test_unverified_names_match_the_reasons_list():
         marked = {key for key, entry in names.items() if marker in entry["name"]}
         assert marked == set(UNVERIFIED_REASONS), language
     assert all(UNVERIFIED_REASONS.values())
+
+
+def test_grid_input_is_named_without_unverified_marker():
+    for language in SHIPPED:
+        names = _sensor_names(language)
+        assert names["sf_grid_input_w"]["name"] == GRID_INPUT_NAMES[language], language
+
+
+def test_pv_power_is_named_without_unverified_marker():
+    for language in SHIPPED:
+        names = _sensor_names(language)
+        assert names["sf_pv_power_w"]["name"] == PV_POWER_NAMES[language], language
 
 
 def test_pv_total_is_named_without_unverified_marker():

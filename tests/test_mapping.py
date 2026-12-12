@@ -55,20 +55,54 @@ class SolarflowMappingTest(unittest.TestCase):
     def test_pack_temperature_is_scaled(self):
         self.assertAlmostEqual(self.values["sf_pack_temperature_c"]["value"], 28.41, places=2)
 
-    def test_unverified_flows_are_marked_as_hypothesis(self):
-        for key in (
-            "sf_pv_power_w",
-            "sf_battery_power_w",
-            "sf_grid_input_w",
-        ):
-            self.assertEqual(self.values[key]["status"], "hypothesis", key)
+    def test_battery_power_is_a_hypothesis(self):
+        self.assertEqual(self.values["sf_battery_power_w"]["status"], "hypothesis")
 
-    def test_output_to_home_is_derived(self):
+    def test_output_to_home_is_verified_against_app(self):
         detail = dict(_load()["solarflow_detail"])
-        detail["outputHomePower"] = 799
-        values = as_dict(map_solarflow(detail))
-        self.assertEqual(values["sf_home_power_w"]["value"], 799.0)
-        self.assertEqual(values["sf_home_power_w"]["status"], "derived")
+        detail["outputHomePower"] = 203
+        home = as_dict(map_solarflow(detail))["sf_home_power_w"]
+        self.assertEqual(home["value"], 203.0)
+        self.assertEqual(home["unit"], "W")
+        self.assertEqual(home["status"], "verified")
+        for evidence in (
+            "2026-12-11",
+            "09:15",
+            "202 W",
+            "203 W",
+            "not total household consumption",
+        ):
+            self.assertIn(evidence, home["evidence"])
+
+    def test_grid_input_is_derived_from_one_charging_event(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail.update(gridInputPower=1000, outputPackPower=1000, outputHomePower=0, gridOffPower=0)
+        value = as_dict(map_solarflow(detail))["sf_grid_input_w"]
+        self.assertEqual(value["value"], 1000.0)
+        self.assertEqual(value["unit"], "W")
+        self.assertEqual(value["status"], "derived")
+        for evidence in (
+            "2026-12-11",
+            "16:38:20",
+            "999.7 W",
+            "not app-compared",
+            "not household grid import",
+        ):
+            self.assertIn(evidence, value["evidence"])
+
+    def test_pv_power_is_directly_mapped_and_verified_against_app(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail.update(solarInputPower=270, pvPower1=110, pvPower2=0, pvPower3=125, pvPower4=0)
+        pv = as_dict(map_solarflow(detail))["sf_pv_power_w"]
+        self.assertEqual(pv["value"], 270.0)
+        self.assertEqual(pv["unit"], "W")
+        self.assertEqual(pv["status"], "verified")
+        for evidence in ("2026-12-11", "09:15", "266 W", "270 W", "11 W", "unexplained"):
+            self.assertIn(evidence, pv["evidence"])
+
+        detail["solarInputPower"] = 11
+        detail.update(pvPower1=0, pvPower2=0, pvPower3=0, pvPower4=0)
+        self.assertEqual(as_dict(map_solarflow(detail))["sf_pv_power_w"]["value"], 11.0)
 
     def test_all_four_pv_inputs_are_mapped(self):
         self.assertEqual(self.values["sf_pv_num"]["value"], 4)
