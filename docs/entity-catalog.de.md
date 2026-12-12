@@ -16,7 +16,7 @@ Endet der Name einer Entität auf „(unbestätigt)“, ist die Bedeutung noch n
 
 ## PV-Eingänge
 
-Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind Entitäten. Am 2026-12-11 stimmten PV1 (`sf_pv1_power_w`) und PV3 (`sf_pv3_power_w`) bei einer Ablesung mit der Anzeige der App überein. Sie sind verifiziert und standardmäßig aktiv. PV2 (`sf_pv2_power_w`) und PV4 (`sf_pv4_power_w`) zeigten bei einer Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) 0 W; sie sind verifiziert und standardmäßig aktiv, aber noch nicht bei einem Wert ungleich 0 verglichen. Die PV-Summe `solarInputPower` (`sf_pv_power_w`) ist eine Hypothese und standardmäßig deaktiviert; sie wird nicht für die PV-Energie gesamt verwendet. Details: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
+Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis `pvPower4` und der Summe `solarInputPower`. Alle sind Entitäten. Am 2026-12-11 stimmten PV1 (`sf_pv1_power_w`) und PV3 (`sf_pv3_power_w`) bei einer Ablesung mit der Anzeige der App überein. Sie sind verifiziert und standardmäßig aktiv. PV2 (`sf_pv2_power_w`) und PV4 (`sf_pv4_power_w`) zeigten bei einer Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) 0 W; sie sind verifiziert und standardmäßig aktiv, aber noch nicht bei einem Wert ungleich 0 verglichen. Die PV-Gesamtleistung `solarInputPower` (`sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: App 266 W, direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Sie ist bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Für die PV-Energie gesamt wird sie nicht verwendet; diese integriert PV1–PV4. Details: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
 
 ## Akku
 
@@ -29,7 +29,7 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 
 ## Ausgang, Netz und Grenzen
 
-`outputHomePower` (Entität „Ausgang zum Haus“) ist abgeleitet: Ein gemessenes Ereignis zeigte 799 W, das passt zum MQTT-Ausgang. Die Off-Grid-Steckdose `gridOffPower` (Entität „Off-Grid-Steckdose“) ist durch die Nutzerbestätigung verifiziert: Das Gerät hat eine Off-Grid-Steckdose. `gridOffPower2` ist am Gerät nicht vorhanden und wird nicht zugeordnet. Die übrigen Ausgangs- und Netzfelder (`gridInputPower`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) sowie die verfügbaren Leistungen (`chargeAvailPower`, `dischargeAvailPower`) sind Hypothesen. `outputLimit` und `inverseMaxPower` sind abgeleitet.
+`outputHomePower` (`sf_home_power_w`, „Ausgang zum Haus“) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: App 202 W und direkte Home-Assistant-Entität 203 W. Es ist der Ausgang zum Haus, nicht Gesamtverbrauch oder Akkuleistung allein; die Richtung von Netzbezug und Einspeisung ist damit nicht bestätigt. Ein früheres Ereignis zeigte 799 W, passend zum MQTT-Ausgang. Die Off-Grid-Steckdose `gridOffPower` (Entität „Off-Grid-Steckdose“) ist durch die Nutzerbestätigung verifiziert: Das Gerät hat eine Off-Grid-Steckdose. `gridOffPower2` ist am Gerät nicht vorhanden und wird nicht zugeordnet. `gridInputPower` (`sf_grid_input_w`) ist `derived`: Eine natürliche Ladephase am 2026-12-11 gegen 16:38:20 zeigte 1000 W gegenüber ca. 999,7 W an einer Messsteckdose. Es ist der SolarFlow-AC-Eingang, nicht Netzeinspeisung oder gesamter Hausnetzbezug; die Steckdose zeigt in beiden Richtungen positive Werte. Kein App-Vergleich und keine Bestätigung weiterer Betriebsarten. Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Die übrigen Ausgangsfelder (`acOutputPower`, `dcOutputPower`, `invOutputPower`) sowie die verfügbaren Leistungen (`chargeAvailPower`, `dischargeAvailPower`) sind Hypothesen. `outputLimit` und `inverseMaxPower` sind abgeleitet.
 
 ## Energie und Zeit
 
@@ -83,7 +83,7 @@ Einige Entitäts-IDs wurden mit einem früheren Namen angelegt und beim Korrigie
 |---|---|---|---|
 | `akku_ladeleistung` | Akku-Entladeleistung | `sf_pack_input_power_w` | Die ID sagt Laden; das Feld misst Entladen. |
 | `akku_entladeleistung` | Akku-Ladeleistung | `sf_pack_output_power_w` | Die ID sagt Entladen; das Feld misst Laden. |
-| `netzeinspeisung` | AC-Gesamteingangsleistung (unbestätigt) | `sf_grid_input_w` | Die ID legt Netzeinspeisung nahe; das Feld misst die AC-Gesamteingangsleistung. |
+| `netzeinspeisung` | AC-Gesamteingangsleistung | `sf_grid_input_w` | Die ID legt Netzeinspeisung nahe; beobachtet wurde der SolarFlow-AC-Eingang, nicht Einspeisung oder gesamter Hausnetzbezug. |
 
 Die Ursache ist die frühe Namensgebung. Umbenennungen haben nur die Anzeigenamen geändert (siehe [CHANGELOG.de.md](../CHANGELOG.de.md), 0.3.0b2 und 0.3.0b3).
 
@@ -97,15 +97,15 @@ Am 2026-12-11 wurden die Werte der folgenden Entitäten mit der App verglichen (
 | PV3-Leistung (`sf_pv3_power_w`) | 09:12 | 125 W | 126 W | +1 W | verified |
 | PV2-Leistung (`sf_pv2_power_w`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | verified |
 | PV4-Leistung (`sf_pv4_power_w`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | verified |
-| PV-Summe (`sf_pv_power_w`) | 09:15 | 266 W | 270 W | +4 W | hypothesis |
+| PV-Gesamtleistung (`sf_pv_power_w`) | gegen 09:15 | 266 W | 270 W (direkte Entität; Recorder 09:15:10) | +4 W | verified |
 | Akku-Ladeleistung (`sf_pack_output_power_w`) | 09:15 | 64 W | 67 W | +3 W | verified |
-| Ausgang zum Haus (`sf_home_power_w`) | 09:15 | 202 W | 203 W | +1 W | derived |
+| Ausgang zum Haus (`sf_home_power_w`) | gegen 09:15 | 202 W | 203 W (direkte HA-Entität) | +1 W | verified |
 | Netzbezug heute (`meter_energy_today_kwh`) | 09:21 | 29,03 kWh | 29,03 kWh | 0 kWh | derived |
 | Eingang PC, Energie des Tages (`sf_today_energy_kwh`) | 2026-12-10, 16:30 | 0,57 Wh | 0,57 Wh | 0 Wh | hypothesis |
 
 ## Offene Punkte
 
-- PV2 und PV4 bei Werten ungleich 0: noch nicht verglichen. Die Werte der PV-Summe, der Akkuleistung und der Ausgangsfelder müssen bei Tageslicht und während des Ladens und Entladens gegen die App geprüft werden. Tageswerte sind noch nicht verglichen (siehe [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17).
+- PV2 und PV4 bei Werten ungleich 0: noch nicht verglichen. Weitere Vergleiche der PV-Gesamtleistung, Akkuleistung und Ausgangsfelder sind nötig. Die frühere Momentaufnahme mit 11 W in `solarInputPower` bei PV1–PV4 mit 0 W bleibt ungeklärt; die Übereinstimmung um 09:15 belegt keine Gleichheit mit den Kanälen. Tageswerte sind noch nicht verglichen (siehe [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17).
 - Die Richtung der Live-Werte `sf_output_power_w` und `sf_charge_power_w` muss gegen die App geprüft werden.
 - `sf_output_power_w`: Ein gemessenes Ereignis (800 W) deutet auf Ausgang ins Haus. Der Status bleibt vorerst `hypothesis`, weil die Umstellung auf `derived` die Entität auch standardmäßig aktivieren würde. Das ist eine eigene Entscheidung.
 - Entladerichtung: bestätigen durch eine Entladung unter bekannter Last, bei gleichzeitiger Aufzeichnung des Ladestands.

@@ -1,4 +1,4 @@
-"""Config flow: account, password and app key. Checks everything before saving.
+"""Config flow: account and password. The bundled public key and device list are checked.
 
 Supports the initial setup, re-authentication after a password change and reconfiguration.
 """
@@ -26,6 +26,7 @@ from homeassistant.helpers.selector import (
 
 from .client import ApiError, AuthError, ZendureApi, parse_spki_base64
 from .const import (
+    APP_PUBLIC_KEY_B64,
     CONF_ACCOUNT,
     CONF_APP_KEY,
     CONF_PASSWORD,
@@ -45,10 +46,15 @@ STEP_USER_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_ACCOUNT): TextSelector(),
         vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
-        vol.Required(CONF_APP_KEY): TextSelector(TextSelectorConfig(multiline=True)),
     }
 )
 STEP_REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR})
+STEP_RECONFIGURE_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_ACCOUNT): TextSelector(),
+        vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
+    }
+)
 
 
 def _title_for(account: str) -> str:
@@ -74,9 +80,10 @@ def _poll_interval_schema(current: int) -> vol.Schema:
 
 
 class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Set up a Zendure account with its public app key."""
+    """Set up a Zendure account using the bundled public app key."""
 
-    VERSION = 1
+    VERSION = 2
+    MINOR_VERSION = 0
 
     _device_ids: set[int] = set()
 
@@ -86,11 +93,11 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
         return ZendureOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for account, password and app key, then validate them."""
+        """Ask for account and password, using the bundled app public key."""
         errors: dict[str, str] = {}
         if user_input is not None:
             user_id, errors = await self._async_validate(
-                user_input[CONF_ACCOUNT], user_input[CONF_PASSWORD], user_input[CONF_APP_KEY]
+                user_input[CONF_ACCOUNT], user_input[CONF_PASSWORD]
             )
             if not errors:
                 await self.async_set_unique_id(user_id)
@@ -102,7 +109,6 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                     data={
                         CONF_ACCOUNT: user_input[CONF_ACCOUNT],
                         CONF_PASSWORD: user_input[CONF_PASSWORD],
-                        CONF_APP_KEY: user_input[CONF_APP_KEY],
                     },
                 )
         suggested = {
@@ -126,7 +132,7 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             user_id, errors = await self._async_validate(
-                entry.data[CONF_ACCOUNT], user_input[CONF_PASSWORD], entry.data[CONF_APP_KEY]
+                entry.data[CONF_ACCOUNT], user_input[CONF_PASSWORD], entry.data.get(CONF_APP_KEY)
             )
             if not errors:
                 if entry.unique_id and user_id != entry.unique_id:
@@ -144,12 +150,14 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change account, password or app key of the existing entry."""
+        """Change account credentials, preserving a legacy per-entry key when present."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
             user_id, errors = await self._async_validate(
-                user_input[CONF_ACCOUNT], user_input[CONF_PASSWORD], user_input[CONF_APP_KEY]
+                user_input[CONF_ACCOUNT],
+                user_input[CONF_PASSWORD],
+                entry.data.get(CONF_APP_KEY),
             )
             if not errors:
                 if entry.unique_id and user_id != entry.unique_id:
@@ -160,24 +168,24 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                     data_updates={
                         CONF_ACCOUNT: user_input[CONF_ACCOUNT],
                         CONF_PASSWORD: user_input[CONF_PASSWORD],
-                        CONF_APP_KEY: user_input[CONF_APP_KEY],
                     },
                     reason="reconfigure_successful",
                 )
-        suggested = {CONF_ACCOUNT: entry.data[CONF_ACCOUNT], CONF_APP_KEY: entry.data[CONF_APP_KEY]}
+        suggested = {CONF_ACCOUNT: entry.data[CONF_ACCOUNT]}
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, suggested),
+            data_schema=self.add_suggested_values_to_schema(STEP_RECONFIGURE_SCHEMA, suggested),
             errors=errors,
         )
 
     async def _async_validate(
-        self, account: str, password: str, app_key: str
+        self, account: str, password: str, legacy_key: str | None = None
     ) -> tuple[str, dict[str, str]]:
-        """Check key, sign-in and device list. Returns the user id and the errors."""
+        """Check the app key, sign-in and device list; return the user id and errors."""
         try:
-            key = parse_spki_base64(app_key)
+            key = parse_spki_base64(legacy_key or APP_PUBLIC_KEY_B64)
         except (ValueError, IndexError, KeyError, TypeError):
+            _LOGGER.error("The bundled Zendure app public key is invalid")
             return "", {"base": "invalid_key"}
 
         api = ZendureApi(async_get_clientsession(self.hass), key)

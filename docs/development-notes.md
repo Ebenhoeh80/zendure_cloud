@@ -10,7 +10,7 @@ The repository has two layers.
 
 **Client library** (`custom_components/zendure_cloud/client/`):
 
-- `crypto.py`: parses the app public key (Base64 SPKI), builds the request signature and the RSA encryption used for the login.
+- `crypto.py`: parses the bundled app public key (Base64 SPKI), builds the request signature and the RSA encryption used for the login.
 - `api.py`: HTTP client (`ZendureApi`), session handling, device discovery, error types `ApiError` and `AuthError`.
 - `mapping.py`: turns raw cloud payloads into `Measurement` objects with a key, value, unit, evidence status and a short evidence note.
 - `mqtt_feed.py`: parser for live `/report` and energy messages, and the topic routing. Covered by tests.
@@ -29,9 +29,9 @@ The client package does not import Home Assistant. This is what allows the libra
   - A rejected sign-in stops the MQTT feed (`_auth_failed`), because the feed still uses the rejected token. The reauthentication reloads the entry.
   - Errors are isolated per device. An API error or unexpected data in the answer for one device does not stop the other devices. Unexpected data is logged once per device.
   - Shared (guest or family) devices: a failure is logged once, at information level. The shared part is not requested again for 10 minutes (`SHARED_RETRY_S` in `client/api.py`). The shared devices of the last success are kept for at most 3600 seconds (`SHARED_CACHE_MAX_S`).
-- `config_flow.py`: asks for account, password and app public key. Before saving, it checks the key, the sign-in and the device list. It also contains the reauthentication step for a changed password.
+- `config_flow.py`: asks for account and password, then checks the sign-in and device list using the bundled app key. It also contains the reauthentication step for a changed password. Version 1 entries drop a duplicate key copy when it matches the bundled key; different legacy overrides are preserved for compatibility.
 - `sensor.py`: one sensor per measurement key. Each sensor carries the `evidence_status` attribute. The platform remembers the unique IDs it has created. An entity removed from the entity registry is created again at the next update, as long as the device delivers its value. `PARALLEL_UPDATES = 0`, because the entities only read coordinator data.
-- `translations/`, `strings.json`: UI texts in English and German.
+- `translations/`, `strings.json`: UI texts in English, German, French and Spanish.
 
 ### Evidence status
 
@@ -75,7 +75,8 @@ The integration tests use the Home Assistant test harness (`pytest-homeassistant
 ## 3. Known limits
 
 - **Daily counters:** the reset of the meter's daily counters (energy today, export today) has not yet been observed.
-- **Unvalidated values:** PV inputs, the battery power sum, grid values and the energy of the day are not validated against the app. Their status is `hypothesis`. The battery discharge power and the output to home are `derived`. The battery charge power is `verified` against one app value (11 W while charging).
+- **Evidence limits:** PV1 and PV3 are `verified` against one app reading each; PV2 and PV4 are `verified` at 0 W only, with non-zero comparisons still open. PV total power (`solarInputPower`) and output to home (`outputHomePower`) are each `verified` against one approximately simultaneous app comparison; output to home is not total consumption or battery power alone. These observations do not establish equality between PV total and channels or grid import/export direction.
+- **Other measurements:** Battery charge power is `verified` against one app value (11 W while charging); discharge power is `derived`, not app-verified. SolarFlow AC total input (`gridInputPower`) is `derived` from one charging phase compared with a measuring plug, not an app comparison; other operating modes remain open. The battery power sum and energy of the day remain `hypothesis`; other unverified fields and daily energy comparisons remain open. The calculated PV energy integrates PV1–PV4 and has not been compared with the app's daily solar total. See [FINDINGS.md](FINDINGS.md), sections 7 and 17.
 - **Output limit:** the value of the output limit changed between tests. The cause is not known.
 - **Single session:** in our tests, signing in with the integration logged the Zendure app out on the phone.
 - **Undocumented endpoints:** Zendure does not document the endpoints or the signature scheme. A server-side change can break the integration without notice.
@@ -89,6 +90,6 @@ The integration tests use the Home Assistant test harness (`pytest-homeassistant
 
 ## 5. Method note
 
-The request signature and the endpoint behaviour were derived from the publicly distributed Android app and were checked against the cloud's responses. No app code, keys or captured traffic are part of this repository. The app public key is entered by the user during setup.
+The request signature and endpoint behaviour were derived from the publicly distributed Zendure Android app and checked against cloud responses. The public RSA key used by app protocol version 7.2.0 is bundled in this repository; it is public protocol data, not an account credential. No app code, private keys, account credentials or captured traffic are included. A future server-side key rotation or protocol change requires an integration update.
 
 License: Apache License 2.0 (see [LICENSE](../LICENSE)).

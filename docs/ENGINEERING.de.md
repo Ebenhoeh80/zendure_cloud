@@ -13,7 +13,7 @@ Diese Seite beschreibt, wie die Integration arbeitet: Komponenten und Datenfluss
 | Komponente | Datei | Aufgabe |
 |---|---|---|
 | HTTP-Client | `client/api.py` | Signierte, nur lesende Anfragen an die Cloud (Anmeldung, Geräte-Listen, Details). Nutzt die von Home Assistant geteilte aiohttp-Sitzung. |
-| Schlüssel und Signatur | `client/crypto.py` | Liest den öffentlichen App-Schlüssel aus dem Konfigurationseintrag und baut den Signatur-Header jeder Anfrage. |
+| Schlüssel und Signatur | `client/crypto.py`, `const.py` | Verarbeitet den eingebetteten öffentlichen RSA-Schlüssel aus dem Zendure-Android-App-Protokoll und baut den Signatur-Header jeder Anfrage. Der Schlüssel ist ein öffentlicher Protokollwert, kein Zugang. |
 | Live-Feed | `client/mqtt_live.py`, `client/mqtt_feed.py` | Abonniert den MQTT-Broker der Cloud mit paho-mqtt in einem eigenen Thread. Verarbeitet Nachrichten. Veröffentlicht nie. |
 | Zuordnung | `client/mapping.py` | Macht aus Rohdaten `Measurement`-Objekte mit Schlüssel, Einheit und Belegstatus. |
 | Coordinator | `coordinator.py` | Fragt im eingestellten Intervall ab (Standard 60 s), verwaltet die Sitzung, startet und stoppt den Live-Feed, hält Werte und löst Reparatur und erneute Anmeldung aus. |
@@ -105,7 +105,7 @@ Weitere feste Werte: `MQTT_PORT` ist 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_
 | Anmeldeantwort ohne brauchbare Broker-Daten, oder Broker-Passwort lässt sich nicht entschlüsseln | Kein Feed. Nur Cloud-Abruf. | Die Broker-Daten werden erst bei der nächsten Anmeldung erneut gelesen. |
 | Regions-URL in der Anmeldeantwort ist nicht HTTPS | Die Standard-Basis-URL wird verwendet. | Nicht nötig. |
 | Konfigurationsablauf dauert länger als 65 s | Fehler `cannot_connect`. | Die Nutzerin oder der Nutzer sendet das Formular erneut. |
-| Gespeicherter App-Schlüssel lässt sich nicht lesen | Einrichtungsfehler (`ConfigEntryError`). | Neu konfigurieren mit einem gültigen Schlüssel. |
+| Eingebetteter App-Schlüssel lässt sich nicht lesen | Einrichtungsfehler (`ConfigEntryError`). | Integration aktualisieren oder Fehler melden. |
 
 Wenn die Geräte-Liste nicht gelesen werden kann, werden die Geräte sofort nicht verfügbar (Standard von Home Assistant). Die Haltefrist von 120 s gilt nur für eine fehlgeschlagene Detail-Anfrage eines einzelnen Geräts.
 
@@ -161,7 +161,7 @@ Die Workflows enthalten keinen mypy-Schritt und keine Schwelle für die Testabde
 
 - Lint und Tests laufen in der CI durch.
 - Dokumentation und CHANGELOG sind in jeder Sprachfassung aktualisiert, die das Repository hat.
-- Keine Kontodaten, Geräte-Kennungen, Seriennummern, Tokens oder App-Schlüssel in Code, Dokumentation, Tests oder Protokollen (Vorlage für Pull Requests).
+- Keine Kontodaten, Geräte-Kennungen, Seriennummern, Tokens, Passwörter oder privaten Schlüssel in Code, Dokumentation, Tests oder Protokollen. Der eingebettete öffentliche App-Schlüssel ist die dokumentierte Protokollausnahme.
 
 ## 7. Abgelehnte Optionen
 

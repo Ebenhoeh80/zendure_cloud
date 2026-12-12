@@ -28,7 +28,7 @@ Merci de vouloir améliorer cette intégration Home Assistant. Les contributions
 ## Niveau de qualité exigé
 
 - Suivez l'[échelle de qualité des intégrations Home Assistant](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-- Ne journalisez jamais de mots de passe ni de tokens. Ne committez jamais la clé publique de l'application ni les identifiants d'appareil. L'entrée de configuration stocke le mot de passe par conception (voir [SECURITY.fr.md](SECURITY.fr.md)) ; n'ajoutez aucun stockage supplémentaire de mots de passe ou de tokens.
+- Ne journalisez jamais de mots de passe ni de tokens. La clé publique intégrée est une donnée publique intentionnelle du protocole ; n'ajoutez pas de clés privées, d'identifiants de compte ou d'identifiants d'appareil. L'entrée de configuration stocke le mot de passe par conception (voir [SECURITY.fr.md](SECURITY.fr.md)) ; n'ajoutez aucun stockage supplémentaire de mots de passe ou de tokens.
 - N'ajoutez pas dans `manifest.json` de dépendances que Home Assistant fournit déjà.
 
 ## Contributions assistées par IA
@@ -38,7 +38,7 @@ L'utilisation d'assistants IA est permise, selon ces règles :
 - **Indiquez-le** dans la pull request ou l'issue (par exemple « préparé avec un assistant IA »), afin que les relecteurs sachent qu'ils doivent regarder de près.
 - **Vous êtes responsable** de votre contribution. Lisez, comprenez et testez tout ce que vous soumettez ; n'envoyez pas de sortie IA non relue.
 - **Testez sur de vrais appareils ou sur le vrai service cloud** lorsque la modification les touche. N'affirmez pas avoir effectué un test que vous n'avez pas exécuté.
-- **Aucun secret** dans les prompts, les journaux ou les exemples (mots de passe, tokens, clés d'application, données de compte, numéros de série, identifiants d'appareil).
+- **Aucun secret ni donnée personnelle** dans les prompts, journaux ou exemples (mots de passe, tokens, clés privées, données de compte, numéros de série, identifiants d'appareil). La clé publique intégrée n'est pas un secret.
 
 Le mainteneur travaille également avec des outils d'IA. Chaque modification est relue et testée par un humain avant publication, et les pull requests et issues créées de cette manière portent une mention.
 

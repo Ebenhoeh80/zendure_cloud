@@ -12,8 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import DeviceRef, Session
-from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
-from tests.test_crypto import E, N, build_spki_base64
+from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 METER_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["meter_detail"]
@@ -22,7 +21,6 @@ REAL_MAP_SOLARFLOW = coordinator_module.map_solarflow
 CONFIG = {
     CONF_ACCOUNT: "user@example.invalid",
     CONF_PASSWORD: "correct-password",
-    CONF_APP_KEY: build_spki_base64(N, E),
 }
 
 

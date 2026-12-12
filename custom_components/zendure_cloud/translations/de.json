@@ -3,16 +3,14 @@
     "step": {
       "user": {
         "title": "Zendure-Konto verbinden",
-        "description": "Gib die Anmeldedaten deines Zendure-App-Kontos und den öffentlichen App-Schlüssel ein. **Warnung:** Zendure erlaubt pro Konto nur eine aktive App-Sitzung. In unseren Tests meldete die Anmeldung hier die Zendure-App auf deinem Smartphone ab; dort musst du dich danach erneut anmelden.",
+        "description": "Gib dein Zendure-Konto und Passwort ein. Die Integration verwendet den eingebetteten öffentlichen RSA-Schlüssel aus dem Protokoll der Zendure-Android-App. **Achtung:** Zendure erlaubt pro Konto nur eine aktive App-Sitzung. In unseren Tests meldete die Anmeldung hier die Zendure-App auf deinem Smartphone ab; dort musst du dich danach erneut anmelden.",
         "data": {
           "account": "Konto",
-          "password": "Passwort",
-          "app_public_key": "Öffentlicher App-Schlüssel"
+          "password": "Passwort"
         },
         "data_description": {
           "account": "Anmeldename deines Zendure-App-Kontos.",
-          "password": "Passwort deines Zendure-App-Kontos.",
-          "app_public_key": "Öffentlicher Schlüssel der Zendure-App im Base64-Format (SPKI). Das Projekt stellt ihn nicht bereit."
+          "password": "Passwort deines Zendure-App-Kontos."
         }
       },
       "reauth_confirm": {
@@ -27,21 +25,19 @@
       },
       "reconfigure": {
         "title": "Zendure-Verbindung ändern",
-        "description": "Ändere Anmeldename oder App-Schlüssel. Der Eintrag wird vor dem Speichern geprüft. In unseren Tests meldete die Anmeldung die Zendure-App auf deinem Smartphone ab.",
+        "description": "Ändere Konto und Passwort. Der eingebettete öffentliche RSA-Schlüssel wird automatisch verwendet. Der Eintrag wird vor dem Speichern geprüft. In unseren Tests meldete die Anmeldung die Zendure-App auf deinem Smartphone ab.",
         "data": {
           "account": "Konto",
-          "password": "Passwort",
-          "app_public_key": "Öffentlicher App-Schlüssel"
+          "password": "Passwort"
         },
         "data_description": {
           "account": "Anmeldename deines Zendure-App-Kontos.",
-          "password": "Passwort deines Zendure-App-Kontos.",
-          "app_public_key": "Öffentlicher Schlüssel der Zendure-App im Base64-Format (SPKI)."
+          "password": "Passwort deines Zendure-App-Kontos."
         }
       }
     },
     "error": {
-      "invalid_key": "Der öffentliche App-Schlüssel konnte nicht gelesen werden. Prüfe, ob du ihn vollständig kopiert hast (Base64, SPKI-Format).",
+      "invalid_key": "Der eingebettete Zendure-App-Schlüssel ist ungültig. Aktualisiere die Integration oder melde den Fehler.",
       "invalid_auth": "Die Anmeldung wurde abgelehnt. Prüfe Konto und Passwort.",
       "cannot_connect": "Die Zendure-Cloud hat nicht rechtzeitig geantwortet. Prüfe die Internetverbindung deines Home-Assistant-Systems und versuche es erneut.",
       "no_devices": "Für dieses Konto wurden keine Geräte gefunden. Prüfe, ob das Konto Zugriff auf die Anlage hat, als Besitzer oder über einen geteilten Gastzugang.",
@@ -86,7 +82,7 @@
   },
   "exceptions": {
     "invalid_app_key": {
-      "message": "Der gespeicherte öffentliche App-Schlüssel ist ungültig. Konfiguriere die Integration neu."
+      "message": "Der eingebettete Zendure-App-Schlüssel ist ungültig. Aktualisiere die Integration oder melde den Fehler."
     },
     "auth_rejected": {
       "message": "Die Zendure-Cloud hat die gespeicherten Anmeldedaten abgelehnt"
@@ -143,7 +139,7 @@
         "name": "Maximale Wechselrichterleistung"
       },
       "sf_pv_power_w": {
-        "name": "PV-Leistung (unbestätigt)"
+        "name": "PV-Leistung"
       },
       "sf_pv1_power_w": {
         "name": "PV1-Leistung"
@@ -155,7 +151,7 @@
         "name": "Akku-Leistung (positiv = Laden)"
       },
       "sf_grid_input_w": {
-        "name": "AC-Gesamteingangsleistung (unbestätigt)"
+        "name": "AC-Gesamteingangsleistung"
       },
       "sf_home_power_w": {
         "name": "Ausgang zum Haus"

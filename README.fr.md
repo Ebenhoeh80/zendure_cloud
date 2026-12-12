@@ -31,14 +31,14 @@ Domaine : `zendure_cloud`.
 | `derived` | Découle de la structure des données ou d'une mesure cohérente. Non comparée à l'application. |
 | `hypothesis` | Plausible d'après les noms ou libellés des champs. Non validée. Ne pas utiliser pour les automatisations. |
 
-- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : la somme PV, la somme des puissances de la batterie, les valeurs du réseau, l'énergie du jour et les deux valeurs en direct du SolarFlow.
+- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : la somme des puissances de la batterie, l'énergie du jour et les deux valeurs en direct du SolarFlow.
 
 Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en deviennent pas, est décrit dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
 
 ## Prérequis
 
 - Un compte Zendure : le compte principal qui possède le système, ou un compte invité auquel le système est partagé.
-- La **clé publique de l'application** Zendure, au format Base64 (SPKI). **Ce projet n'inclut ni ne publie cette clé.** Vous avez besoin de la clé publique de l'application Zendure.
+- La clé RSA publique du protocole de l'application Android Zendure est intégrée à cette intégration et visible dans le code source et le ZIP publié. Ce n'est pas un identifiant de compte. Elle provient du protocole de l'application version 7.2.0 ; les variantes d'autres plateformes ou régions n'ont pas été vérifiées indépendamment. Une rotation ou modification côté serveur nécessitera une mise à jour.
 - Home Assistant 2026.10.0 ou plus récent, comme déclaré dans [`hacs.json`](hacs.json).
 
 ## Installation
@@ -56,14 +56,14 @@ Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en dev
 ## Configuration
 
 1. Allez dans **Paramètres, Appareils et services**, sélectionnez **Ajouter une intégration** et recherchez « Zendure Cloud (read-only) ».
-2. Saisissez le compte, le mot de passe et la clé publique de l'application.
-3. Avant que l'entrée ne soit enregistrée, l'intégration vérifie la connexion, la clé de l'application et la liste des appareils.
+2. Saisissez le compte et le mot de passe ; aucun champ de clé d'application n'est affiché.
+3. Avant l'enregistrement, l'intégration vérifie la connexion avec la clé intégrée et la liste des appareils.
 
 **Compte invité.** Le système doit être partagé avec le compte invité. Le compte invité voit alors les mêmes appareils que le compte principal.
 
 **Une entrée par ensemble d'appareils.** Une seconde entrée pour les mêmes appareils est refusée avec un message. Utilisez l'entrée existante, ou supprimez-la d'abord.
 
-**Modifier les identifiants de connexion ou la clé de l'application.** Paramètres, Appareils et services, Zendure Cloud, les trois points, **Reconfigurer**. Les nouvelles valeurs sont vérifiées avant d'être enregistrées.
+**Modifier les identifiants de connexion.** Paramètres, Appareils et services, Zendure Cloud, les trois points, **Reconfigurer**. La même clé publique intégrée est utilisée ; seuls le compte et le mot de passe sont modifiables.
 
 **Se reconnecter.** Si le cloud refuse le mot de passe enregistré, Home Assistant crée la réparation "Zendure sign-in required" et demande à nouveau le mot de passe. Ouvrez la réparation et reconnectez-vous. La réparation disparaît après une connexion réussie.
 
@@ -102,7 +102,7 @@ L'idée : l'intégration utilise un **second compte Zendure**, et votre compte p
 1. **Créez un second compte.** Utilisez une seconde adresse e-mail. Un alias de votre propre adresse (par exemple `you+zendure@example.com`) fonctionne généralement, si votre fournisseur de messagerie le prend en charge.
 2. **Partagez le système.** Dans l'application Zendure, connecté avec votre compte **principal**, ouvrez le système et partagez-le avec le second compte. L'application peut appeler cela accès famille ou accès invité.
 3. **Vérifiez le partage.** Connectez-vous une fois à l'application Zendure avec le second compte et vérifiez qu'elle affiche les mêmes appareils. Vous pouvez ensuite vous déconnecter de l'application avec le second compte.
-4. **Ajoutez l'intégration avec le second compte.** Saisissez, lors de la configuration, le second compte, son mot de passe et la clé publique de l'application.
+4. **Ajoutez l'intégration avec le second compte.** Saisissez uniquement le second compte et son mot de passe ; la clé publique intégrée est utilisée automatiquement.
 
 Ce que cela vous apporte :
 
@@ -134,11 +134,17 @@ Les noms des entités proviennent des traductions de l'intégration. La liste co
 |---|---|---|---|
 | Smart Meter D0 | Puissance totale, puissance par phase (1 à 3), énergie totale, injection totale, énergie du jour, injection du jour | `derived` | oui |
 | Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, totaux d'énergie de charge et de décharge (calculés), firmware | `verified`, `derived` | oui |
-| Sortie et limites SolarFlow | Limite de sortie, puissance maximale de l'onduleur, sortie vers la maison, nombre d'entrées PV | `derived` | oui |
-| SolarFlow, vérifié | Prise hors réseau, entrées PV 1 et 3, entrées PV 2 et 4 (0 W au moment du relevé) | `verified` | oui |
+| Sortie et limites SolarFlow | Puissance d'entrée CA, limite de sortie, puissance maximale de l'onduleur, nombre d'entrées PV | `derived` | oui |
+| SolarFlow, vérifié | Sortie vers la maison, prise hors réseau (comparaison de puissance encore ouverte), puissance PV totale, entrées PV 1 et 3, entrées PV 2 et 4 (0 W au moment du relevé) | `verified` | oui |
 | SolarFlow, énergie PV totale | Énergie PV totale (calculée) : somme des quatre entrées PV | `derived` | oui |
-| SolarFlow, non vérifié | Somme PV, puissance de la batterie (somme), température de la batterie (unité non résolue), réseau, sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
+| SolarFlow, non vérifié | Puissance de la batterie (somme), température de la batterie (unité non résolue), sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
 | Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
+
+La puissance PV totale (`solarInputPower`, `sf_pv_power_w`) est vérifiée par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : l'appli indiquait 266 W et l'entité Home Assistant directe 270 W (recorder à 09 h 15 min 10 s). Elle est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Cela ne vérifie ni l'énergie PV calculée ni ne résout l'ancien écart de 11 W avec les canaux.
+
+La sortie vers la maison (`outputHomePower`, `sf_home_power_w`) est vérifiée par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 202 W, entité Home Assistant directe 203 W. Ce n'est ni la consommation totale ni la puissance de la batterie seule ; cela ne confirme pas le sens du soutirage ou de l'injection réseau.
+
+L'entrée CA du SolarFlow (`gridInputPower`, `sf_grid_input_w`) est `derived` (dérivée) d'une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s : 1000 W contre environ 999,7 W à une prise de mesure. Pas de comparaison avec l'appli ni de validation des autres modes ; la prise affiche des valeurs positives dans les deux sens. Ce n'est ni l'injection réseau ni le soutirage total du foyer. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage.
 
 Les deux entités MQTT du SolarFlow apparaissent après le premier message en direct. Voir [Sources de données et fraîcheur](#sources-de-données-et-fraîcheur).
 
@@ -166,7 +172,7 @@ Ajoutez-les dans la section batterie du tableau de bord énergie : le total char
 
 ## Sécurité et confidentialité
 
-- **Stockés en clair.** Le mot de passe du compte et la clé publique de l'application sont stockés en clair dans l'entrée de configuration de Home Assistant. Le stockage est local, mais non chiffré. Toute personne ayant accès à votre configuration Home Assistant ou à une sauvegarde peut les lire.
+- **Stocké en clair.** Le mot de passe du compte est stocké en clair dans l'entrée de configuration Home Assistant. Le stockage est local, mais non chiffré. Toute personne ayant accès à votre configuration Home Assistant ou à une sauvegarde peut le lire. La clé publique de l'application est dans le code source et n'est pas un identifiant de compte ; la migration des entrées version 1 supprime une copie si elle correspond à la clé intégrée. Les anciennes clés personnalisées différentes sont conservées pour compatibilité.
 - **MQTT n'est pas chiffré.** L'intégration se connecte au broker MQTT du cloud en TCP simple, sur le port 1883. Le code n'utilise pas TLS. La question de savoir si le broker propose TLS n'a pas été vérifiée. Le nom d'utilisateur du broker, le mot de passe du broker (déchiffré à partir de la réponse de connexion) et le jeton de session (utilisé comme ID client) transitent non chiffrés sur cette connexion. Toute personne pouvant lire le trafic entre votre hôte Home Assistant et le broker peut les lire.
 - **Journaux.** L'intégration n'écrit ni le mot de passe ni les jetons dans le journal de Home Assistant.
 - **Diagnostics.** Le téléchargement des diagnostics masque le compte, le mot de passe, la clé de l'application ainsi que l'identifiant et le titre de l'entrée. Les appareils n'apparaissent que sous les noms `device_1`, `device_2` etc., sans identifiants ni noms d'appareils.
@@ -181,7 +187,7 @@ Ajoutez-les dans la section batterie du tableau de bord énergie : le total char
 - **Pas d'accès local.** L'intégration ne communique qu'avec le cloud Zendure. Elle n'atteint pas les appareils de votre réseau.
 - **Non étalonnées.** Les valeurs ne sont pas étalonnées. Ne les utilisez pas pour la facturation.
 - **Non confirmé :**
-  - le sens des flux de la batterie. Le flux de charge a correspondu une fois à l'application (11 W pendant la charge). La charge à partir du surplus PV ou du réseau n'a pas été vérifiée. Le flux de décharge est dérivé de sources externes et d'un événement mesuré, et n'a pas été comparé à l'application,
+  - le sens des flux de la batterie. Le flux de charge a correspondu une fois à l'application (11 W pendant la charge). La charge à partir du surplus PV n'a pas été vérifiée ; une phase naturelle de charge CA a été observée sans comparaison avec l'appli. Le flux de décharge est dérivé de sources externes et d'un événement mesuré, et n'a pas été comparé à l'application,
   - la puissance de la batterie (somme, positive = charge) et les valeurs en direct de sortie et de charge, qui restent des hypothèses,
   - l'énergie du jour en Wh : le bilan quotidien de l'application n'a pas été reproduit,
   - l'affectation des canaux PV,
@@ -245,7 +251,7 @@ L'identifiant de l'entité dépend du nom de votre appareil et de la langue de H
 | Réparation "Zendure sign-in required" | Ouvrez la réparation et reconnectez-vous. La réparation disparaît après une connexion réussie. |
 | "The Zendure cloud did not answer in time." | Vérifiez que votre hôte Home Assistant a accès à Internet et peut résoudre `app.zendure.tech`. Réessayez ensuite. |
 | "Sign-in was rejected. Check the account and the password." | Utilisez le même compte et le même mot de passe que dans l'application Zendure. |
-| "The app public key could not be read." | Copiez à nouveau la clé entière. C'est un long texte Base64. |
+| « La clé publique Zendure intégrée est invalide. » | Mettez à jour l'intégration. Si l'erreur persiste, signalez-la avec des diagnostics expurgés. |
 | "No devices were found for this account." | Vérifiez que les appareils sont attribués au compte dans l'application Zendure. Un compte invité a besoin que le système lui soit partagé. |
 | "This login belongs to a different Zendure account than the one set up." | Utilisez le compte d'origine, ou supprimez cette entrée et configurez l'autre compte. |
 | Les entités affichent "unavailable" | Téléchargez les diagnostics (menu de l'entrée, Télécharger les diagnostics). Ils affichent les dernières valeurs et le statut de chacune, sans identifiants. |

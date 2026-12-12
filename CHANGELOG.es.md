@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+- La clave RSA pública del protocolo de la app de Android de Zendure se integra en la integración; la configuración y la reconfiguración ya no la solicitan. En las entradas de versión 1 se elimina la copia de la clave si coincide con la integrada; las claves antiguas personalizadas y distintas se conservan por compatibilidad. La clave pública forma parte del código público de la integración; las credenciales de la cuenta siguen siendo locales. La clave procede del protocolo de la app versión 7.2.0; las variantes de otras plataformas o regiones no se han verificado por separado y una rotación del servidor puede requerir una actualización.
+- La potencia de entrada CA de SolarFlow (`gridInputPower`, `sf_grid_input_w`) es `derived` (derivada), no verificada con la app: durante una fase natural de carga el 2026-12-11 hacia las 16:38:20 mostró 1000 W frente a unos 999,7 W del enchufe medidor. Activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. No es la inyección a la red ni el consumo total de la vivienda desde la red; el enchufe muestra valores positivos en ambos sentidos y otros modos siguen sin comprobarse.
+
+- La salida a la casa (`outputHomePower`, `sf_home_power_w`) está verificada mediante una comparación aproximadamente simultánea el 2026-12-11 hacia las 09:15: app 202 W, entidad directa de Home Assistant 203 W. Es la salida a la casa, no el consumo total ni solo la potencia de la batería; esto no confirma el sentido de consumo o inyección de la red.
+
+- La potencia FV total (`solarInputPower`, `sf_pv_power_w`) está verificada mediante una comparación aproximadamente simultánea el 2026-12-11 hacia las 09:15: app 266 W, entidad directa de Home Assistant 270 W (recorder a las 09:15:10). Activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. La energía FV sigue integrándose a partir de PV1–PV4 y aún no se ha comparado con los totales diarios de la app.
+
 ## [0.8.0] - 2026-12-11
 
 - Nuevo: el total de energía FV se calcula a partir de las cuatro entradas FV y viene activado por defecto en las instalaciones nuevas. Puede usarse como fuente solar en el panel de energía. El valor es una estimación; todavía no se compara con los totales diarios de la app.

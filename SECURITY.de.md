@@ -32,8 +32,7 @@ in Home Assistant selbst. Melde sie bitte dem jeweiligen Hersteller oder Projekt
 
 ## Hinweise zu dieser Integration
 
-- Das Passwort und der App-Public-Key liegen in der Konfigurationsspeicherung von Home Assistant.
-  Schütze den Zugriff auf deine Home-Assistant-Konfiguration und Backups entsprechend.
+- Das Konto-Passwort liegt in der Konfigurationsspeicherung von Home Assistant. Der öffentliche RSA-App-Schlüssel ist im Integrationscode und Release-ZIP enthalten; er ist ein öffentlicher Protokollschlüssel, kein Kontozugang. Schütze den Zugriff auf deine Home-Assistant-Konfiguration und Backups, da sie das Passwort enthalten.
 - Passwörter, Tokens, Kontodaten und Geräte-Kennungen dürfen nie in Logs oder Diagnosen erscheinen.
   Der Diagnose-Download schwärzt sie. Wenn du eine findest, die nicht geschwärzt ist, ist das eine
   Schwachstelle: bitte privat melden.
@@ -42,4 +41,4 @@ in Home Assistant selbst. Melde sie bitte dem jeweiligen Hersteller oder Projekt
   Sitzungs-Token gehen daher unverschlüsselt über das Netz; das Token dient als MQTT-Client-ID. Wer
   den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann beides
   lesen. Ob die Integration das beheben kann, hängt davon ab, ob der Broker TLS anbietet.
-- Veröffentliche den App-Public-Key und Geräte-Kennungen nicht in Issues oder Pull Requests.
+- Der eingebettete App-Public-Key ist absichtlich öffentlich. Veröffentliche keine Konto-Passwörter, Sitzungs- oder Broker-Tokens, Kontodaten oder Geräte-Kennungen in Issues oder Pull Requests.

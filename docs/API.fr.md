@@ -66,7 +66,7 @@ Les chemins sont relatifs à l'URL de base. Les champs lus sont listés dans cet
 
 La réponse de connexion fournit aussi `userId`. L'intégration l'utilise comme identifiant unique de l'entrée de configuration.
 
-La réponse de connexion contient `accessToken` (le jeton de session) et `iotPassword`. Le mot de passe du broker MQTT est renvoyé chiffré. L'intégration le déchiffre avec la clé publique de l'application que l'utilisateur saisit pendant la configuration. La méthode de déchiffrement n'est pas documentée ici.
+La réponse de connexion contient `accessToken` (le jeton de session) et `iotPassword`. Le mot de passe du broker MQTT est renvoyé chiffré. L'intégration le traite avec la clé RSA publique intégrée du protocole de l'application Android Zendure. Cette clé est une donnée publique du protocole, pas un identifiant de compte ; la méthode n'est pas documentée ici.
 
 ## 5. Référence des champs
 
@@ -94,14 +94,14 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `outputLimit` | W | `sf_output_limit_w` | dérivé |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | dérivé |
 | `pvNum` | Nombre | `sf_pv_num` | dérivé |
-| `solarInputPower` | W | `sf_pv_power_w` | hypothèse |
+| `solarInputPower` | W | `sf_pv_power_w` | vérifié (une comparaison approximativement simultanée avec l'appli le 2026-12-11 vers 09 h 15 : 266 W contre 270 W pour l'entité directe ; recorder à 09 h 15 min 10 s) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | vérifié (un relevé de l'appli, 2026-12-11) |
 | `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | vérifié (0 W seulement, un relevé de l'appli, 2026-12-11) |
 | `outputPackPower` (flux A) | W. Puissance de charge. | `sf_pack_output_power_w` | vérifié (une comparaison avec l'application) |
 | `packInputPower` (flux B) | W. Puissance de décharge. | `sf_pack_input_power_w` | dérivé |
 | Flux A moins flux B | W. Positive pendant la charge. | `sf_battery_power_w` | hypothèse |
-| `gridInputPower` | W | `sf_grid_input_w` | hypothèse |
-| `outputHomePower` | W. Sortie vers la maison. | `sf_home_power_w` | dérivé |
+| `gridInputPower` | W. Entrée CA du SolarFlow, pas injection réseau ni soutirage total du foyer. | `sf_grid_input_w` | dérivé (une observation de charge le 2026-12-11 vers 16 h 38 min 20 s : 1000 W contre environ 999,7 W à la prise de mesure ; pas de comparaison avec l'appli) |
+| `outputHomePower` | W. Sortie vers la maison, pas consommation totale ni puissance de la batterie seule. | `sf_home_power_w` | vérifié (une comparaison approximativement simultanée avec l'appli le 2026-12-11 vers 09 h 15 : 202 W contre 203 W de l'entité HA directe ; pas de vérification du sens réseau) |
 | `gridOffPower` | W | `sf_off_grid_w` | vérifié (confirmation de l'utilisateur) |
 | `gridOffPower2` | W | non attribué | absent de cet appareil |
 | `acOutputPower` | W | `sf_ac_output_power_w` | hypothèse |
@@ -118,6 +118,10 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `packDataList[0].maxVol` | Divisé par 100, affiché en V par cellule | `sf_cell_max_voltage_v` | dérivé |
 | `packDataList[0].minVol` | Divisé par 100, affiché en V par cellule | `sf_cell_min_voltage_v` | dérivé |
 | `packDataList[0].version` | Texte | `sf_battery_firmware` | dérivé |
+
+L'entrée CA du SolarFlow est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. La prise de mesure affiche des valeurs positives dans les deux sens ; cette seule observation de charge ne valide pas les autres modes.
+
+La puissance PV totale est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. L'énergie PV calculée séparément intègre PV1–PV4, pas `solarInputPower` ; la comparaison journalière et les comparaisons de PV2 et PV4 à des valeurs non nulles restent ouvertes. L'ancien instantané à 11 W avec PV1–PV4 à 0 W reste inexpliqué.
 
 Les tensions ne sont lues que dans le premier pack. Tout autre champ numérique ou booléen de la réponse SolarFlow figure dans ce tableau ou est listé avec sa justification dans [entity-catalog.md](entity-catalog.fr.md). Un test impose cela pour chaque nouveau champ.
 
@@ -143,7 +147,7 @@ Les numéros de série, les clés d'appareil et les adresses réseau ne sont jam
 - Le client se connecte une fois par session et réutilise le jeton de session pour toutes les requêtes.
 - Une nouvelle connexion n'a lieu que lorsque la session est refusée (HTTP ou code 401). Le coordinateur relance l'interrogation une fois après une nouvelle connexion. Si elle est aussi refusée, le mot de passe enregistré est considéré comme invalide et le flux de réauthentification démarre.
 - **Observé :** lors des tests, la connexion via l'intégration a déconnecté l'application Zendure du téléphone. Cela suggère une session active par compte. Non vérifié indépendamment. Le cloud ne le documente pas.
-- Le jeton de session est conservé en mémoire. Le mot de passe et la clé publique de l'application sont enregistrés dans l'entrée de configuration. [SECURITY.md](../SECURITY.fr.md) décrit ce point.
+- Le jeton de session est conservé en mémoire. Le mot de passe du compte est enregistré dans l'entrée de configuration ; la clé publique de l'application est intégrée au code. Pour les entrées version 1, la copie de clé est supprimée si elle correspond à la clé intégrée ; les anciennes clés personnalisées différentes sont conservées pour compatibilité. [SECURITY.fr.md](../SECURITY.fr.md) décrit le modèle de sécurité.
 
 ## 8. Accès partagé
 
@@ -172,7 +176,7 @@ L'interrogation n'a pas de backoff propre. Après une interrogation échouée, l
 ## 10. Volontairement non documenté
 
 - **Autres points de terminaison.** L'intégration n'appelle que des points de terminaison en lecture. Les points de terminaison qui modifient les réglages des appareils ou servent à d'autres actions ne sont pas documentés.
-- **Signature et gestion des clés.** La procédure de signature, le déchiffrement du mot de passe du broker et la gestion de la clé d'application ne sont pas documentés.
+- **Détails cryptographiques.** La construction de la signature et l'algorithme de déchiffrement du mot de passe du broker ne sont pas documentés. La clé publique intégrée est décrite ci-dessus ; aucune clé privée ou propre à un compte n'est incluse.
 - **Commande des appareils.** La commande des appareils ne fait pas partie de cette intégration et n'est pas décrite.
 
 ## Documents associés

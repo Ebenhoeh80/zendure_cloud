@@ -31,14 +31,14 @@ Domain: `zendure_cloud`.
 | `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
 | `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
 
-- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the PV sum, the battery power sum, the grid values, the energy of the day and the two live SolarFlow values.
+- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the battery power sum, the energy of the day and the two live SolarFlow values.
 
 Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
 
 ## Requirements
 
 - A Zendure account: the main account that owns the system, or a guest account to which the system is shared.
-- The **public app key** of the Zendure app, in Base64 (SPKI) format. **This project does not include or publish this key.** You need the public key of the Zendure app.
+- The public RSA key used by Zendure's Android app protocol is bundled in this integration. It is visible in the source code and release ZIP and is not an account credential. The key was taken from app protocol version 7.2.0; other platform or region variants have not been independently checked. A server-side rotation or protocol change requires an integration update.
 - Home Assistant 2026.10.0 or newer, as declared in [`hacs.json`](hacs.json).
 
 ## Installation
@@ -56,14 +56,14 @@ Which cloud field becomes which entity, and why some fields do not, is described
 ## Setup
 
 1. Go to **Settings, Devices and services**, select **Add integration**, and search for "Zendure Cloud (read-only)".
-2. Enter the account, the password and the app public key.
-3. Before the entry is saved, the integration checks the sign-in, the app key and the device list.
+2. Enter the account and password; no app-key field is shown.
+3. Before the entry is saved, the integration checks the sign-in using the bundled app key and checks the device list.
 
 **Guest account.** The system must be shared with the guest account. The guest account then sees the same devices as the main account.
 
 **One entry per device set.** A second entry for the same devices is refused with a message. Use the existing entry, or remove it first.
 
-**Changing the login or the app key.** Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. The new values are checked before they are saved.
+**Changing the login.** Settings, Devices and services, Zendure Cloud, the three dots, **Reconfigure**. The same bundled public key is used; only the account credentials can be changed.
 
 **Signing in again.** If the cloud rejects the stored password, Home Assistant creates the repair "Zendure sign-in required" and asks for the password again. Open the repair and sign in again. The repair disappears after a successful sign-in.
 
@@ -102,7 +102,7 @@ Steps (the exact menu names depend on the app version, so search the app for "sh
 1. **Create a second account.** Use a second e-mail address. An alias of your own address (for example `you+zendure@example.com`) usually works, if your mail provider supports it.
 2. **Share the system.** In the Zendure app, signed in with your **main** account, open the system and share it with the second account. The app may call this family access or guest access.
 3. **Check the share.** Sign in to the Zendure app with the second account once and check that it shows the same devices. You can then sign out of the app with the second account again.
-4. **Add the integration with the second account.** Enter the second account, its password and the app public key in the setup.
+4. **Add the integration with the second account.** Enter only the second account and its password; the bundled app key is used automatically.
 
 What this gives you:
 
@@ -134,11 +134,17 @@ Entity names come from the integration's translations. The full list is in [docs
 |---|---|---|---|
 | Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `derived` | yes |
 | SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, charge and discharge energy totals (calculated), firmware | `verified`, `derived` | yes |
-| SolarFlow output and limits | Output limit, maximum inverter power, output to home, number of PV inputs | `derived` | yes |
-| SolarFlow, verified | Off-grid outlet, PV inputs 1 and 3, PV inputs 2 and 4 (0 W at the time of the reading) | `verified` | yes |
+| SolarFlow output and limits | AC input power, output limit, maximum inverter power, number of PV inputs | `derived` | yes |
+| SolarFlow, verified | Output to home, off-grid outlet (power comparison still open), PV total power, PV inputs 1 and 3, PV inputs 2 and 4 (0 W at the time of the reading) | `verified` | yes |
 | SolarFlow PV energy total | PV energy total (calculated): sum of the four PV inputs | `derived` | yes |
-| SolarFlow, unverified | PV sum, battery power (sum), battery temperature (unit unresolved), grid, AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| SolarFlow, unverified | Battery power (sum), battery temperature (unit unresolved), AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
+
+PV total power (`solarInputPower`, `sf_pv_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: the app showed 266 W and the direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. This does not verify the calculated PV energy total or resolve the earlier 11 W discrepancy with the channels.
+
+Output to home (`outputHomePower`, `sf_home_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: app 202 W, direct Home Assistant entity 203 W. It is not total consumption or battery power alone, and does not establish grid import/export direction.
+
+SolarFlow AC input (`gridInputPower`, `sf_grid_input_w`) is `derived` from one natural charging phase on 2026-12-11 around 16:38:20: 1000 W versus ~999.7 W at a measuring plug. No app comparison or validation of other modes; the plug displays positive values in both directions. It is not grid export or total household grid draw. Enabled by default for new installations; existing registry entries keep their setting.
 
 The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
 
@@ -166,7 +172,7 @@ Add them in the battery section of the Energy dashboard: the charged total as en
 
 ## Security and privacy
 
-- **Stored in plain text.** The account password and the app public key are stored in plain text in the configuration entry of Home Assistant. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or to a backup can read them.
+- **Stored in plain text.** The account password is stored in plain text in the Home Assistant config entry. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or a backup can read it. The public app key is bundled in the source and is not an account credential; version 1 entries drop a duplicate copy when it matches the bundled key, while different legacy overrides are preserved for compatibility.
 - **MQTT is not encrypted.** The integration connects to the MQTT broker of the cloud as plain TCP on port 1883. The code does not use TLS. Whether the broker offers TLS has not been checked. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over this connection. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
 - **Logs.** The integration does not write the password or tokens to the Home Assistant log.
 - **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
@@ -181,7 +187,7 @@ Add them in the battery section of the Energy dashboard: the charged total as en
 - **No local access.** The integration only talks to the Zendure cloud. It does not reach the devices in your network.
 - **Not calibrated.** Values are not calibrated. Do not use them for billing.
 - **Unconfirmed:**
-  - the direction of the battery flows. The charge flow matched the app once (11 W while charging). Charging from PV surplus or from the grid has not been checked. The discharge flow is derived from external sources and one measured event, and has not been compared with the app,
+  - the direction of the battery flows. The charge flow matched the app once (11 W while charging). Charging from PV surplus has not been checked; a natural AC charging phase was observed, without an app comparison. The discharge flow is derived from external sources and one measured event, and has not been compared with the app,
   - the battery power (sum, positive = charging) and the live output and charge values, which are still hypotheses,
   - the energy of the day in Wh: the app's daily balance was not reproduced,
   - the assignment of the PV channels,
@@ -245,7 +251,7 @@ The entity ID depends on your device name and on the language of Home Assistant.
 | Repair "Zendure sign-in required" | Open the repair and sign in again. The repair disappears after a successful sign-in. |
 | "The Zendure cloud did not answer in time." | Check that your Home Assistant host has internet access and can resolve `app.zendure.tech`. Then try again. |
 | "Sign-in was rejected. Check the account and the password." | Use the same account and password as in the Zendure app. |
-| "The app public key could not be read." | Copy the whole key again. It is one long Base64 text. |
+| "The bundled Zendure app public key is invalid." | Update the integration. If the error persists, report it with redacted diagnostics. |
 | "No devices were found for this account." | Check that the devices are assigned to the account in the Zendure app. A guest account needs the system shared with it. |
 | "This login belongs to a different Zendure account than the one set up." | Use the original account, or remove this entry and set up the other account. |
 | Entities show "unavailable" | Download the diagnostics (entry menu, Download diagnostics). It shows the last values and the status of each one, without credentials. |

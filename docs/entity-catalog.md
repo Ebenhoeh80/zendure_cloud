@@ -16,7 +16,7 @@ An entity name that ends in "(unverified)" marks a meaning that is not confirmed
 
 ## Photovoltaic inputs
 
-The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app's display of 0 W on 2026-12-11 (user reading); they are verified and enabled by default, but not yet compared at a non-zero value. The PV total `solarInputPower` (`sf_pv_power_w`) is a hypothesis and disabled by default; it is not used for the PV energy total. Details: [FINDINGS.md](FINDINGS.md), section 17.
+The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app's display of 0 W on 2026-12-11 (user reading); they are verified and enabled by default, but not yet compared at a non-zero value. PV total power `solarInputPower` (`sf_pv_power_w`) is verified from one approximately simultaneous comparison on 2026-12-11 around 09:15: app 266 W, direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. It is not used for the PV energy total, which integrates PV1–PV4. Details: [FINDINGS.md](FINDINGS.md), section 17.
 
 ## Battery
 
@@ -29,7 +29,7 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 
 ## Output, grid and limits
 
-`outputHomePower` (entity "Output to home") is derived: one measured event showed 799 W, matching the MQTT output. The off-grid outlet `gridOffPower` (entity "Off-grid outlet") is verified by user confirmation: the device has one off-grid outlet. `gridOffPower2` is not present on this device and is not mapped. The other output and grid fields (`gridInputPower`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
+`outputHomePower` (`sf_home_power_w`, "Output to home") is verified against one approximate comparison on 2026-12-11 around 09:15: app 202 W and direct Home Assistant entity 203 W. It is output to the home, not total consumption or battery power alone; grid import/export direction is not confirmed by this. An earlier event showed 799 W, matching the MQTT output. The off-grid outlet `gridOffPower` (entity "Off-grid outlet") is verified by user confirmation: the device has one off-grid outlet. `gridOffPower2` is not present on this device and is not mapped. `gridInputPower` (`sf_grid_input_w`) is `derived`: one natural charging phase on 2026-12-11 around 16:38:20 showed 1000 W versus ~999.7 W at a measuring plug. It is the SolarFlow AC input, not grid export or total household grid draw; the plug displays positive values in both directions. No app comparison or validation of other modes. Enabled by default for new installations; existing registry entries keep their setting. The other output fields (`acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
 
 ## Energy and time
 
@@ -83,7 +83,7 @@ Some entity IDs were created with an earlier name and were not changed when the 
 |---|---|---|---|
 | `akku_ladeleistung` | Battery discharge power | `sf_pack_input_power_w` | The ID says charge; the field measures discharge. |
 | `akku_entladeleistung` | Battery charge power | `sf_pack_output_power_w` | The ID says discharge; the field measures charge. |
-| `netzeinspeisung` | AC total input power (unverified) | `sf_grid_input_w` | The ID suggests grid feed-in; the field measures the AC total input power. |
+| `netzeinspeisung` | AC total input power | `sf_grid_input_w` | The ID suggests grid feed-in; the observed field is SolarFlow AC input, not export or total household grid draw. |
 
 The cause is early naming. Renaming changed the display names only (see [CHANGELOG.md](../CHANGELOG.md), 0.3.0b2 and 0.3.0b3).
 
@@ -97,15 +97,15 @@ On 2026-12-11 the values of the entities below were compared with the app (input
 | PV3 power (`sf_pv3_power_w`) | 09:12 | 125 W | 126 W | +1 W | verified |
 | PV2 power (`sf_pv2_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
 | PV4 power (`sf_pv4_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
-| PV sum (`sf_pv_power_w`) | 09:15 | 266 W | 270 W | +4 W | hypothesis |
+| PV total power (`sf_pv_power_w`) | about 09:15 | 266 W | 270 W (direct entity; recorder 09:15:10) | +4 W | verified |
 | Battery charge power (`sf_pack_output_power_w`) | 09:15 | 64 W | 67 W | +3 W | verified |
-| Output to home (`sf_home_power_w`) | 09:15 | 202 W | 203 W | +1 W | derived |
+| Output to home (`sf_home_power_w`) | about 09:15 | 202 W | 203 W (direct HA entity) | +1 W | verified |
 | Grid draw today (`meter_energy_today_kwh`) | 09:21 | 29.03 kWh | 29.03 kWh | 0 kWh | derived |
 | Input PC, energy of the day (`sf_today_energy_kwh`) | 2026-12-10, 16:30 | 0.57 Wh | 0.57 Wh | 0 Wh | hypothesis |
 
 ## Open points
 
-- PV2 and PV4 at non-zero values: not yet compared. The values of the PV sum, the battery power and the output fields must be compared with the app during daylight and while the battery charges and discharges. Daily totals are not compared yet (see [FINDINGS.md](FINDINGS.md), section 17).
+- PV2 and PV4 at non-zero values: not yet compared. Further comparisons of PV total power, battery power and output fields are needed. The earlier snapshot of 11 W in `solarInputPower` with PV1–PV4 at 0 W remains unresolved; the 09:15 match does not establish equality with the channels. Daily totals are not compared yet (see [FINDINGS.md](FINDINGS.md), section 17).
 - The direction of the live values `sf_output_power_w` and `sf_charge_power_w` must be compared with the app.
 - `sf_output_power_w`: one measured event (800 W) points to output to the house. The status stays `hypothesis` for now, because changing it to `derived` would also enable the entity by default. That is a separate decision.
 - Discharge direction: confirm with a discharge under a known load while the state of charge is recorded.

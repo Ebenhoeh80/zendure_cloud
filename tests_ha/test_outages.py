@@ -18,9 +18,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import ApiError, DeviceRef, Session
-from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
 from custom_components.zendure_cloud.coordinator import DETAIL_MAX_AGE_S
-from tests.test_crypto import E, N, build_spki_base64
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 SNAPSHOT = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -33,7 +32,6 @@ ALL_DEVICES = (METER, SOLARFLOW)
 CONFIG = {
     CONF_ACCOUNT: "user@example.invalid",
     CONF_PASSWORD: "synthetic-password",
-    CONF_APP_KEY: build_spki_base64(N, E),
 }
 
 

@@ -32,7 +32,7 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 ## Ensuite
 
-1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). La charge à partir du surplus PV ou du réseau n'a pas été vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. Les deux points sont ouverts.
+1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). Une phase naturelle de charge CA a été observée avec une prise de mesure, sans comparaison avec l'appli ; la charge à partir du surplus PV reste non vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. D'autres comparaisons restent ouvertes.
 2. **Vérification des canaux PV.** PV1 et PV3 ne correspondaient à l'appli que sur un relevé. PV2 et PV4 ne correspondaient qu'à 0 W (un relevé). Des mesures en plein jour, à des valeurs non nulles et comparées à l'appli, restent nécessaires pour tous les canaux ; elles diront si les valeurs sont réelles.
 3. **Configuration en invité seul.** Le compte invité fonctionne, mais une seconde entrée pour les mêmes appareils est refusée. Supprimer d'abord l'entrée du compte principal permettrait une configuration avec le compte invité seul. Cette décision revient au propriétaire de l'installation.
 4. **Unité de la température de la batterie.** Il existe trois lectures (kelvins, formule avec décalage, division simple par 10). Une comparaison avec l'application à une température connue tranchera.

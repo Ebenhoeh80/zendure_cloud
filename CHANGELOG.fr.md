@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+- La clé RSA publique du protocole de l'application Android Zendure est intégrée ; la configuration et la reconfiguration ne la demandent plus. Pour les entrées de version 1, la copie de clé est supprimée si elle correspond à la clé intégrée ; les anciennes clés personnalisées différentes sont conservées pour compatibilité. La clé publique fait partie du code public de l'intégration ; les identifiants du compte restent locaux. La clé provient du protocole de l'application version 7.2.0 ; les variantes d'autres plateformes ou régions n'ont pas été vérifiées indépendamment, et une rotation côté serveur peut nécessiter une mise à jour.
+- La puissance d'entrée CA du SolarFlow (`gridInputPower`, `sf_grid_input_w`) est `derived` (dérivée), non vérifiée par l'appli : pendant une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s, elle affichait 1000 W contre environ 999,7 W à la prise de mesure. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Ce n'est ni l'injection réseau ni le soutirage total du foyer ; la prise affiche des valeurs positives dans les deux sens et les autres modes restent non vérifiés.
+
+- La sortie vers la maison (`outputHomePower`, `sf_home_power_w`) est vérifiée par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 202 W, entité Home Assistant directe 203 W. Il s'agit de la sortie vers la maison, pas de la consommation totale ni de la puissance de la batterie seule ; cela ne confirme pas le sens du soutirage ou de l'injection réseau.
+
+- La puissance PV totale (`solarInputPower`, `sf_pv_power_w`) est vérifiée sur la base d'une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 266 W, entité Home Assistant directe 270 W (recorder à 09 h 15 min 10 s). Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. L'énergie PV reste intégrée à partir de PV1–PV4 et n'est pas encore comparée aux totaux journaliers de l'appli.
+
 ## [0.8.0] - 2026-12-11
 
 - Nouveau : l'énergie PV totale est calculée à partir des quatre entrées PV et activée par défaut pour les nouvelles installations. Elle peut être choisie comme source solaire dans le tableau de bord énergie. La valeur est une estimation ; elle n'est pas encore comparée aux totaux journaliers de l'application.

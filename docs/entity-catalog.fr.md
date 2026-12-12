@@ -16,7 +16,7 @@ Un nom d'entité qui se termine par « (unverified) » indique une signification
 
 ## Entrées PV
 
-Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à `pvPower4`, et le total `solarInputPower`. Toutes sont des entités. Le 2026-12-11, PV1 (`sf_pv1_power_w`) et PV3 (`sf_pv3_power_w`) correspondaient à l'affichage de l'appli sur un relevé. Elles sont vérifiées et activées par défaut. PV2 (`sf_pv2_power_w`) et PV4 (`sf_pv4_power_w`) indiquaient 0 W sur un relevé de l'appli le 2026-12-11 (heure non notée) ; elles sont vérifiées et activées par défaut, mais pas encore comparées à une valeur non nulle. Le total PV `solarInputPower` (`sf_pv_power_w`) est une hypothèse et est désactivé par défaut ; il n'est pas utilisé pour l'énergie PV totale. Détails : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
+Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à `pvPower4`, et le total `solarInputPower`. Toutes sont des entités. Le 2026-12-11, PV1 (`sf_pv1_power_w`) et PV3 (`sf_pv3_power_w`) correspondaient à l'affichage de l'appli sur un relevé. Elles sont vérifiées et activées par défaut. PV2 (`sf_pv2_power_w`) et PV4 (`sf_pv4_power_w`) indiquaient 0 W sur un relevé de l'appli le 2026-12-11 (heure non notée) ; elles sont vérifiées et activées par défaut, mais pas encore comparées à une valeur non nulle. La puissance PV totale `solarInputPower` (`sf_pv_power_w`) est vérifiée sur la base d'une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 266 W, entité Home Assistant directe 270 W (recorder à 09 h 15 min 10 s). Elle est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Elle n'est pas utilisée pour l'énergie PV totale, qui intègre PV1–PV4. Détails : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
 
 ## Batterie
 
@@ -29,7 +29,7 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 
 ## Sortie, réseau et limites
 
-`outputHomePower` (entité « Output to home ») est `derived` (dérivé) : un événement mesuré a affiché 799 W, ce qui correspond à la sortie MQTT. La prise hors réseau `gridOffPower` (entité « Off-grid outlet ») est `verified` (vérifié) par confirmation de l'utilisateur : l'appareil dispose d'une seule prise hors réseau. `gridOffPower2` n'est pas présent sur cet appareil et n'est pas associé. Les autres champs de sortie et de réseau (`gridInputPower`, `acOutputPower`, `dcOutputPower`, `invOutputPower`) ainsi que les puissances disponibles (`chargeAvailPower`, `dischargeAvailPower`) sont `hypothesis` (hypothèses). `outputLimit` et `inverseMaxPower` sont `derived` (dérivés).
+`outputHomePower` (`sf_home_power_w`, « sortie vers la maison ») est `verified` (vérifié) par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 202 W et entité Home Assistant directe 203 W. C'est la sortie vers la maison, pas la consommation totale ni la puissance de la batterie seule ; cela ne confirme pas le sens du soutirage ou de l'injection réseau. Un événement antérieur affichait 799 W, correspondant à la sortie MQTT. La prise hors réseau `gridOffPower` (entité « Off-grid outlet ») est `verified` (vérifié) par confirmation de l'utilisateur : l'appareil dispose d'une seule prise hors réseau. `gridOffPower2` n'est pas présent sur cet appareil et n'est pas associé. `gridInputPower` (`sf_grid_input_w`) est `derived` (dérivé) : une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s affichait 1000 W contre environ 999,7 W à une prise de mesure. C'est l'entrée CA du SolarFlow, pas l'injection réseau ni le soutirage total du foyer ; la prise affiche des valeurs positives dans les deux sens. Pas de comparaison avec l'appli ni de validation des autres modes. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Les autres champs de sortie (`acOutputPower`, `dcOutputPower`, `invOutputPower`) ainsi que les puissances disponibles (`chargeAvailPower`, `dischargeAvailPower`) sont `hypothesis` (hypothèses). `outputLimit` et `inverseMaxPower` sont `derived` (dérivés).
 
 ## Énergie et temps
 
@@ -83,7 +83,7 @@ Certains identifiants d'entités ont été créés avec un nom antérieur et n'o
 |---|---|---|---|
 | `akku_ladeleistung` | Puissance de décharge de la batterie | `sf_pack_input_power_w` | L'identifiant indique la charge ; le champ mesure la décharge. |
 | `akku_entladeleistung` | Puissance de charge de la batterie | `sf_pack_output_power_w` | L'identifiant indique la décharge ; le champ mesure la charge. |
-| `netzeinspeisung` | Puissance d'entrée CA totale (non vérifié) | `sf_grid_input_w` | L'identifiant suggère une injection réseau ; le champ mesure la puissance d'entrée CA totale. |
+| `netzeinspeisung` | Puissance d'entrée CA totale | `sf_grid_input_w` | L'identifiant suggère une injection réseau ; le champ observé est l'entrée CA du SolarFlow, pas l'injection ni le soutirage total du foyer. |
 
 La cause est une nomination ancienne. Les renommages n'ont modifié que les noms affichés (voir [CHANGELOG.fr.md](../CHANGELOG.fr.md), 0.3.0b2 et 0.3.0b3).
 
@@ -97,15 +97,15 @@ Le 2026-12-11, les valeurs des entités ci-dessous ont été comparées à l'app
 | Puissance PV3 (`sf_pv3_power_w`) | 09 h 12 | 125 W | 126 W | +1 W | `verified` (vérifié) |
 | Puissance PV2 (`sf_pv2_power_w`) | 2026-12-11, heure non notée | 0 W | 0 W | 0 W | `verified` (vérifié) |
 | Puissance PV4 (`sf_pv4_power_w`) | 2026-12-11, heure non notée | 0 W | 0 W | 0 W | `verified` (vérifié) |
-| Somme PV (`sf_pv_power_w`) | 09 h 15 | 266 W | 270 W | +4 W | `hypothesis` (hypothèse) |
+| Puissance PV totale (`sf_pv_power_w`) | vers 09 h 15 | 266 W | 270 W (entité directe ; recorder à 09 h 15 min 10 s) | +4 W | `verified` (vérifié) |
 | Puissance de charge de la batterie (`sf_pack_output_power_w`) | 09 h 15 | 64 W | 67 W | +3 W | `verified` (vérifié) |
-| Sortie vers la maison (`sf_home_power_w`) | 09 h 15 | 202 W | 203 W | +1 W | `derived` (dérivé) |
+| Sortie vers la maison (`sf_home_power_w`) | vers 09 h 15 | 202 W | 203 W (entité HA directe) | +1 W | `verified` (vérifié) |
 | Soutirage réseau du jour (`meter_energy_today_kwh`) | 09 h 21 | 29,03 kWh | 29,03 kWh | 0 kWh | `derived` (dérivé) |
 | Entrée PC, énergie du jour (`sf_today_energy_kwh`) | 2026-12-10, 16 h 30 | 0,57 Wh | 0,57 Wh | 0 Wh | `hypothesis` (hypothèse) |
 
 ## Points ouverts
 
-- PV2 et PV4 à des valeurs non nulles : pas encore comparés. Les valeurs de la somme PV, de la puissance de la batterie et des champs de sortie doivent être comparées à l'appli en plein jour, et pendant la charge et la décharge de la batterie. Les totaux journaliers ne sont pas encore comparés (voir [FINDINGS.fr.md](FINDINGS.fr.md), section 17).
+- PV2 et PV4 à des valeurs non nulles : pas encore comparés. D'autres comparaisons de la puissance PV totale, de la batterie et des champs de sortie sont nécessaires. L'ancien instantané à 11 W pour `solarInputPower` avec PV1–PV4 à 0 W reste inexpliqué ; la concordance à 09 h 15 ne prouve pas l'égalité avec les canaux. Les totaux journaliers ne sont pas encore comparés (voir [FINDINGS.fr.md](FINDINGS.fr.md), section 17).
 - Le sens des valeurs en direct `sf_output_power_w` et `sf_charge_power_w` doit être comparé à l'appli.
 - `sf_output_power_w` : un événement mesuré (800 W) indique une sortie vers la maison. Le statut reste `hypothesis` (hypothèse) pour l'instant, car le passer à `derived` (dérivé) activerait aussi l'entité par défaut. C'est une décision distincte.
 - Sens de la décharge : le confirmer par une décharge sous charge connue, en enregistrant l'état de charge.

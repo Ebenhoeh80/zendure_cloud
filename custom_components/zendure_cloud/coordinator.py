@@ -35,6 +35,7 @@ from .client import (
     parse_spki_base64,
 )
 from .const import (
+    APP_PUBLIC_KEY_B64,
     CONF_ACCOUNT,
     CONF_APP_KEY,
     CONF_PASSWORD,
@@ -111,7 +112,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             update_interval=poll_interval_of(entry),
         )
         try:
-            key = parse_spki_base64(entry.data[CONF_APP_KEY])
+            key = parse_spki_base64(entry.data.get(CONF_APP_KEY) or APP_PUBLIC_KEY_B64)
         except (ValueError, IndexError, KeyError, TypeError) as err:
             raise ConfigEntryError(
                 translation_domain=DOMAIN, translation_key="invalid_app_key"

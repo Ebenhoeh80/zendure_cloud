@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import AuthError, DeviceRef, Session
-from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
 from custom_components.zendure_cloud.coordinator import MQTT_MAX_AGE_S
 from tests.test_crypto import D, E, N, build_spki_base64
 
@@ -26,11 +26,8 @@ SNAPSHOT = json.loads(FIXTURE.read_text(encoding="utf-8"))
 METER_DETAIL = SNAPSHOT["meter_detail"]
 SF_DETAIL = SNAPSHOT["solarflow_detail"]
 ACCOUNT = "user@example.invalid"
-CONFIG = {
-    CONF_ACCOUNT: ACCOUNT,
-    CONF_PASSWORD: "synthetic-password",
-    CONF_APP_KEY: build_spki_base64(N, E),
-}
+TEST_APP_PUBLIC_KEY_B64 = build_spki_base64(N, E)
+CONFIG = {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: "synthetic-password"}
 IOT_PASSWORD = "synthetic-iot-password"
 
 
@@ -107,6 +104,10 @@ def _reset_fakes():
 @contextlib.contextmanager
 def _patched():
     with (
+        patch(
+            "custom_components.zendure_cloud.coordinator.APP_PUBLIC_KEY_B64",
+            TEST_APP_PUBLIC_KEY_B64,
+        ),
         patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi),
         patch("custom_components.zendure_cloud.coordinator.ZendureMqttFeed", FakeFeed),
     ):

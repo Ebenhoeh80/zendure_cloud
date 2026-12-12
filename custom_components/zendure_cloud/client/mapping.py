@@ -361,8 +361,10 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_pv_power_w",
             _num(detail.get("solarInputPower")),
             "W",
-            HYPOTHESIS,
-            "zero during test; no daylight measurement yet",
+            VERIFIED,
+            "approximate app comparison on 2026-12-11 around 09:15: app 266 W, "
+            "HA sensor 270 W at 09:15:10; an earlier snapshot of 11 W vs 0 W "
+            "on all four channels remains unexplained",
         ),
         Measurement(
             "sf_pv1_power_w",
@@ -417,15 +419,19 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_grid_input_w",
             _num(detail.get("gridInputPower")),
             "W",
-            HYPOTHESIS,
-            "label in app; zero during test",
+            DERIVED,
+            "AC input supported by one charging event on 2026-12-11 around 16:38:20: "
+            "1000 W vs about 999.7 W at the SolarFlow socket; battery charge 1000 W, "
+            "home output and off-grid 0 W, D0 grid power rose from about 158 to 1179 W; "
+            "not app-compared or established for all modes, and not household grid import",
         ),
         Measurement(
             "sf_home_power_w",
             _num(detail.get("outputHomePower")),
             "W",
-            DERIVED,
-            "output to the house; consistent with one measured event (799 W)",
+            VERIFIED,
+            "output to the house; approximate app comparison on 2026-12-11 around 09:15: "
+            "app 202 W, HA sensor 203 W; not total household consumption or battery power alone",
         ),
         Measurement(
             "sf_off_grid_w",

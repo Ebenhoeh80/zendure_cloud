@@ -15,11 +15,26 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.zendure_cloud import async_migrate_entry
 from custom_components.zendure_cloud import coordinator as coordinator_module
-from custom_components.zendure_cloud.client import ApiError, AuthError, DeviceRef, Session
-from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.client import (
+    ApiError,
+    AuthError,
+    DeviceRef,
+    Session,
+    parse_spki_base64,
+)
+from custom_components.zendure_cloud.const import (
+    APP_PUBLIC_KEY_B64,
+    CONF_ACCOUNT,
+    CONF_APP_KEY,
+    CONF_PASSWORD,
+    CONF_POLL_INTERVAL_S,
+    DOMAIN,
+)
 from custom_components.zendure_cloud.coordinator import DETAIL_MAX_AGE_S
 from custom_components.zendure_cloud.diagnostics import async_get_config_entry_diagnostics
+from custom_components.zendure_cloud.sensor import SENSORS
 from tests.test_crypto import E, N, build_spki_base64
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
@@ -28,7 +43,9 @@ METER_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["meter_detail"]
 SF_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["solarflow_detail"]
 GOOD_PASSWORD = "correct-password"
 ACCOUNT = "user@example.invalid"
-CONFIG = {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD, CONF_APP_KEY: APP_KEY_TEXT}
+CONFIG = {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+BUNDLED_KEY_CONFIG = {**CONFIG, CONF_APP_KEY: APP_PUBLIC_KEY_B64}
+LEGACY_CONFIG = {**CONFIG, CONF_APP_KEY: APP_KEY_TEXT}
 
 
 class FakeApi:
@@ -37,9 +54,11 @@ class FakeApi:
     accepted_password = GOOD_PASSWORD
     user_id = "user-1"
     fail_solarflow = False
+    last_key = None
 
     def __init__(self, session, key, base_url=None, timeout_s=None):
         self._key = key
+        FakeApi.last_key = key
 
     async def login(self, account, password):
         if password != FakeApi.accepted_password:
@@ -47,7 +66,7 @@ class FakeApi:
         return Session(
             token="fake-token",
             base_url="https://fake.invalid/v2/",
-            user_id=FakeApi.user_id,
+            user_id=self.user_id,
             iot_url="",
             iot_user="",
             iot_password_enc="",
@@ -96,16 +115,22 @@ async def _setup_entry(hass, data=CONFIG, unique_id="user-1") -> MockConfigEntry
     return entry
 
 
-async def test_user_flow_creates_entry(hass, enable_custom_integrations):
+async def test_user_flow_creates_entry_without_storing_an_app_key(hass, enable_custom_integrations):
     with _patch_api():
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
         assert result["type"] == "form"
+        assert CONF_APP_KEY not in {key.schema for key in result["data_schema"].schema}
         result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] == "create_entry"
-    assert result["data"][CONF_ACCOUNT] == ACCOUNT
+    assert result["data"] == CONFIG
     assert result["title"] == ACCOUNT
+    assert FakeApi.last_key == parse_spki_base64(APP_PUBLIC_KEY_B64)
+
+
+async def test_bundled_app_key_is_a_valid_spki_key():
+    assert parse_spki_base64(APP_PUBLIC_KEY_B64).size >= 128
 
 
 async def test_user_flow_aborts_when_devices_belong_to_another_entry(
@@ -120,7 +145,9 @@ async def test_user_flow_aborts_when_devices_belong_to_another_entry(
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+        )
     assert result["type"] == "abort"
     assert result["reason"] == "device_already_configured"
 
@@ -137,15 +164,54 @@ async def test_user_flow_wrong_password_shows_error(hass, enable_custom_integrat
     assert result["errors"] == {"base": "invalid_auth"}
 
 
-async def test_user_flow_invalid_key_shows_error(hass, enable_custom_integrations):
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (CONFIG, CONFIG),
+        (BUNDLED_KEY_CONFIG, CONFIG),
+        (LEGACY_CONFIG, LEGACY_CONFIG),
+    ],
+    ids=["no-key", "duplicate-bundled-key", "custom-legacy-key"],
+)
+async def test_v1_migration_preserves_entry_and_keeps_only_custom_legacy_keys(hass, data, expected):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=data,
+        options={CONF_POLL_INTERVAL_S: 30},
+        unique_id="user-1",
+        version=1,
+    )
+    entry.add_to_hass(hass)
+
+    assert await async_migrate_entry(hass, entry)
+    assert entry.version == 2
+    assert entry.unique_id == "user-1"
+    assert entry.data == expected
+    assert entry.options == {CONF_POLL_INTERVAL_S: 30}
+
+
+async def test_migrated_entry_uses_bundled_key(hass, enable_custom_integrations):
+    entry = MockConfigEntry(domain=DOMAIN, data=BUNDLED_KEY_CONFIG, unique_id="user-1", version=1)
+    entry.add_to_hass(hass)
     with _patch_api():
-        result = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": config_entries.SOURCE_USER}
-        )
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {**CONFIG, CONF_APP_KEY: "not-base64!!"}
-        )
-    assert result["errors"] == {"base": "invalid_key"}
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.version == 2
+    assert CONF_APP_KEY not in entry.data
+    assert entry.runtime_data._key == parse_spki_base64(APP_PUBLIC_KEY_B64)
+
+
+async def test_migrated_custom_key_is_preserved_for_compatibility(hass, enable_custom_integrations):
+    entry = MockConfigEntry(domain=DOMAIN, data=LEGACY_CONFIG, unique_id="user-1", version=1)
+    entry.add_to_hass(hass)
+    with _patch_api():
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.version == 2
+    assert entry.data[CONF_APP_KEY] == APP_KEY_TEXT
+    assert entry.runtime_data._key == parse_spki_base64(APP_KEY_TEXT)
 
 
 async def test_user_flow_network_error_shows_cannot_connect(hass, enable_custom_integrations):
@@ -204,6 +270,19 @@ async def test_setup_creates_entities_with_values(hass, enable_custom_integratio
     assert float(hass.states.get(soc).state) == 10.0
 
 
+async def test_verified_home_output_keeps_its_unique_id(hass, enable_custom_integrations):
+    assert next(d for d in SENSORS if d.key == "sf_home_power_w").status_default == "verified"
+    await _setup_entry(hass)
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_home_power_w")
+    assert entity_id is not None
+    assert registry.async_get(entity_id).disabled_by is None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert float(state.state) == SF_DETAIL["outputHomePower"]
+    assert state.attributes["evidence_status"] == "verified"
+
+
 async def test_devices_are_registered_with_model(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     devices = dr.async_get(hass)
@@ -216,11 +295,64 @@ async def test_devices_are_registered_with_model(hass, enable_custom_integration
 async def test_hypothesis_entities_are_disabled_and_diagnostic(hass, enable_custom_integrations):
     await _setup_entry(hass)
     registry = er.async_get(hass)
-    pv = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_pv_power_w")
-    assert pv is not None
-    entry = registry.async_get(pv)
+    hypothesis = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_battery_power_w")
+    assert hypothesis is not None
+    entry = registry.async_get(hypothesis)
     assert entry.disabled_by is not None
     assert entry.entity_category is EntityCategory.DIAGNOSTIC
+
+
+async def test_verified_pv_power_is_enabled_by_default(hass, enable_custom_integrations):
+    assert next(d for d in SENSORS if d.key == "sf_pv_power_w").status_default == "verified"
+    await _setup_entry(hass)
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_pv_power_w")
+    assert entity_id is not None
+    assert registry.async_get(entity_id).disabled_by is None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert float(state.state) == SF_DETAIL["solarInputPower"]
+    assert state.attributes["evidence_status"] == "verified"
+
+
+@pytest.mark.parametrize("key", ["sf_pv_power_w", "sf_grid_input_w"])
+@pytest.mark.parametrize(
+    "disabled_by", [None, er.RegistryEntryDisabler.INTEGRATION, er.RegistryEntryDisabler.USER]
+)
+async def test_existing_sensor_registry_state_is_preserved(
+    hass, enable_custom_integrations, key, disabled_by
+):
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    existing = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"2_{key}",
+        config_entry=entry,
+        suggested_object_id=f"legacy_{key}_unbestatigt",
+        disabled_by=disabled_by,
+    )
+    with _patch_api():
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"2_{key}")
+    assert entity_id == existing.entity_id
+    assert registry.async_get(entity_id).disabled_by == disabled_by
+    assert (hass.states.get(entity_id) is None) == (disabled_by is not None)
+
+
+async def test_derived_grid_input_is_enabled_by_default(hass, enable_custom_integrations):
+    assert next(d for d in SENSORS if d.key == "sf_grid_input_w").status_default == "derived"
+    await _setup_entry(hass)
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_grid_input_w")
+    assert entity_id is not None
+    assert registry.async_get(entity_id).disabled_by is None
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert float(state.state) == SF_DETAIL["gridInputPower"]
+    assert state.attributes["evidence_status"] == "derived"
 
 
 async def test_verified_pv_channels_are_enabled_by_default(hass, enable_custom_integrations):
@@ -296,11 +428,14 @@ async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
             context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
         )
         assert result["type"] == "form"
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+        assert CONF_APP_KEY not in {key.schema for key in result["data_schema"].schema}
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+        )
         await hass.async_block_till_done()
     assert result["type"] == "abort"
     assert result["reason"] == "reconfigure_successful"
-    assert entry.data[CONF_APP_KEY] == APP_KEY_TEXT
+    assert CONF_APP_KEY not in entry.data
 
 
 async def test_failing_device_keeps_last_values_of_all_devices(hass, enable_custom_integrations):
@@ -351,6 +486,7 @@ async def test_held_values_of_a_failing_device_expire_after_the_age_limit(
 
 async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_APP_KEY: APP_KEY_TEXT})
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
     dumped = json.dumps(diagnostics)
     assert GOOD_PASSWORD not in dumped

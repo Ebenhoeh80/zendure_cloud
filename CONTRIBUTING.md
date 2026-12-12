@@ -32,7 +32,7 @@ Thank you for wanting to improve this Home Assistant integration. Contributions 
 ## Quality bar
 
 - Follow the [Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
-- Never log passwords or tokens. Never commit the app public key or device identifiers. The config entry stores the password by design (see [SECURITY.md](SECURITY.md)); do not add further storage of passwords or tokens.
+- Never log passwords or tokens. The bundled public app key is intentional public protocol data; do not add private keys, account credentials or device identifiers. The config entry stores the password by design (see [SECURITY.md](SECURITY.md)); do not add further storage of passwords or tokens.
 - Keep dependencies out of `manifest.json` that Home Assistant already provides.
 
 ## AI-assisted contributions
@@ -45,8 +45,8 @@ AI assistants are fine to use, with these rules:
   do not send unreviewed AI output.
 - **Test against real devices or the real cloud** where the change touches them. Do not claim a
   test you did not run.
-- **No secrets** in prompts, logs or examples (passwords, tokens, app keys, account data, serial
-  numbers, device identifiers).
+- **No secrets or personal data** in prompts, logs or examples (passwords, tokens, private keys,
+  account data, serial numbers, device identifiers). The bundled public app key is not a secret.
 
 The maintainer also works with AI tools. Every change is reviewed and tested by a human before it
 is released, and pull requests and issues created that way carry a note.
