@@ -10,30 +10,13 @@ COMPONENT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / 
 LANGUAGES = ("en", "de", "fr", "es")
 SHIPPED = ("strings.json", *(f"translations/{language}.json" for language in LANGUAGES))
 
-# Marker that the name of every unverified sensor carries, per language. Word stems, because
-# a name may list the marker among other qualifiers, e.g. "(calculated, unverified)".
+# Legacy markers for unverified sensor names. Names are kept clean now; evidence status is
+# exposed via the `evidence_status` attribute instead.
 UNVERIFIED_MARKERS = {
     "en": "unverified",
     "de": "unbestätigt",
     "fr": "non vérifi",
     "es": "no verific",
-}
-
-# Sensors whose name carries an "unverified" marker, with the reason (kept in English).
-UNVERIFIED_REASONS = {
-    "sf_ac_output_power_w": "AC output: cloud documentation for another model only",
-    "sf_dc_output_power_w": "DC output: cloud documentation for another model only",
-    "sf_inverter_output_power_w": "inverter output: one source only",
-    "sf_charge_available_w": "maximum charge power: only test data in external code",
-    "sf_discharge_available_w": "maximum discharge power: only test data in external code",
-    "sf_remaining_output_min": "unit from local sources only; unexplained values in the test",
-    "sf_pack_state": "state codes from external sources, not checked on the device",
-    "sf_grid_state": "grid state from external sources, code mapping only indirect",
-    "sf_fault_level": "fault level from one document only",
-    "sf_output_power_w": "MQTT output: external use is a set point; meaning not confirmed",
-    "sf_charge_power_w": "MQTT charge: peak without battery change, not confirmed",
-    "sf_today_energy_kwh": "app daily balance not reproduced; value constant during a discharge",
-    "sf_pack_temperature_c": "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin",
 }
 
 GRID_INPUT_NAMES = {
@@ -110,13 +93,12 @@ def test_exception_keys_exist_in_every_language():
         assert _key_paths(translated["exceptions"]) == reference, language
 
 
-def test_unverified_names_match_the_reasons_list():
+def test_sensor_names_do_not_use_unverified_markers():
     for language in LANGUAGES:
         names = _sensor_names(f"translations/{language}.json")
         marker = UNVERIFIED_MARKERS[language]
         marked = {key for key, entry in names.items() if marker in entry["name"]}
-        assert marked == set(UNVERIFIED_REASONS), language
-    assert all(UNVERIFIED_REASONS.values())
+        assert marked == set(), language
 
 
 def test_grid_input_is_named_without_unverified_marker():

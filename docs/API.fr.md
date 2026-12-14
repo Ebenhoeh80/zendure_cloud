@@ -90,19 +90,19 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `electricLevel` | % | `sf_soc_percent` | dérivé |
 | `minSoc` | Divisé par 10, affiché en % | `sf_soc_min_percent` | dérivé |
 | `socSet` | Divisé par 10, affiché en % | `sf_soc_set_percent` | dérivé |
-| `packDataList[].maxTemp` | Divisé par 10, affiché en °C. Valeur la plus élevée de tous les packs. | `sf_pack_temperature_c` | hypothèse (unité non résolue) |
+| `packDataList[].maxTemp` | Divisé par 10, affiché en °C. Valeur la plus élevée de tous les packs. | `sf_pack_temperature_c` | dérivé (unité plausible d'après la formule locale avec décalage, non confirmée par l'appli) |
 | `outputLimit` | W | `sf_output_limit_w` | dérivé |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | dérivé |
 | `pvNum` | Nombre | `sf_pv_num` | dérivé |
 | `solarInputPower` | W | `sf_pv_power_w` | vérifié (une comparaison approximativement simultanée avec l'appli le 2026-12-11 vers 09 h 15 : 266 W contre 270 W pour l'entité directe ; recorder à 09 h 15 min 10 s) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | vérifié (un relevé de l'appli, 2026-12-11) |
-| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | vérifié (0 W seulement, un relevé de l'appli, 2026-12-11) |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | dérivé (0 W confirmé, valeurs non nulles pas encore comparées, 2026-12-11) |
 | `outputPackPower` (flux A) | W. Puissance de charge. | `sf_pack_output_power_w` | vérifié (une comparaison avec l'application) |
 | `packInputPower` (flux B) | W. Puissance de décharge. | `sf_pack_input_power_w` | dérivé |
 | Flux A moins flux B | W. Positive pendant la charge. | `sf_battery_power_w` | hypothèse |
 | `gridInputPower` | W. Entrée CA du SolarFlow, pas injection réseau ni soutirage total du foyer. | `sf_grid_input_w` | dérivé (une observation de charge le 2026-12-11 vers 16 h 38 min 20 s : 1000 W contre environ 999,7 W à la prise de mesure ; pas de comparaison avec l'appli) |
 | `outputHomePower` | W. Sortie vers la maison, pas consommation totale ni puissance de la batterie seule. | `sf_home_power_w` | vérifié (une comparaison approximativement simultanée avec l'appli le 2026-12-11 vers 09 h 15 : 202 W contre 203 W de l'entité HA directe ; pas de vérification du sens réseau) |
-| `gridOffPower` | W | `sf_off_grid_w` | vérifié (confirmation de l'utilisateur) |
+| `gridOffPower` | W | `sf_off_grid_w` | dérivé (preuve liée à l'appareil et à l'énergie journalière ; aucun relevé de puissance) |
 | `gridOffPower2` | W | non attribué | absent de cet appareil |
 | `acOutputPower` | W | `sf_ac_output_power_w` | hypothèse |
 | `dcOutputPower` | W | `sf_dc_output_power_w` | hypothèse |

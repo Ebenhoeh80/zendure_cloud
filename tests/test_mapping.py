@@ -52,8 +52,10 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(self.values["sf_soc_set_percent"]["value"], 100.0)
         self.assertEqual(self.values["sf_soc_min_percent"]["value"], 10.0)
 
-    def test_pack_temperature_is_scaled(self):
+    def test_pack_temperature_is_scaled_and_derived(self):
         self.assertAlmostEqual(self.values["sf_pack_temperature_c"]["value"], 28.41, places=2)
+        self.assertEqual(self.values["sf_pack_temperature_c"]["status"], "derived")
+        self.assertIn("not app-confirmed", self.values["sf_pack_temperature_c"]["evidence"])
 
     def test_battery_power_is_a_hypothesis(self):
         self.assertEqual(self.values["sf_battery_power_w"]["status"], "hypothesis")
@@ -113,11 +115,17 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(self.values["sf_pv1_power_w"]["status"], "verified")
         self.assertEqual(self.values["sf_pv3_power_w"]["status"], "verified")
 
-    def test_pv2_and_pv4_are_verified_at_zero_only(self):
+    def test_pv2_and_pv4_are_derived_at_zero_only(self):
         for key in ("sf_pv2_power_w", "sf_pv4_power_w"):
-            self.assertEqual(self.values[key]["status"], "verified", key)
+            self.assertEqual(self.values[key]["status"], "derived", key)
             self.assertIn("0 W", self.values[key]["evidence"], key)
             self.assertIn("not yet compared at a non-zero value", self.values[key]["evidence"], key)
+
+    def test_off_grid_is_derived_from_device_and_daily_energy_evidence(self):
+        value = self.values["sf_off_grid_w"]
+        self.assertEqual(value["status"], "derived")
+        self.assertIn("device has off-grid outlet", value["evidence"])
+        self.assertIn("no power comparison yet", value["evidence"])
 
     def test_pv_input_count_is_a_whole_number_without_unit(self):
         value = self.values["sf_pv_num"]
@@ -228,6 +236,36 @@ class MqttMappingTest(unittest.TestCase):
         self.assertEqual(values["meter_power_w"]["value"], 303.0)
         self.assertAlmostEqual(values["meter_energy_total_kwh"]["value"], 19666.287, places=3)
         self.assertEqual(values["meter_phase2_w"]["value"], 173.0)
+
+    def test_report_skips_invalid_phase_fields(self):
+        props = {"totalPower": 303, "totalActiveEnergy": 19666287}
+        circuits = [
+            {"phase": "invalid", "p": 84},
+            {"phase": None, "p": 173},
+            {"phase": [], "p": 44},
+            {"phase": 2, "p": None},
+        ]
+        values = as_dict(map_mqtt_report(props, circuits))
+        self.assertIsNone(values["meter_phase1_w"]["value"])
+        self.assertIsNone(values["meter_phase2_w"]["value"])
+        self.assertIsNone(values["meter_phase3_w"]["value"])
+
+
+class MeterMappingMalformedCircuitTest(unittest.TestCase):
+    def test_meter_skips_missing_and_invalid_circuit_numbers(self):
+        detail = {
+            "circuits": [
+                {},
+                {"circuitNo": "invalid", "gridPower": 84},
+                {"circuitNo": [], "gridPower": 173},
+                {"circuitNo": 2, "gridPower": None},
+                {"circuitNo": 3, "gridPower": 44},
+            ]
+        }
+        values = as_dict(map_meter(detail))
+        self.assertIsNone(values["meter_phase1_w"]["value"])
+        self.assertIsNone(values["meter_phase2_w"]["value"])
+        self.assertEqual(values["meter_phase3_w"]["value"], 44.0)
 
 
 if __name__ == "__main__":

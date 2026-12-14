@@ -14,7 +14,7 @@ jobs:
     with:
       domain: zendure_cloud
 
-  german-release-notes:
+  localized-release-notes:
     needs: release
     runs-on: ubuntu-latest
     permissions:
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Append German release notes
+      - name: Append localized release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
@@ -34,25 +34,36 @@ jobs:
           import subprocess
 
           version = os.environ["TAG"].lstrip("v")
-          text = open("CHANGELOG.de.md", encoding="utf-8").read()
-          match = re.search(
-              r"^## \[" + re.escape(version) + r"\][^\n]*\n(.*?)(?=^## \[|\Z)",
-              text,
-              re.S | re.M,
+          languages = (
+              ("CHANGELOG.de.md", "Deutsche Fassung / German"),
+              ("CHANGELOG.fr.md", "Version française / French"),
+              ("CHANGELOG.es.md", "Versión en español / Spanish"),
           )
-          if not match:
-              raise SystemExit(f"CHANGELOG.de.md has no section for {version}")
-          de_section = match.group(1).strip()
+
           body = subprocess.check_output(
               ["gh", "release", "view", os.environ["TAG"], "--json", "body", "--jq", ".body"],
               text=True,
           ).strip()
-          marker = "<details>\n<summary>Deutsche Fassung / German</summary>"
-          if marker in body:
-              body = body.split(marker, 1)[0].rstrip()
-          notes = f"{body}\n\n{marker}\n\n{de_section}\n\n</details>\n"
+
+          for filename, summary in languages:
+              text = open(filename, encoding="utf-8").read()
+              match = re.search(
+                  r"^## \[" + re.escape(version) + r"\][^\n]*\n(.*?)(?=^## \[|\Z)",
+                  text,
+                  re.S | re.M,
+              )
+              if not match:
+                  raise SystemExit(f"{filename} has no section for {version}")
+
+              marker = f"<details>\n<summary>{summary}</summary>"
+              if marker in body:
+                  body = body.split(marker, 1)[0].rstrip()
+
+              section = match.group(1).strip()
+              body = f"{body}\n\n{marker}\n\n{section}\n\n</details>"
+
           with open("release-notes.md", "w", encoding="utf-8") as handle:
-              handle.write(notes)
+              handle.write(body.rstrip() + "\n")
           subprocess.run(
               ["gh", "release", "edit", os.environ["TAG"], "--notes-file", "release-notes.md"],
               check=True,

@@ -130,7 +130,7 @@
         "name": "Ziel-Ladestand"
       },
       "sf_pack_temperature_c": {
-        "name": "Akku-Temperatur (unbestätigt)"
+        "name": "Akku-Temperatur"
       },
       "sf_output_limit_w": {
         "name": "Ausgangsgrenze"
@@ -187,22 +187,22 @@
         "name": "Akku-Ladeleistung"
       },
       "sf_ac_output_power_w": {
-        "name": "AC-Ausgangsleistung (unbestätigt)"
+        "name": "AC-Ausgangsleistung"
       },
       "sf_dc_output_power_w": {
-        "name": "DC-Ausgangsleistung (unbestätigt)"
+        "name": "DC-Ausgangsleistung"
       },
       "sf_inverter_output_power_w": {
-        "name": "Wechselrichter-Ausgangsleistung (unbestätigt)"
+        "name": "Wechselrichter-Ausgangsleistung"
       },
       "sf_charge_available_w": {
-        "name": "Maximale Ladeleistung (unbestätigt)"
+        "name": "Maximale Ladeleistung"
       },
       "sf_discharge_available_w": {
-        "name": "Maximale Entladeleistung (unbestätigt)"
+        "name": "Maximale Entladeleistung"
       },
       "sf_today_energy_kwh": {
-        "name": "Tagesenergie (Wh) (unbestätigt)"
+        "name": "Tagesenergie (Wh)"
       },
       "sf_pack_charge_total_kwh": {
         "name": "Akku geladen gesamt (berechnet)"
@@ -214,22 +214,22 @@
         "name": "PV-Energie gesamt (berechnet)"
       },
       "sf_remaining_output_min": {
-        "name": "Verbleibende Ausgangszeit (unbestätigt)"
+        "name": "Verbleibende Ausgangszeit"
       },
       "sf_pack_state": {
-        "name": "Akku-Zustandscode (unbestätigt)"
+        "name": "Akku-Zustandscode"
       },
       "sf_grid_state": {
-        "name": "Netz-Zustandscode (unbestätigt)"
+        "name": "Netz-Zustandscode"
       },
       "sf_fault_level": {
-        "name": "Fehlerstufe (unbestätigt)"
+        "name": "Fehlerstufe"
       },
       "sf_output_power_w": {
-        "name": "Ausgangsleistung, MQTT (unbestätigt)"
+        "name": "Ausgangsleistung, MQTT"
       },
       "sf_charge_power_w": {
-        "name": "Ladeleistung, MQTT (unbestätigt)"
+        "name": "Ladeleistung, MQTT"
       }
     }
   }

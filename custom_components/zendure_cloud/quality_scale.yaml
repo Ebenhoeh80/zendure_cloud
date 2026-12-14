@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-11 against release 0.7.1. Update on every release.
+# Reviewed on 2026-12-14 against release 0.9.1. Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -18,7 +18,7 @@ rules:
     comment: coordinator.py and entity.py.
   config-flow:
     status: done
-    comment: Setup from the UI with account, password and app key.
+    comment: Setup from the UI with account and password; the app key is bundled and not asked for.
   config-flow-test-coverage:
     status: done
     comment: tests_ha/test_integration.py covers the flow, including error paths.
@@ -94,8 +94,8 @@ rules:
     status: done
     comment: A rejected password creates a repair issue that starts the reauthentication flow.
   test-coverage:
-    status: todo
-    comment: Several modules are below 95 percent (coordinator, crypto, MQTT feed).
+    status: done
+    comment: Local coverage is 98 percent overall; every module is at least 95 percent under the 2026-12-14 pytest coverage run.
 
   # Gold
   devices:
@@ -132,8 +132,8 @@ rules:
     status: done
     comment: README, section Use cases.
   dynamic-devices:
-    status: todo
-    comment: New devices appear at the next poll; not yet verified for every case.
+    status: done
+    comment: tests_ha/test_dynamic_devices.py::test_device_missing_at_setup_appears_at_the_next_poll_without_reload verifies a missing device appearing at the next poll without reload.
   entity-category:
     status: done
     comment: Diagnostic entities use the diagnostic category.

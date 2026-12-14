@@ -438,6 +438,98 @@ async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
     assert CONF_APP_KEY not in entry.data
 
 
+async def test_reconfigure_refuses_another_account(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+
+    class OtherAccount(FakeApi):
+        user_id = "other-user"
+
+    with _patch_api(OtherAccount):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] == "abort"
+    assert result["reason"] == "wrong_account"
+
+
+async def test_reconfigure_rejects_invalid_legacy_app_key(hass, enable_custom_integrations):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**CONFIG, CONF_APP_KEY: "not-base64"},
+        unique_id="user-1",
+    )
+    entry.add_to_hass(hass)
+
+    with _patch_api():
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+        )
+
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "invalid_key"}
+
+
+@pytest.mark.parametrize("missing_user_id", [None, ""])
+async def test_reconfigure_unknown_error_for_missing_session_user_id(
+    hass, enable_custom_integrations, missing_user_id
+):
+    entry = await _setup_entry(hass)
+
+    class MissingUserId(FakeApi):
+        async def login(self, account, password):
+            session = await super().login(account, password)
+            return Session(
+                token=session.token,
+                base_url=session.base_url,
+                user_id=missing_user_id,
+                iot_url=session.iot_url,
+                iot_user=session.iot_user,
+                iot_password_enc=session.iot_password_enc,
+            )
+
+    with _patch_api(MissingUserId):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+        )
+
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "unknown"}
+
+
+async def test_reconfigure_unknown_error_for_api_error_code(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+
+    class CodedApiError(FakeApi):
+        async def login(self, account, password):
+            raise ApiError(418, "synthetic api error")
+
+    with _patch_api(CodedApiError):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+        )
+
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "unknown"}
+
+
 async def test_failing_device_keeps_last_values_of_all_devices(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     registry = er.async_get(hass)

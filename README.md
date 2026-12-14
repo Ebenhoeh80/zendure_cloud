@@ -1,39 +1,73 @@
-# Zendure Cloud (read-only) for Home Assistant
+[Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-A read-only Home Assistant integration for the Zendure cloud: Smart Meter D0 and SolarFlow 800 Pro2.
+# Zendure Cloud (read-only) — Home Assistant
 
-> English primary version: **English** · Deutsche Fassung: [Deutsch](README.de.md) · Version française: [Français](README.fr.md) · Versión en español: [Español](README.es.md)
-
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)
 [![Tests](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml/badge.svg)](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-green.svg?style=for-the-badge)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
 
-## Status
+A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
+It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Beta.** The Zendure cloud interface is not officially documented, so the integration stays in beta. Version 0.7.1 (from [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The cloud interface is not officially documented. Release 0.9.1 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
-Domain: `zendure_cloud`.
+---
 
 ## Features
 
-- **Read-only.** The integration only reads data. It cannot change settings or control devices.
-- **Supported devices:**
-  - Smart Meter D0 (product type 25)
-  - SolarFlow 800 Pro2 (product type 22)
-- **Own and shared devices.** Devices of your account and devices shared with it (guest or family access through the home system) are found. Both accounts show the same system.
-- **Live values.** The MQTT broker of the Zendure cloud delivers live values for the smart meter and the SolarFlow. The cloud is also polled every 60 seconds by default (adjustable, see Polling interval below).
-- **Evidence status.** Each sensor has the attribute `evidence_status`:
+- **Read-only cloud integration** — no settings changes and no device commands.
+- **Cloud polling plus MQTT live values** — cloud polling every 60 seconds by default, with MQTT updates between polls where the broker is available.
+- **Own and shared devices** — supports the owner account and systems shared with guest or family access.
+- **Evidence labels** — each sensor exposes `evidence_status`: `verified`, `derived`, or `hypothesis`.
+- **Hypotheses disabled by default** — unconfirmed fields are created but disabled unless explicitly enabled.
+- **Own and shared devices** — devices in the owner account and systems shared through guest or family access.
+- **Live cloud and MQTT values** — polling is the fallback; MQTT updates the Smart Meter and SolarFlow between polls where available.
+- **Evidence status** — `verified`, `derived`, and `hypothesis` labels distinguish app comparisons, derived values, and unconfirmed fields.
+- **Diagnostics and reconfiguration** — sign-in repair, options-based polling, credential reconfiguration and redacted diagnostics.
 
-| Value | Meaning |
-|---|---|
-| `verified` | Compared with the value shown in the Zendure app. |
-| `derived` | Follows from the payload structure or a consistent measurement. Not compared with the app. |
-| `hypothesis` | Plausible from field names or labels. Not validated. Do not use for automations. |
+## Supported devices
 
-- **Hypotheses are disabled by default.** Hypotheses are created, but disabled. Among them are the battery power sum, the energy of the day and the two live SolarFlow values.
+| Device | Product type | Status |
+|---|---:|---|
+| Smart Meter D0 | 25 | Supported |
+| SolarFlow 800 Pro2 | 22 | Supported |
+| Other Zendure devices | — | Not supported |
 
-Which cloud field becomes which entity, and why some fields do not, is described in [docs/entity-catalog.md](docs/entity-catalog.md).
+See [docs/entity-catalog.md](docs/entity-catalog.md) for field-to-entity mappings and evidence status.
+
+## Supported functions
+
+- Read power, energy, battery and PV entities.
+- Follow live Smart Meter values and MQTT-provided SolarFlow values.
+- Use entities in dashboards, history, the Energy dashboard and read-only automations.
+- Configure the polling interval and reconfigure the account credentials.
+
+No local protocol, cloud write operation, MQTT publish operation or device control is supported.
+
+## Data updates / polling
+
+- **Polling:** every 60 seconds by default; configurable from 10 to 300 seconds.
+- **MQTT:** live values are used for 120 seconds after arrival, then polling or unavailable state resumes as applicable.
+- Shorter polling intervals increase cloud request load.
+
+## Use cases
+
+- Monitor SolarFlow battery state and battery/PV power.
+- Track Smart Meter power and energy over time.
+- Alert on low battery state or sudden changes.
+- Feed compatible, read-only measurements into Home Assistant dashboards and the Energy dashboard.
+
+## Known notes and limits
+
+- The Zendure interfaces are undocumented and may change.
+- Values are not calibrated and must not be used for billing.
+- No local access to devices is used.
+- The app session and account sharing behavior can affect sign-in; see **Accounts and the Zendure app** below.
+- MQTT in the current implementation uses the broker connection described in **Security and privacy** below.
+
+---
 
 ## Requirements
 
@@ -135,9 +169,9 @@ Entity names come from the integration's translations. The full list is in [docs
 | Smart Meter D0 | Total power, power per phase (1 to 3), total energy, total export, energy today, export today | `derived` | yes |
 | SolarFlow battery | State of charge, minimum and target state of charge, battery voltage, cell voltages, charge and discharge power, charge and discharge energy totals (calculated), firmware | `verified`, `derived` | yes |
 | SolarFlow output and limits | AC input power, output limit, maximum inverter power, number of PV inputs | `derived` | yes |
-| SolarFlow, verified | Output to home, off-grid outlet (power comparison still open), PV total power, PV inputs 1 and 3, PV inputs 2 and 4 (0 W at the time of the reading) | `verified` | yes |
+| SolarFlow, verified or derived | Output to home (`verified`), off-grid outlet (`derived`, power comparison open), PV total power, PV inputs 1 and 3 (`verified`), PV inputs 2 and 4 (`derived`, 0 W only) | `verified`, `derived` | yes |
 | SolarFlow PV energy total | PV energy total (calculated): sum of the four PV inputs | `derived` | yes |
-| SolarFlow, unverified | Battery power (sum), battery temperature (unit unresolved), AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| SolarFlow, unverified | Battery power (sum), AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 PV total power (`solarInputPower`, `sf_pv_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: the app showed 266 W and the direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. This does not verify the calculated PV energy total or resolve the earlier 11 W discrepancy with the channels.
@@ -194,25 +228,6 @@ Add them in the battery section of the Energy dashboard: the charged total as en
   - the daily reset of the meter's daily counters,
   - the units of individual fields,
   - the meaning of the state codes (`packState`, `gridState`, `faultLevel`).
-
-## Supported devices
-
-| Device | Status |
-|---|---|
-| Smart Meter D0 (product type 25) | Supported |
-| SolarFlow 800 Pro2 (product type 22) | Supported |
-| Other Zendure devices | Not supported, even if they appear in the Zendure app |
-
-Only the devices in this table are supported.
-
-## Use cases
-
-- **Battery level on a dashboard.** Show the state of charge of the SolarFlow battery next to the other values.
-- **Smart Meter values over time.** Follow the total power and the phase values of the Smart Meter D0 in history graphs.
-- **Battery charge and discharge power.** See how the battery is charged and discharged over time.
-- **Low-battery alert.** Get a notification when the state of charge drops below a limit (see [Examples](#examples)).
-
-The integration is read-only. It shows values, but it cannot control devices or change your system. The values are not calibrated and must not be used for billing.
 
 ## Examples
 

@@ -1,39 +1,70 @@
-# Zendure Cloud (lecture seule) pour Home Assistant
+[English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
-Une intégration Home Assistant en lecture seule pour le cloud Zendure : Smart Meter D0 et SolarFlow 800 Pro2.
+# Zendure Cloud (lecture seule) — Home Assistant
 
-> English primary version: [English](README.md) · Deutsche Fassung: [Deutsch](README.de.md) · Version française: **Français** · Versión en español: [Español](README.es.md)
-
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)
 [![Tests](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml/badge.svg)](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml)
-[![Licence](https://img.shields.io/badge/Licence-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
+[![Licence : Apache-2.0](https://img.shields.io/badge/Licence-Apache%202.0-green.svg?style=for-the-badge)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
 
-## Statut
+Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
+Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Bêta.** L'interface du cloud Zendure n'est pas documentée officiellement, donc l'intégration reste en bêta. Version 0.7.1 (depuis [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Licence : Apache License 2.0. Non affiliée à Zendure.
+**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.9.1 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
-Domaine : `zendure_cloud`.
+---
 
-## Fonctions
+## Fonctionnalités
 
-- **Lecture seule.** L'intégration ne fait que lire les données. Elle ne peut ni modifier les réglages, ni commander les appareils.
-- **Appareils pris en charge :**
-  - Smart Meter D0 (type de produit 25)
-  - SolarFlow 800 Pro2 (type de produit 22)
-- **Appareils propres et partagés.** Les appareils de votre compte et les appareils partagés avec lui (accès invité ou accès famille via le système domestique) sont trouvés. Les deux comptes affichent le même système.
-- **Valeurs en direct.** Le broker MQTT du cloud Zendure fournit les valeurs en direct du Smart Meter et du SolarFlow. Le cloud est en outre interrogé toutes les 60 secondes par défaut (réglable, voir la section Intervalle d'interrogation).
-- **Statut de preuve.** Chaque capteur possède l'attribut `evidence_status` :
+- **Cloud en lecture seule** — aucun réglage modifié et aucune commande d'appareil.
+- **Interrogation du cloud plus valeurs MQTT en direct** — toutes les 60 secondes par défaut, avec mises à jour MQTT entre les interrogations si le broker est disponible.
+- **Appareils propres et partagés** — compte principal ainsi qu'accès invité ou famille.
+- **Statut de preuve** — chaque capteur expose `evidence_status` : `verified`, `derived` ou `hypothesis`.
+- **Hypothèses désactivées par défaut** — les champs non confirmés sont créés, mais désactivés.
+- **Diagnostics et reconfiguration** — réparation de connexion, intervalle d'interrogation, accès au compte et diagnostics expurgés.
 
-| Valeur | Signification |
-|---|---|
-| `verified` | Comparée à la valeur affichée dans l'application Zendure. |
-| `derived` | Découle de la structure des données ou d'une mesure cohérente. Non comparée à l'application. |
-| `hypothesis` | Plausible d'après les noms ou libellés des champs. Non validée. Ne pas utiliser pour les automatisations. |
+## Appareils pris en charge
 
-- **Les hypothèses sont désactivées par défaut.** Elles sont créées, mais désactivées. Parmi elles : la somme des puissances de la batterie, l'énergie du jour et les deux valeurs en direct du SolarFlow.
+| Appareil | Type de produit | Statut |
+|---|---:|---|
+| Smart Meter D0 | 25 | Pris en charge |
+| SolarFlow 800 Pro2 | 22 | Pris en charge |
+| Autres appareils Zendure | — | Non pris en charge |
 
-Quel champ du cloud devient quelle entité, et pourquoi certains champs n'en deviennent pas, est décrit dans [docs/entity-catalog.md](docs/entity-catalog.fr.md).
+Voir [docs/entity-catalog.fr.md](docs/entity-catalog.fr.md) pour les correspondances champs-entités et le statut de preuve.
+
+## Fonctions prises en charge
+
+- Lire les entités de puissance, d'énergie, de batterie et PV.
+- Suivre les valeurs en direct du Smart Meter et les valeurs MQTT du SolarFlow.
+- Utiliser les entités dans les tableaux de bord, l'historique, le tableau de bord énergie et les automatisations en lecture seule.
+- Configurer l'intervalle d'interrogation et reconfigurer les identifiants du compte.
+
+Aucun protocole local, écriture cloud, publication MQTT ou contrôle d'appareil n'est pris en charge.
+
+## Mises à jour des données / interrogation
+
+- **Interrogation :** toutes les 60 secondes par défaut ; réglable de 10 à 300 secondes.
+- **MQTT :** les valeurs en direct sont utilisées pendant 120 secondes après leur arrivée ; ensuite, la valeur interrogée ou l'état indisponible reprend selon l'entité.
+- Un intervalle plus court augmente la charge de requêtes vers le cloud.
+
+## Cas d'usage
+
+- Surveiller l'état de charge et les puissances batterie/PV du SolarFlow.
+- Suivre la puissance et l'énergie du Smart Meter dans le temps.
+- Recevoir une alerte de batterie faible ou d'écart inhabituel.
+- Utiliser des mesures compatibles, en lecture seule, dans les tableaux de bord et le tableau de bord énergie.
+
+## Notes connues et limites
+
+- Les interfaces Zendure ne sont pas documentées et peuvent changer.
+- Les valeurs ne sont pas étalonnées et ne doivent pas servir à la facturation.
+- Aucun accès local aux appareils n'est utilisé.
+- Les sessions d'application et le partage de compte peuvent affecter la connexion ; voir **Comptes et application Zendure**.
+- Le comportement MQTT est décrit dans **Sécurité et confidentialité**.
+
+---
 
 ## Prérequis
 
@@ -135,9 +166,9 @@ Les noms des entités proviennent des traductions de l'intégration. La liste co
 | Smart Meter D0 | Puissance totale, puissance par phase (1 à 3), énergie totale, injection totale, énergie du jour, injection du jour | `derived` | oui |
 | Batterie SolarFlow | État de charge, état de charge minimal et cible, tension de la batterie, tensions des cellules, puissance de charge et de décharge, totaux d'énergie de charge et de décharge (calculés), firmware | `verified`, `derived` | oui |
 | Sortie et limites SolarFlow | Puissance d'entrée CA, limite de sortie, puissance maximale de l'onduleur, nombre d'entrées PV | `derived` | oui |
-| SolarFlow, vérifié | Sortie vers la maison, prise hors réseau (comparaison de puissance encore ouverte), puissance PV totale, entrées PV 1 et 3, entrées PV 2 et 4 (0 W au moment du relevé) | `verified` | oui |
+| SolarFlow, vérifié ou dérivé | Sortie vers la maison (`verified`), prise hors réseau (`derived`, comparaison de puissance ouverte), puissance PV totale, entrées PV 1 et 3 (`verified`), entrées PV 2 et 4 (`derived`, 0 W seulement) | `verified`, `derived` | oui |
 | SolarFlow, énergie PV totale | Énergie PV totale (calculée) : somme des quatre entrées PV | `derived` | oui |
-| SolarFlow, non vérifié | Puissance de la batterie (somme), température de la batterie (unité non résolue), sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
+| SolarFlow, non vérifié | Puissance de la batterie (somme), sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
 | Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
 
 La puissance PV totale (`solarInputPower`, `sf_pv_power_w`) est vérifiée par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : l'appli indiquait 266 W et l'entité Home Assistant directe 270 W (recorder à 09 h 15 min 10 s). Elle est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Cela ne vérifie ni l'énergie PV calculée ni ne résout l'ancien écart de 11 W avec les canaux.
@@ -194,25 +225,6 @@ Ajoutez-les dans la section batterie du tableau de bord énergie : le total char
   - la remise à zéro quotidienne des compteurs journaliers du Smart Meter,
   - les unités de certains champs,
   - la signification des codes d'état (`packState`, `gridState`, `faultLevel`).
-
-## Appareils pris en charge
-
-| Appareil | Statut |
-|---|---|
-| Smart Meter D0 (type de produit 25) | Pris en charge |
-| SolarFlow 800 Pro2 (type de produit 22) | Pris en charge |
-| Autres appareils Zendure | Non pris en charge, même s'ils apparaissent dans l'application Zendure |
-
-Seuls les appareils de ce tableau sont pris en charge.
-
-## Cas d'usage
-
-- **Niveau de charge sur un tableau de bord.** Affichez l'état de charge de la batterie SolarFlow à côté des autres valeurs.
-- **Valeurs du Smart Meter dans le temps.** Suivez la puissance totale et les valeurs par phase du Smart Meter D0 dans les graphiques d'historique.
-- **Puissance de charge et de décharge de la batterie.** Voyez comment la batterie se charge et se décharge dans le temps.
-- **Alerte de batterie faible.** Recevez une notification lorsque l'état de charge passe sous un seuil (voir [Exemples](#exemples)).
-
-L'intégration est en lecture seule. Elle affiche des valeurs, mais ne peut ni commander d'appareils ni modifier votre système. Les valeurs ne sont pas étalonnées et ne doivent pas servir à la facturation.
 
 ## Exemples
 

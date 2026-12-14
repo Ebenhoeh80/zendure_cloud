@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- Todavía no se han registrado cambios.
+
+## [0.9.1] - 2026-12-14
+
+- Quick wins: estados de evidencia de FV2/FV4, toma fuera de red y temperatura del pack corregidos a `derived`, marcadores «no verificado» retirados de los nombres limpios de entidades y prueba de dispositivos dinámicos documentada en metadatos de calidad.
+
 ## [0.9.0] - 2026-12-12
 
 - La clave RSA pública del protocolo de la app de Android de Zendure se integra en la integración; la configuración y la reconfiguración ya no la solicitan. En las entradas de versión 1 se elimina la copia de la clave si coincide con la integrada; las claves antiguas personalizadas y distintas se conservan por compatibilidad. La clave pública forma parte del código público de la integración; las credenciales de la cuenta siguen siendo locales. La clave procede del protocolo de la app versión 7.2.0; las variantes de otras plataformas o regiones no se han verificado por separado y una rotación del servidor puede requerir una actualización.

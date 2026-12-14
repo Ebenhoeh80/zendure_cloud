@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- Noch keine Änderungen verzeichnet.
+
+## [0.9.1] - 2026-12-14
+
+- Quick Wins: Evidenzstatus von PV2/PV4, Off-Grid-Steckdose und Akku-Temperatur auf `derived` korrigiert, Zusätze zu "unbestätigt" aus sauberen Entitätsnamen entfernt und den dynamischen Gerätetest in den Quality-Scale-Metadaten belegt.
+
 ## [0.9.0] - 2026-12-12
 
 - Der öffentliche RSA-Schlüssel aus dem Protokoll der Zendure-Android-App ist in der Integration enthalten; Einrichtung und Neu-Konfiguration fragen ihn nicht mehr ab. Bei Einträgen der Version 1 wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht; abweichende alte Schlüssel bleiben aus Kompatibilitätsgründen erhalten. Der öffentliche Schlüssel ist Teil des öffentlichen Integrationscodes; Kontozugangsdaten bleiben lokal. Der Schlüssel stammt aus Protokollversion 7.2.0; andere Plattform- oder Regionsvarianten wurden nicht unabhängig geprüft, und eine serverseitige Rotation kann ein Update erfordern.

@@ -130,7 +130,7 @@
         "name": "Consigne d'état de charge"
       },
       "sf_pack_temperature_c": {
-        "name": "Température de la batterie (non vérifié)"
+        "name": "Température de la batterie"
       },
       "sf_output_limit_w": {
         "name": "Limite de sortie"
@@ -187,22 +187,22 @@
         "name": "Puissance de charge de la batterie"
       },
       "sf_ac_output_power_w": {
-        "name": "Puissance de sortie CA (non vérifié)"
+        "name": "Puissance de sortie CA"
       },
       "sf_dc_output_power_w": {
-        "name": "Puissance de sortie CC (non vérifié)"
+        "name": "Puissance de sortie CC"
       },
       "sf_inverter_output_power_w": {
-        "name": "Puissance de sortie de l'onduleur (non vérifié)"
+        "name": "Puissance de sortie de l'onduleur"
       },
       "sf_charge_available_w": {
-        "name": "Puissance de charge maximale (non vérifié)"
+        "name": "Puissance de charge maximale"
       },
       "sf_discharge_available_w": {
-        "name": "Puissance de décharge maximale (non vérifié)"
+        "name": "Puissance de décharge maximale"
       },
       "sf_today_energy_kwh": {
-        "name": "Énergie du jour (Wh) (non vérifié)"
+        "name": "Énergie du jour (Wh)"
       },
       "sf_pack_charge_total_kwh": {
         "name": "Batterie chargée totale (calculée)"
@@ -214,22 +214,22 @@
         "name": "Énergie PV totale (calculée)"
       },
       "sf_remaining_output_min": {
-        "name": "Durée de sortie restante (non vérifié)"
+        "name": "Durée de sortie restante"
       },
       "sf_pack_state": {
-        "name": "Code d'état de la batterie (non vérifié)"
+        "name": "Code d'état de la batterie"
       },
       "sf_grid_state": {
-        "name": "Code d'état du réseau (non vérifié)"
+        "name": "Code d'état du réseau"
       },
       "sf_fault_level": {
-        "name": "Niveau de défaut (non vérifié)"
+        "name": "Niveau de défaut"
       },
       "sf_output_power_w": {
-        "name": "Puissance de sortie, MQTT (non vérifié)"
+        "name": "Puissance de sortie, MQTT"
       },
       "sf_charge_power_w": {
-        "name": "Puissance de charge, MQTT (non vérifié)"
+        "name": "Puissance de charge, MQTT"
       }
     }
   }
