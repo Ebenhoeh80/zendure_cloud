@@ -90,19 +90,19 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `electricLevel` | % | `sf_soc_percent` | derived |
 | `minSoc` | Divided by 10, shown as % | `sf_soc_min_percent` | derived |
 | `socSet` | Divided by 10, shown as % | `sf_soc_set_percent` | derived |
-| `packDataList[].maxTemp` | Divided by 10, shown as °C. Highest value over all packs. | `sf_pack_temperature_c` | hypothesis (unit unresolved) |
+| `packDataList[].maxTemp` | Divided by 10, shown as °C. Highest value over all packs. | `sf_pack_temperature_c` | derived (unit plausible from the local offset formula, not app-confirmed) |
 | `outputLimit` | W | `sf_output_limit_w` | derived |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | derived |
 | `pvNum` | Count | `sf_pv_num` | derived |
 | `solarInputPower` | W | `sf_pv_power_w` | verified (one approximate app comparison on 2026-12-11 around 09:15: 266 W vs direct entity 270 W; recorder 09:15:10) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verified (one app reading, 2026-12-11) |
-| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | verified (0 W only, one app reading, 2026-12-11) |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | derived (0 W matched, non-zero values not yet compared, 2026-12-11) |
 | `outputPackPower` (flow A) | W. Charge power. | `sf_pack_output_power_w` | verified (one app comparison) |
 | `packInputPower` (flow B) | W. Discharge power. | `sf_pack_input_power_w` | derived |
 | Flow A minus flow B | W. Positive while charging. | `sf_battery_power_w` | hypothesis |
 | `gridInputPower` | W. SolarFlow AC input, not grid export or total household grid draw. | `sf_grid_input_w` | derived (one charging observation on 2026-12-11 around 16:38:20: 1000 W vs measuring plug ~999.7 W; not compared with app) |
 | `outputHomePower` | W. Output to the house, not total consumption or battery power alone. | `sf_home_power_w` | verified (one approximate app comparison on 2026-12-11 around 09:15: 202 W vs direct HA entity 203 W; not a grid-direction check) |
-| `gridOffPower` | W | `sf_off_grid_w` | verified (user confirmation) |
+| `gridOffPower` | W | `sf_off_grid_w` | derived (device and daily-energy evidence; no power comparison) |
 | `gridOffPower2` | W | not mapped | not present on this device |
 | `acOutputPower` | W | `sf_ac_output_power_w` | hypothesis |
 | `dcOutputPower` | W | `sf_dc_output_power_w` | hypothesis |

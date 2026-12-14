@@ -90,19 +90,19 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `electricLevel` | % | `sf_soc_percent` | abgeleitet |
 | `minSoc` | Durch 10 geteilt, angezeigt als % | `sf_soc_min_percent` | abgeleitet |
 | `socSet` | Durch 10 geteilt, angezeigt als % | `sf_soc_set_percent` | abgeleitet |
-| `packDataList[].maxTemp` | Durch 10 geteilt, angezeigt als °C. Höchster Wert über alle Packs. | `sf_pack_temperature_c` | Hypothese (Einheit ungeklärt) |
+| `packDataList[].maxTemp` | Durch 10 geteilt, angezeigt als °C. Höchster Wert über alle Packs. | `sf_pack_temperature_c` | abgeleitet (Einheit aus der lokalen Offset-Formel plausibel, nicht per App bestätigt) |
 | `outputLimit` | W | `sf_output_limit_w` | abgeleitet |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | abgeleitet |
 | `pvNum` | Anzahl | `sf_pv_num` | abgeleitet |
 | `solarInputPower` | W | `sf_pv_power_w` | verifiziert (ein ungefähr zeitgleicher App-Vergleich am 2026-12-11 gegen 09:15: 266 W gegen direkte Entität 270 W; Recorder 09:15:10) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verifiziert (eine App-Ablesung, 2026-12-11) |
-| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | verifiziert (nur 0 W, eine App-Ablesung, 2026-12-11) |
+| `pvPower2`, `pvPower4` | W | `sf_pv2_power_w`, `sf_pv4_power_w` | abgeleitet (0 W stimmte überein, Werte ungleich 0 noch nicht verglichen, 2026-12-11) |
 | `outputPackPower` (Fluss A) | W. Ladeleistung. | `sf_pack_output_power_w` | verifiziert (ein App-Vergleich) |
 | `packInputPower` (Fluss B) | W. Entladeleistung. | `sf_pack_input_power_w` | abgeleitet |
 | Fluss A minus Fluss B | W. Positiv beim Laden. | `sf_battery_power_w` | Hypothese |
 | `gridInputPower` | W. SolarFlow-AC-Eingang, nicht Netzeinspeisung oder gesamter Hausnetzbezug. | `sf_grid_input_w` | abgeleitet (eine Ladebeobachtung am 2026-12-11 gegen 16:38:20: 1000 W gegen Messsteckdose ca. 999,7 W; kein App-Vergleich) |
 | `outputHomePower` | W. Ausgang zum Haus, nicht Gesamtverbrauch oder Akkuleistung allein. | `sf_home_power_w` | verifiziert (ein ungefähr zeitgleicher App-Vergleich am 2026-12-11 gegen 09:15: 202 W gegen direkte HA-Entität 203 W; keine Prüfung der Netzrichtung) |
-| `gridOffPower` | W | `sf_off_grid_w` | verifiziert (Nutzerbestätigung) |
+| `gridOffPower` | W | `sf_off_grid_w` | abgeleitet (Geräte- und Tagesenergiesachbezug; kein Leistungsvergleich) |
 | `gridOffPower2` | W | nicht zugeordnet | am Gerät nicht vorhanden |
 | `acOutputPower` | W | `sf_ac_output_power_w` | Hypothese |
 | `dcOutputPower` | W | `sf_dc_output_power_w` | Hypothese |

@@ -333,8 +333,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_pack_temperature_c",
             pack_temp,
             "°C",
-            HYPOTHESIS,
-            "unit unresolved: local sources use (value - 2731)/10, cloud doc says Kelvin; app comparison needed",
+            DERIVED,
+            "unit plausible from local formula (value - 2731)/10, not app-confirmed",
         ),
         Measurement(
             "sf_output_limit_w",
@@ -377,8 +377,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_pv2_power_w",
             _num(detail.get("pvPower2")),
             "W",
-            VERIFIED,
-            "matched the app display of 0 W on 2026-12-11 (user reading); not yet compared at a non-zero value",
+            DERIVED,
+            "matched app at 0 W on 2026-12-11; not yet compared at a non-zero value, so field identity only",
         ),
         Measurement(
             "sf_pv3_power_w",
@@ -391,8 +391,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_pv4_power_w",
             _num(detail.get("pvPower4")),
             "W",
-            VERIFIED,
-            "matched the app display of 0 W on 2026-12-11 (user reading); not yet compared at a non-zero value",
+            DERIVED,
+            "matched app at 0 W on 2026-12-11; not yet compared at a non-zero value, so field identity only",
         ),
         Measurement(
             "sf_battery_power_w",
@@ -437,8 +437,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "sf_off_grid_w",
             _num(detail.get("gridOffPower")),
             "W",
-            VERIFIED,
-            "user confirmation (device has one off-grid outlet); app daily total 179.51 Wh on 2026-12-10",
+            DERIVED,
+            "device has off-grid outlet; daily energy seen in app, no power comparison yet",
         ),
         Measurement(
             "sf_ac_output_power_w",

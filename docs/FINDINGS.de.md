@@ -21,14 +21,14 @@ Diese Seite hält fest, was die Daten der Zendure-Cloud in der Integration zeige
 | Zählerintegral Smart Meter | Wahrscheinlich (`derived`) | Integral über etwa 10 Minuten liegt innerhalb -5 % des Energiezählers. |
 | Anzahl PV-Eingänge (`pvNum`) | Wahrscheinlich (`derived`) | In allen Ablesungen konstant 4. Keine andere Quelle nennt den Schlüssel. |
 | PV1- und PV3-Leistung | Sicher (`verified`) | Ein App-Vergleich am 2026-12-11 um 09:12 (110 zu 111 W; 125 zu 126 W). Abschnitt 17. |
-| PV2- und PV4-Leistung | Sicher (`verified`), nur bei 0 W | Eine Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) zeigte 0 W, die Integration 0 W. Noch nicht bei einem Wert ungleich 0 verglichen. Abschnitt 17. |
+| PV2- und PV4-Leistung | Wahrscheinlich (`derived`), nur bei 0 W | Eine Ablesung der App am 2026-12-11 (Uhrzeit nicht angegeben) zeigte 0 W, die Integration 0 W. Noch nicht bei einem Wert ungleich 0 verglichen. Abschnitt 17. |
 | PV-Gesamtleistung (`solarInputPower`) | Sicher (`verified`) | Ein ungefähr zeitgleicher Vergleich: App 266 W, direkte HA-Entität 270 W am 2026-12-11 gegen 09:15; Recorder 09:15:10. Abschnitt 17. |
-| Akku-Temperatur (`pack.maxTemp`) | Offen (`hypothesis`) | Einheit umstritten: Kelvin in der offiziellen Dokumentation, Offset-Formel in anderen Projekten. |
+| Akku-Temperatur (`pack.maxTemp`) | Wahrscheinlich (`derived`) | Einheit aus der lokalen Offset-Formel plausibel. Nicht per App bestätigt. |
 | Energie heute (`todayEnergy`) | Offen (`hypothesis`) | Stimmt mit einem App-Wert überein. Bei einer Entladung konstant. App-Tagesbilanz nicht reproduziert. |
 | Verbleibende Ausgangszeit (`remainOutTime`) | Offen (`hypothesis`) | Einheit (Minuten) nur aus anderen Projekten. |
 | SolarFlow-AC-Eingang (`gridInputPower`) | Wahrscheinlich (`derived`) | Eine Ladephase am 2026-12-11 gegen 16:38:20: 1000 W gegenüber ca. 999,7 W an der Messsteckdose. Kein App-Vergleich; weitere Betriebsarten bleiben offen. |
 | AC/DC-Ausgänge | Offen (`hypothesis`) | In den früheren Ablesungen null. |
-| Off-Grid-Steckdose (`gridOffPower`) | Sicher (`verified`) | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Siehe Abschnitt 7. |
+| Off-Grid-Steckdose (`gridOffPower`) | Wahrscheinlich (`derived`) | Das Gerät hat eine Off-Grid-Steckdose und eine App-Tagessumme von 179,51 Wh am 2026-12-10. Kein Leistungsvergleich durchgeführt. Siehe Abschnitt 7. |
 | Grenzen und Tarif (4 Einstellungen) | Sicher (`verified`) | Gleiche Werte in App und Cloud am 2026-12-10. |
 | Exportschalter „Aus“ | Wahrscheinlich (`derived`) | Die Cloud-Werte passen zu „Aus“. Der Schalter wurde nicht getestet. |
 | Modellname | Wahrscheinlich (`derived`) | Aus dem Gerätenamen übernommen. Die Antwort enthält kein Modellfeld. |
@@ -155,7 +155,7 @@ In einer früheren Momentaufnahme zeigte `solarInputPower` 11 W, während alle v
 | `outputHomePower` | Ausgang zum Haus, nicht Gesamtverbrauch oder Akkuleistung allein | verified | Ein ungefähr zeitgleicher Vergleich am 2026-12-11 gegen 09:15: App 202 W und direkte HA-Entität 203 W. Das bestätigt nicht die Richtung von Netzbezug oder Einspeisung. Eine frühere Abfrage mit 799 W um 15:23:39 folgte 25 s nach einem Live-Ausgang von 800 W. |
 | `outputLimit`, `inverseMaxPower` | Ausgangsgrenze und maximale Wechselrichterleistung | derived | Gleiche Bedeutung in der Cloud-Dokumentation und in anderen Projekten. Beide 800 W, passend zur Entladegrenze (Abschnitt 9). |
 | `gridInputPower` (`sf_grid_input_w`) | SolarFlow-AC-Eingang, nicht Netzeinspeisung oder gesamter Hausnetzbezug | derived | Eine natürliche Ladephase am 2026-12-11 gegen 16:38:20: 1000 W; Messsteckdose ca. 999,7 W, Akku-Ladeleistung 1000 W, Ausgang zum Haus und Off-Grid je 0 W, D0-Leistung von ca. 158 auf ca. 1179 W gestiegen. Der Nutzer bestätigte die Messsteckdose am SolarFlow-Schuko-Anschluss. Die Steckdose zeigt in beiden Richtungen positive Leistung. Kein App-Vergleich und keine Bestätigung weiterer Betriebsarten. Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. |
-| `gridOffPower` | Ausgang an der Off-Grid-Steckdose | verified | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Die Entität zeigt Leistung, der App-Wert ist eine Tagesenergie; ein Leistungsvergleich ist noch offen. |
+| `gridOffPower` | Ausgang an der Off-Grid-Steckdose | derived | Nutzerbestätigung: Das Gerät hat eine Off-Grid-Steckdose. App-Tagessumme 179,51 Wh am 2026-12-10. Die Entität zeigt Leistung, der App-Wert ist eine Tagesenergie; ein Leistungsvergleich ist noch offen. |
 | `gridOffPower2` | zweiter Off-Grid-Ausgang | nicht am Gerät vorhanden | Das Gerät hat nur eine Off-Grid-Steckdose (Nutzerbestätigung). Das Feld ist immer 0. Nicht zugeordnet. |
 | `acOutputPower`, `dcOutputPower` | AC- und DC-Ausgang | hypothesis | Die Cloud-Dokumentation führt sie für andere Modelle. In allen Ablesungen null. |
 | `invOutputPower` | Wechselrichter-Ausgang | hypothesis | Nur ein anderes Projekt. Zuordnung unklar. |
@@ -171,7 +171,7 @@ In einer früheren Momentaufnahme zeigte `solarInputPower` 11 W, während alle v
 | `socSet` | Ziel-Ladestand | derived | Rohwert in 0,1-%-Schritten (1000 = 100 %), in allen Ablesungen konstant. Vier andere Projekte verwenden dieselbe Skala. |
 | `minSoc` | Untergrenze des Ladestands | derived | Rohwert in 0,1-%-Schritten (100 = 10 %), konstant. Das Entladeereignis lief zwischen 10 % und 11 %, daher hat der Wert es nicht gestoppt. Ob er eine harte Grenze ist, ist nicht geprüft. |
 | `totalVol` | Akku-Spannung | derived | Schritte von 0,01 V (Cloud-Dokumentation und drei andere Projekte). 47,70 V in der Momentaufnahme, 46,0 V am tiefsten Punkt des Entladeereignisses, 47,5 V nach der Erholung. |
-| `pack.maxTemp` | Akku-Temperatur | hypothesis | Einheit umstritten (siehe unten). |
+| `pack.maxTemp` | Akku-Temperatur | derived | Einheit aus der lokalen Offset-Formel plausibel. Nicht per App bestätigt (siehe unten). |
 | `remainOutTime` | verbleibende Ausgangszeit | hypothesis | Andere Projekte geben Minuten an. Nicht gegen Cloud oder App geprüft. 59940 ist ein Platzhalter für „keine Schätzung“. Werte im Fenster: 16, 35, 645, 1290 und 59940, ohne erkennbaren Grund wechselnd. |
 | `todayEnergy` | Energie heute (Wh) | hypothesis | Siehe Abschnitt 5. |
 | `chargePower` (live) | Live-Ladeleistung | hypothesis | Eine Spitze von 1084 W für 3 s ohne Änderung der Akkufelder. Integral 0,90 Wh über 10 Minuten. Nicht identifiziert. |
@@ -314,8 +314,8 @@ Am 2026-12-11 wurden die Werte der App von Hand notiert und mit den Werten der I
 |---|---|---|---|---|---|
 | PV1-Leistung (`pvPower1`) | 2026-12-11, 09:12 | 110 W | 111 W | +1 W | verified |
 | PV3-Leistung (`pvPower3`) | 2026-12-11, 09:12 | 125 W | 126 W | +1 W | verified |
-| PV2-Leistung (`pvPower2`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | verified |
-| PV4-Leistung (`pvPower4`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | verified |
+| PV2-Leistung (`pvPower2`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | derived |
+| PV4-Leistung (`pvPower4`) | 2026-12-11, Uhrzeit nicht angegeben | 0 W | 0 W | 0 W | derived |
 | PV1-Leistung (`pvPower1`) | 2026-12-11, 09:15 | nicht abgelesen | 136 W | nicht verglichen | siehe 09:12 |
 | PV3-Leistung (`pvPower3`) | 2026-12-11, 09:15 | nicht abgelesen | 134 W | nicht verglichen | siehe 09:12 |
 | PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) | 2026-12-11, gegen 09:15 | 266 W | 270 W (direkte HA-Entität; Recorder 09:15:10) | +4 W | verified |

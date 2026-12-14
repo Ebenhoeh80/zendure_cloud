@@ -21,14 +21,14 @@ Esta página recoge lo que muestran los datos de la cloud de Zendure en la integ
 | Integral del contador (smart meter) | Probable: `derived` (derivado) | La integral durante unos 10 minutos está dentro de -5 % del contador de energía. |
 | Número de entradas PV (`pvNum`) | Probable: `derived` (derivado) | Constante en 4 en todas las lecturas. Ninguna otra fuente nombra la clave. |
 | Potencia PV1 y PV3 | Seguro: `verified` (verificado) | Una comparación con la app el 2026-12-11 a las 09:12 (110 frente a 111 W; 125 frente a 126 W). Sección 17. |
-| Potencia PV2 y PV4 | Seguro: `verified` (verificado), solo a 0 W | Una lectura de la app el 2026-12-11 (hora no anotada) mostró 0 W, la integración 0 W. Aún no comparado con un valor distinto de cero. Sección 17. |
+| Potencia PV2 y PV4 | Probable: `derived` (derivado), solo a 0 W | Una lectura de la app el 2026-12-11 (hora no anotada) mostró 0 W, la integración 0 W. Aún no comparado con un valor distinto de cero. Sección 17. |
 | Potencia FV total (`solarInputPower`) | Seguro: `verified` (verificado) | Una comparación aproximadamente simultánea: app 266 W, entidad directa de HA 270 W el 2026-12-11 hacia las 09:15; recorder a las 09:15:10. Sección 17. |
-| Temperatura del pack (`pack.maxTemp`) | Abierto: `hypothesis` (hipótesis) | Unidad discutida: kelvin en la documentación oficial, fórmula con desfase en otros proyectos. |
+| Temperatura del pack (`pack.maxTemp`) | Probable: `derived` (derivado) | Unidad plausible según la fórmula local con desfase. No confirmada por la app. |
 | Energía del día (`todayEnergy`) | Abierto: `hypothesis` (hipótesis) | Coincide con un valor de la app. Constante durante una descarga. El balance diario de la app no se reproduce. |
 | Tiempo de salida restante (`remainOutTime`) | Abierto: `hypothesis` (hipótesis) | Unidad (minutos) indicada solo por otros proyectos. |
 | Entrada CA de SolarFlow (`gridInputPower`) | Probable: `derived` (derivado) | Una fase de carga el 2026-12-11 hacia las 16:38:20: 1000 W frente a unos 999,7 W del enchufe medidor. Sin comparación con la app; otros modos pendientes. |
 | Salidas CA/CC | Abierto: `hypothesis` (hipótesis) | Cero en las lecturas anteriores. |
-| Toma fuera de red (`gridOffPower`) | Seguro: `verified` (verificado) | Confirmación del usuario; el equipo tiene una sola toma fuera de red. Total diario de la app: 179,51 Wh el 2026-12-10. Véase la sección 7. |
+| Toma fuera de red (`gridOffPower`) | Probable: `derived` (derivado) | El equipo tiene una toma fuera de red y un total diario de la app de 179,51 Wh el 2026-12-10. No se ha realizado una comparación de potencia. Véase la sección 7. |
 | Límites y tarifa (4 ajustes) | Seguro: `verified` (verificado) | Mismos valores en la app y en la cloud el 2026-12-10. |
 | Interruptor de exportación «off» | Probable: `derived` (derivado) | Los valores de la cloud encajan con «off». El interruptor no se probó. |
 | Nombre del modelo | Probable: `derived` (derivado) | Tomado del nombre del equipo. La respuesta no tiene campo de modelo. |
@@ -155,7 +155,7 @@ En una instantánea anterior, `solarInputPower` marcó 11 W mientras los cuatro 
 | `outputHomePower` | salida a la casa, no consumo total ni solo potencia de la batería | `verified` (verificado) | Una comparación aproximada el 2026-12-11 hacia las 09:15: app 202 W y entidad directa de HA 203 W. Esto no confirma el sentido de consumo o inyección de la red. Una muestra anterior de 799 W a las 15:23:39 siguió por 25 s a una salida en vivo de 800 W. |
 | `outputLimit`, `inverseMaxPower` | límite de salida y potencia máxima del inversor | `derived` (derivado) | Mismo significado en la documentación de la cloud y en otros proyectos. Ambos a 800 W, coincidiendo con el límite de descarga (sección 9). |
 | `gridInputPower` (`sf_grid_input_w`) | entrada CA de SolarFlow, no inyección a la red ni consumo total de la vivienda desde la red | `derived` (derivado) | Una fase natural de carga el 2026-12-11 hacia las 16:38:20: 1000 W; enchufe medidor unos 999,7 W, carga de batería 1000 W, salida a la casa y fuera de red 0 W cada una, potencia D0 de unos 158 a 1179 W. El usuario confirmó que el enchufe mide la conexión Schuko de SolarFlow. Muestra potencia positiva en ambos sentidos. Sin comparación con la app ni validación de otros modos. Activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. |
-| `gridOffPower` | salida en la toma fuera de red | `verified` (verificado) | Confirmación del usuario: el equipo tiene una toma fuera de red. Total diario de la app: 179,51 Wh el 2026-12-10. La entidad muestra potencia; el valor de la app es un total de energía diaria, así que una comparación de potencia sigue abierta. |
+| `gridOffPower` | salida en la toma fuera de red | `derived` (derivado) | Confirmación del usuario: el equipo tiene una toma fuera de red. Total diario de la app: 179,51 Wh el 2026-12-10. La entidad muestra potencia; el valor de la app es un total de energía diaria, así que una comparación de potencia sigue abierta. |
 | `gridOffPower2` | segunda salida fuera de red | no presente en este equipo | El equipo solo tiene una toma fuera de red (confirmación del usuario). El campo siempre es 0. No asignado. |
 | `acOutputPower`, `dcOutputPower` | salida AC y DC | `hypothesis` (hipótesis) | La documentación de la cloud los lista para otros modelos. Cero en todas las lecturas. |
 | `invOutputPower` | salida del inversor | `hypothesis` (hipótesis) | Solo otro proyecto. Asignación incierta. |
@@ -171,7 +171,7 @@ En una instantánea anterior, `solarInputPower` marcó 11 W mientras los cuatro 
 | `socSet` | estado de carga objetivo | `derived` (derivado) | Valor bruto en pasos de 0,1 % (1000 = 100 %), constante en todas las lecturas. Otros cuatro proyectos usan la misma escala. |
 | `minSoc` | estado de carga mínimo | `derived` (derivado) | Valor bruto en pasos de 0,1 % (100 = 10 %), constante. El evento de descarga transcurrió entre 10 % y 11 %, así que el valor no lo detuvo. No se ha probado si es un límite duro. |
 | `totalVol` | tensión de la batería | `derived` (derivado) | Pasos de 0,01 V (documentación de la cloud y tres otros proyectos). 47,70 V en la instantánea, 46,0 V en el punto más bajo del evento de descarga, 47,5 V tras la recuperación. |
-| `pack.maxTemp` | temperatura de la batería | `hypothesis` (hipótesis) | Unidad discutida (véase abajo). |
+| `pack.maxTemp` | temperatura de la batería | `derived` (derivado) | Unidad plausible según la fórmula local con desfase. No confirmada por la app (véase abajo). |
 | `remainOutTime` | tiempo de salida restante | `hypothesis` (hipótesis) | Otros proyectos dan minutos. No comprobado frente a la cloud ni a la app. 59940 es un valor de sustitución para «sin estimación». Valores vistos en la ventana: 16, 35, 645, 1290 y 59940, que cambian sin motivo visible. |
 | `todayEnergy` | energía del día (Wh) | `hypothesis` (hipótesis) | Véase la sección 5. |
 | `chargePower` (en vivo) | potencia de carga en vivo | `hypothesis` (hipótesis) | Un pico de 1084 W durante 3 s sin cambios en los campos de la batería. Integral de 0,90 Wh en 10 minutos. No identificado. |
@@ -314,8 +314,8 @@ El 2026-12-11 los valores mostrados en la app se anotaron a mano y se compararon
 |---|---|---|---|---|---|
 | Potencia PV1 (`pvPower1`) | 2026-12-11, 09:12 | 110 W | 111 W | +1 W | `verified` (verificado) |
 | Potencia PV3 (`pvPower3`) | 2026-12-11, 09:12 | 125 W | 126 W | +1 W | `verified` (verificado) |
-| Potencia PV2 (`pvPower2`) | 2026-12-11, hora no anotada | 0 W | 0 W | 0 W | `verified` (verificado) |
-| Potencia PV4 (`pvPower4`) | 2026-12-11, hora no anotada | 0 W | 0 W | 0 W | `verified` (verificado) |
+| Potencia PV2 (`pvPower2`) | 2026-12-11, hora no anotada | 0 W | 0 W | 0 W | `derived` (derivado) |
+| Potencia PV4 (`pvPower4`) | 2026-12-11, hora no anotada | 0 W | 0 W | 0 W | `derived` (derivado) |
 | Potencia PV1 (`pvPower1`) | 2026-12-11, 09:15 | no leída | 136 W | no comparada | ver 09:12 |
 | Potencia PV3 (`pvPower3`) | 2026-12-11, 09:15 | no leída | 134 W | no comparada | ver 09:12 |
 | Potencia FV total (`solarInputPower`, `sf_pv_power_w`) | 2026-12-11, hacia las 09:15 | 266 W | 270 W (entidad directa de HA; recorder a las 09:15:10) | +4 W | `verified` (verificado) |

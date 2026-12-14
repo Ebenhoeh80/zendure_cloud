@@ -1,39 +1,70 @@
-# Zendure Cloud (nur lesend) für Home Assistant
+[English](README.md) · [Français](README.fr.md) · [Español](README.es.md)
 
-Eine Home-Assistant-Integration für die Zendure-Cloud, nur lesend: Smart Meter D0 und SolarFlow 800 Pro2.
+# Zendure Cloud (nur lesend) — Home Assistant
 
-> English primary version: [English](README.md) · Deutsche Fassung: **Deutsch** · Version française: [Français](README.fr.md) · Versión en español: [Español](README.es.md)
-
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/Ebenhoeh80/zendure_cloud)
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/zendure_cloud?style=for-the-badge&color=blue)](https://github.com/Ebenhoeh80/zendure_cloud/releases)
 [![Tests](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml/badge.svg)](https://github.com/Ebenhoeh80/zendure_cloud/actions/workflows/tests.yml)
-[![Lizenz](https://img.shields.io/badge/Lizenz-Apache%202.0-blue.svg?style=for-the-badge)](LICENSE)
+[![Lizenz: Apache-2.0](https://img.shields.io/badge/Lizenz-Apache%202.0-green.svg?style=for-the-badge)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
 
-## Status
+Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
+Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Beta.** Die Schnittstelle der Zendure-Cloud ist nicht offiziell dokumentiert, deshalb bleibt die Integration in der Beta-Phase. Version 0.7.1 (aus [`manifest.json`](custom_components/zendure_cloud/manifest.json)). Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.9.1 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
-Domain: `zendure_cloud`.
+---
 
 ## Funktionen
 
-- **Nur lesend.** Die Integration liest nur Daten. Sie kann keine Einstellungen ändern und keine Geräte steuern.
-- **Unterstützte Geräte:**
-  - Smart Meter D0 (Produkttyp 25)
-  - SolarFlow 800 Pro2 (Produkttyp 22)
-- **Eigene und freigegebene Geräte.** Geräte deines Kontos und Geräte, die für dein Konto freigegeben sind (Gast- oder Familienzugang über das Home-System), werden gefunden. Beide Konten zeigen dieselbe Anlage.
-- **Live-Werte.** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für den Smart Meter und den SolarFlow. Zusätzlich wird die Cloud standardmäßig alle 60 Sekunden abgefragt (einstellbar, siehe Abschnitt Abfrage-Intervall).
-- **Status je Messwert.** Jeder Sensor hat das Attribut `evidence_status`:
+- **Nur lesende Cloud-Integration** — keine Einstellungsänderungen und keine Gerätebefehle.
+- **Cloud-Abfrage plus MQTT-Livewerte** — standardmäßig alle 60 Sekunden, mit MQTT-Aktualisierung dazwischen, sofern der Broker erreichbar ist.
+- **Eigene und freigegebene Geräte** — Hauptkonto sowie Gast- oder Familienfreigaben.
+- **Evidenzstatus** — jeder Sensor enthält `evidence_status`: `verified`, `derived` oder `hypothesis`.
+- **Hypothesen standardmäßig deaktiviert** — unbestätigte Felder werden angelegt, bleiben aber deaktiviert.
+- **Diagnose und Neu-Konfiguration** — Reparatur, Abfrageintervall, Kontodaten und geschwärzte Diagnosedaten.
 
-| Wert | Bedeutung |
-|---|---|
-| `verified` | Mit dem Wert verglichen, den die Zendure-App anzeigt. |
-| `derived` | Folgt aus dem Aufbau der Antwort oder aus einer konsistenten Messung. Nicht mit der App verglichen. |
-| `hypothesis` | Aus Feldnamen oder Beschriftungen plausibel. Nicht geprüft. Nicht für Automationen verwenden. |
+## Unterstützte Geräte
 
-- **Hypothesen sind standardmäßig deaktiviert.** Hypothesen werden angelegt, sind aber deaktiviert. Dazu gehören die Akku-Leistung (Summe), die Energie heute und die beiden Live-Werte des SolarFlow.
+| Gerät | Produkttyp | Status |
+|---|---:|---|
+| Smart Meter D0 | 25 | Unterstützt |
+| SolarFlow 800 Pro2 | 22 | Unterstützt |
+| Andere Zendure-Geräte | — | Nicht unterstützt |
 
-Welches Cloud-Feld zu welcher Entität wird und warum manche Felder nicht übernommen werden, steht in [docs/entity-catalog.de.md](docs/entity-catalog.de.md).
+Siehe [docs/entity-catalog.de.md](docs/entity-catalog.de.md) für Feldzuordnung und Evidenzstatus.
+
+## Unterstützte Funktionen
+
+- Leistung, Energie, Akku- und PV-Entitäten lesen.
+- Livewerte des Smart Meter und MQTT-Werte des SolarFlow verfolgen.
+- Entitäten in Dashboards, Verlauf, Energie-Dashboard und nur lesenden Automationen verwenden.
+- Abfrageintervall und Kontozugang neu konfigurieren.
+
+Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Veröffentlichungen oder Gerätesteuerung werden nicht unterstützt.
+
+## Datenaktualisierung / Abfrage
+
+- **Abfrage:** standardmäßig alle 60 Sekunden; 10 bis 300 Sekunden einstellbar.
+- **MQTT:** Livewerte werden 120 Sekunden nach Eingang verwendet; danach gilt wieder Abfrage oder „nicht verfügbar“, je nach Entität.
+- Kürzere Intervalle erhöhen die Cloud-Anfragelast.
+
+## Anwendungsfälle
+
+- Akku-Ladestand und Akku-/PV-Leistung überwachen.
+- Smart-Meter-Leistung und Energie über die Zeit verfolgen.
+- Bei niedrigem Ladestand oder auffälligen Änderungen benachrichtigen.
+- Geeignete, nur lesende Messwerte in Home-Asssistant-Dashboards und das Energie-Dashboard übernehmen.
+
+## Bekannte Hinweise und Grenzen
+
+- Die Zendure-Schnittstellen sind undokumentiert und können sich ändern.
+- Werte sind nicht kalibriert und nicht für Abrechnung geeignet.
+- Kein lokaler Gerätzugriff.
+- App-Sitzungen und Kontofreigaben können die Anmeldung beeinflussen; siehe **Konten und die Zendure-App**.
+- Das MQTT-Verhalten ist in **Sicherheit und Datenschutz** beschrieben.
+
+---
 
 ## Voraussetzungen
 
@@ -135,9 +166,9 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | Smart Meter D0 | Gesamtleistung, Leistung je Phase (1 bis 3), Gesamtenergie, Gesamteinspeisung, Verbrauch heute, Einspeisung heute | `derived` | ja |
 | SolarFlow-Akku | Ladestand, Mindest- und Ziel-Ladestand, Akku-Spannung, Zellspannungen, Lade- und Entladeleistung, Energiesummen Laden und Entladen (berechnet), Firmware | `verified`, `derived` | ja |
 | SolarFlow-Ausgang und Grenzen | AC-Eingangsleistung, Ausgangsgrenze, maximale Wechselrichterleistung, Anzahl PV-Eingänge | `derived` | ja |
-| SolarFlow, bestätigt | Ausgang zum Haus, Off-Grid-Steckdose (Leistungsvergleich noch offen), PV-Gesamtleistung, PV-Eingänge 1 und 3, PV-Eingänge 2 und 4 (0 W zum Zeitpunkt der Ablesung) | `verified` | ja |
+| SolarFlow, verifiziert oder abgeleitet | Ausgang zum Haus (`verified`), Off-Grid-Steckdose (`derived`, Leistungsvergleich offen), PV-Gesamtleistung, PV-Eingänge 1 und 3 (`verified`), PV-Eingänge 2 und 4 (`derived`, nur 0 W) | `verified`, `derived` | ja |
 | SolarFlow, PV-Energie gesamt | PV-Energie gesamt (berechnet): Summe der vier PV-Eingänge | `derived` | ja |
-| SolarFlow, nicht bestätigt | Akku-Leistung (Summe), Akku-Temperatur (Einheit ungeklärt), AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| SolarFlow, nicht bestätigt | Akku-Leistung (Summe), AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
 | Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: Die App zeigte 266 W, die direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Bei Neuinstallationen ist sie standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Das bestätigt weder die berechnete PV-Energie noch löst es die frühere 11-W-Abweichung zu den Kanälen auf.
@@ -194,25 +225,6 @@ Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ al
   - der Tagesreset der Zählerwerte,
   - die Einheiten einzelner Felder,
   - die Bedeutung der Zustandscodes (`packState`, `gridState`, `faultLevel`).
-
-## Unterstützte Geräte
-
-| Gerät | Status |
-|---|---|
-| Smart Meter D0 (Produkttyp 25) | Unterstützt |
-| SolarFlow 800 Pro2 (Produkttyp 22) | Unterstützt |
-| Andere Zendure-Geräte | Nicht unterstützt, auch wenn sie in der Zendure-App erscheinen |
-
-Nur die Geräte in dieser Tabelle werden unterstützt.
-
-## Anwendungsfälle
-
-- **Ladestand im Dashboard.** Zeige den Ladestand des SolarFlow-Akkus neben den anderen Werten an.
-- **Werte des Smart Meter über die Zeit.** Verfolge die Gesamtleistung und die Phasenwerte des Smart Meter D0 in Verlaufsdiagrammen.
-- **Lade- und Entladeleistung des Akkus.** Sieh, wie der Akku über die Zeit geladen und entladen wird.
-- **Warnung bei niedrigem Ladestand.** Erhalte eine Benachrichtigung, wenn der Ladestand unter einen Grenzwert fällt (siehe [Beispiele](#beispiele)).
-
-Die Integration ist nur lesend. Sie zeigt Werte an, kann aber keine Geräte steuern und deine Anlage nicht ändern. Die Werte sind nicht kalibriert und dürfen nicht zur Abrechnung verwendet werden.
 
 ## Beispiele
 

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- No changes recorded yet.
+
+## [0.9.1] - 2026-12-14
+
+- Quick wins: corrected PV2/PV4, off-grid outlet and pack-temperature evidence statuses to `derived`, removed unconfirmed markers from clean entity names, and documented the dynamic-device test in quality-scale metadata.
+
 ## [0.9.0] - 2026-12-12
 
 - The Zendure Android app public RSA key is bundled in the integration; setup and reconfiguration no longer ask for it. Version 1 entries remove a duplicate key copy when it matches the bundled key; different legacy overrides are preserved for compatibility. The public key is part of the public integration source; account credentials remain local. The key was taken from app protocol version 7.2.0; other platform or region variants were not independently checked, and a server-side rotation may require an update.

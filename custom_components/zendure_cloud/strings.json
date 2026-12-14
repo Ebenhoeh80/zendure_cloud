@@ -130,7 +130,7 @@
         "name": "State of charge setting"
       },
       "sf_pack_temperature_c": {
-        "name": "Battery temperature (unverified)"
+        "name": "Battery temperature"
       },
       "sf_output_limit_w": {
         "name": "Output limit"
@@ -187,22 +187,22 @@
         "name": "Battery charge power"
       },
       "sf_ac_output_power_w": {
-        "name": "AC output power (unverified)"
+        "name": "AC output power"
       },
       "sf_dc_output_power_w": {
-        "name": "DC output power (unverified)"
+        "name": "DC output power"
       },
       "sf_inverter_output_power_w": {
-        "name": "Inverter output power (unverified)"
+        "name": "Inverter output power"
       },
       "sf_charge_available_w": {
-        "name": "Maximum charge power (unverified)"
+        "name": "Maximum charge power"
       },
       "sf_discharge_available_w": {
-        "name": "Maximum discharge power (unverified)"
+        "name": "Maximum discharge power"
       },
       "sf_today_energy_kwh": {
-        "name": "Today's energy (Wh) (unverified)"
+        "name": "Today's energy (Wh)"
       },
       "sf_pack_charge_total_kwh": {
         "name": "Battery charged total (calculated)"
@@ -214,22 +214,22 @@
         "name": "PV energy total (calculated)"
       },
       "sf_remaining_output_min": {
-        "name": "Remaining output time (unverified)"
+        "name": "Remaining output time"
       },
       "sf_pack_state": {
-        "name": "Battery state code (unverified)"
+        "name": "Battery state code"
       },
       "sf_grid_state": {
-        "name": "Grid state code (unverified)"
+        "name": "Grid state code"
       },
       "sf_fault_level": {
-        "name": "Fault level (unverified)"
+        "name": "Fault level"
       },
       "sf_output_power_w": {
-        "name": "Output power, MQTT (unverified)"
+        "name": "Output power, MQTT"
       },
       "sf_charge_power_w": {
-        "name": "Charge power, MQTT (unverified)"
+        "name": "Charge power, MQTT"
       }
     }
   }

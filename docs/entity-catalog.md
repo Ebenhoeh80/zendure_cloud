@@ -12,16 +12,16 @@ This page explains which fields of the Zendure cloud answer for the SolarFlow 80
 | `derived` | Follows from the payload structure or a consistent measurement | yes |
 | `hypothesis` | Plausible from the field name or label, not validated | no |
 
-An entity name that ends in "(unverified)" marks a meaning that is not confirmed against the app yet. Names are display names only: entity keys and unique IDs do not change.
+Entity names do not carry a status marker. The evidence status remains visible in the `evidence_status` attribute; names are display names only and entity keys and unique IDs do not change.
 
 ## Photovoltaic inputs
 
-The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app's display of 0 W on 2026-12-11 (user reading); they are verified and enabled by default, but not yet compared at a non-zero value. PV total power `solarInputPower` (`sf_pv_power_w`) is verified from one approximately simultaneous comparison on 2026-12-11 around 09:15: app 266 W, direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. It is not used for the PV energy total, which integrates PV1–PV4. Details: [FINDINGS.md](FINDINGS.md), section 17.
+The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pvPower4`, and the total `solarInputPower`. All of them are entities. On 2026-12-11, PV1 (`sf_pv1_power_w`) and PV3 (`sf_pv3_power_w`) matched the app's display at one reading. They are verified and enabled by default. PV2 (`sf_pv2_power_w`) and PV4 (`sf_pv4_power_w`) matched the app at 0 W on 2026-12-11; they are `derived`, enabled by default, but field identity is only confirmed at non-zero values not yet. PV total power `solarInputPower` (`sf_pv_power_w`) is verified from one approximately simultaneous comparison on 2026-12-11 around 09:15: app 266 W, direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. It is not used for the PV energy total, which integrates PV1–PV4. Details: [FINDINGS.md](FINDINGS.md), section 17.
 
 ## Battery
 
 - State of charge and limits: `electricLevel`, `minSoc`, `socSet` (derived: consistent with the battery voltage and the limits; not yet compared with the app).
-- Temperature: `maxTemp` of the battery pack (hypothesis: the unit is disputed. The cloud documentation says Kelvin, other projects use the offset formula).
+- Temperature: `maxTemp` of the battery pack (`derived`: unit plausible from the local offset formula, not app-confirmed).
 - Voltage: `totalVol` of the pack in 0.01 V (derived; consistent with the cell voltages `maxVol` and `minVol`, which are also 0.01 V).
 - Charge and discharge: flow A (`outputPackPower`) is the charging power and flow B (`packInputPower`) the discharging power. External projects agree on this direction; the cloud documentation names the fields without a direction. The app showed 11 W while charging, which matches flow A. The one measured discharge event matched flow B (799 W with a voltage drop), but the state of charge rose in the same minute and flow A read 0 W there. The discharge direction is therefore supported, but **not fully confirmed yet**.
 - `sf_battery_power_w` is flow A minus flow B: positive while charging, negative while discharging. This is the opposite sign of the battery value in the Zendure Home Assistant integration.
@@ -29,7 +29,7 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 
 ## Output, grid and limits
 
-`outputHomePower` (`sf_home_power_w`, "Output to home") is verified against one approximate comparison on 2026-12-11 around 09:15: app 202 W and direct Home Assistant entity 203 W. It is output to the home, not total consumption or battery power alone; grid import/export direction is not confirmed by this. An earlier event showed 799 W, matching the MQTT output. The off-grid outlet `gridOffPower` (entity "Off-grid outlet") is verified by user confirmation: the device has one off-grid outlet. `gridOffPower2` is not present on this device and is not mapped. `gridInputPower` (`sf_grid_input_w`) is `derived`: one natural charging phase on 2026-12-11 around 16:38:20 showed 1000 W versus ~999.7 W at a measuring plug. It is the SolarFlow AC input, not grid export or total household grid draw; the plug displays positive values in both directions. No app comparison or validation of other modes. Enabled by default for new installations; existing registry entries keep their setting. The other output fields (`acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
+`outputHomePower` (`sf_home_power_w`, "Output to home") is verified against one approximate comparison on 2026-12-11 around 09:15: app 202 W and direct Home Assistant entity 203 W. It is output to the home, not total consumption or battery power alone; grid import/export direction is not confirmed by this. An earlier event showed 799 W, matching the MQTT output. The off-grid outlet `gridOffPower` (entity "Off-grid outlet") is `derived`: the device has one off-grid outlet and an app daily-energy reading exists, but no power comparison has been made. `gridOffPower2` is not present on this device and is not mapped. `gridInputPower` (`sf_grid_input_w`) is `derived`: one natural charging phase on 2026-12-11 around 16:38:20 showed 1000 W versus ~999.7 W at a measuring plug. It is the SolarFlow AC input, not grid export or total household grid draw; the plug displays positive values in both directions. No app comparison or validation of other modes. Enabled by default for new installations; existing registry entries keep their setting. The other output fields (`acOutputPower`, `dcOutputPower`, `invOutputPower`) and the available powers (`chargeAvailPower`, `dischargeAvailPower`) are hypotheses. `outputLimit` and `inverseMaxPower` are derived.
 
 ## Energy and time
 
@@ -95,8 +95,8 @@ On 2026-12-11 the values of the entities below were compared with the app (input
 |---|---|---|---|---|---|
 | PV1 power (`sf_pv1_power_w`) | 09:12 | 110 W | 111 W | +1 W | verified |
 | PV3 power (`sf_pv3_power_w`) | 09:12 | 125 W | 126 W | +1 W | verified |
-| PV2 power (`sf_pv2_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
-| PV4 power (`sf_pv4_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | verified |
+| PV2 power (`sf_pv2_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | derived |
+| PV4 power (`sf_pv4_power_w`) | 2026-12-11, time not recorded | 0 W | 0 W | 0 W | derived |
 | PV total power (`sf_pv_power_w`) | about 09:15 | 266 W | 270 W (direct entity; recorder 09:15:10) | +4 W | verified |
 | Battery charge power (`sf_pack_output_power_w`) | 09:15 | 64 W | 67 W | +3 W | verified |
 | Output to home (`sf_home_power_w`) | about 09:15 | 202 W | 203 W (direct HA entity) | +1 W | verified |
