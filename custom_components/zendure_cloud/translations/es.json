@@ -68,7 +68,6 @@
   "issues": {
     "reauth_required": {
       "title": "Se requiere iniciar sesión en Zendure",
-      "description": "La nube de Zendure rechazó el inicio de sesión guardado para {account}. Vuelve a iniciar sesión; en nuestras pruebas, el inicio de sesión cerró la sesión de la app de Zendure en el smartphone.",
       "fix_flow": {
         "step": {
           "confirm": {

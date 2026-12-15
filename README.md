@@ -19,7 +19,7 @@ It reads the Zendure cloud through polling and MQTT live updates — it does not
 
 ## Quick start
 
-1. In HACS, add `Ebenhoeh80/zendure_cloud` as a custom repository of category **Integration**.
+1. Open Zendure Cloud in HACS from the [direct HACS link](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration), or search for **Zendure Cloud (read-only)** in the HACS marketplace. Until the default-catalog review is complete, add `Ebenhoeh80/zendure_cloud` as a custom repository of category **Integration**.
 2. Install **Zendure Cloud (read-only)** and restart Home Assistant.
 3. Open **Settings > Devices & services**, choose **Add integration**, and search for `Zendure Cloud (read-only)`.
 4. Enter your Zendure account and password. The integration is read-only: it does not send device commands or publish MQTT messages.
@@ -90,9 +90,13 @@ No local protocol, cloud write operation, MQTT publish operation or device contr
 
 ## Installation
 
-### HACS (custom repository)
+### HACS (Marketplace)
 
-1. In HACS, open the menu, choose **Custom repositories**, and add this repository as category **Integration**.
+[Open Zendure Cloud in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration), then install **Zendure Cloud (read-only)** and restart Home Assistant.
+
+Until the repository is listed in the default HACS/Marketplace catalog:
+
+1. In HACS, open the menu, choose **Custom repositories**, and add `Ebenhoeh80/zendure_cloud` as category **Integration**.
 2. Install **Zendure Cloud (read-only)** and restart Home Assistant.
 
 ### Manual

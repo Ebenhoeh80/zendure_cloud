@@ -68,7 +68,6 @@
   "issues": {
     "reauth_required": {
       "title": "Zendure-Anmeldung erforderlich",
-      "description": "Die Zendure-Cloud hat die gespeicherte Anmeldung für {account} abgelehnt. Bitte neu anmelden; in unseren Tests meldete die Anmeldung die Zendure-App auf dem Smartphone ab.",
       "fix_flow": {
         "step": {
           "confirm": {

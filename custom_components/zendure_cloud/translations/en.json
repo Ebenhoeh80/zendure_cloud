@@ -68,7 +68,6 @@
   "issues": {
     "reauth_required": {
       "title": "Zendure sign-in required",
-      "description": "The Zendure cloud rejected the stored sign-in for {account}. Please sign in again; in our tests, signing in logged out the Zendure app on your smartphone.",
       "fix_flow": {
         "step": {
           "confirm": {

@@ -5,13 +5,13 @@
     "@Ebenhoeh80"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/Ebenhoeh80/zendure_cloud",
-  "issue_tracker": "https://github.com/Ebenhoeh80/zendure_cloud/issues",
   "dependencies": [],
-  "iot_class": "cloud_push",
+  "documentation": "https://github.com/Ebenhoeh80/zendure_cloud",
   "integration_type": "device",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/Ebenhoeh80/zendure_cloud/issues",
   "requirements": [
-    "paho-mqtt==2.1.0"
+    "paho-mqtt>=2.1.0"
   ],
   "version": "0.12.0"
 }

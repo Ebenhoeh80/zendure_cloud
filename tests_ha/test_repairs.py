@@ -21,7 +21,13 @@ from custom_components.zendure_cloud.repairs import (
 )
 
 COMPONENT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "zendure_cloud"
-LANGUAGES = ("strings.json", "translations/en.json", "translations/de.json")
+LANGUAGES = (
+    "strings.json",
+    "translations/en.json",
+    "translations/de.json",
+    "translations/fr.json",
+    "translations/es.json",
+)
 ACCOUNT = "user@example.invalid"
 
 
@@ -137,9 +143,11 @@ def test_issue_keys_match_in_every_language():
     assert (
         key_sets["translations/en.json"]
         == key_sets["translations/de.json"]
+        == key_sets["translations/fr.json"]
+        == key_sets["translations/es.json"]
         == key_sets["strings.json"]
     )
     for name in LANGUAGES:
-        assert "{account}" in _load(COMPONENT / name)["issues"]["reauth_required"]["description"], (
-            name
-        )
+        issue = _load(COMPONENT / name)["issues"]["reauth_required"]
+        assert "fix_flow" in issue
+        assert "description" not in issue
