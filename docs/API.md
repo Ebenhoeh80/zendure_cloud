@@ -120,6 +120,11 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `packDataList[0].maxVol` | Divided by 100, shown as V per cell | `sf_cell_max_voltage_v` | derived |
 | `packDataList[0].minVol` | Divided by 100, shown as V per cell | `sf_cell_min_voltage_v` | derived |
 | `packDataList[0].version` | Text | `sf_battery_firmware` | derived |
+| `packDataList[n].socLevel` | Percent | `sf_pack<n>_soc_percent` | derived |
+| `packDataList[n].power` or `batcur × totalVol / 100` | W | `sf_pack<n>_power_w` | derived |
+| `packDataList[n].batcur` | Signed 16-bit raw divided by 10, in A | `sf_pack<n>_current_a` | derived |
+| `packDataList[n].state` | 0 standby, 1 charging, 2 discharging | `sf_pack<n>_state` | derived |
+| `packDataList[n].heatState` | 0 off, 1 on | `sf_pack<n>_heat_state` | derived |
 
 SolarFlow AC input is enabled by default for new installations; existing registry entries keep their setting. The measuring plug shows positive values in both directions; this one charging observation does not validate other operating modes.
 

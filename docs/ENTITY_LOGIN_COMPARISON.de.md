@@ -4,7 +4,7 @@
 
 Status: **Für den autorisierten Testaccount live verifiziert; keine Garantie für jedes Zendure-Modell oder jede Firmware**
 Datum: 2026-12-15
-Umfang: alle 45 Sensor-Keys aus `custom_components/zendure_cloud/sensor.py`
+Umfang: alle Core-Sensor-Keys plus die Per-Pack-Erweiterung aus `custom_components/zendure_cloud/sensor.py`
 Credentials: autorisierter Bitwarden-Testeintrag; keine Werte oder Secrets werden in diesem Dokument gespeichert.
 
 ## Vorbemerkung
@@ -144,5 +144,5 @@ STOP CONDITION
 Vor der Implementierung stoppen, wenn HTTP-Bearer-/Detail-Parität verworfen ist oder Guest/Expiry/Revoke/Refresh nicht verifiziert sind.
 
 DELIVERABLE
-Die vollständige 45-Key-Entitätsmatrix, Live-Counts, Roh-MQTT-Feldinventar, öffentliche Quellen, klare Lücken und eine sichere Implementierungsgrenze.
+Die erweiterte Core-und-Pack-Entitätsmatrix, Live-Counts, Roh-MQTT-Feldinventar, öffentliche Quellen, klare Lücken und eine sichere Implementierungsgrenze.
 ```

@@ -120,6 +120,11 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `packDataList[0].maxVol` | Durch 100 geteilt, angezeigt als V je Zelle | `sf_cell_max_voltage_v` | abgeleitet |
 | `packDataList[0].minVol` | Durch 100 geteilt, angezeigt als V je Zelle | `sf_cell_min_voltage_v` | abgeleitet |
 | `packDataList[0].version` | Text | `sf_battery_firmware` | abgeleitet |
+| `packDataList[n].socLevel` | Prozent | `sf_pack<n>_soc_percent` | abgeleitet |
+| `packDataList[n].power` oder `batcur × totalVol / 100` | W | `sf_pack<n>_power_w` | abgeleitet |
+| `packDataList[n].batcur` | Signierter 16-Bit-Rohwert geteilt durch 10, in A | `sf_pack<n>_current_a` | abgeleitet |
+| `packDataList[n].state` | 0 Standby, 1 Laden, 2 Entladen | `sf_pack<n>_state` | abgeleitet |
+| `packDataList[n].heatState` | 0 aus, 1 an | `sf_pack<n>_heat_state` | abgeleitet |
 
 Der SolarFlow-AC-Eingang ist bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Die Messsteckdose zeigt in beiden Richtungen positive Werte; die eine Ladebeobachtung bestätigt keine weiteren Betriebsarten.
 

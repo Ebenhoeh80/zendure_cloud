@@ -11,7 +11,7 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Beta.** The cloud interface is not officially documented. Release 0.9.2 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The cloud interface is not officially documented. Release 0.11.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
 
@@ -28,11 +28,13 @@ It reads the Zendure cloud through polling and MQTT live updates — it does not
 
 - **Read-only cloud integration** — no settings changes and no device commands.
 - **Cloud polling plus MQTT live values** — cloud polling every 60 seconds by default, with MQTT updates between polls where the broker is available.
+- **Per-battery-pack readings** — SOC, power, current, state and heating state for each reported pack (packs 1–8); no pack serial numbers are exposed.
 - **Own and shared devices** — supports the owner account and systems shared with guest or family access.
 - **Evidence labels** — each sensor exposes `evidence_status`: `verified`, `derived`, or `hypothesis`.
 - **Hypotheses disabled by default** — unconfirmed fields are created but disabled unless explicitly enabled.
 - **Own and shared devices** — devices in the owner account and systems shared through guest or family access.
 - **Live cloud and MQTT values** — polling is the fallback; MQTT updates the Smart Meter and SolarFlow between polls where available.
+- **Per-battery-pack readings** — SOC, power, current, state and heating state are mapped for packs 1–8 when the cloud/MQTT payload provides them; pack serial numbers are not exposed.
 - **Evidence status** — `verified`, `derived`, and `hypothesis` labels distinguish app comparisons, derived values, and unconfirmed fields.
 - **Diagnostics and reconfiguration** — sign-in repair, options-based polling, credential reconfiguration and redacted diagnostics.
 

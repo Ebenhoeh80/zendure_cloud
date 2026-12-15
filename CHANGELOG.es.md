@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-15
+
+- Entidades de solo lectura por pack para SOC, potencia, corriente, estado y calefacción (packs 1–8). Se usa el campo directo `power`; si no existe, la potencia se deriva de `batcur` con signo × `totalVol / 100`. No se exponen números de serie de packs.
+- Añadido mapping HTTP/MQTT para `packData`, conversión de corriente signed 16-bit a amperios y estado de evidencia.
+- El inicio de sesión con contraseña sigue siendo la sesión HTTP completa; App-Token sigue limitado a descubrimiento/MQTT.
+
 ## [0.10.0] - 2026-12-15
 
 - Añadidas superposiciones MQTT para SOC, límites SOC, PV, carga/descarga, entrada AC/red, salida a casa/off-grid, tensiones de packs/celdas y tiempos restantes cuando existen los campos. El detalle HTTP sigue siendo la fuente completa; los valores live se superponen durante 120 segundos como máximo.

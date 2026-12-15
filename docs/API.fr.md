@@ -119,7 +119,11 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `packDataList[0].totalVol` | Divisé par 100, affiché en V | `sf_pack_voltage_v` | dérivé |
 | `packDataList[0].maxVol` | Divisé par 100, affiché en V par cellule | `sf_cell_max_voltage_v` | dérivé |
 | `packDataList[0].minVol` | Divisé par 100, affiché en V par cellule | `sf_cell_min_voltage_v` | dérivé |
-| `packDataList[0].version` | Texte | `sf_battery_firmware` | dérivé |
+| `packDataList[n].socLevel` | Pourcentage | `sf_pack<n>_soc_percent` | dérivé |
+| `packDataList[n].power` ou `batcur × totalVol / 100` | W | `sf_pack<n>_power_w` | dérivé |
+| `packDataList[n].batcur` | Valeur brute signée 16 bits divisée par 10, en A | `sf_pack<n>_current_a` | dérivé |
+| `packDataList[n].state` | 0 veille, 1 charge, 2 décharge | `sf_pack<n>_state` | dérivé |
+| `packDataList[n].heatState` | 0 arrêt, 1 marche | `sf_pack<n>_heat_state` | dérivé |
 
 L'entrée CA du SolarFlow est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. La prise de mesure affiche des valeurs positives dans les deux sens ; cette seule observation de charge ne valide pas les autres modes.
 

@@ -25,6 +25,8 @@ La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a
 - Tensión: `totalVol` del pack en 0,01 V (`derived` (derivado); coherente con las tensiones de celda `maxVol` y `minVol`, que también están en 0,01 V).
 - Carga y descarga: el flujo A (`outputPackPower`) es la potencia de carga y el flujo B (`packInputPower`) la potencia de descarga. Otros proyectos externos coinciden en este sentido; la documentación de la cloud nombra los campos sin indicar dirección. La app mostró 11 W durante la carga, lo que coincide con el flujo A. El único evento de descarga medido coincidió con el flujo B (799 W con caída de tensión), pero el estado de carga subió en el mismo minuto y el flujo A marcó 0 W allí. Por tanto, el sentido de descarga está respaldado, pero **todavía no confirmado del todo**.
 - `sf_battery_power_w` es el flujo A menos el flujo B: positivo durante la carga, negativo durante la descarga. Es el signo opuesto al valor de batería de la integración de Zendure para Home Assistant.
+- Entidades por pack: si `packDataList` contiene un pack, la integración crea `sf_pack1_*`, `sf_pack2_*`, etc. para los packs 1–8. SOC, potencia, corriente, estado y estado de calefacción están disponibles. Los números de serie de los packs nunca se usan como ID o nombre de entidad.
+- Medidas por pack: para cada pack informado 1–8, la integración asigna SOC, potencia, corriente, estado y estado de calefacción a `sf_pack<n>_<soc_percent|power_w|current_a|state|heat_state>`. Los números de serie nunca se exponen.
 - Firmware: la cadena de versión `version` del pack (`derived` (derivado)).
 
 ## Salida, red y límites

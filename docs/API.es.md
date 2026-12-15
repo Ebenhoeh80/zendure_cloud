@@ -119,7 +119,11 @@ Los valores de estado siguen [entity-catalog.md](entity-catalog.es.md) y `client
 | `packDataList[0].totalVol` | Dividido entre 100, mostrado en V | `sf_pack_voltage_v` | derivado |
 | `packDataList[0].maxVol` | Dividido entre 100, mostrado en V por celda | `sf_cell_max_voltage_v` | derivado |
 | `packDataList[0].minVol` | Dividido entre 100, mostrado en V por celda | `sf_cell_min_voltage_v` | derivado |
-| `packDataList[0].version` | Texto | `sf_battery_firmware` | derivado |
+| `packDataList[n].socLevel` | Porcentaje | `sf_pack<n>_soc_percent` | derivado |
+| `packDataList[n].power` o `batcur × totalVol / 100` | W | `sf_pack<n>_power_w` | derivado |
+| `packDataList[n].batcur` | Valor bruto signed 16-bit dividido entre 10, en A | `sf_pack<n>_current_a` | derivado |
+| `packDataList[n].state` | 0 reposo, 1 carga, 2 descarga | `sf_pack<n>_state` | derivado |
+| `packDataList[n].heatState` | 0 apagado, 1 encendido | `sf_pack<n>_heat_state` | derivado |
 
 La entrada CA de SolarFlow está activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. El enchufe medidor muestra valores positivos en ambos sentidos; esta única observación de carga no valida otros modos.
 
