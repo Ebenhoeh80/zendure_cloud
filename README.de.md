@@ -11,7 +11,7 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Release-Reife:** `0.11.0` ist Beta-Qualität. `1.0.0` benötigt das [0.12.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
+**Release-Reife:** `0.12.0` ist Beta-Qualität. `1.0.0` benötigt das [0.12.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
 
 **Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.12.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
