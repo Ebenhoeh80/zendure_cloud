@@ -1,10 +1,16 @@
 {
   "domain": "zendure_cloud",
   "name": "Zendure Cloud (read-only)",
+  "categories": [
+    "energy.solar_batteries"
+  ],
   "codeowners": [
     "@Ebenhoeh80"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [],
   "documentation": "https://github.com/Ebenhoeh80/zendure_cloud",
   "integration_type": "device",
