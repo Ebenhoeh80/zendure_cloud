@@ -68,7 +68,6 @@
   "issues": {
     "reauth_required": {
       "title": "Connexion Zendure requise",
-      "description": "Le cloud Zendure a rejeté la connexion enregistrée pour {account}. Veuillez vous reconnecter ; dans nos tests, la connexion a déconnecté l'application Zendure du smartphone.",
       "fix_flow": {
         "step": {
           "confirm": {
