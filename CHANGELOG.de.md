@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
+- Passwort-MQTT-Überlagerungen für SolarFlow-SOC, SOC-Grenzen, PV, Batterie-Lade-/Entladeleistung, AC-/Netzeingang, Haus-/Off-grid-Ausgang, Packspannungs-/Zellendaten und Restzeiten ergänzt. Die HTTP-Detailabfrage bleibt die vollständige Quelle; Livewerte werden höchstens 120 Sekunden überlagert.
+- Rein lesende Entitäten für Batterypack-Anzahl (`sf_pack_num`) und verbleibende Eingangszeit (`sf_remaining_input_min`) ergänzt. Beide benötigen keine Schreiboperationen.
+- Qualität: synthetische Feldabdeckung und Live-Prüfung mit Passwort-HTTP/MQTT sind grün; kein App-Token-Login, kein Schreibbefehl und keine Steuerungsfunktion wurde ergänzt.
+
 ## [0.9.2] - 2026-12-15
 
 - Fix: Die beiden D0-Tagesenergiewerte verwenden jetzt `SensorStateClass.TOTAL` mit UTC-Mitternachts-`last_reset` (01:00 CET / 02:00 CEST). Dadurch werden beobachtete Einschnitte um 1 Uhr als Tagesreset erkannt statt als negativer Energiezuwachs. Der Reset wurde am 13. und 14. Dezember 2026 live für Netzbezug und Einspeisung verifiziert; bestehende negative Langzeitstatistiken werden nicht rückwirkend umgeschrieben. README und Engineering-Doku unterscheiden jetzt Tageswerte und kumulierte Lebensdauerzähler, damit ein Wert wie `19859 kWh` nicht als Tages- oder Jahresverbrauch missverstanden wird.

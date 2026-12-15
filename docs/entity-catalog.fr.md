@@ -35,6 +35,8 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 
 - `todayEnergy` : énergie du jour en Wh ; `hypothesis` (hypothèse), non vérifié. La valeur est restée à 0,57 Wh pendant une décharge de 10 minutes et ne correspond pas au bilan journalier de l'appli (239 Wh en entrée, 77 Wh en sortie). L'entité est désactivée par défaut. Les versions antérieures de cette page le listaient comme `verified` (vérifié) ; c'était faux.
 - `remainOutTime` : temps de sortie restant, unité supposée en minutes ; `hypothesis` (hypothèse). La valeur 59940 (999 heures) est une valeur de substitution signifiant « pas d'estimation » et est affichée comme indisponible.
+- `remainInputTime` : temps d'entrée/charge restant, unité supposée en minutes ; `hypothesis` (hypothèse). La valeur 59940 (999 heures) signifie « pas d'estimation » et est affichée comme indisponible.
+- `packNum` : nombre de packs de batterie rapporté par le cloud (`derived`, dérivé ; aucun numéro de série de pack n'est exposé comme entité).
 
 - `sf_pack_charge_total_kwh` (« Batterie chargée totale (calculée) ») et `sf_pack_discharge_total_kwh` (« Batterie déchargée totale (calculée) ») : énergie intégrée à partir de la puissance de la batterie entre deux interrogations (règle des trapèzes). Les écarts de plus de 180 secondes ne sont pas intégrés. `derived` (dérivé) ; activées par défaut. Le cloud ne fournit pas de compteur d'énergie pour la batterie : ce sont donc des estimations.
 - `sf_pv_total_kwh` (« Énergie PV totale (calculée) ») : somme des quatre entrées PV (`sf_pv1_power_w` à `sf_pv4_power_w`), intégrée sur l'intervalle d'interrogation. `derived` (dérivée) ; activée par défaut ; pas une entité de diagnostic. Ouvert : comparaison avec les totaux journaliers de l'application.
@@ -50,6 +52,8 @@ Le broker MQTT du cloud envoie des messages en direct pour le compteur (smart me
 | Message | Entité | Statut | Activée par défaut |
 |---|---|---|---|
 | Rapport du compteur (smart meter) | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` à `meter_phase3_w` | comme les valeurs interrogées : `derived` (dérivé) | oui. Aucune nouvelle entité. |
+| Propriétés/énergie SolarFlow | SOC, limites SOC, PV, charge/décharge, entrée AC/réseau, sortie maison/off-grid, limite de sortie et temps restants | dérivé ou hypothèse selon le champ | entités existantes uniquement |
+| Données de pack SolarFlow | température, tension totale, tensions min/max des cellules et firmware | dérivé | entités existantes uniquement si un payload de pack est présent |
 | Énergie SolarFlow | `sf_output_power_w` (champ MQTT `outputPower`) | `hypothesis` (hypothèse) | non |
 | Énergie SolarFlow | `sf_charge_power_w` (champ MQTT `chargePower`) | `hypothesis` (hypothèse) | non |
 

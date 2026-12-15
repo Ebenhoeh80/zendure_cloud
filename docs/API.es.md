@@ -111,6 +111,8 @@ Los valores de estado siguen [entity-catalog.md](entity-catalog.es.md) y `client
 | `dischargeAvailPower` | W | `sf_discharge_available_w` | hipótesis |
 | `todayEnergy` | Wh | `sf_today_energy_kwh` | hipótesis |
 | `remainOutTime` | Minutos supuestos. 59940 significa sin estimación. | `sf_remaining_output_min` | hipótesis |
+| `remainInputTime` | Minutos supuestos. 59940 significa sin estimación. | `sf_remaining_input_min` | hipótesis |
+| `packNum` | Número de packs de batería informado por la cloud. | `sf_pack_num` | derivado |
 | `packState` | Código, significado no establecido | `sf_pack_state` | hipótesis |
 | `gridState` | Código, significado no establecido | `sf_grid_state` | hipótesis |
 | `faultLevel` | Código, significado no establecido | `sf_fault_level` | hipótesis |

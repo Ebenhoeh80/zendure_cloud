@@ -162,6 +162,9 @@
       "sf_pv_num": {
         "name": "PV inputs (count)"
       },
+      "sf_pack_num": {
+        "name": "Battery pack count"
+      },
       "sf_battery_firmware": {
         "name": "Battery firmware"
       },
@@ -215,6 +218,9 @@
       },
       "sf_remaining_output_min": {
         "name": "Remaining output time"
+      },
+      "sf_remaining_input_min": {
+        "name": "Remaining input time"
       },
       "sf_pack_state": {
         "name": "Battery state code"

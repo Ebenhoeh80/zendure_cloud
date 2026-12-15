@@ -111,6 +111,8 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `dischargeAvailPower` | W | `sf_discharge_available_w` | hypothèse |
 | `todayEnergy` | Wh | `sf_today_energy_kwh` | hypothèse |
 | `remainOutTime` | Minutes supposées. 59940 signifie aucune estimation. | `sf_remaining_output_min` | hypothèse |
+| `remainInputTime` | Minutes supposées. 59940 signifie aucune estimation. | `sf_remaining_input_min` | hypothèse |
+| `packNum` | Nombre de packs de batterie rapporté par le cloud. | `sf_pack_num` | dérivé |
 | `packState` | Code, signification non établie | `sf_pack_state` | hypothèse |
 | `gridState` | Code, signification non établie | `sf_grid_state` | hypothèse |
 | `faultLevel` | Code, signification non établie | `sf_fault_level` | hypothèse |

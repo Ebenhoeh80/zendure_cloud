@@ -54,6 +54,8 @@ SOLARFLOW_MAPPED_FIELDS = frozenset(
         "dischargeAvailPower",
         "todayEnergy",
         "remainOutTime",
+        "remainInputTime",
+        "packNum",
         "packState",
         "gridState",
         "faultLevel",
@@ -91,6 +93,9 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "pack.isDeleted": REASON_ID,
     "pack.packType": REASON_ID,
     "pack.socLevel": REASON_DUPLICATE,
+    "pack.batcur": REASON_UNCLEAR,
+    "pack.state": REASON_FLAG,
+    "pack.heatState": REASON_FLAG,
     "pack.softVersion": REASON_DUPLICATE,
     "createTime": REASON_TIME,
     "updateTime": REASON_TIME,
@@ -118,7 +123,6 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "ambientLightNess": REASON_CONFIG,
     "derateFlag": REASON_CONFIG,
     "inputLimit": REASON_CONFIG,
-    "remainInputTime": REASON_CONFIG,
     "blueOta": REASON_CONFIG,
     "smartMode": REASON_CONFIG,
     "smartPower": REASON_CONFIG,
@@ -167,9 +171,6 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "ambientSwitch": REASON_CONFIG,
     "phaseCheck": REASON_CONFIG,
     "faultFlag": REASON_FLAG,
-    "pack.heatState": REASON_FLAG,
-    "pack.state": REASON_FLAG,
-    "pack.batcur": REASON_UNCLEAR,
     # meaning not established
     "solarPower1": REASON_UNCLEAR,
     "solarPower2": REASON_UNCLEAR,
@@ -181,7 +182,6 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "hyperTmp": REASON_UNCLEAR,
     "heatState": REASON_FLAG,
     "reverseState": REASON_FLAG,
-    "packNum": REASON_UNCLEAR,
     # not present on this device
     "gridOffPower2": "device has one off-grid outlet only; field always 0",
 }
@@ -368,6 +368,13 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "pvNum field of the cloud payload; whole number, not compared with app",
         ),
         Measurement(
+            "sf_pack_num",
+            _count(detail.get("packNum")),
+            "",
+            DERIVED,
+            "number of battery packs reported by the cloud",
+        ),
+        Measurement(
             "sf_pv_power_w",
             _num(detail.get("solarInputPower")),
             "W",
@@ -500,6 +507,13 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "unit minutes assumed; 59940 (999 h) is treated as no estimate",
         ),
         Measurement(
+            "sf_remaining_input_min",
+            _remaining_minutes(detail.get("remainInputTime")),
+            "min",
+            HYPOTHESIS,
+            "remaining input time; unit minutes assumed; 59940 (999 h) is treated as no estimate",
+        ),
+        Measurement(
             "sf_pack_voltage_v",
             _scaled(pack.get("totalVol"), 100.0),
             "V",
@@ -596,13 +610,119 @@ def as_dict(measurements: Iterable[Measurement]) -> dict[str, dict[str, Any]]:
 
 
 def map_mqtt_energy(properties: Mapping[str, Any]) -> list[Measurement]:
-    """SolarFlow live values from a /properties/energy message. Both directions are not validated."""
-    evidence = "MQTT energy topic; direction not validated"
+    """SolarFlow live values from properties and nested pack data.
+
+    HTTP remains the complete source. This mapping overlays the fields that a live message
+    can reliably provide and does not infer values that are absent from the current payload.
+    """
+    live_evidence = "MQTT live message; HTTP remains the complete source"
+    direction_evidence = "MQTT energy topic; direction not validated"
+
+    flow_a_w = _num(properties.get("outputPackPower"))
+    flow_b_w = _num(properties.get("packInputPower"))
+    battery_w = None
+    if flow_a_w is not None and flow_b_w is not None:
+        battery_w = flow_a_w - flow_b_w
+
+    pack_list = [p for p in properties.get("packData") or [] if isinstance(p, dict)]
+    pack = pack_list[0] if pack_list else {}
+    pack_temp = max(
+        (_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None),
+        default=None,
+    )
+
     return [
         Measurement(
-            "sf_output_power_w", _num(properties.get("outputPower")), "W", HYPOTHESIS, evidence
+            "sf_output_power_w",
+            _num(properties.get("outputPower")),
+            "W",
+            HYPOTHESIS,
+            direction_evidence,
         ),
         Measurement(
-            "sf_charge_power_w", _num(properties.get("chargePower")), "W", HYPOTHESIS, evidence
+            "sf_charge_power_w",
+            _num(properties.get("chargePower")),
+            "W",
+            HYPOTHESIS,
+            direction_evidence,
+        ),
+        Measurement(
+            "sf_soc_percent", _num(properties.get("electricLevel")), "%", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_soc_min_percent",
+            _scaled(properties.get("minSoc"), 10.0),
+            "%",
+            DERIVED,
+            live_evidence,
+        ),
+        Measurement(
+            "sf_soc_set_percent",
+            _scaled(properties.get("socSet"), 10.0),
+            "%",
+            DERIVED,
+            live_evidence,
+        ),
+        Measurement("sf_pack_temperature_c", pack_temp, "°C", DERIVED, live_evidence),
+        Measurement(
+            "sf_output_limit_w", _num(properties.get("outputLimit")), "W", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_pv_power_w", _num(properties.get("solarInputPower")), "W", VERIFIED, live_evidence
+        ),
+        Measurement(
+            "sf_pv1_power_w", _num(properties.get("solarPower1")), "W", VERIFIED, live_evidence
+        ),
+        Measurement(
+            "sf_pv2_power_w", _num(properties.get("solarPower2")), "W", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_pv3_power_w", _num(properties.get("solarPower3")), "W", VERIFIED, live_evidence
+        ),
+        Measurement(
+            "sf_pv4_power_w", _num(properties.get("solarPower4")), "W", DERIVED, live_evidence
+        ),
+        Measurement("sf_battery_power_w", battery_w, "W", HYPOTHESIS, live_evidence),
+        Measurement("sf_pack_input_power_w", flow_b_w, "W", DERIVED, live_evidence),
+        Measurement("sf_pack_output_power_w", flow_a_w, "W", VERIFIED, live_evidence),
+        Measurement(
+            "sf_grid_input_w", _num(properties.get("gridInputPower")), "W", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_home_power_w", _num(properties.get("outputHomePower")), "W", VERIFIED, live_evidence
+        ),
+        Measurement(
+            "sf_off_grid_w", _num(properties.get("gridOffPower")), "W", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_pack_voltage_v", _scaled(pack.get("totalVol"), 100.0), "V", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_cell_max_voltage_v", _scaled(pack.get("maxVol"), 100.0), "V", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_cell_min_voltage_v", _scaled(pack.get("minVol"), 100.0), "V", DERIVED, live_evidence
+        ),
+        Measurement(
+            "sf_remaining_output_min",
+            _remaining_minutes(properties.get("remainOutTime")),
+            "min",
+            HYPOTHESIS,
+            live_evidence,
+        ),
+        Measurement(
+            "sf_remaining_input_min",
+            _remaining_minutes(properties.get("remainInputTime")),
+            "min",
+            HYPOTHESIS,
+            live_evidence,
+        ),
+        Measurement("sf_pack_num", _count(properties.get("packNum")), "", DERIVED, live_evidence),
+        Measurement(
+            "sf_battery_firmware",
+            _text(pack.get("version") or pack.get("softVersion")),
+            "",
+            DERIVED,
+            live_evidence,
         ),
     ]

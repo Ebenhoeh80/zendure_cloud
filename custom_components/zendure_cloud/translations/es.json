@@ -162,6 +162,9 @@
       "sf_pv_num": {
         "name": "Número de entradas FV"
       },
+      "sf_pack_num": {
+        "name": "Número de packs de batería"
+      },
       "sf_battery_firmware": {
         "name": "Firmware de la batería"
       },
@@ -215,6 +218,9 @@
       },
       "sf_remaining_output_min": {
         "name": "Tiempo de salida restante"
+      },
+      "sf_remaining_input_min": {
+        "name": "Tiempo de entrada restante"
       },
       "sf_pack_state": {
         "name": "Código de estado de la batería"

@@ -111,6 +111,8 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `dischargeAvailPower` | W | `sf_discharge_available_w` | hypothesis |
 | `todayEnergy` | Wh | `sf_today_energy_kwh` | hypothesis |
 | `remainOutTime` | Minutes assumed. 59940 means no estimate. | `sf_remaining_output_min` | hypothesis |
+| `remainInputTime` | Minutes assumed. 59940 means no estimate. | `sf_remaining_input_min` | hypothesis |
+| `packNum` | Number of battery packs reported by the cloud. | `sf_pack_num` | derived |
 | `packState` | Code, meaning not established | `sf_pack_state` | hypothesis |
 | `gridState` | Code, meaning not established | `sf_grid_state` | hypothesis |
 | `faultLevel` | Code, meaning not established | `sf_fault_level` | hypothesis |
@@ -136,10 +138,11 @@ Serial numbers, device keys and network addresses are never stored as entities.
 - **Topics.** Built from the product key and the device key of each supported device in the device list:
   - Smart meter: `/<productKey>/<deviceKey>/properties/report`
   - SolarFlow: `/<productKey>/<deviceKey>/properties/energy`
-- **Payload.** A JSON object. The integration reads two keys:
-  - `properties`: an object with the values. Smart meter: `totalPower`, `totalActiveEnergy`. SolarFlow energy topic: `outputPower`, `chargePower`.
+- **Payload.** A JSON object. The integration reads:
+  - `properties`: an object with the values. Smart meter: `totalPower`, `totalActiveEnergy`. SolarFlow: power, SOC, limits, remaining time and PV/grid/home/off-grid values when present.
+  - `packData`: a list of battery pack objects. The first pack supplies temperature, total voltage, maximum/minimum cell voltage and firmware in supported mappings.
   - `circuits`: a list of objects with `phase` and `p` (smart meter report only). Other entries are ignored.
-  - Other keys in a message are ignored.
+  - Other keys in a message are ignored unless a supported mapping is present.
 - **Failure.** A message that is not JSON or not a JSON object is ignored.
 
 ## 7. Sessions

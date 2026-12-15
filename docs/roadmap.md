@@ -39,6 +39,7 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 5. **Test coverage above 95 percent.** Several modules are below 95 percent (coordinator, crypto, MQTT feed).
 6. **Platinum rules.** The async dependency (paho-mqtt runs in its own thread) and strict typing are not yet done.
 7. **Native-speaker review of the translations.** The translations are machine-made and not yet reviewed by native speakers.
+8. **Authorization-Cloud-Key replacement parity.** Live discovery/MQTT is verified, but HTTP bearer/detail parity is empirically rejected (`code=401`). Shared/guest and expiry/revocation parity remain open. Evidence is in [APP_TOKEN_EMPIRICAL_VERIFICATION.md](APP_TOKEN_EMPIRICAL_VERIFICATION.md), [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) and [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md); gates are in [APP_TOKEN_PARITY_PLAN.md](APP_TOKEN_PARITY_PLAN.md).
 
 ## Out of scope
 

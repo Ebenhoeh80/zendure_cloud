@@ -35,6 +35,8 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 
 - `todayEnergy`: Energie des Tages in Wh (Hypothese, nicht verifiziert). Der Wert blieb bei einer 10-minütigen Entladung bei 0,57 Wh und passt nicht zur Tagesbilanz der App (239 Wh Eingang, 77 Wh Ausgang). Die Entität ist standardmäßig deaktiviert. Frühere Fassungen dieser Seite führten ihn als verifiziert; das war falsch.
 - `remainOutTime`: verbleibende Ausgangszeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
+- `remainInputTime`: verbleibende Eingangs-/Ladezeit, Einheit Minuten angenommen (Hypothese). Der Wert 59940 (999 Stunden) ist ein Platzhalter für „keine Schätzung“ und wird als nicht verfügbar angezeigt.
+- `packNum`: Anzahl der von der Cloud gemeldeten Batteriepacks (abgeleitet; keine Pack-Seriennummern werden als Entitäten angezeigt).
 
 - `sf_pack_charge_total_kwh` („Akku geladen gesamt (berechnet)“) und `sf_pack_discharge_total_kwh` („Akku entladen gesamt (berechnet)“): aus der Akku-Leistung zwischen zwei Abfragen integrierte Energie (Trapezregel). Lücken über 180 Sekunden werden nicht integriert. Abgeleitet; standardmäßig aktiv. Die Cloud liefert keinen Energiezähler für den Akku, deshalb sind das Schätzungen.
 - `sf_pv_total_kwh` („PV-Energie gesamt (berechnet)“): Summe der vier PV-Kanäle (`sf_pv1_power_w` bis `sf_pv4_power_w`), über das Abfrageintervall integriert. `derived`; standardmäßig aktiviert; keine Diagnose-Entität. Offen: Vergleich mit den Tagessummen der App.
@@ -50,6 +52,8 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 | Meldung | Entität | Status | Standardmäßig aktiv |
 |---|---|---|---|
 | Smart-Meter-Report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` bis `meter_phase3_w` | wie die abgefragten Werte (`derived`) | ja. Keine neuen Entitäten. |
+| SolarFlow-Properties/Energie | SOC, SOC-Grenzen, PV, Batterie-Lade-/Entladeleistung, AC-/Netzeingang, Haus-/Off-grid-Ausgang, Ausgangslimit und Restzeiten | nach Feld abgeleitet oder Hypothese | nur bestehende Entitäten |
+| SolarFlow-Packdaten | Packtemperatur, Gesamtspannung, maximale/minimale Zellspannung und Firmware | abgeleitet | nur bestehende Entitäten, wenn ein Packpayload vorhanden ist |
 | SolarFlow-Energie | `sf_output_power_w` (MQTT-Feld `outputPower`) | Hypothese | nein |
 | SolarFlow-Energie | `sf_charge_power_w` (MQTT-Feld `chargePower`) | Hypothese | nein |
 
@@ -57,6 +61,8 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 - Die beiden SolarFlow-Entitäten werden angelegt, sobald die erste Live-Meldung eintrifft, nicht bei der Einrichtung. Sie haben keinen abgefragten Wert. Nach 120 Sekunden ohne Live-Meldung zeigen sie „nicht verfügbar“.
 - Die Richtung beider Werte ist **noch nicht bestätigt**.
 - Die HTTP-Detailabfrage ordnet `outputPower` und `chargePower` nicht zu. Sie erscheinen nur hier, aus der MQTT-Energiemeldung.
+- Zusätzliche Live-Felder werden nur als Überlagerung gemappt. Die HTTP-Abfrage bleibt die vollständige Quelle; MQTT erzeugt keine Werte für fehlende oder fehlerhafte Felder.
+- Eine top-level `packData`-Liste wird aus der MQTT-Meldung übernommen. Der erste Pack liefert Temperatur, Gesamtspannung, maximale/minimale Zellspannung und Firmware, wenn ein erkanntes Feld vorhanden ist.
 
 ## Nicht zugeordnet, mit Begründung
 

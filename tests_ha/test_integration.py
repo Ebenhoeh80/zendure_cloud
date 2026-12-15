@@ -628,6 +628,8 @@ EXPECTED_UNIQUE_IDS = sorted(
         "2_sf_pv_num",
         "2_sf_pv_power_w",
         "2_sf_pv_total_kwh",
+        "2_sf_pack_num",
+        "2_sf_remaining_input_min",
         "2_sf_remaining_output_min",
         "2_sf_soc_min_percent",
         "2_sf_soc_percent",
@@ -640,9 +642,8 @@ EXPECTED_UNIQUE_IDS = sorted(
 async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    # 40 before the three calculated SolarFlow energy totals were added; 43 now. The PV total is
-    # enabled by default from 0.8.0 on, so one more entity is active than in 0.7.x (same count).
-    assert len(entries) == 43
+    # 43 before the two read-only SolarFlow field additions: pack count and remaining input time.
+    assert len(entries) == 45
     assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
 
 
