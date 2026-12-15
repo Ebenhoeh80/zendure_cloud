@@ -35,6 +35,8 @@ La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a
 
 - `todayEnergy`: energía del día en Wh; `hypothesis` (hipótesis), no verificado. El valor se mantuvo en 0,57 Wh durante una descarga de 10 minutos y no coincide con el balance diario de la app (239 Wh de entrada, 77 Wh de salida). La entidad está desactivada por defecto. Las versiones anteriores de esta página lo listaban como `verified` (verificado); eso era un error.
 - `remainOutTime`: tiempo de salida restante, unidad minutos supuesta; `hypothesis` (hipótesis). El valor 59940 (999 horas) es un valor de sustitución para «sin estimación» y se muestra como no disponible.
+- `remainInputTime`: tiempo de entrada/carga restante, unidad minutos supuesta; `hypothesis` (hipótesis). El valor 59940 (999 horas) significa «sin estimación» y se muestra como no disponible.
+- `packNum`: número de packs de batería informado por la cloud (`derived`, derivado; no se exponen números de serie de pack como entidades).
 
 - `sf_pack_charge_total_kwh` («Batería cargada total (calculada)») y `sf_pack_discharge_total_kwh` («Batería descargada total (calculada)»): energía integrada a partir de la potencia de la batería entre dos consultas (regla del trapecio). Los huecos de más de 180 segundos no se integran. `derived` (derivado); activadas por defecto. La cloud no proporciona un contador de energía para la batería, así que son estimaciones.
 - `sf_pv_total_kwh` («Energía FV total (calculada)»): suma de los cuatro canales FV (`sf_pv1_power_w` a `sf_pv4_power_w`), integrada en el intervalo de consulta. `derived` (derivada); activada por defecto; no es una entidad de diagnóstico. Abierto: comparación con los totales diarios de la app.
@@ -50,6 +52,8 @@ El broker MQTT de la cloud envía mensajes en vivo para el smart meter y para el
 | Mensaje | Entidad | Estado | Activada por defecto |
 |---|---|---|---|
 | Informe del smart meter | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` a `meter_phase3_w` | como los valores consultados: `derived` (derivado) | sí. Sin entidades nuevas. |
+| Propiedades/energía SolarFlow | SOC, límites SOC, PV, carga/descarga, entrada AC/red, salida a casa/off-grid, límite de salida y tiempos restantes | derivado o hipótesis según el campo | solo entidades existentes |
+| Datos de pack SolarFlow | temperatura, tensión total, tensiones min/max de celdas y firmware | derivado | solo entidades existentes si el payload contiene un pack |
 | Energía del SolarFlow | `sf_output_power_w` (campo MQTT `outputPower`) | `hypothesis` (hipótesis) | no |
 | Energía del SolarFlow | `sf_charge_power_w` (campo MQTT `chargePower`) | `hypothesis` (hipótesis) | no |
 

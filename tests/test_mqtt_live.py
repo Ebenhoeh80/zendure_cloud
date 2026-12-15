@@ -135,9 +135,8 @@ def test_credentials_hide_secrets_in_repr():
         assert secret not in text
 
 
-def test_energy_message_maps_to_two_hypothesis_values():
+def test_energy_message_maps_output_and_charge_hypothesis_values():
     values = as_dict(map_mqtt_energy({"outputPower": 216, "chargePower": 0, "socSet": 1000}))
-    assert set(values) == {"sf_output_power_w", "sf_charge_power_w"}
     assert values["sf_output_power_w"] == {
         "value": 216.0,
         "unit": "W",
@@ -146,6 +145,7 @@ def test_energy_message_maps_to_two_hypothesis_values():
     }
     assert values["sf_charge_power_w"]["value"] == 0.0
     assert values["sf_charge_power_w"]["status"] == "hypothesis"
+    assert values["sf_soc_set_percent"]["value"] == 100.0
 
 
 def test_missing_energy_fields_are_none_not_zero():
@@ -184,6 +184,30 @@ def test_energy_message_is_passed_on_with_kind_and_properties():
     _connect(client)
     _deliver(client, SF_TOPIC, {"properties": {"outputPower": 216}})
     assert received == [(2, LIVE_ENERGY, {"properties": {"outputPower": 216}, "circuits": []})]
+
+
+def test_solarflow_pack_data_is_passed_to_the_live_mapper():
+    received = []
+    _, client = _start(lambda *args: received.append(args))
+    _connect(client)
+    body = {
+        "properties": {"electricLevel": 71, "outputPackPower": 432},
+        "packData": [{"totalVol": 4830, "maxVol": 322, "minVol": 321, "maxTemp": 284.1}],
+    }
+    _deliver(client, SF_TOPIC, body)
+    assert received == [
+        (
+            2,
+            LIVE_ENERGY,
+            {
+                "properties": {
+                    **body["properties"],
+                    "packData": body["packData"],
+                },
+                "circuits": [],
+            },
+        )
+    ]
 
 
 def test_report_message_passes_circuits_on():

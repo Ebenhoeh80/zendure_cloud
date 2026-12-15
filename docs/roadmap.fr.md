@@ -39,6 +39,7 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 5. **Couverture des tests au-delà de 95 %.** Plusieurs modules sont en dessous de 95 % (coordinateur, cryptographie, flux MQTT).
 6. **Règles Platinum.** La dépendance asynchrone (paho-mqtt s'exécute dans son propre thread) et le typage strict ne sont pas encore traités.
 7. **Relecture des traductions par des locuteurs natifs.** Les traductions sont automatiques et n'ont pas encore été relues par des locuteurs natifs.
+8. **Parité de remplacement par Authorization Cloud Key.** La découverte et MQTT sont vérifiés live, mais la parité HTTP Bearer/détail est rejetée empiriquement (`code=401`). La parité partagé/invité et expiration/révocation reste ouverte. Comparaison détaillée: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparaison entité par entité: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
 
 ## Hors périmètre
 

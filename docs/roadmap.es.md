@@ -39,6 +39,7 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía, feed MQTT).
 6. **Reglas Platinum.** La dependencia asíncrona (paho-mqtt se ejecuta en su propio hilo) y el tipado estricto aún no están cumplidos.
 7. **Revisión de las traducciones por hablantes nativos.** Las traducciones son automáticas y aún no han sido revisadas por hablantes nativos.
+8. **Paridad de sustitución mediante Authorization Cloud Key.** El descubrimiento y MQTT están verificados en vivo, pero la paridad HTTP Bearer/detalle se rechaza empíricamente (`code=401`). La paridad compartida/invitado y las reglas de expiración/revocación siguen abiertas. Comparación detallada: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparación entidad por entidad: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
 
 ## Fuera de alcance
 

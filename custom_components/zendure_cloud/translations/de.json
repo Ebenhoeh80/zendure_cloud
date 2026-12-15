@@ -162,6 +162,9 @@
       "sf_pv_num": {
         "name": "Anzahl PV-Eingänge"
       },
+      "sf_pack_num": {
+        "name": "Anzahl der Batteriepacks"
+      },
       "sf_battery_firmware": {
         "name": "Akku-Firmware"
       },
@@ -215,6 +218,9 @@
       },
       "sf_remaining_output_min": {
         "name": "Verbleibende Ausgangszeit"
+      },
+      "sf_remaining_input_min": {
+        "name": "Verbleibende Eingangszeit"
       },
       "sf_pack_state": {
         "name": "Akku-Zustandscode"

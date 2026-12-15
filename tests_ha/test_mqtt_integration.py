@@ -159,13 +159,41 @@ async def test_live_report_updates_meter_and_keeps_other_values(hass, enable_cus
 async def test_live_energy_message_adds_hypothesis_values(hass, enable_custom_integrations):
     entry = await _setup(hass)
     FakeFeed.created[0].on_message(
-        2, "energy", {"properties": {"outputPower": 216, "chargePower": 0}, "circuits": []}
+        2,
+        "energy",
+        {
+            "properties": {
+                "outputPower": 216,
+                "chargePower": 0,
+                "electricLevel": 71,
+                "minSoc": 150,
+                "socSet": 800,
+                "outputPackPower": 432,
+                "packInputPower": 12,
+                "packData": [
+                    {
+                        "totalVol": 4830,
+                        "maxVol": 322,
+                        "minVol": 321,
+                        "maxTemp": 284.1,
+                    }
+                ],
+            },
+            "circuits": [],
+        },
     )
     await hass.async_block_till_done()
     values = entry.runtime_data.data[2].values
     assert values["sf_output_power_w"].value == 216.0
     assert values["sf_output_power_w"].status == "hypothesis"
     assert values["sf_charge_power_w"].value == 0.0
+    assert values["sf_soc_percent"].value == 71.0
+    assert values["sf_soc_min_percent"].value == 15.0
+    assert values["sf_soc_set_percent"].value == 80.0
+    assert values["sf_pack_output_power_w"].value == 432.0
+    assert values["sf_pack_input_power_w"].value == 12.0
+    assert values["sf_battery_power_w"].value == 420.0
+    assert abs(values["sf_pack_voltage_v"].value - 48.30) < 0.01
     registry = er.async_get(hass)
     entity_id = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_output_power_w")
     assert registry.async_get(entity_id).disabled_by is not None

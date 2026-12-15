@@ -111,6 +111,8 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `dischargeAvailPower` | W | `sf_discharge_available_w` | Hypothese |
 | `todayEnergy` | Wh | `sf_today_energy_kwh` | Hypothese |
 | `remainOutTime` | Minuten angenommen. 59940 bedeutet keine Schätzung. | `sf_remaining_output_min` | Hypothese |
+| `remainInputTime` | Minuten angenommen. 59940 bedeutet keine Schätzung. | `sf_remaining_input_min` | Hypothese |
+| `packNum` | Anzahl der von der Cloud gemeldeten Batteriepacks. | `sf_pack_num` | Abgeleitet |
 | `packState` | Code, Bedeutung nicht geklärt | `sf_pack_state` | Hypothese |
 | `gridState` | Code, Bedeutung nicht geklärt | `sf_grid_state` | Hypothese |
 | `faultLevel` | Code, Bedeutung nicht geklärt | `sf_fault_level` | Hypothese |
@@ -136,10 +138,11 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 - **Themen.** Sie werden aus dem Produktschlüssel und dem Gerätschlüssel jedes unterstützten Geräts der Geräte-Liste gebildet:
   - Smart Meter: `/<productKey>/<deviceKey>/properties/report`
   - SolarFlow: `/<productKey>/<deviceKey>/properties/energy`
-- **Nutzlast.** Ein JSON-Objekt. Die Integration liest zwei Schlüssel:
-  - `properties`: ein Objekt mit den Werten. Smart Meter: `totalPower`, `totalActiveEnergy`. Energie-Thema von SolarFlow: `outputPower`, `chargePower`.
+- **Nutzlast.** Ein JSON-Objekt. Die Integration liest:
+  - `properties`: ein Objekt mit den Werten. Smart Meter: `totalPower`, `totalActiveEnergy`. SolarFlow: Leistung, SOC, Limits, Restzeiten sowie PV-/Netz-/Haus-/Off-grid-Werte, wenn vorhanden.
+  - `packData`: eine Liste mit Batterypack-Objekten. Der erste Pack liefert Temperatur, Gesamtspannung, maximale/minimale Zellspannung und Firmware in unterstützten Zuordnungen.
   - `circuits`: eine Liste von Objekten mit `phase` und `p` (nur Report des Smart Meters). Andere Einträge werden ignoriert.
-  - Andere Schlüssel einer Nachricht werden ignoriert.
+  - Andere Schlüssel werden ignoriert, sofern kein unterstütztes Mapping vorhanden ist.
 - **Fehler.** Eine Nachricht, die kein JSON oder kein JSON-Objekt ist, wird ignoriert.
 
 ## 7. Sitzungen

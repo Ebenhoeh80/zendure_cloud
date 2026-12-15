@@ -3,7 +3,13 @@ import pathlib
 import unittest
 
 from tests import _client  # noqa: F401  (loads the library)
-from zendure_client.mapping import as_dict, map_meter, map_mqtt_report, map_solarflow
+from zendure_client.mapping import (
+    as_dict,
+    map_meter,
+    map_mqtt_energy,
+    map_mqtt_report,
+    map_solarflow,
+)
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "snapshot.json"
 
@@ -215,6 +221,16 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(self.values["sf_remaining_output_min"]["value"], 35.0)
         self.assertEqual(self.values["sf_remaining_output_min"]["status"], "hypothesis")
 
+    def test_remaining_input_and_pack_count_are_mapped(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["remainInputTime"] = 42
+        detail["packNum"] = 2
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_remaining_input_min"]["value"], 42.0)
+        self.assertEqual(values["sf_remaining_input_min"]["status"], "hypothesis")
+        self.assertEqual(values["sf_pack_num"]["value"], 2)
+        self.assertEqual(values["sf_pack_num"]["status"], "derived")
+
 
 class FieldCoverageTest(unittest.TestCase):
     """Every field of a SolarFlow payload is either mapped or listed with a reason."""
@@ -253,6 +269,60 @@ class MqttMappingTest(unittest.TestCase):
         self.assertEqual(values["meter_power_w"]["value"], 303.0)
         self.assertAlmostEqual(values["meter_energy_total_kwh"]["value"], 19666.287, places=3)
         self.assertEqual(values["meter_phase2_w"]["value"], 173.0)
+
+    def test_solarflow_mqtt_overlay_maps_properties_and_first_pack(self):
+        props = {
+            "electricLevel": 71,
+            "minSoc": 150,
+            "socSet": 800,
+            "outputLimit": 1200,
+            "solarInputPower": 842,
+            "solarPower1": 420,
+            "solarPower2": 422,
+            "outputPackPower": 432,
+            "packInputPower": 12,
+            "gridInputPower": 50,
+            "outputHomePower": 410,
+            "gridOffPower": 25,
+            "remainOutTime": 35,
+            "remainInputTime": 42,
+            "packNum": 2,
+            "outputPower": 216,
+            "chargePower": 0,
+            "packData": [
+                {
+                    "totalVol": 4830,
+                    "maxVol": 322,
+                    "minVol": 321,
+                    "maxTemp": 284.1,
+                    "version": "1.1.2",
+                }
+            ],
+        }
+        values = as_dict(map_mqtt_energy(props))
+        self.assertEqual(values["sf_soc_percent"]["value"], 71.0)
+        self.assertEqual(values["sf_soc_min_percent"]["value"], 15.0)
+        self.assertEqual(values["sf_soc_set_percent"]["value"], 80.0)
+        self.assertEqual(values["sf_output_limit_w"]["value"], 1200.0)
+        self.assertEqual(values["sf_pv_power_w"]["value"], 842.0)
+        self.assertEqual(values["sf_pv1_power_w"]["value"], 420.0)
+        self.assertEqual(values["sf_pv2_power_w"]["value"], 422.0)
+        self.assertEqual(values["sf_pack_output_power_w"]["value"], 432.0)
+        self.assertEqual(values["sf_pack_input_power_w"]["value"], 12.0)
+        self.assertEqual(values["sf_battery_power_w"]["value"], 420.0)
+        self.assertEqual(values["sf_grid_input_w"]["value"], 50.0)
+        self.assertEqual(values["sf_home_power_w"]["value"], 410.0)
+        self.assertEqual(values["sf_off_grid_w"]["value"], 25.0)
+        self.assertAlmostEqual(values["sf_pack_voltage_v"]["value"], 48.30, places=2)
+        self.assertAlmostEqual(values["sf_cell_max_voltage_v"]["value"], 3.22, places=2)
+        self.assertAlmostEqual(values["sf_cell_min_voltage_v"]["value"], 3.21, places=2)
+        self.assertAlmostEqual(values["sf_pack_temperature_c"]["value"], 28.41, places=2)
+        self.assertEqual(values["sf_remaining_output_min"]["value"], 35.0)
+        self.assertEqual(values["sf_remaining_input_min"]["value"], 42.0)
+        self.assertEqual(values["sf_pack_num"]["value"], 2)
+        self.assertEqual(values["sf_battery_firmware"]["value"], "1.1.2")
+        self.assertEqual(values["sf_output_power_w"]["value"], 216.0)
+        self.assertEqual(values["sf_charge_power_w"]["value"], 0.0)
 
     def test_report_skips_invalid_phase_fields(self):
         props = {"totalPower": 303, "totalActiveEnergy": 19666287}

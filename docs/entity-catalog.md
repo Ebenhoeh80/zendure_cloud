@@ -35,6 +35,8 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 
 - `todayEnergy`: energy of the day in Wh (hypothesis, not verified). The value stayed at 0.57 Wh during a 10-minute discharge and does not match the app's daily balance (239 Wh in, 77 Wh out). The entity is disabled by default. Earlier versions of this page listed it as verified; that was wrong.
 - `remainOutTime`: remaining output time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
+- `remainInputTime`: remaining input/charging time, unit minutes assumed (hypothesis). The value 59940 (999 hours) is a placeholder for "no estimate" and is shown as unavailable.
+- `packNum`: number of battery packs reported by the cloud (derived; no pack serials are exposed as entities).
 
 - `sf_pack_charge_total_kwh` (Battery charged total (calculated)) and `sf_pack_discharge_total_kwh` (Battery discharged total (calculated)): energy integrated from the battery power between two polls (trapezoidal rule). Gaps longer than 180 seconds are not integrated. Derived; enabled by default. The cloud has no energy counter for the battery, so these are estimates.
 - `sf_pv_total_kwh` (PV energy total (calculated)): sum of the four PV channels (`sf_pv1_power_w` to `sf_pv4_power_w`), integrated over the poll interval. `derived`; enabled by default; not a diagnostic entity. Open: comparison with the app's daily totals.
@@ -50,6 +52,8 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 | Message | Entity | Status | Created enabled |
 |---|---|---|---|
 | Smart meter report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` to `meter_phase3_w` | as the polled values (`derived`) | yes. No new entities. |
+| SolarFlow properties/energy | SOC, SOC limits, PV, battery charge/discharge, AC/grid input, home/off-grid output, output limit and remaining times | derived or hypothesis according to the field | existing entities only; no new entity for an unknown field |
+| SolarFlow pack data | pack temperature, total voltage, maximum/minimum cell voltage and battery firmware | derived | existing entities only when a pack payload is present |
 | SolarFlow energy | `sf_output_power_w` (MQTT field `outputPower`) | hypothesis | no |
 | SolarFlow energy | `sf_charge_power_w` (MQTT field `chargePower`) | hypothesis | no |
 
@@ -57,6 +61,8 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 - The two SolarFlow entities are created when the first live message arrives, not at setup. They have no polled value. After 120 seconds without a live message they show "unavailable".
 - The direction of both values is **not validated yet**.
 - The HTTP detail does not map `outputPower` and `chargePower`. They appear here only, from the MQTT energy message.
+- Additional live fields are mapped as overlays only. HTTP polling remains the complete source, and MQTT does not create values for fields that are absent or malformed.
+- A top-level `packData` list is passed from the MQTT message. The first pack supplies temperature, total voltage, maximum/minimum cell voltage and firmware where a recognized field is present.
 
 ## Not mapped, with the reason
 

@@ -39,6 +39,7 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 5. **Testabdeckung über 95 Prozent.** Mehrere Module liegen unter 95 Prozent (Koordinator, Kryptografie, MQTT-Feed).
 6. **Platinum-Regeln.** Die asynchrone Abhängigkeit (paho-mqtt läuft in einem eigenen Thread) und die strikte Typisierung sind noch nicht erfüllt.
 7. **Muttersprachlerprüfung der Übersetzungen.** Die Übersetzungen sind maschinell erstellt und noch nicht von Muttersprachlern geprüft.
+8. **Ersatzparität für den Authorization-Cloud-Key.** Discovery/MQTT ist live verifiziert, HTTP-Bearer-/Detail-Parität wurde empirisch verworfen (`code=401`). Shared-/Guest- und Ablauf-/Widerrufsparität bleiben offen. Evidenz steht in [APP_TOKEN_EMPIRICAL_VERIFICATION.de.md](APP_TOKEN_EMPIRICAL_VERIFICATION.de.md), [LOGIN_METHOD_COMPARISON.de.md](LOGIN_METHOD_COMPARISON.de.md) und [ENTITY_LOGIN_COMPARISON.de.md](ENTITY_LOGIN_COMPARISON.de.md); Gates stehen in [APP_TOKEN_PARITY_PLAN.de.md](APP_TOKEN_PARITY_PLAN.de.md).
 
 ## Nicht im Umfang
 

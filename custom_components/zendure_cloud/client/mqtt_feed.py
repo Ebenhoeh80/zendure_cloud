@@ -20,7 +20,13 @@ def parse_report(payload: bytes | str) -> tuple[dict[str, Any], list[dict[str, A
         raise ValueError("payload is not JSON") from err
     if not isinstance(data, dict):
         raise ValueError("payload is not an object")
-    properties = data.get("properties") or {}
+    raw_properties = data.get("properties") or {}
+    if not isinstance(raw_properties, dict):
+        raise ValueError("properties is not an object")
+    properties = dict(raw_properties)
+    pack_data = data.get("packData")
+    if isinstance(pack_data, list):
+        properties["packData"] = pack_data
     try:
         entries = list(data.get("circuits") or [])
     except TypeError as err:
