@@ -12,6 +12,7 @@ A test enforces that no field is left unclassified.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -196,9 +197,18 @@ class Measurement:
 
 
 def _num(value: Any) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if isinstance(value, bool):
         return None
-    return float(value)
+    if isinstance(value, int | float):
+        number = float(value)
+    elif isinstance(value, str):
+        try:
+            number = float(value.strip())
+        except ValueError:
+            return None
+    else:
+        return None
+    return number if math.isfinite(number) else None
 
 
 def _scaled(value: Any, divisor: float) -> float | None:
@@ -270,14 +280,14 @@ def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
             _scaled(total(grid_energy_wh), 1000.0),
             "kWh",
             DERIVED,
-            "sum of circuits; daily reset not yet observed",
+            "sum of circuits; daily reset at UTC midnight (01:00 CET / 02:00 CEST)",
         ),
         Measurement(
             "meter_export_today_kwh",
             _scaled(total(reverse_energy_wh), 1000.0),
             "kWh",
             DERIVED,
-            "sum of circuits; daily reset not yet observed",
+            "sum of circuits; daily reset at UTC midnight (01:00 CET / 02:00 CEST)",
         ),
     ]
     for number in (1, 2, 3):

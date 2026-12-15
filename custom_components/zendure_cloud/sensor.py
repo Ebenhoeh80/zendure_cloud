@@ -20,6 +20,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from . import ZendureConfigEntry
 from .client import DERIVED, HYPOTHESIS, VERIFIED
@@ -266,11 +267,23 @@ class ZendureSensor(ZendureEntity, SensorEntity):
         self.entity_description = description
         self._attr_translation_key = description.key
         self._attr_entity_registry_enabled_default = description.status_default != HYPOTHESIS
+        if description.key in ("meter_energy_today_kwh", "meter_export_today_kwh"):
+            self._attr_last_reset = dt_util.utcnow().replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
 
     @property
     def native_value(self) -> float | str | None:
         measurement = self._measurement
-        return measurement.value if measurement is not None else None
+        value = measurement.value if measurement is not None else None
+        if self.entity_description.key in (
+            "meter_energy_today_kwh",
+            "meter_export_today_kwh",
+        ):
+            self._attr_last_reset = dt_util.utcnow().replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+        return value
 
     @property
     def extra_state_attributes(self) -> dict[str, str] | None:

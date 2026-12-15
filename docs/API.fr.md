@@ -80,8 +80,8 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `totalActiveEnergy` | Divisé par 1000, affiché en kWh | `meter_energy_total_kwh` | dérivé |
 | `totalReverseEnergy` | Divisé par 1000, affiché en kWh | `meter_export_total_kwh` | dérivé |
 | `circuits[].circuitNo` avec `circuits[].gridPower` | W, par circuit de 1 à 3 | `meter_phase1_w` à `meter_phase3_w` | dérivé |
-| `circuits[].gridEnergy` (somme de tous les circuits) | Divisé par 1000, affiché en kWh | `meter_energy_today_kwh` | dérivé. Remise à zéro journalière non observée. |
-| `circuits[].reverseEnergy` (somme de tous les circuits) | Divisé par 1000, affiché en kWh | `meter_export_today_kwh` | dérivé. Remise à zéro journalière non observée. |
+| `circuits[].gridEnergy` (somme de tous les circuits) | Divisé par 1000, affiché en kWh | `meter_energy_today_kwh` | dérivé. Remise à zéro observée à minuit UTC (01:00 CET / 02:00 CEST). |
+| `circuits[].reverseEnergy` (somme de tous les circuits) | Divisé par 1000, affiché en kWh | `meter_export_today_kwh` | dérivé. Remise à zéro observée à minuit UTC (01:00 CET / 02:00 CEST). |
 
 ### SolarFlow (`device/solarFlow/detail`)
 

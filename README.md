@@ -11,9 +11,18 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Beta.** The cloud interface is not officially documented. Release 0.9.1 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The cloud interface is not officially documented. Release 0.9.2 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
+
+## Quick start
+
+1. In HACS, add `Ebenhoeh80/zendure_cloud` as a custom repository of category **Integration**.
+2. Install **Zendure Cloud (read-only)** and restart Home Assistant.
+3. Open **Settings > Devices & services**, choose **Add integration**, and search for `Zendure Cloud (read-only)`.
+4. Enter your Zendure account and password. The integration is read-only: it does not send device commands or publish MQTT messages.
+
+> **Before setup:** the account password is stored locally in the Home Assistant config entry, the cloud connection is used for polling, and this beta integration also uses a Zendure MQTT broker connection. No value is suitable for billing until it has been calibrated and independently checked.
 
 ## Features
 
@@ -194,6 +203,16 @@ Add them in the battery section of the Energy dashboard: the charged total as en
 - The values are **calculated** from the battery power. They are estimates, not counter readings. Compare them with the Zendure app before you rely on them.
 - The PV energy total (calculated) is the sum of the four PV inputs, integrated the same way. It is `derived` and enabled by default for new installations. It can be chosen as the solar source in the Energy dashboard: select it by its display name, not by its entity ID. For existing installations the entity keeps its current enabled state. The value is an estimate; it is not yet compared with the daily totals of the app.
 - **Existing installations:** helper sensors that you created for the battery totals are no longer needed. Check the new sensors against the app first, then remove the helpers if you do not use them any more.
+- **Smart Meter D0 grid sources:** use `meter_energy_today_kwh` for grid import and `meter_export_today_kwh` for export in period-based Energy-dashboard views. Select them by their translated display names; existing installations may use a different entity namespace.
+
+| Sensor | Meaning | Use in the Energy dashboard |
+|---|---|---|
+| `meter_energy_today_kwh` | Energy imported today from the grid | Suitable for the today's grid-import view |
+| `meter_export_today_kwh` | Energy exported today to the grid | Suitable for the today's export view |
+| `meter_energy_total_kwh` | Lifetime cumulative grid-import counter | Diagnostics and long-term history; not a period value |
+| `meter_export_total_kwh` | Lifetime cumulative export counter | Diagnostics and long-term history; not a period value |
+
+A value such as `19859 kWh` is a lifetime counter value, equivalent to `19.859 MWh` since the counter basis. It is not a daily or yearly consumption value. Do not use lifetime counters as the grid-import source if you expect the dashboard to show periods and historical differences. Both daily sensors use `TOTAL` with a UTC-midnight `last_reset` (01:00 CET / 02:00 CEST), so the 1-hour reset is reported as a reset rather than negative energy. Export today is not yet confirmed against the Zendure app; existing negative long-term statistics are not retroactively rewritten.
 
 ## Data sources and freshness
 

@@ -180,7 +180,7 @@ Les workflows ne contiennent ni étape mypy ni seuil de couverture.
 - **Sens de la batterie.** La charge à partir de l'excédent PV ou du réseau, et la décharge sous une charge connue, ne sont pas comparées à l'application. Voir les points ouverts dans [entity-catalog.md](entity-catalog.fr.md).
 - **Canaux PV.** Toutes les valeurs PV étaient nulles dans les données jusqu'ici (décembre). L'affectation des canaux n'est pas validée.
 - **Énergie journalière.** `todayEnergy` ne correspond pas au bilan journalier de l'application. Statut hypothèse.
-- **Compteurs journaliers du smart meter.** La remise à zéro des compteurs journaliers du smart meter n'a pas été observée.
+- **Compteurs journaliers du smart meter.** La remise à zéro à minuit UTC a été vérifiée en direct les 13 et 14 décembre 2026. Soutirage et injection utilisent `TOTAL` avec `last_reset = 00:00 UTC`; les anciennes statistiques négatives à long terme ne sont pas réécrites rétroactivement. Une valeur cumulée comme `19859 kWh` correspond à `19,859 MWh` et représente la base de compteur à vie, pas la consommation du jour ou de l'année.
 - **Limite de sortie.** La valeur a changé entre les tests ; la cause est inconnue.
 - **Valeurs en direct.** Le sens des valeurs SolarFlow en direct n'est pas validé.
 - **Accès invité et partagé.** Vérifié par un test du mainteneur sur une instance en service, non reproductible à partir du dépôt.

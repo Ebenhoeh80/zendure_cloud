@@ -180,7 +180,7 @@ Los workflows no contienen ningún paso de mypy ni umbral de cobertura.
 - **Sentido de la batería.** La carga desde el excedente FV o la red, y la descarga bajo una carga conocida, no se comparan con la aplicación. Véanse los puntos abiertos en [entity-catalog.md](entity-catalog.es.md).
 - **Canales FV.** Hasta ahora, todos los valores FV eran cero en los datos (diciembre). La asignación de canales no está validada.
 - **Energía diaria.** `todayEnergy` no coincide con el balance diario de la aplicación. Estado hipótesis.
-- **Contadores diarios del smart meter.** No se ha observado el reinicio de los contadores diarios del smart meter.
+- **Contadores diarios del smart meter.** El reinicio a medianoche UTC se verificó en vivo los días 13 y 14 de diciembre de 2026. Consumo e exportación usan `TOTAL` con `last_reset = 00:00 UTC`; las estadísticas negativas antiguas no se reescriben retroactivamente. Un valor acumulado como `19859 kWh` equivale a `19,859 MWh` y representa la base acumulada del contador, no el consumo de hoy ni del año.
 - **Límite de salida.** El valor cambió entre pruebas; se desconoce la causa.
 - **Valores en vivo.** El sentido de los valores en vivo de SolarFlow no está validado.
 - **Acceso de invitado y compartido.** Verificado mediante una prueba del mantenedor en una instancia en producción, no reproducible desde el repositorio.

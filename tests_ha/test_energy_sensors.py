@@ -5,6 +5,7 @@ The Zendure cloud is replaced by a fake with the same async interface as Zendure
 
 import json
 import pathlib
+from datetime import datetime
 from unittest.mock import patch
 
 import pytest
@@ -27,6 +28,7 @@ from custom_components.zendure_cloud.energy import KWH_PER_WS
 from custom_components.zendure_cloud.sensor import SENSORS
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
+METER_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["meter_detail"]
 SF_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["solarflow_detail"]
 # The PV total is the sum of the four channels (235 W); solarInputPower (500 W) is not used.
 SAMPLE_DETAIL = {
@@ -48,7 +50,7 @@ STORE_KEY_PREFIX = f"{DOMAIN}.energy."
 
 
 class FakeApi:
-    """Same async interface as ZendureApi, no network. One SolarFlow device."""
+    """Same async interface as ZendureApi, no network. One meter and one SolarFlow device."""
 
     def __init__(self, session, key, base_url=None, timeout_s=None):
         self._key = key
@@ -64,7 +66,10 @@ class FakeApi:
         )
 
     async def list_devices(self):
-        return [DeviceRef(2, 22, "O", "pk2", "dk2", "")]
+        return [DeviceRef(1, 25, "D", "pk1", "dk1", ""), DeviceRef(2, 22, "O", "pk2", "dk2", "")]
+
+    async def meter_detail(self, device):
+        return METER_DETAIL
 
     async def solarflow_detail(self, device):
         return SAMPLE_DETAIL
@@ -99,6 +104,29 @@ async def test_totals_are_energy_sensors_for_the_energy_dashboard(hass, enable_c
         assert state.attributes["state_class"] == "total_increasing"
         assert state.attributes["unit_of_measurement"] == "kWh"
         assert registry.async_get(entity_id).disabled_by is None
+
+
+async def test_d0_daily_reset_sensors_have_total_with_last_reset(hass, enable_custom_integrations):
+    await _setup_entry(hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1"))
+    registry = er.async_get(hass)
+    for key in ("meter_energy_today_kwh", "meter_export_today_kwh"):
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"1_{key}")
+        assert entity_id is not None, key
+        state = hass.states.get(entity_id)
+        assert state is not None, key
+        assert state.attributes["device_class"] == "energy"
+        assert state.attributes["state_class"] == "total"
+        assert state.attributes["unit_of_measurement"] == "kWh"
+        last_reset = state.attributes.get("last_reset")
+        assert last_reset is not None
+        parsed = datetime.fromisoformat(last_reset)
+        assert parsed.hour == 0
+        assert parsed.minute == 0
+        assert parsed.second == 0
+        assert parsed.utcoffset() is not None
+        assert parsed.utcoffset().total_seconds() == 0
+        description = next(d for d in SENSORS if d.key == key)
+        assert description.state_class is SensorStateClass.TOTAL
 
 
 async def test_pv_total_is_enabled_visible_and_derived(hass, enable_custom_integrations):

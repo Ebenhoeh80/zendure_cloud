@@ -11,8 +11,8 @@ feature the minor version, a fix the patch version. Beta builds carry a suffix s
 1. Check that everything meant for the release is merged to `main` and CI is green.
 2. In `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` and `CHANGELOG.es.md`, give the section of the new version the heading
    `## [x.y.z] - YYYY-MM-DD` (square brackets and date are required: the release workflow looks
-   for exactly this heading), and start a new empty `## [Unreleased]` section above it. Both
-   sections become the bilingual release notes.
+   for exactly this heading), and start a new empty `## [Unreleased]` section above it. The English, German,
+   French and Spanish sections become the multilingual release notes.
 3. Set the new version in `custom_components/zendure_cloud/manifest.json` (`"version"`). The tag
    must match this value.
 
@@ -52,7 +52,7 @@ The tag starts `.github/workflows/release.yml`, which calls the shared workflow 
 tag matches the manifest version, builds `zendure_cloud.zip` (integration files at the zip root,
 as HACS expects with `zip_release`), and creates or updates the GitHub release with the matching
 section of `CHANGELOG.md` and the zip attached. A second job reads the section for the same version
-from `CHANGELOG.de.md` and appends it in a `<details>` block, so the release notes are bilingual.
+from `CHANGELOG.de.md`, `CHANGELOG.fr.md` and `CHANGELOG.es.md` and appends each in a `<details>` block, so the release notes are multilingual.
 
 **Pre-release:** the shared workflow marks a release as pre-release only if the tag contains a
 hyphen (for example `v0.3.0-rc.1`). Beta tags such as `v0.3.0b3` contain none, so check after every
@@ -61,7 +61,7 @@ run that the release is marked as pre-release. If it is not, set it with
 
 ## 6. Verify the release
 
-- The release page shows the changelog text (English and German) and the `zendure_cloud.zip` asset.
+- The release page shows the English changelog text plus German, French and Spanish sections in `<details>` blocks and the `zendure_cloud.zip` asset.
 - HACS offers the new version. If it is slow, use *Update information* on the repository in HACS.
 
 ## 7. Update and check a live system
@@ -72,9 +72,9 @@ logged the Zendure app out in our tests; sign in there again afterwards (see the
 
 ## 8. After the release
 
-- **Check the README on every release** (`README.md` and `README.de.md`), and adapt it where needed:
+- **Check the README on every release** (`README.md`, `README.de.md`, `README.fr.md` and `README.es.md`), and adapt it where needed:
   - It describes the release: features, limits, supported devices, version statements, and setup steps.
-  - English is the primary text. German is complete and equivalent: same sections, same numbering of
+  - English is the primary text. German, French and Spanish are complete and equivalent: same sections, same numbering of
     the `##` headings, same warnings.
   - No internal IDs, personal paths, account names, or secrets. Values that are not confirmed are
     marked as unconfirmed.

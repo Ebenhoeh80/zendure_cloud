@@ -7,7 +7,7 @@ Voici comment réaliser une version, étape par étape, afin que la procédure n
 ## 1. Préparer
 
 1. Vérifiez que tout ce qui est prévu pour la version est fusionné dans `main` et que la CI est verte.
-2. Dans `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` et `CHANGELOG.es.md`, donnez à la section de la nouvelle version le titre `## [x.y.z] - YYYY-MM-DD` (les crochets et la date sont obligatoires : le workflow de publication recherche exactement ce titre), puis placez au-dessus une nouvelle section vide `## [Unreleased]`. Les deux sections deviendront les notes de version bilingues.
+2. Dans `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` et `CHANGELOG.es.md`, donnez à la section de la nouvelle version le titre `## [x.y.z] - YYYY-MM-DD` (les crochets et la date sont obligatoires : le workflow de publication recherche exactement ce titre), puis placez au-dessus une nouvelle section vide `## [Unreleased]`. Les quatre sections linguistiques deviendront les notes de version multilingues.
 3. Indiquez la nouvelle version dans `custom_components/zendure_cloud/manifest.json` (`"version"`). Le tag doit correspondre exactement à cette valeur.
 
 ## 2. Vérifier en local
@@ -38,13 +38,13 @@ Le tag **doit** être `v` suivi de la version indiquée dans `manifest.json`. Si
 
 ## 5. Ce que fait le workflow
 
-Le tag lance `.github/workflows/release.yml`, qui appelle le workflow partagé `release-zip.yml` (version `v1`) de [`Ebenhoeh80/.github`](https://github.com/Ebenhoeh80/.github). Il vérifie que le tag correspond à la version du manifest, construit `zendure_cloud.zip` (les fichiers de l'intégration se trouvent à la racine du ZIP, comme HACS l'attend avec `zip_release`), puis crée ou met à jour la version GitHub (release) avec la section correspondante de `CHANGELOG.md` et le ZIP en pièce jointe. Un second job lit la section de la même version dans `CHANGELOG.de.md` et l'ajoute dans un bloc `<details>`, afin que les notes de version soient bilingues.
+Le tag lance `.github/workflows/release.yml`, qui appelle le workflow partagé `release-zip.yml` (version `v1`) de [`Ebenhoeh80/.github`](https://github.com/Ebenhoeh80/.github). Il vérifie que le tag correspond à la version du manifest, construit `zendure_cloud.zip` (les fichiers de l'intégration se trouvent à la racine du ZIP, comme HACS l'attend avec `zip_release`), puis crée ou met à jour la version GitHub (release) avec la section correspondante de `CHANGELOG.md` et le ZIP en pièce jointe. Un second job lit les sections de la même version dans `CHANGELOG.de.md`, `CHANGELOG.fr.md` et `CHANGELOG.es.md` et les ajoute dans des blocs `<details>`, afin que les notes de version soient multilingues.
 
 **Préversion :** le workflow partagé ne marque une version comme préversion que si le tag contient un tiret (par exemple `v0.3.0-rc.1`). Les tags bêta comme `v0.3.0b3` n'en contiennent pas. Vérifiez donc après chaque exécution que la version est marquée comme préversion. Si ce n'est pas le cas, définissez-le avec `gh release edit vX.Y.Z --prerelease`.
 
 ## 6. Vérifier la version
 
-- La page de la version affiche le texte du changelog (anglais et allemand) ainsi que la pièce jointe `zendure_cloud.zip`.
+- La page de la version affiche le texte anglais du changelog, les sections allemande, française et espagnole dans des blocs `<details>` ainsi que la pièce jointe `zendure_cloud.zip`.
 - HACS propose la nouvelle version. Si cela prend du temps, utilisez *Update information* sur le dépôt dans HACS.
 
 ## 7. Mettre à jour et vérifier un système en service
@@ -53,9 +53,9 @@ Faites d'abord une sauvegarde de Home Assistant. Mettez ensuite à jour via HACS
 
 ## 8. Après la publication
 
-- **Vérifiez le README à chaque version** (`README.md` et `README.de.md`) et adaptez-le si nécessaire :
+- **Vérifiez le README à chaque version** (`README.md`, `README.de.md`, `README.fr.md` et `README.es.md`) et adaptez-le si nécessaire :
   - Il décrit la version : fonctions, limites, appareils pris en charge, indications de version et étapes de configuration.
-  - L'anglais est la version principale. L'allemand est complet et équivalent : mêmes sections, même numérotation des titres `##`, mêmes avertissements.
+  - L'anglais est la version principale. L'allemand, le français et l'espagnol sont complets et équivalents : mêmes sections, même numérotation des titres `##`, mêmes avertissements.
   - Aucun identifiant interne, chemin personnel, nom de compte ni secret. Les valeurs non vérifiées sont signalées comme telles.
   - Chaque lien fonctionne. Chaque affirmation sur les délais ou les limites peut être rattachée au code ou à un test.
 - Vérifiez ensuite `info.md`, les traductions et `docs/` par rapport à la version.

@@ -39,6 +39,23 @@ class MeterMappingTest(unittest.TestCase):
     def test_export_total_is_wh_converted(self):
         self.assertAlmostEqual(self.values["meter_export_total_kwh"]["value"], 548.654, places=3)
 
+    def test_numeric_strings_are_accepted_and_nonfinite_values_are_rejected(self):
+        detail = dict(_load()["meter_detail"])
+        detail["totalPower"] = " 250.5 "
+        detail["totalActiveEnergy"] = "19666287"
+        detail["totalReverseEnergy"] = float("inf")
+        values = as_dict(map_meter(detail))
+        self.assertEqual(values["meter_power_w"]["value"], 250.5)
+        self.assertAlmostEqual(values["meter_energy_total_kwh"]["value"], 19666.287, places=3)
+        self.assertIsNone(values["meter_export_total_kwh"]["value"])
+
+    def test_boolean_nan_and_empty_meter_values_are_rejected(self):
+        detail = {"totalPower": True, "totalActiveEnergy": float("nan"), "totalReverseEnergy": ""}
+        values = as_dict(map_meter(detail))
+        self.assertIsNone(values["meter_power_w"]["value"])
+        self.assertIsNone(values["meter_energy_total_kwh"]["value"])
+        self.assertIsNone(values["meter_export_total_kwh"]["value"])
+
 
 class SolarflowMappingTest(unittest.TestCase):
     def setUp(self):

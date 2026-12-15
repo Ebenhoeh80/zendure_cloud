@@ -4,7 +4,10 @@
 
 ## [Unreleased]
 
-- No changes recorded yet.
+## [0.9.2] - 2026-12-15
+
+- Fix: the two Smart Meter D0 daily energy sensors now use `SensorStateClass.TOTAL` with a UTC-midnight `last_reset` (01:00 CET / 02:00 CEST). This makes observed 1-hour reset drops statistical resets instead of negative energy increments. Daily reset behavior was live-verified for grid import and export on 13 and 14 December 2026; existing negative long-term statistics are not retroactively rewritten. README and Engineering docs now distinguish daily sensors from lifetime cumulative counters so a value like `19859 kWh` is not mistaken for a daily or yearly consumption.
+- Fix: cloud measurements now accept finite numeric strings and reject boolean, empty, `NaN`, positive-infinity and negative-infinity values. Existing entity keys and unique IDs are unchanged.
 
 ## [0.9.1] - 2026-12-14
 

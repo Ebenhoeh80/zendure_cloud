@@ -11,9 +11,18 @@
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
 Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.9.1 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
+**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.9.2 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
 ---
+
+## Démarrage rapide
+
+1. Dans HACS, ajouter `Ebenhoeh80/zendure_cloud` comme dépôt personnalisé de catégorie **Intégration**.
+2. Installer **Zendure Cloud (lecture seule)** puis redémarrer Home Assistant.
+3. Ouvrir **Paramètres > Appareils et services**, sélectionner **Ajouter une intégration** et rechercher `Zendure Cloud (read-only)`.
+4. Saisir le compte et le mot de passe Zendure. L’intégration est en lecture seule : elle n’envoie aucune commande et ne publie aucun message MQTT.
+
+> **Avant la configuration:** le mot de passe du compte est stocké localement dans l’entrée de configuration de Home Assistant. L’intégration interroge le cloud et utilise également une connexion MQTT pour les valeurs en direct. Aucun résultat n’est adapté à une facturation ou à une décision matérielle sans étalonnage et vérification indépendante.
 
 ## Fonctionnalités
 
@@ -191,6 +200,16 @@ Ajoutez-les dans la section batterie du tableau de bord énergie : le total char
 - Les valeurs sont **calculées** à partir de la puissance de la batterie. Ce sont des estimations, pas des relevés de compteur. Comparez-les à l'application Zendure avant de vous y fier.
 - L'énergie PV totale (calculée) est la somme des quatre entrées PV et est intégrée de la même façon. Elle est `derived` (dérivée) et activée par défaut pour les nouvelles installations. Dans le tableau de bord énergie, vous pouvez la choisir comme source solaire ; sélectionnez-la par son nom affiché, pas par son identifiant d'entité. Pour les installations existantes, l'entité conserve son état d'activation actuel. La valeur est une estimation ; elle n'est pas encore comparée aux totaux journaliers de l'application.
 - **Installations existantes :** les capteurs auxiliaires que vous avez créés pour les totaux de la batterie ne sont plus nécessaires. Vérifiez d'abord les nouveaux capteurs par rapport à l'application, puis supprimez les capteurs auxiliaires si vous ne les utilisez plus.
+- **Sources réseau du Smart Meter D0 :** utilisez `meter_energy_today_kwh` pour le soutirage réseau et `meter_export_today_kwh` pour l'injection dans les vues périodiques du tableau de bord énergie. Sélectionnez-les par leur nom traduit ; une installation existante peut utiliser un autre namespace d'entité.
+
+| Entité | Signification | Usage dans le tableau de bord énergie |
+|---|---|---|
+| `meter_energy_today_kwh` | Énergie soutirée du réseau aujourd'hui | Vue du soutirage journalier |
+| `meter_export_today_kwh` | Énergie injectée dans le réseau aujourd'hui | Vue de l'injection journalière |
+| `meter_energy_total_kwh` | Compteur cumulatif à vie du soutirage | Diagnostic et historique ; pas une valeur de période |
+| `meter_export_total_kwh` | Compteur cumulatif à vie de l'injection | Diagnostic et historique ; pas une valeur de période |
+
+Une valeur comme `19859 kWh` est un compteur cumulatif, soit `19,859 MWh` depuis sa base. Ce n'est pas une consommation journalière ou annuelle. N'utilisez pas les compteurs cumulatifs comme source périodique. Les deux valeurs journalières utilisent `TOTAL` avec un `last_reset` à minuit UTC (01:00 CET / 02:00 CEST), afin que la remise à zéro de 1 h soit reconnue comme reset. L'injection du jour reste à confirmer avec l'application Zendure ; les anciennes statistiques négatives ne sont pas réécrites rétroactivement.
 
 ## Sources de données et fraîcheur
 

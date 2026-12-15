@@ -11,9 +11,18 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.9.1 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.9.2 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 ---
+
+## Schnellstart
+
+1. In HACS `Ebenhoeh80/zendure_cloud` als benutzerdefiniertes Repository der Kategorie **Integration** hinzufügen.
+2. **Zendure Cloud (nur lesend)** installieren und Home Assistant neu starten.
+3. Unter **Einstellungen > Geräte & Dienste** die Integration **Hinzufügen** wählen und nach `Zendure Cloud (read-only)` suchen.
+4. Zendure-Konto und Passwort eintragen. Die Integration ist nur lesend: Sie sendet keine Gerätebefehle und veröffentlicht keine MQTT-Nachrichten.
+
+> **Vor der Einrichtung:** Das Kontopasswort wird lokal im Home-Assistant-Konfigurationseintrag gespeichert. Die Cloud wird abgefragt und für Livewerte zusätzlich eine MQTT-Brokerverbindung verwendet. Kein Wert ist für Abrechnung oder Geräteentscheidung geeignet, solange er nicht kalibriert und unabhängig geprüft ist.
 
 ## Funktionen
 
@@ -54,7 +63,7 @@ Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Veröffentlichungen oder Ger�
 - Akku-Ladestand und Akku-/PV-Leistung überwachen.
 - Smart-Meter-Leistung und Energie über die Zeit verfolgen.
 - Bei niedrigem Ladestand oder auffälligen Änderungen benachrichtigen.
-- Geeignete, nur lesende Messwerte in Home-Asssistant-Dashboards und das Energie-Dashboard übernehmen.
+- Geeignete, nur lesende Messwerte in Home-Assistant-Dashboards und das Energie-Dashboard übernehmen.
 
 ## Bekannte Hinweise und Grenzen
 
@@ -191,6 +200,16 @@ Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ al
 - Die Werte sind **berechnet** aus der Akku-Leistung. Sie sind Schätzungen, keine Zählerstände. Vergleiche sie mit der Zendure-App, bevor du dich auf sie verlässt.
 - Die PV-Energie gesamt (berechnet) ist die Summe der vier PV-Eingänge und wird auf dieselbe Weise integriert. Sie ist `derived` und bei neuen Installationen standardmäßig aktiviert. Im Energie-Dashboard kannst du sie als Solarquelle wählen; wähle sie über den Anzeigenamen, nicht über die Entitäts-ID. Bei bestehenden Installationen behält die Entität ihren aktuellen Aktivierungszustand. Der Wert ist eine Schätzung; er wird noch nicht mit den Tagessummen der App verglichen.
 - **Bestehende Installationen:** Hilfssensoren, die du bisher für die Akku-Summen angelegt hast, werden nicht mehr benötigt. Prüfe zuerst die neuen Sensoren gegen die App und entferne die Hilfssensoren danach, wenn du sie nicht mehr brauchst.
+- **Smart-Meter-D0-Netzquellen:** Verwende `meter_energy_today_kwh` für Netzbezug und `meter_export_today_kwh` für Einspeisung in zeitraumbezogenen Energie-Dashboard-Ansichten. Wähle sie über den übersetzten Anzeigenamen; bestehende Installationen können einen anderen Entitätsnamespace verwenden.
+
+| Sensor | Bedeutung | Verwendung im Energie-Dashboard |
+|---|---|---|
+| `meter_energy_today_kwh` | Heute aus dem Netz bezogene Energie | Für den heutigen Netzbezug |
+| `meter_export_today_kwh` | Heute ins Netz eingespeiste Energie | Für die heutige Einspeisung |
+| `meter_energy_total_kwh` | Kumulierter Lebensdauer-Zähler für Netzbezug | Diagnose und Langzeithistorie, kein Periodenwert |
+| `meter_export_total_kwh` | Kumulierter Lebensdauer-Zähler für Einspeisung | Diagnose und Langzeithistorie, kein Periodenwert |
+
+Ein Wert wie `19859 kWh` ist ein kumulierter Zählerstand und entspricht `19,859 MWh` seit der Zählerbasis. Er ist kein Tages- oder Jahresverbrauch. Verwende für Periodenansichten nicht die kumulierten Zähler als Netzbezug/-einspeisung. Beide Tageswerte verwenden `TOTAL` mit UTC-Midnight-`last_reset` (01:00 CET / 02:00 CEST), damit der 1-Uhr-Reset als Reset statt als negativer Energiezuwachs behandelt wird. Die Einspeisung heute ist noch nicht vollständig gegen die Zendure-App bestätigt. Bereits gespeicherte negative Langzeitwerte werden nicht rückwirkend umgeschrieben.
 
 ## Datenquellen und Aktualität
 

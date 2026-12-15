@@ -13,7 +13,7 @@ Patch-Version. Beta-Versionen tragen ein Suffix wie `0.3.0b3`.
 2. Gib in `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` und `CHANGELOG.es.md` dem Abschnitt der neuen Version die
    Überschrift `## [x.y.z] - JJJJ-MM-TT` (eckige Klammern und Datum sind Pflicht: der
    Release-Workflow sucht genau diese Überschrift) und stelle darüber einen neuen, leeren
-   Abschnitt `## [Unreleased]`. Beide Abschnitte werden die zweisprachigen Release-Notizen.
+   Abschnitt `## [Unreleased]`. Die vier Sprachabschnitte werden die mehrsprachigen Release-Notizen.
 3. Setze die neue Version in `custom_components/zendure_cloud/manifest.json` (`"version"`). Der Tag
    muss genau diesem Wert entsprechen.
 
@@ -55,7 +55,7 @@ ob der Tag zur Version in `manifest.json` passt, baut `zendure_cloud.zip` (die D
 Integration liegen im Stammverzeichnis des ZIPs, wie HACS es mit `zip_release` erwartet) und legt
 das GitHub-Release an oder aktualisiert es, mit dem passenden Abschnitt aus `CHANGELOG.md` und dem
 ZIP als Anhang. Ein zweiter Job liest den Abschnitt derselben Version aus `CHANGELOG.de.md` und
-hängt ihn in einem `<details>`-Block an, damit die Notizen zweisprachig sind.
+hängt die Fassungen aus DE, FR und ES in `<details>`-Blöcken an, damit die Notizen mehrsprachig sind.
 
 **Pre-Release:** Der gemeinsame Workflow markiert ein Release nur dann als Pre-Release, wenn der Tag
 einen Bindestrich enthält (etwa `v0.3.0-rc.1`). Beta-Tags wie `v0.3.0b3` enthalten keinen. Prüfe
@@ -64,7 +64,7 @@ deshalb nach jedem Lauf, ob das Release als Pre-Release markiert ist. Falls nich
 
 ## 6. Release prüfen
 
-- Die Release-Seite zeigt den Changelog-Text (Englisch und Deutsch) und den Anhang
+- Die Release-Seite zeigt den englischen Changelog-Text, deutsche, französische und spanische Abschnitte in `<details>`-Blöcken und den Anhang
   `zendure_cloud.zip`.
 - HACS bietet die neue Version an. Wenn das langsam geht, aktualisiere in HACS die Informationen
   des Repositorys (*Update information*).
@@ -77,10 +77,10 @@ In unseren Tests meldete die Anmeldung die Zendure-App ab; melde dich dort danac
 
 ## 8. Nach der Veröffentlichung
 
-- **Prüfe die README bei jedem Release** (`README.md` und `README.de.md`) und passe sie bei Bedarf an:
+- **Prüfe die README bei jedem Release** (`README.md`, `README.de.md`, `README.fr.md` und `README.es.md`) und passe sie bei Bedarf an:
   - Sie beschreibt das Release: Funktionen, Grenzen, unterstützte Geräte, Versionsangaben und
     Einrichtungsschritte.
-  - Englisch ist die Primärfassung. Deutsch ist vollständig und gleichwertig: gleiche Abschnitte,
+  - Englisch ist die Primärfassung. Deutsch, Französisch und Spanisch sind vollständig und gleichwertig: gleiche Abschnitte,
     gleiche Nummerierung der `##`-Überschriften, gleiche Warnungen.
   - Keine internen IDs, persönlichen Pfade, Kontonamen oder Geheimnisse. Nicht bestätigte Werte sind
     als unbestätigt gekennzeichnet.
