@@ -29,6 +29,8 @@ REASON_UNCLEAR = "meaning not established; zero or without information in the te
 REASON_DUPLICATE = "same value as a mapped field, or the same information in another encoding"
 REASON_TIME = "timestamp of the cloud record; not a measurement and not used yet"
 
+MAX_PACKS = 8
+
 SOLARFLOW_MAPPED_FIELDS = frozenset(
     {
         "electricLevel",
@@ -64,6 +66,11 @@ SOLARFLOW_MAPPED_FIELDS = frozenset(
         "pack.maxVol",
         "pack.minVol",
         "pack.version",
+        "pack.socLevel",
+        "pack.power",
+        "pack.batcur",
+        "pack.state",
+        "pack.heatState",
     }
 )
 
@@ -92,10 +99,6 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "pack.updateUser": REASON_ID,
     "pack.isDeleted": REASON_ID,
     "pack.packType": REASON_ID,
-    "pack.socLevel": REASON_DUPLICATE,
-    "pack.batcur": REASON_UNCLEAR,
-    "pack.state": REASON_FLAG,
-    "pack.heatState": REASON_FLAG,
     "pack.softVersion": REASON_DUPLICATE,
     "createTime": REASON_TIME,
     "updateTime": REASON_TIME,
@@ -211,6 +214,24 @@ def _num(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
+def _signed_int16(value: Any) -> int | None:
+    """Convert a 16-bit container value to its signed integer representation."""
+    number = _num(value)
+    if number is None or not number.is_integer():
+        return None
+    raw = int(number)
+    if raw < -32768 or raw > 65535:
+        return None
+    if raw >= 32768:
+        raw -= 65536
+    return raw
+
+
+def _signed_current_a(value: Any) -> float | None:
+    raw = _signed_int16(value)
+    return None if raw is None else raw / 10.0
+
+
 def _scaled(value: Any, divisor: float) -> float | None:
     number = _num(value)
     return None if number is None else number / divisor
@@ -303,6 +324,64 @@ def map_meter(detail: Mapping[str, Any]) -> list[Measurement]:
     return out
 
 
+def _pack_measurements(pack_list: Iterable[Mapping[str, Any]]) -> list[Measurement]:
+    """Map per-pack telemetry without exposing pack serial numbers."""
+    out: list[Measurement] = []
+    for index, pack in enumerate(list(pack_list)[:MAX_PACKS], start=1):
+        prefix = f"sf_pack{index}"
+        pack_power = _num(pack.get("power"))
+        if pack_power is None:
+            pack_current = _signed_current_a(pack.get("batcur"))
+            pack_voltage = _scaled(pack.get("totalVol"), 100.0)
+            if pack_current is not None and pack_voltage is not None:
+                pack_power = pack_current * pack_voltage
+        power_evidence = (
+            "battery pack power reported by the cloud"
+            if _num(pack.get("power")) is not None
+            else "battery pack power derived from signed batcur × totalVol / 100"
+        )
+        out.extend(
+            (
+                Measurement(
+                    f"{prefix}_soc_percent",
+                    _scaled(pack.get("socLevel"), 1.0),
+                    "%",
+                    DERIVED,
+                    "battery pack SOC reported by the cloud",
+                ),
+                Measurement(
+                    f"{prefix}_power_w",
+                    pack_power,
+                    "W",
+                    DERIVED,
+                    power_evidence,
+                ),
+                Measurement(
+                    f"{prefix}_current_a",
+                    _signed_current_a(pack.get("batcur")),
+                    "A",
+                    DERIVED,
+                    "battery pack current; signed 16-bit raw value divided by 10",
+                ),
+                Measurement(
+                    f"{prefix}_state",
+                    _num(pack.get("state")),
+                    "",
+                    DERIVED,
+                    "battery pack state code; 0 standby, 1 charging, 2 discharging",
+                ),
+                Measurement(
+                    f"{prefix}_heat_state",
+                    _num(pack.get("heatState")),
+                    "",
+                    DERIVED,
+                    "battery pack heating state; 0 off, 1 on",
+                ),
+            )
+        )
+    return out
+
+
 def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     """SolarFlow 800 Pro2 (productType 22, standard O) from device/solarFlow/detail."""
     pack_list = [p for p in detail.get("packDataList") or [] if isinstance(p, dict)]
@@ -317,7 +396,7 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     battery_w = None
     if flow_a_w is not None and flow_b_w is not None:
         battery_w = flow_a_w - flow_b_w
-    return [
+    measurements = [
         Measurement(
             "sf_soc_percent",
             _num(detail.get("electricLevel")),
@@ -563,6 +642,8 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "battery pack firmware string",
         ),
     ]
+    measurements.extend(_pack_measurements(pack_list))
+    return measurements
 
 
 def map_mqtt_report(
@@ -631,7 +712,7 @@ def map_mqtt_energy(properties: Mapping[str, Any]) -> list[Measurement]:
         default=None,
     )
 
-    return [
+    measurements = [
         Measurement(
             "sf_output_power_w",
             _num(properties.get("outputPower")),
@@ -726,3 +807,5 @@ def map_mqtt_energy(properties: Mapping[str, Any]) -> list[Measurement]:
             live_evidence,
         ),
     ]
+    measurements.extend(_pack_measurements(pack_list))
+    return measurements

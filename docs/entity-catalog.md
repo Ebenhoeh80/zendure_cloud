@@ -26,6 +26,8 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 - Charge and discharge: flow A (`outputPackPower`) is the charging power and flow B (`packInputPower`) the discharging power. External projects agree on this direction; the cloud documentation names the fields without a direction. The app showed 11 W while charging, which matches flow A. The one measured discharge event matched flow B (799 W with a voltage drop), but the state of charge rose in the same minute and flow A read 0 W there. The discharge direction is therefore supported, but **not fully confirmed yet**.
 - `sf_battery_power_w` is flow A minus flow B: positive while charging, negative while discharging. This is the opposite sign of the battery value in the Zendure Home Assistant integration.
 - Firmware: the pack's `version` string (derived).
+- Per-pack measurements: for each reported pack 1–8, the integration maps SOC, power, current, state and heat state to `sf_pack<n>_<soc_percent|power_w|current_a|state|heat_state>`. Pack serial numbers are never exposed.
+- Per-pack entities: when `packDataList` contains a pack, the integration adds `sf_pack1_*`, `sf_pack2_*`, and so on for packs 1–8. Available fields are SOC, power, signed current, state and heating state. Pack serial numbers are never used as entity IDs or names.
 
 ## Output, grid and limits
 

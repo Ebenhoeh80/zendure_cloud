@@ -25,6 +25,8 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 - Spannung: `totalVol` des Packs in 0,01 V (abgeleitet; passt zu den Zellspannungen `maxVol` und `minVol`, die ebenfalls in 0,01 V vorliegen).
 - Lade- und Entladeleistung: Fluss A (`outputPackPower`) ist die Ladeleistung, Fluss B (`packInputPower`) die Entladeleistung. Externe Projekte stimmen dieser Richtung zu; die Cloud-Dokumentation nennt die Felder ohne Richtung. Die App zeigte beim Laden 11 W, das passt zu Fluss A. Das eine gemessene Entladeereignis passte zu Fluss B (799 W mit Spannungseinbruch), aber der Ladestand stieg in derselben Minute und Fluss A zeigte dort 0 W. Die Entladerichtung ist also gestützt, aber **noch nicht vollständig bestätigt**.
 - `sf_battery_power_w` ist Fluss A minus Fluss B: positiv beim Laden, negativ beim Entladen. Das ist das umgekehrte Vorzeichen des Akkuwerts in der Zendure-Home-Assistant-Integration.
+- Per-Pack-Entitäten: Enthält `packDataList` einen Pack, erzeugt die Integration `sf_pack1_*`, `sf_pack2_*` usw. für Packs 1–8. Verfügbar sind SOC, Leistung, Strom, Zustand und Heizzustand. Pack-Seriennummern werden weder als Entity-ID noch als Name verwendet.
+- Per-Pack-Messwerte: Für jeden gemeldeten Pack 1–8 mappt die Integration SOC, Leistung, Strom, Zustand und Heizzustand auf `sf_pack<n>_<soc_percent|power_w|current_a|state|heat_state>`. Pack-Seriennummern werden nie angezeigt.
 - Firmware: die Versionszeichenkette `version` des Packs (abgeleitet).
 
 ## Ausgang, Netz und Grenzen

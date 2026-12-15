@@ -25,6 +25,8 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 - Tension : `totalVol` du pack en 0,01 V (`derived` (dérivé) ; cohérent avec les tensions de cellules `maxVol` et `minVol`, qui sont aussi en 0,01 V).
 - Charge et décharge : le flux A (`outputPackPower`) correspond à la puissance de charge et le flux B (`packInputPower`) à la puissance de décharge. D'autres projets externes concordent sur ce sens ; la documentation du cloud nomme les champs sans indiquer de sens. L'appli affichait 11 W en charge, ce qui correspond au flux A. Le seul événement de décharge mesuré correspondait au flux B (799 W avec chute de tension), mais l'état de charge a augmenté dans la même minute et le flux A indiquait 0 W à ce moment-là. Le sens de décharge est donc étayé, mais **pas encore entièrement confirmé**.
 - `sf_battery_power_w` est le flux A moins le flux B : positif en charge, négatif en décharge. C'est le signe inverse de la valeur de batterie dans l'intégration Home Assistant de Zendure.
+- Entités par pack : si `packDataList` contient un pack, l'intégration crée `sf_pack1_*`, `sf_pack2_*`, etc. pour les packs 1 à 8. SOC, puissance, courant, état et état de chauffage sont disponibles. Les numéros de série des packs ne sont jamais utilisés comme ID ou nom d'entité.
+- Mesures par pack : pour chaque pack rapporté 1–8, l'intégration associe SOC, puissance, courant, état et état de chauffage à `sf_pack<n>_<soc_percent|power_w|current_a|state|heat_state>`. Les numéros de série des packs ne sont jamais exposés.
 - Firmware : la chaîne de version `version` du pack (`derived` (dérivé)).
 
 ## Sortie, réseau et limites

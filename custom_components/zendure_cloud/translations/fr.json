@@ -236,6 +236,126 @@
       },
       "sf_charge_power_w": {
         "name": "Puissance de charge, MQTT"
+      },
+      "sf_pack1_soc_percent": {
+        "name": "Pack batterie 1 SOC"
+      },
+      "sf_pack1_power_w": {
+        "name": "Pack batterie 1 puissance"
+      },
+      "sf_pack1_current_a": {
+        "name": "Pack batterie 1 courant"
+      },
+      "sf_pack1_state": {
+        "name": "Pack batterie 1 état"
+      },
+      "sf_pack1_heat_state": {
+        "name": "Pack batterie 1 état chauffage"
+      },
+      "sf_pack2_soc_percent": {
+        "name": "Pack batterie 2 SOC"
+      },
+      "sf_pack2_power_w": {
+        "name": "Pack batterie 2 puissance"
+      },
+      "sf_pack2_current_a": {
+        "name": "Pack batterie 2 courant"
+      },
+      "sf_pack2_state": {
+        "name": "Pack batterie 2 état"
+      },
+      "sf_pack2_heat_state": {
+        "name": "Pack batterie 2 état chauffage"
+      },
+      "sf_pack3_soc_percent": {
+        "name": "Pack batterie 3 SOC"
+      },
+      "sf_pack3_power_w": {
+        "name": "Pack batterie 3 puissance"
+      },
+      "sf_pack3_current_a": {
+        "name": "Pack batterie 3 courant"
+      },
+      "sf_pack3_state": {
+        "name": "Pack batterie 3 état"
+      },
+      "sf_pack3_heat_state": {
+        "name": "Pack batterie 3 état chauffage"
+      },
+      "sf_pack4_soc_percent": {
+        "name": "Pack batterie 4 SOC"
+      },
+      "sf_pack4_power_w": {
+        "name": "Pack batterie 4 puissance"
+      },
+      "sf_pack4_current_a": {
+        "name": "Pack batterie 4 courant"
+      },
+      "sf_pack4_state": {
+        "name": "Pack batterie 4 état"
+      },
+      "sf_pack4_heat_state": {
+        "name": "Pack batterie 4 état chauffage"
+      },
+      "sf_pack5_soc_percent": {
+        "name": "Pack batterie 5 SOC"
+      },
+      "sf_pack5_power_w": {
+        "name": "Pack batterie 5 puissance"
+      },
+      "sf_pack5_current_a": {
+        "name": "Pack batterie 5 courant"
+      },
+      "sf_pack5_state": {
+        "name": "Pack batterie 5 état"
+      },
+      "sf_pack5_heat_state": {
+        "name": "Pack batterie 5 état chauffage"
+      },
+      "sf_pack6_soc_percent": {
+        "name": "Pack batterie 6 SOC"
+      },
+      "sf_pack6_power_w": {
+        "name": "Pack batterie 6 puissance"
+      },
+      "sf_pack6_current_a": {
+        "name": "Pack batterie 6 courant"
+      },
+      "sf_pack6_state": {
+        "name": "Pack batterie 6 état"
+      },
+      "sf_pack6_heat_state": {
+        "name": "Pack batterie 6 état chauffage"
+      },
+      "sf_pack7_soc_percent": {
+        "name": "Pack batterie 7 SOC"
+      },
+      "sf_pack7_power_w": {
+        "name": "Pack batterie 7 puissance"
+      },
+      "sf_pack7_current_a": {
+        "name": "Pack batterie 7 courant"
+      },
+      "sf_pack7_state": {
+        "name": "Pack batterie 7 état"
+      },
+      "sf_pack7_heat_state": {
+        "name": "Pack batterie 7 état chauffage"
+      },
+      "sf_pack8_soc_percent": {
+        "name": "Pack batterie 8 SOC"
+      },
+      "sf_pack8_power_w": {
+        "name": "Pack batterie 8 puissance"
+      },
+      "sf_pack8_current_a": {
+        "name": "Pack batterie 8 courant"
+      },
+      "sf_pack8_state": {
+        "name": "Pack batterie 8 état"
+      },
+      "sf_pack8_heat_state": {
+        "name": "Pack batterie 8 état chauffage"
       }
     }
   }

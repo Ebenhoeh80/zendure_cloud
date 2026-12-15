@@ -212,6 +212,60 @@ class SolarflowMappingTest(unittest.TestCase):
     def test_battery_firmware_is_the_pack_version_string(self):
         self.assertEqual(self.values["sf_battery_firmware"]["value"], "1.1.2")
 
+    def test_two_pack_readings_are_mapped_without_serial_numbers(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["packNum"] = 2
+        detail["packDataList"] = [
+            {
+                "socLevel": 83,
+                "power": 236,
+                "batcur": 47,
+                "state": 1,
+                "heatState": 0,
+                "totalVol": 4830,
+                "maxVol": 322,
+                "minVol": 321,
+                "maxTemp": 284.1,
+                "sn": "serial-must-not-be-public",
+            },
+            {
+                "socLevel": 70,
+                "power": -12,
+                "batcur": 65526,
+                "state": 2,
+                "heatState": 1,
+                "totalVol": 4820,
+                "maxVol": 321,
+                "minVol": 320,
+                "maxTemp": 283.1,
+                "sn": "second-must-not-be-public",
+            },
+        ]
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_pack1_soc_percent"]["value"], 83.0)
+        self.assertEqual(values["sf_pack1_power_w"]["value"], 236.0)
+        self.assertEqual(values["sf_pack1_current_a"]["value"], 4.7)
+        self.assertEqual(values["sf_pack1_state"]["value"], 1.0)
+        self.assertEqual(values["sf_pack1_heat_state"]["value"], 0.0)
+        self.assertEqual(values["sf_pack2_soc_percent"]["value"], 70.0)
+        self.assertEqual(values["sf_pack2_power_w"]["value"], -12.0)
+        self.assertEqual(values["sf_pack2_current_a"]["value"], -1.0)
+        self.assertEqual(values["sf_pack2_state"]["value"], 2.0)
+        self.assertEqual(values["sf_pack2_heat_state"]["value"], 1.0)
+        for key in values:
+            if "pack" in key:
+                assert "serial-must-not-be-public" not in str(values[key])
+                assert "second-must-not-be-public" not in str(values[key])
+
+    def test_pack_power_falls_back_to_signed_current_times_voltage(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["packDataList"] = [
+            {"socLevel": 83, "batcur": 47, "state": 1, "heatState": 0, "totalVol": 4790}
+        ]
+        values = as_dict(map_solarflow(detail))
+        self.assertAlmostEqual(values["sf_pack1_power_w"]["value"], 225.13, places=2)
+        self.assertIn("derived from signed batcur", values["sf_pack1_power_w"]["evidence"])
+
     def test_today_energy_is_an_unverified_hypothesis_in_wh(self):
         self.assertAlmostEqual(self.values["sf_today_energy_kwh"]["value"], 0.57, places=2)
         self.assertEqual(self.values["sf_today_energy_kwh"]["unit"], "Wh")
@@ -323,6 +377,38 @@ class MqttMappingTest(unittest.TestCase):
         self.assertEqual(values["sf_battery_firmware"]["value"], "1.1.2")
         self.assertEqual(values["sf_output_power_w"]["value"], 216.0)
         self.assertEqual(values["sf_charge_power_w"]["value"], 0.0)
+
+    def test_solarflow_mqtt_maps_two_pack_readings_without_serial_numbers(self):
+        props = {
+            "packNum": 2,
+            "packData": [
+                {
+                    "socLevel": 83,
+                    "power": 236,
+                    "batcur": 47,
+                    "state": 1,
+                    "heatState": 0,
+                    "sn": "one",
+                },
+                {
+                    "socLevel": 70,
+                    "power": -12,
+                    "batcur": 65526,
+                    "state": 2,
+                    "heatState": 1,
+                    "sn": "two",
+                },
+            ],
+        }
+        values = as_dict(map_mqtt_energy(props))
+        self.assertEqual(values["sf_pack1_soc_percent"]["value"], 83.0)
+        self.assertEqual(values["sf_pack1_power_w"]["value"], 236.0)
+        self.assertEqual(values["sf_pack1_current_a"]["value"], 4.7)
+        self.assertEqual(values["sf_pack2_soc_percent"]["value"], 70.0)
+        self.assertEqual(values["sf_pack2_power_w"]["value"], -12.0)
+        self.assertEqual(values["sf_pack2_current_a"]["value"], -1.0)
+        self.assertEqual(values["sf_pack2_state"]["value"], 2.0)
+        assert all("sn" not in key for key in values)
 
     def test_report_skips_invalid_phase_fields(self):
         props = {"totalPower": 303, "totalActiveEnergy": 19666287}

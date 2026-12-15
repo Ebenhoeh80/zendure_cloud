@@ -222,9 +222,6 @@
       "sf_remaining_input_min": {
         "name": "Remaining input time"
       },
-      "sf_remaining_input_min": {
-        "name": "Remaining input time"
-      },
       "sf_pack_state": {
         "name": "Battery state code"
       },
@@ -239,6 +236,126 @@
       },
       "sf_charge_power_w": {
         "name": "Charge power, MQTT"
+      },
+      "sf_pack1_soc_percent": {
+        "name": "Battery pack 1 SOC"
+      },
+      "sf_pack1_power_w": {
+        "name": "Battery pack 1 power"
+      },
+      "sf_pack1_current_a": {
+        "name": "Battery pack 1 current"
+      },
+      "sf_pack1_state": {
+        "name": "Battery pack 1 state"
+      },
+      "sf_pack1_heat_state": {
+        "name": "Battery pack 1 heat state"
+      },
+      "sf_pack2_soc_percent": {
+        "name": "Battery pack 2 SOC"
+      },
+      "sf_pack2_power_w": {
+        "name": "Battery pack 2 power"
+      },
+      "sf_pack2_current_a": {
+        "name": "Battery pack 2 current"
+      },
+      "sf_pack2_state": {
+        "name": "Battery pack 2 state"
+      },
+      "sf_pack2_heat_state": {
+        "name": "Battery pack 2 heat state"
+      },
+      "sf_pack3_soc_percent": {
+        "name": "Battery pack 3 SOC"
+      },
+      "sf_pack3_power_w": {
+        "name": "Battery pack 3 power"
+      },
+      "sf_pack3_current_a": {
+        "name": "Battery pack 3 current"
+      },
+      "sf_pack3_state": {
+        "name": "Battery pack 3 state"
+      },
+      "sf_pack3_heat_state": {
+        "name": "Battery pack 3 heat state"
+      },
+      "sf_pack4_soc_percent": {
+        "name": "Battery pack 4 SOC"
+      },
+      "sf_pack4_power_w": {
+        "name": "Battery pack 4 power"
+      },
+      "sf_pack4_current_a": {
+        "name": "Battery pack 4 current"
+      },
+      "sf_pack4_state": {
+        "name": "Battery pack 4 state"
+      },
+      "sf_pack4_heat_state": {
+        "name": "Battery pack 4 heat state"
+      },
+      "sf_pack5_soc_percent": {
+        "name": "Battery pack 5 SOC"
+      },
+      "sf_pack5_power_w": {
+        "name": "Battery pack 5 power"
+      },
+      "sf_pack5_current_a": {
+        "name": "Battery pack 5 current"
+      },
+      "sf_pack5_state": {
+        "name": "Battery pack 5 state"
+      },
+      "sf_pack5_heat_state": {
+        "name": "Battery pack 5 heat state"
+      },
+      "sf_pack6_soc_percent": {
+        "name": "Battery pack 6 SOC"
+      },
+      "sf_pack6_power_w": {
+        "name": "Battery pack 6 power"
+      },
+      "sf_pack6_current_a": {
+        "name": "Battery pack 6 current"
+      },
+      "sf_pack6_state": {
+        "name": "Battery pack 6 state"
+      },
+      "sf_pack6_heat_state": {
+        "name": "Battery pack 6 heat state"
+      },
+      "sf_pack7_soc_percent": {
+        "name": "Battery pack 7 SOC"
+      },
+      "sf_pack7_power_w": {
+        "name": "Battery pack 7 power"
+      },
+      "sf_pack7_current_a": {
+        "name": "Battery pack 7 current"
+      },
+      "sf_pack7_state": {
+        "name": "Battery pack 7 state"
+      },
+      "sf_pack7_heat_state": {
+        "name": "Battery pack 7 heat state"
+      },
+      "sf_pack8_soc_percent": {
+        "name": "Battery pack 8 SOC"
+      },
+      "sf_pack8_power_w": {
+        "name": "Battery pack 8 power"
+      },
+      "sf_pack8_current_a": {
+        "name": "Battery pack 8 current"
+      },
+      "sf_pack8_state": {
+        "name": "Battery pack 8 state"
+      },
+      "sf_pack8_heat_state": {
+        "name": "Battery pack 8 heat state"
       }
     }
   }

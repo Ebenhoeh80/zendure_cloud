@@ -11,7 +11,7 @@
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
 Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.9.2 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
+**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.11.0 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
 ---
 
@@ -28,6 +28,7 @@ Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — au
 
 - **Cloud en lecture seule** — aucun réglage modifié et aucune commande d'appareil.
 - **Interrogation du cloud plus valeurs MQTT en direct** — toutes les 60 secondes par défaut, avec mises à jour MQTT entre les interrogations si le broker est disponible.
+- **Mesures par pack de batterie** — SOC, puissance, courant, état et état de chauffage pour chaque pack rapporté (packs 1–8); aucun numéro de série de pack n'est affiché.
 - **Appareils propres et partagés** — compte principal ainsi qu'accès invité ou famille.
 - **Statut de preuve** — chaque capteur expose `evidence_status` : `verified`, `derived` ou `hypothesis`.
 - **Hypothèses désactivées par défaut** — les champs non confirmés sont créés, mais désactivés.

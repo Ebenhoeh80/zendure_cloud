@@ -11,7 +11,7 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni control de dispositivos.
 
-**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.9.2 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.11.0 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 ---
 
@@ -28,6 +28,7 @@ Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni co
 
 - **Nube solo de lectura** — sin cambios de ajustes ni comandos a dispositivos.
 - **Consulta de la nube más valores MQTT en vivo** — cada 60 segundos por defecto, con actualizaciones MQTT entre consultas si el broker está disponible.
+- **Lecturas por pack de batería** — SOC, potencia, corriente, estado y estado de calefacción para cada pack informado (packs 1–8); no se muestran números de serie.
 - **Dispositivos propios y compartidos** — cuenta principal y acceso de invitado o familiar.
 - **Estado de evidencia** — cada sensor expone `evidence_status`: `verified`, `derived` o `hypothesis`.
 - **Hipótesis desactivadas por defecto** — los campos no confirmados se crean, pero quedan desactivados.

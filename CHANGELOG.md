@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-15
+
+- Added read-only per-battery-pack entities for SOC, power, current, pack state and heating state for packs 1–8. Direct `power` fields are used when present; otherwise power is derived from signed `batcur × totalVol / 100`. Pack serial numbers remain excluded.
+- Added HTTP and MQTT mapping for nested `packData`, with 16-bit signed current conversion and explicit evidence status.
+- Password login remains the primary and complete HTTP session; App-Token support remains a discovery/MQTT-only capability.
+
 ## [0.10.0] - 2026-12-15
 
 - Added password-login MQTT overlays for SolarFlow SOC, SOC limits, PV, battery charge/discharge, AC/grid input, home/off-grid output, pack voltage/cell data and remaining times where those fields are present. HTTP detail polling remains the complete source; live values overlay only for 120 seconds.

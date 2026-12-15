@@ -11,7 +11,7 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.9.2 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.11.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 ---
 
@@ -28,6 +28,7 @@ Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll un
 
 - **Nur lesende Cloud-Integration** — keine Einstellungsänderungen und keine Gerätebefehle.
 - **Cloud-Abfrage plus MQTT-Livewerte** — standardmäßig alle 60 Sekunden, mit MQTT-Aktualisierung dazwischen, sofern der Broker erreichbar ist.
+- **Batterypack-Einzelwerte** — SOC, Leistung, Strom, Zustand und Heizzustand je gemeldetem Pack (Packs 1–8); keine Pack-Seriennummern werden angezeigt.
 - **Eigene und freigegebene Geräte** — Hauptkonto sowie Gast- oder Familienfreigaben.
 - **Evidenzstatus** — jeder Sensor enthält `evidence_status`: `verified`, `derived` oder `hypothesis`.
 - **Hypothesen standardmäßig deaktiviert** — unbestätigte Felder werden angelegt, bleiben aber deaktiviert.

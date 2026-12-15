@@ -12,6 +12,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import (
     EntityCategory,
+    UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
     UnitOfPower,
@@ -23,7 +24,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import ZendureConfigEntry
-from .client import DERIVED, HYPOTHESIS, VERIFIED
+from .client import DERIVED, HYPOTHESIS, MAX_PACKS, VERIFIED
 from .coordinator import KIND_METER, KIND_SOLARFLOW, DeviceData, ZendureCoordinator
 from .entity import ZendureEntity, make_unique_id
 
@@ -96,6 +97,20 @@ def _voltage(
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
+        entity_category=category,
+    )
+
+
+def _current(
+    key: str, kind: str, status: str, category: EntityCategory | None = None
+) -> ZendureSensorDescription:
+    return ZendureSensorDescription(
+        key=key,
+        kind=kind,
+        status_default=status,
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
         entity_category=category,
     )
 
@@ -238,6 +253,41 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     # Live MQTT values: direction not validated, created disabled.
     _power("sf_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_charge_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+) + tuple(
+    description
+    for pack_number in range(1, MAX_PACKS + 1)
+    for description in (
+        _percent(
+            f"sf_pack{pack_number}_soc_percent",
+            KIND_SOLARFLOW,
+            DERIVED,
+            DIAG,
+        ),
+        _power(
+            f"sf_pack{pack_number}_power_w",
+            KIND_SOLARFLOW,
+            DERIVED,
+            DIAG,
+        ),
+        _current(
+            f"sf_pack{pack_number}_current_a",
+            KIND_SOLARFLOW,
+            DERIVED,
+            DIAG,
+        ),
+        _plain(
+            f"sf_pack{pack_number}_state",
+            KIND_SOLARFLOW,
+            DERIVED,
+            DIAG,
+        ),
+        _plain(
+            f"sf_pack{pack_number}_heat_state",
+            KIND_SOLARFLOW,
+            DERIVED,
+            DIAG,
+        ),
+    )
 )
 
 

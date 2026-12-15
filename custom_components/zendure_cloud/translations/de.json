@@ -236,6 +236,126 @@
       },
       "sf_charge_power_w": {
         "name": "Ladeleistung, MQTT"
+      },
+      "sf_pack1_soc_percent": {
+        "name": "Batterypack 1 Ladestand"
+      },
+      "sf_pack1_power_w": {
+        "name": "Batterypack 1 Leistung"
+      },
+      "sf_pack1_current_a": {
+        "name": "Batterypack 1 Strom"
+      },
+      "sf_pack1_state": {
+        "name": "Batterypack 1 Zustand"
+      },
+      "sf_pack1_heat_state": {
+        "name": "Batterypack 1 Heizzustand"
+      },
+      "sf_pack2_soc_percent": {
+        "name": "Batterypack 2 Ladestand"
+      },
+      "sf_pack2_power_w": {
+        "name": "Batterypack 2 Leistung"
+      },
+      "sf_pack2_current_a": {
+        "name": "Batterypack 2 Strom"
+      },
+      "sf_pack2_state": {
+        "name": "Batterypack 2 Zustand"
+      },
+      "sf_pack2_heat_state": {
+        "name": "Batterypack 2 Heizzustand"
+      },
+      "sf_pack3_soc_percent": {
+        "name": "Batterypack 3 Ladestand"
+      },
+      "sf_pack3_power_w": {
+        "name": "Batterypack 3 Leistung"
+      },
+      "sf_pack3_current_a": {
+        "name": "Batterypack 3 Strom"
+      },
+      "sf_pack3_state": {
+        "name": "Batterypack 3 Zustand"
+      },
+      "sf_pack3_heat_state": {
+        "name": "Batterypack 3 Heizzustand"
+      },
+      "sf_pack4_soc_percent": {
+        "name": "Batterypack 4 Ladestand"
+      },
+      "sf_pack4_power_w": {
+        "name": "Batterypack 4 Leistung"
+      },
+      "sf_pack4_current_a": {
+        "name": "Batterypack 4 Strom"
+      },
+      "sf_pack4_state": {
+        "name": "Batterypack 4 Zustand"
+      },
+      "sf_pack4_heat_state": {
+        "name": "Batterypack 4 Heizzustand"
+      },
+      "sf_pack5_soc_percent": {
+        "name": "Batterypack 5 Ladestand"
+      },
+      "sf_pack5_power_w": {
+        "name": "Batterypack 5 Leistung"
+      },
+      "sf_pack5_current_a": {
+        "name": "Batterypack 5 Strom"
+      },
+      "sf_pack5_state": {
+        "name": "Batterypack 5 Zustand"
+      },
+      "sf_pack5_heat_state": {
+        "name": "Batterypack 5 Heizzustand"
+      },
+      "sf_pack6_soc_percent": {
+        "name": "Batterypack 6 Ladestand"
+      },
+      "sf_pack6_power_w": {
+        "name": "Batterypack 6 Leistung"
+      },
+      "sf_pack6_current_a": {
+        "name": "Batterypack 6 Strom"
+      },
+      "sf_pack6_state": {
+        "name": "Batterypack 6 Zustand"
+      },
+      "sf_pack6_heat_state": {
+        "name": "Batterypack 6 Heizzustand"
+      },
+      "sf_pack7_soc_percent": {
+        "name": "Batterypack 7 Ladestand"
+      },
+      "sf_pack7_power_w": {
+        "name": "Batterypack 7 Leistung"
+      },
+      "sf_pack7_current_a": {
+        "name": "Batterypack 7 Strom"
+      },
+      "sf_pack7_state": {
+        "name": "Batterypack 7 Zustand"
+      },
+      "sf_pack7_heat_state": {
+        "name": "Batterypack 7 Heizzustand"
+      },
+      "sf_pack8_soc_percent": {
+        "name": "Batterypack 8 Ladestand"
+      },
+      "sf_pack8_power_w": {
+        "name": "Batterypack 8 Leistung"
+      },
+      "sf_pack8_current_a": {
+        "name": "Batterypack 8 Strom"
+      },
+      "sf_pack8_state": {
+        "name": "Batterypack 8 Zustand"
+      },
+      "sf_pack8_heat_state": {
+        "name": "Batterypack 8 Heizzustand"
       }
     }
   }

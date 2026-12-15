@@ -5,6 +5,7 @@ from .crypto import RsaPublicKey, parse_spki_base64
 from .mapping import (
     DERIVED,
     HYPOTHESIS,
+    MAX_PACKS,
     VERIFIED,
     Measurement,
     map_meter,
@@ -31,6 +32,7 @@ __all__ = [
     "parse_spki_base64",
     "DERIVED",
     "HYPOTHESIS",
+    "MAX_PACKS",
     "VERIFIED",
     "Measurement",
     "map_meter",

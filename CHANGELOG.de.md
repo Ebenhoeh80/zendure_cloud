@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-15
+
+- Rein lesende Per-Pack-Entities für SOC, Leistung, Strom, Packzustand und Heizzustand für Packs 1–8 ergänzt. Direkte `power`-Felder werden bevorzugt; fehlt das Feld, wird die Leistung aus signiertem `batcur × totalVol / 100` abgeleitet. Pack-Seriennummern werden nicht angezeigt.
+- HTTP- und MQTT-Mapping für verschachtelte `packData` ergänzt; signed 16-bit-Strom wird in Ampere konvertiert und Evidence-Status gesetzt.
+- Passwortlogin bleibt die primäre, vollständige HTTP-Sitzung; App-Token bleibt ausschließlich Discovery/MQTT-Fähigkeit.
+
 ## [0.10.0] - 2026-12-15
 
 - Passwort-MQTT-Überlagerungen für SolarFlow-SOC, SOC-Grenzen, PV, Batterie-Lade-/Entladeleistung, AC-/Netzeingang, Haus-/Off-grid-Ausgang, Packspannungs-/Zellendaten und Restzeiten ergänzt. Die HTTP-Detailabfrage bleibt die vollständige Quelle; Livewerte werden höchstens 120 Sekunden überlagert.

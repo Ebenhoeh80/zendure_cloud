@@ -4,7 +4,7 @@
 
 Status: **live-verified for the authorized test account; not a guarantee for every Zendure model or firmware**
 Date: 2026-12-15
-Scope: all 45 sensor keys registered in `custom_components/zendure_cloud/sensor.py`
+Scope: all 47 core sensor keys plus one-pack extension keys registered in `custom_components/zendure_cloud/sensor.py`
 Credentials: authorized Bitwarden test item; no values or secrets are stored in this document.
 
 ## Read Before Use
@@ -144,5 +144,5 @@ STOP CONDITION
 Stop before implementation if HTTP bearer/detail parity is rejected or guest/expiry/revoke/refresh behavior is unverified.
 
 DELIVERABLE
-The exact 45-key entity matrix, live counts, raw MQTT field inventory, public-source corroboration, clear gaps and a safe implementation boundary.
+The exact expanded core-and-pack entity matrix, live counts, raw MQTT field inventory, public-source corroboration, clear gaps and a safe implementation boundary.
 ```
