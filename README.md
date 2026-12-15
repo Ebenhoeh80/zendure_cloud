@@ -11,7 +11,9 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Beta.** The cloud interface is not officially documented. Release 0.11.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Release readiness:** `0.11.0` is beta quality. `1.0.0` requires the [0.12.0 release gate](docs/1.0_RELEASE_READINESS.md).
+
+**Beta.** The cloud interface is not officially documented. Release 0.12.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
 
@@ -228,7 +230,7 @@ A value such as `19859 kWh` is a lifetime counter value, equivalent to `19.859 M
 ## Security and privacy
 
 - **Stored in plain text.** The account password is stored in plain text in the Home Assistant config entry. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or a backup can read it. The public app key is bundled in the source and is not an account credential; version 1 entries drop a duplicate copy when it matches the bundled key, while different legacy overrides are preserved for compatibility.
-- **MQTT is not encrypted.** The integration connects to the MQTT broker of the cloud as plain TCP on port 1883. The code does not use TLS. Whether the broker offers TLS has not been checked. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over this connection. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
+- **MQTT transport is configurable.** Plain TCP on port 1883 remains the default. 0.12.0 adds an opt-in TLS mode on port 8883, but live certificate verification is not established; enabling it encrypts the transport without verifying a trusted certificate chain. The integration connects to the MQTT broker of the cloud as plain TCP on port 1883. The code does not use TLS. Whether the broker offers TLS has not been checked. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over this connection. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
 - **Logs.** The integration does not write the password or tokens to the Home Assistant log.
 - **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
 - **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to the MQTT broker.

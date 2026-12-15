@@ -135,7 +135,7 @@ Les numéros de série, les clés d'appareil et les adresses réseau ne sont jam
 
 ## 6. Broker MQTT
 
-- **Liaison.** Hôte issu de `iotUrl`, port 1883, TCP en clair, tel qu'implémenté dans le code. Le code n'utilise pas TLS. La question de savoir si le broker propose aussi TLS n'a pas été vérifiée.
+- **Liaison.** Hôte issu de `iotUrl`, port 1883 par défaut en TCP clair. Le port 8883 est disponible comme mode TLS facultatif. Le test live a atteint 8883, mais la vérification standard du certificat n'a pas été établie; le mode TLS 0.12.0 ne vérifie donc pas le certificat et doit être considéré comme chiffrement uniquement. Le code n'utilise pas TLS. La question de savoir si le broker propose aussi TLS n'a pas été vérifiée.
 - **Identifiants.** Nom d'utilisateur issu de `iotUserName`. Mot de passe issu de `iotPassword`, déchiffré comme décrit à la section 4. L'identifiant client est le jeton de session. Le jeton est donc transmis en clair avec la connexion. Le fait que le broker le journalise n'est pas vérifié.
 - **Keepalive et reconnexion.** Keepalive de 30 s. Après une perte de connexion, paho attend entre 1 s et 300 s avant de réessayer.
 - **Sens.** L'intégration ne fait que s'abonner. Elle ne publie jamais.

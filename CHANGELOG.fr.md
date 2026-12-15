@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
+- Mode MQTT TLS facultatif sur le port 8883 ajouté. TCP clair sur le port 1883 reste le mode par défaut et compatible.
+- Le test live a établi un transport chiffré sur 8883, mais la vérification du certificat n'a pas pu être prouvée. 0.12.0 utilise donc TLS sans vérification de certificat; ceci reste documenté comme risque de sécurité.
+- Les identifiants MQTT et la surcouche live de 120 secondes restent inchangés. Aucun login App-Token, aucune écriture ni commande n'est ajoutée.
+
+
 ## [0.11.0] - 2026-12-15
 
 - Entités en lecture seule par pack pour SOC, puissance, courant, état et chauffage (packs 1 à 8). Le champ `power` direct est privilégié ; sinon la puissance est dérivée de `batcur` signé × `totalVol / 100`. Aucun numéro de série de pack n'est exposé.

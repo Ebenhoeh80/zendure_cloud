@@ -34,9 +34,7 @@ Assistant itself. Please report those to the respective vendor or project.
 - Passwords, tokens, account data and device identifiers must never appear in logs or
   diagnostics. The diagnostics download redacts them. If you find one that does not, that is a
   vulnerability: please report it privately.
-- The live MQTT connection goes to the cloud's broker over plain TCP (port 1883). The code does not
-  use TLS. Whether the broker offers TLS has not been checked. The broker password and the session
-  token therefore travel unencrypted over the network, and the token is used as the MQTT client ID.
+- The live MQTT connection defaults to plain TCP (port 1883). The optional 0.12.0 TLS mode uses port 8883; live transport reached 8883, but certificate verification is not established and the mode is therefore encryption-only, not a verified-authentication mode. In plain TCP mode the broker password and session token travel unencrypted. In the TLS mode they are encrypted but the server certificate is not verified. The token is still used as the MQTT client ID.
   Anyone who can read the traffic between your Home Assistant host and the broker can read both.
   Whether the integration can fix this depends on whether the broker offers TLS.
 - The bundled app public key is public by design. Do not post account passwords, session or broker tokens, account data, or device identifiers in issues or pull requests.

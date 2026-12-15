@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import ssl
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -22,6 +23,7 @@ from .mqtt_feed import ENERGY_SUFFIX, REPORT_SUFFIX, parse_report
 _LOGGER = logging.getLogger(__name__)
 
 MQTT_PORT = 1883
+MQTT_TLS_PORT = 8883
 KEEPALIVE_S = 30
 RECONNECT_MIN_S = 1
 RECONNECT_MAX_S = 300
@@ -40,9 +42,16 @@ class MqttCredentials:
     username: str = field(repr=False)
     password: str = field(repr=False)
     client_id: str = field(repr=False)
+    tls: bool = False
+    tls_verify: bool = False
 
 
-def credentials_from_session(session: Session, key: RsaPublicKey) -> MqttCredentials | None:
+def credentials_from_session(
+    session: Session,
+    key: RsaPublicKey,
+    *,
+    mqtt_tls: bool = False,
+) -> MqttCredentials | None:
     """Broker login from the cloud login answer. None if the answer has no usable IoT data."""
     if not (session.iot_url and session.iot_user and session.iot_password_enc and session.token):
         return None
@@ -55,9 +64,21 @@ def credentials_from_session(session: Session, key: RsaPublicKey) -> MqttCredent
         return None
     if not password:
         return None
+    broker_host = session.iot_url.strip()
+    if broker_host.startswith("mqtt://"):
+        broker_host = broker_host[len("mqtt://") :]
+    if broker_host.startswith("mqtts://"):
+        broker_host = broker_host[len("mqtts://") :]
+    for port in (1883, 8883):
+        suffix = f":{port}"
+        if broker_host.endswith(suffix):
+            broker_host = broker_host[: -len(suffix)]
+            break
     return MqttCredentials(
-        host=session.iot_url,
-        port=MQTT_PORT,
+        host=broker_host,
+        port=MQTT_TLS_PORT if mqtt_tls else MQTT_PORT,
+        tls=mqtt_tls,
+        tls_verify=False,
         username=session.iot_user,
         password=password,
         client_id=session.token,
@@ -114,6 +135,8 @@ class ZendureMqttFeed:
         client.on_connect = self._on_connect
         client.on_message = self._on_message
         client.reconnect_delay_set(min_delay=RECONNECT_MIN_S, max_delay=RECONNECT_MAX_S)
+        if credentials.tls:
+            client.tls_set(cert_reqs=ssl.CERT_NONE)
         self._client = client
         client.connect_async(credentials.host, credentials.port, keepalive=KEEPALIVE_S)
         client.loop_start()

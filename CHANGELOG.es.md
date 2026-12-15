@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
+- Añadido modo MQTT TLS opcional en el puerto 8883. TCP sin cifrar en el puerto 1883 sigue siendo el modo predeterminado y compatible.
+- La prueba live estableció transporte cifrado en 8883, pero no pudo probarse la verificación del certificado. 0.12.0 usa TLS sin verificación de certificado; se documenta como riesgo de seguridad.
+- Las credenciales MQTT y la superposición live de 120 segundos permanecen iguales. No se añade login App-Token, escritura ni control.
+
+
 ## [0.11.0] - 2026-12-15
 
 - Entidades de solo lectura por pack para SOC, potencia, corriente, estado y calefacción (packs 1–8). Se usa el campo directo `power`; si no existe, la potencia se deriva de `batcur` con signo × `totalVol / 100`. No se exponen números de serie de packs.
