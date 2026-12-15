@@ -80,8 +80,8 @@ Los valores de estado siguen [entity-catalog.md](entity-catalog.es.md) y `client
 | `totalActiveEnergy` | Dividido entre 1000, mostrado en kWh | `meter_energy_total_kwh` | derivado |
 | `totalReverseEnergy` | Dividido entre 1000, mostrado en kWh | `meter_export_total_kwh` | derivado |
 | `circuits[].circuitNo` con `circuits[].gridPower` | W, por circuito de 1 a 3 | `meter_phase1_w` a `meter_phase3_w` | derivado |
-| `circuits[].gridEnergy` (suma de todos los circuitos) | Dividido entre 1000, mostrado en kWh | `meter_energy_today_kwh` | derivado. Reinicio diario no observado. |
-| `circuits[].reverseEnergy` (suma de todos los circuitos) | Dividido entre 1000, mostrado en kWh | `meter_export_today_kwh` | derivado. Reinicio diario no observado. |
+| `circuits[].gridEnergy` (suma de todos los circuitos) | Dividido entre 1000, mostrado en kWh | `meter_energy_today_kwh` | derivado. Reinicio observado a medianoche UTC (01:00 CET / 02:00 CEST). |
+| `circuits[].reverseEnergy` (suma de todos los circuitos) | Dividido entre 1000, mostrado en kWh | `meter_export_today_kwh` | derivado. Reinicio observado a medianoche UTC (01:00 CET / 02:00 CEST). |
 
 ### SolarFlow (`device/solarFlow/detail`)
 

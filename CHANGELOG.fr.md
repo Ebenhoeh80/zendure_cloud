@@ -4,7 +4,10 @@
 
 ## [Unreleased]
 
-- Aucun changement enregistré pour le moment.
+## [0.9.2] - 2026-12-15
+
+- Correctif : les deux totaux journaliers du Smart Meter D0 utilisent désormais `SensorStateClass.TOTAL` avec un `last_reset` à minuit UTC (01:00 CET / 02:00 CEST). Les chutes observées autour de 1 h sont donc reconnues comme remise à zéro du jour, et non comme consommation négative. Le reset a été vérifié en direct les 13 et 14 décembre 2026 pour le soutirage et l'injection; les anciennes statistiques négatives ne sont pas réécrites rétroactivement. Les README et documents Engineering distinguent désormais les valeurs journalières des compteurs cumulatifs, afin qu'une valeur comme `19859 kWh` ne soit pas prise pour une consommation journalière ou annuelle.
+- Correctif : les mesures du cloud acceptent désormais les chaînes numériques finies et rejettent les valeurs booléennes, vides, `NaN`, infinies positives ou négatives. Les clés d'entités et les identifiants uniques existants restent inchangés.
 
 ## [0.9.1] - 2026-12-14
 

@@ -11,9 +11,18 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni control de dispositivos.
 
-**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.9.1 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.9.2 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 ---
+
+## Inicio rápido
+
+1. En HACS, añade `Ebenhoeh80/zendure_cloud` como repositorio personalizado de la categoría **Integración**.
+2. Instala **Zendure Cloud (solo lectura)** y reinicia Home Assistant.
+3. Abre **Ajustes > Dispositivos y servicios**, selecciona **Añadir integración** y busca `Zendure Cloud (read-only)`.
+4. Introduce la cuenta y la contraseña de Zendure. La integración es solo de lectura: no envía comandos ni publica mensajes MQTT.
+
+> **Antes de configurar:** la contraseña de la cuenta se almacena localmente en la entrada de configuración de Home Assistant. La integración consulta la nube y además usa una conexión MQTT para valores en vivo. Ningún valor sirve para facturación o decisiones sobre el equipo sin calibración y comprobación independiente.
 
 ## Funciones
 
@@ -191,6 +200,16 @@ Añádelos en la sección de batería del panel de energía: el total cargado co
 - Los valores están **calculados** a partir de la potencia de la batería. Son estimaciones, no lecturas de contador. Compáralos con la app de Zendure antes de confiar en ellos.
 - El total de energía FV (calculado) es la suma de las cuatro entradas FV y se integra de la misma forma. Es `derived` y viene activado por defecto en las instalaciones nuevas. En el panel de energía puede usarse como fuente solar; selecciónalo por su nombre visible, no por su ID de entidad. En las instalaciones existentes, la entidad conserva su estado de activación actual. El valor es una estimación; todavía no se compara con los totales diarios de la app.
 - **Instalaciones existentes:** los sensores auxiliares que hayas creado para los totales de la batería ya no hacen falta. Comprueba primero los sensores nuevos frente a la app y luego elimina los auxiliares si ya no los usas.
+- **Fuentes de red del Smart Meter D0:** usa `meter_energy_today_kwh` para el consumo de red y `meter_export_today_kwh` para la exportación en vistas periódicas del panel de energía. Selecciónalas por su nombre traducido; una instalación existente puede usar otro namespace de entidad.
+
+| Entidad | Significado | Uso en el panel de energía |
+|---|---|---|
+| `meter_energy_today_kwh` | Energía tomada de la red hoy | Vista del consumo diario de red |
+| `meter_export_today_kwh` | Energía exportada a la red hoy | Vista de la exportación diaria |
+| `meter_energy_total_kwh` | Contador acumulado de consumo desde la red | Diagnóstico e historial; no es un valor de periodo |
+| `meter_export_total_kwh` | Contador acumulado de exportación | Diagnóstico e historial; no es un valor de periodo |
+
+Un valor como `19859 kWh` es un contador acumulado, equivalente a `19,859 MWh` desde la base del contador. No es consumo diario ni anual. No uses los contadores acumulados como fuente periódica. Los dos valores diarios usan `TOTAL` con un `last_reset` a medianoche UTC (01:00 CET / 02:00 CEST), para que el reinicio de la 1 h se trate como reset y no como energía negativa. La exportación de hoy todavía debe confirmarse con la app de Zendure; las estadísticas negativas antiguas no se reescriben retroactivamente.
 
 ## Fuentes de datos y actualidad
 

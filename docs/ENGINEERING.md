@@ -180,7 +180,7 @@ The workflows contain no mypy step and no coverage threshold.
 - **Battery direction.** Charging from PV surplus or the grid, and discharge under a known load, are not compared with the app. See the open points in [entity-catalog.md](entity-catalog.md).
 - **PV channels.** All PV values were zero in the data so far (December). The channel assignment is not validated.
 - **Daily energy.** `todayEnergy` does not match the app's daily balance. Status hypothesis.
-- **Daily meter counters.** The reset of the daily meter counters has not been observed.
+- **Daily meter counters.** The reset at UTC midnight was live-verified on 13 and 14 December 2026. Grid import and export totals use `TOTAL` with `last_reset = 00:00 UTC`; existing negative long-term statistics are not retroactively rewritten. A cumulative value such as `19859 kWh` equals `19.859 MWh` and represents lifetime counter basis, not today's or this year's consumption.
 - **Output limit.** The value changed between tests; the cause is not known.
 - **Live values.** The direction of the live SolarFlow values is not validated.
 - **Guest and shared access.** Verified by a maintainer test on a live instance, not reproducible from the repository.

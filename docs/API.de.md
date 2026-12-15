@@ -80,8 +80,8 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `totalActiveEnergy` | Durch 1000 geteilt, angezeigt als kWh | `meter_energy_total_kwh` | abgeleitet |
 | `totalReverseEnergy` | Durch 1000 geteilt, angezeigt als kWh | `meter_export_total_kwh` | abgeleitet |
 | `circuits[].circuitNo` mit `circuits[].gridPower` | W, je Kreis 1 bis 3 | `meter_phase1_w` bis `meter_phase3_w` | abgeleitet |
-| `circuits[].gridEnergy` (Summe aller Kreise) | Durch 1000 geteilt, angezeigt als kWh | `meter_energy_today_kwh` | abgeleitet. Tagesrücksetzung nicht beobachtet. |
-| `circuits[].reverseEnergy` (Summe aller Kreise) | Durch 1000 geteilt, angezeigt als kWh | `meter_export_today_kwh` | abgeleitet. Tagesrücksetzung nicht beobachtet. |
+| `circuits[].gridEnergy` (Summe aller Kreise) | Durch 1000 geteilt, angezeigt als kWh | `meter_energy_today_kwh` | abgeleitet. Rücksetzung zur UTC-Mitte beobachtet (01:00 CET / 02:00 CEST). |
+| `circuits[].reverseEnergy` (Summe aller Kreise) | Durch 1000 geteilt, angezeigt als kWh | `meter_export_today_kwh` | abgeleitet. Rücksetzung zur UTC-Mitte beobachtet (01:00 CET / 02:00 CEST). |
 
 ### SolarFlow (`device/solarFlow/detail`)
 

@@ -80,8 +80,8 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `totalActiveEnergy` | Divided by 1000, shown as kWh | `meter_energy_total_kwh` | derived |
 | `totalReverseEnergy` | Divided by 1000, shown as kWh | `meter_export_total_kwh` | derived |
 | `circuits[].circuitNo` with `circuits[].gridPower` | W, per circuit 1 to 3 | `meter_phase1_w` to `meter_phase3_w` | derived |
-| `circuits[].gridEnergy` (sum of all circuits) | Divided by 1000, shown as kWh | `meter_energy_today_kwh` | derived. Daily reset not observed. |
-| `circuits[].reverseEnergy` (sum of all circuits) | Divided by 1000, shown as kWh | `meter_export_today_kwh` | derived. Daily reset not observed. |
+| `circuits[].gridEnergy` (sum of all circuits) | Divided by 1000, shown as kWh | `meter_energy_today_kwh` | derived. Observed reset at UTC midnight (01:00 CET / 02:00 CEST). |
+| `circuits[].reverseEnergy` (sum of all circuits) | Divided by 1000, shown as kWh | `meter_export_today_kwh` | derived. Observed reset at UTC midnight (01:00 CET / 02:00 CEST). |
 
 ### SolarFlow (`device/solarFlow/detail`)
 

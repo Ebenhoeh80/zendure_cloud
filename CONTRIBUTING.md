@@ -24,7 +24,7 @@ Thank you for wanting to improve this Home Assistant integration. Contributions 
    ```
 
 4. Add or update tests for behaviour you change, and add an entry to the section of the
-   not yet released version in both `CHANGELOG.md` and `CHANGELOG.de.md`.
+   not yet released version in `CHANGELOG.md`, `CHANGELOG.de.md`, `CHANGELOG.fr.md` and `CHANGELOG.es.md`.
 5. If you add or change user-visible text, update every translation file in the repository.
 6. Open a pull request and describe **what** changed, **why**, and **how you tested it**
    (including the account, device or setup you used, without personal data).

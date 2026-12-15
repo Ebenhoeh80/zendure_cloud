@@ -180,7 +180,7 @@ Die Workflows enthalten keinen mypy-Schritt und keine Schwelle für die Testabde
 - **Akkurichtung.** Laden aus PV-Überschuss oder dem Netz und Entladen unter bekannter Last sind nicht gegen die App geprüft. Siehe die offenen Punkte in [entity-catalog.de.md](entity-catalog.de.md).
 - **PV-Eingänge.** Alle PV-Werte waren in den bisherigen Daten null (Dezember). Die Zuordnung der Eingänge ist nicht geprüft.
 - **Tagesenergie.** `todayEnergy` stimmt nicht mit der Tagesbilanz der App überein. Status Hypothese.
-- **Tageszähler des Smart Meters.** Das Zurücksetzen der Tageszähler wurde nicht beobachtet.
+- **Tageszähler des Smart Meters.** Das Zurücksetzen zur UTC-Mitte wurde am 13. und 14. Dezember 2026 live verifiziert. Netzbezug und Einspeisung verwenden `TOTAL` mit `last_reset = 00:00 UTC`; bestehende negative Langzeitstatistiken werden nicht rückwirkend umgeschrieben. Ein kumulierter Wert wie `19859 kWh` entspricht `19,859 MWh` und steht für die Lebensdauer-/Zählerbasis, nicht für den heutigen oder jährlichen Verbrauch.
 - **Ausgangsgrenze.** Der Wert änderte sich zwischen Tests; die Ursache ist nicht bekannt.
 - **Live-Werte.** Die Richtung der Live-Werte von SolarFlow ist nicht geprüft.
 - **Gast- und geteilter Zugang.** Durch einen Maintainer-Test auf einer Live-Instanz geprüft, im Repository nicht reproduzierbar.

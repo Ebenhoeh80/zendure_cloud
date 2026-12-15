@@ -4,7 +4,10 @@
 
 ## [Unreleased]
 
-- Noch keine Änderungen verzeichnet.
+## [0.9.2] - 2026-12-15
+
+- Fix: Die beiden D0-Tagesenergiewerte verwenden jetzt `SensorStateClass.TOTAL` mit UTC-Mitternachts-`last_reset` (01:00 CET / 02:00 CEST). Dadurch werden beobachtete Einschnitte um 1 Uhr als Tagesreset erkannt statt als negativer Energiezuwachs. Der Reset wurde am 13. und 14. Dezember 2026 live für Netzbezug und Einspeisung verifiziert; bestehende negative Langzeitstatistiken werden nicht rückwirkend umgeschrieben. README und Engineering-Doku unterscheiden jetzt Tageswerte und kumulierte Lebensdauerzähler, damit ein Wert wie `19859 kWh` nicht als Tages- oder Jahresverbrauch missverstanden wird.
+- Fix: Cloud-Messwerte akzeptieren jetzt endliche numerische Strings und verwerfen boolesche, leere, `NaN`-, positive-Unendlich- und negative-Unendlich-Werte. Bestehende Entitätsschlüssel und eindeutige IDs bleiben unverändert.
 
 ## [0.9.1] - 2026-12-14
 

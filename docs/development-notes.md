@@ -74,7 +74,7 @@ The integration tests use the Home Assistant test harness (`pytest-homeassistant
 
 ## 3. Known limits
 
-- **Daily counters:** the reset of the meter's daily counters (energy today, export today) has not yet been observed.
+- **Daily counters:** UTC-midnight reset behavior was live-verified for grid import and export on 13 and 14 December 2026. Both entities use `TOTAL` with `last_reset` at `00:00:00 UTC`; existing negative long-term statistics are not retroactively rewritten.
 - **Evidence limits:** PV1 and PV3 are `verified` against one app reading each; PV2 and PV4 are `derived` at 0 W only, with non-zero comparisons still open. PV total power (`solarInputPower`) and output to home (`outputHomePower`) are each `verified` against one approximately simultaneous app comparison; output to home is not total consumption or battery power alone. These observations do not establish equality between PV total and channels or grid import/export direction.
 - **Other measurements:** Battery charge power is `verified` against one app value (11 W while charging); discharge power is `derived`, not app-verified. SolarFlow AC total input (`gridInputPower`) is `derived` from one charging phase compared with a measuring plug, not an app comparison; other operating modes remain open. The battery power sum and energy of the day remain `hypothesis`; other unverified fields and daily energy comparisons remain open. The calculated PV energy integrates PV1–PV4 and has not been compared with the app's daily solar total. See [FINDINGS.md](FINDINGS.md), sections 7 and 17.
 - **Output limit:** the value of the output limit changed between tests. The cause is not known.

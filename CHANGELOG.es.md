@@ -4,7 +4,10 @@
 
 ## [Unreleased]
 
-- Todavía no se han registrado cambios.
+## [0.9.2] - 2026-12-15
+
+- Corrección: los dos totales diarios del Smart Meter D0 usan ahora `SensorStateClass.TOTAL` con `last_reset` a medianoche UTC (01:00 CET / 02:00 CEST). Las caídas observadas alrededor de la 1 h se reconocen como reinicio diario y no como incremento negativo. El reinicio se verificó en vivo los días 13 y 14 de diciembre de 2026 para consumo y exportación; las estadísticas negativas antiguas no se reescriben retroactivamente. Los README y documentos Engineering distinguen ahora los valores diarios de los contadores acumulados, para que un valor como `19859 kWh` no se confunda con consumo diario o anual.
+- Corrección: las mediciones de la nube aceptan ahora cadenas numéricas finitas y rechazan valores booleanos, vacíos, `NaN`, infinitos positivos o infinitos negativos. Las claves de entidad y los identificadores únicos existentes permanecen sin cambios.
 
 ## [0.9.1] - 2026-12-14
 
