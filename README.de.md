@@ -19,7 +19,7 @@ Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll un
 
 ## Schnellstart
 
-1. In HACS `Ebenhoeh80/zendure_cloud` als benutzerdefiniertes Repository der Kategorie **Integration** hinzufügen.
+1. Zendure Cloud über den [direkten HACS-Link](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration) öffnen oder im HACS-Marketplace nach **Zendure Cloud (read-only)** suchen. Bis die Aufnahme in den Standardkatalog abgeschlossen ist, `Ebenhoeh80/zendure_cloud` als benutzerdefiniertes Repository der Kategorie **Integration** hinzufügen.
 2. **Zendure Cloud (nur lesend)** installieren und Home Assistant neu starten.
 3. Unter **Einstellungen > Geräte & Dienste** die Integration **Hinzufügen** wählen und nach `Zendure Cloud (read-only)` suchen.
 4. Zendure-Konto und Passwort eintragen. Die Integration ist nur lesend: Sie sendet keine Gerätebefehle und veröffentlicht keine MQTT-Nachrichten.
@@ -86,9 +86,13 @@ Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Veröffentlichungen oder Ger�
 
 ## Installation
 
-### HACS (benutzerdefiniertes Repository)
+### HACS (Marketplace)
 
-1. In HACS das Menü öffnen, **Benutzerdefinierte Repositories** wählen und dieses Repository als Kategorie **Integration** hinzufügen.
+[Zendure Cloud in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration), dann **Zendure Cloud (read-only)** installieren und Home Assistant neu starten.
+
+Bis das Repository im Standardkatalog von HACS/Marketplace aufgeführt wird:
+
+1. In HACS das Menü öffnen, **Benutzerdefinierte Repositories** wählen und `Ebenhoeh80/zendure_cloud` als Kategorie **Integration** hinzufügen.
 2. **Zendure Cloud (read-only)** installieren und Home Assistant neu starten.
 
 ### Manuell

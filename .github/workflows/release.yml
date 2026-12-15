@@ -14,8 +14,44 @@ jobs:
     with:
       domain: zendure_cloud
 
-  localized-release-notes:
+  marketplace-zip:
     needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Add Marketplace manifest to release zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p release_asset
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "zendure_cloud.zip" --dir release_asset
+          python3 - <<'PY'
+          import pathlib
+          import shutil
+          import zipfile
+
+          source = pathlib.Path("release_asset/zendure_cloud.zip")
+          temporary = pathlib.Path("release_asset/zendure_cloud.normalized.zip")
+          with zipfile.ZipFile(source, "r") as original:
+              with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as normalized:
+                  for entry in original.infolist():
+                      if entry.filename == "hacs.json":
+                          continue
+                      normalized.writestr(entry, original.read(entry))
+                  normalized.write("hacs.json", "hacs.json")
+          shutil.move(temporary, source)
+          PY
+          gh release upload "$TAG" "release_asset/zendure_cloud.zip" --clobber
+
+  localized-release-notes:
+    needs:
+      - release
+      - marketplace-zip
     runs-on: ubuntu-latest
     permissions:
       contents: write
