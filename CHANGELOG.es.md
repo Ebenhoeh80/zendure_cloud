@@ -10,9 +10,6 @@
 - Añadidas entidades de solo lectura para el número de packs (`sf_pack_num`) y el tiempo de entrada restante (`sf_remaining_input_min`), sin escritura.
 - Calidad: cobertura sintética de campos y pruebas HTTP/MQTT live con contraseña verdes; no se añadió login App-Token, comando de escritura ni función de control.
 
-- Añadidas superposiciones MQTT para el inicio de sesión con contraseña: SOC de SolarFlow, límites SOC, PV, carga/descarga, entrada AC/red, salida a casa/off-grid, tensiones de packs/celdas y tiempos restantes cuando existen los campos. El detalle HTTP sigue siendo la fuente completa; los valores live se superponen durante 120 segundos como máximo.
-- Añadidas entidades de solo lectura para el número de packs de batería y el tiempo de entrada restante. La cobertura HTTP/MQTT se amplió con pruebas sintéticas y live.
-
 ## [0.9.2] - 2026-12-15
 
 - Corrección: los dos totales diarios del Smart Meter D0 usan ahora `SensorStateClass.TOTAL` con `last_reset` a medianoche UTC (01:00 CET / 02:00 CEST). Las caídas observadas alrededor de la 1 h se reconocen como reinicio diario y no como incremento negativo. El reinicio se verificó en vivo los días 13 y 14 de diciembre de 2026 para consumo y exportación; las estadísticas negativas antiguas no se reescriben retroactivamente. Los README y documentos Engineering distinguen ahora los valores diarios de los contadores acumulados, para que un valor como `19859 kWh` no se confunda con consumo diario o anual.
