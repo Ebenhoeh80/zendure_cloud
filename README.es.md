@@ -11,7 +11,9 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni control de dispositivos.
 
-**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.11.0 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Preparación de release:** `0.12.0` es una beta. `1.0.0` necesita el [gate de release 0.12.0](docs/1.0_RELEASE_READINESS.md).
+
+**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.12.0 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 ---
 
@@ -224,7 +226,7 @@ Un valor como `19859 kWh` es un contador acumulado, equivalente a `19,859 MWh` d
 ## Seguridad y privacidad
 
 - **Almacenada en texto plano.** La contraseña de la cuenta se guarda en texto plano en la entrada de configuración de Home Assistant. El almacenamiento es local, pero no está cifrado. Cualquiera con acceso a tu configuración de Home Assistant o a una copia de seguridad puede leerla. La clave pública de la app está en el código fuente y no es una credencial de cuenta; la migración de entradas de versión 1 elimina la copia si coincide con la clave incluida. Las claves antiguas personalizadas que sean distintas se conservan por compatibilidad.
-- **MQTT no está cifrado.** La integración se conecta al broker MQTT de la nube como TCP sin cifrar en el puerto 1883. El código no usa TLS. No se ha comprobado si el broker ofrece TLS. El nombre de usuario del broker, la contraseña del broker (descifrada de la respuesta de inicio de sesión) y el token de sesión (usado como ID de cliente) viajan sin cifrar por esta conexión. Cualquiera que pueda leer el tráfico entre tu host de Home Assistant y el broker puede leerlos.
+- **MQTT es configurable.** TCP sin cifrar en el puerto 1883 sigue siendo el predeterminado. 0.12.0 añade TLS opcional en el puerto 8883; la verificación live del certificado no está establecida. El modo cifra el transporte, pero no verifica una cadena de confianza. La integración se conecta al broker MQTT de la nube como TCP sin cifrar en el puerto 1883. El código no usa TLS. No se ha comprobado si el broker ofrece TLS. El nombre de usuario del broker, la contraseña del broker (descifrada de la respuesta de inicio de sesión) y el token de sesión (usado como ID de cliente) viajan sin cifrar por esta conexión. Cualquiera que pueda leer el tráfico entre tu host de Home Assistant y el broker puede leerlos.
 - **Registros.** La integración no escribe la contraseña ni los tokens en el registro de Home Assistant.
 - **Diagnósticos.** La descarga de diagnósticos oculta la cuenta, la contraseña, la clave de la app, y el identificador y el título de la entrada. Los dispositivos aparecen solo como `device_1`, `device_2` y así sucesivamente, sin ID ni nombres de dispositivo.
 - **Sin comandos, nada publicado.** La integración solo envía solicitudes de lectura a la nube. No publica nada en el broker MQTT.

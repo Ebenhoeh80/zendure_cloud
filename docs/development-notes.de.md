@@ -14,7 +14,7 @@ Das Repository hat zwei Schichten.
 - `api.py`: HTTP-Client (`ZendureApi`), Sitzungsverwaltung, Gerätesuche, Fehlertypen `ApiError` und `AuthError`.
 - `mapping.py`: wandelt Rohdaten der Cloud in `Measurement`-Objekte mit Schlüssel, Wert, Einheit, Evidenzstatus und einem kurzen Herkunftshinweis.
 - `mqtt_feed.py`: Parser für Live-`/report`- und Energie-Nachrichten sowie das Routing der Themen. Durch Tests abgedeckt.
-- `mqtt_live.py`: Live-Verbindung über den MQTT-Broker der Cloud (paho-mqtt), als unverschlüsseltes TCP auf Port 1883, ohne TLS. Sie abonniert nur und veröffentlicht nichts.
+- `mqtt_live.py`: Live-Verbindung über den MQTT-Broker der Cloud (paho-mqtt), als Standardmäßig unverschlüsseltes TCP auf Port 1883; optionaler TLS-Modus auf Port 8883 ohne Zertifikatsprüfung. Sie abonniert nur und veröffentlicht nichts.
 
 Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests ohne Home Assistant (siehe Abschnitt 2).
 

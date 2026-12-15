@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-15 against release 0.11.0. Update on every release.
+# Reviewed on 2026-12-15 against release 0.12.0-RC planning. Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -163,6 +163,13 @@ rules:
     comment: async_remove_config_entry_device removes a device only when the cloud no longer provides it.
 
   # Platinum
+  # 0.12.0 gate
+  mqtt-security:
+    status: todo
+    comment: Live-test TLS 8883/certificate verification and retain plain TCP 1883 as the compatibility default until the result is proven.
+  live-soak:
+    status: todo
+    comment: 14-day or equivalent repeatable HAOS soak for reauth, MQTT outage/reconnect, stale values and migration.
   async-dependency:
     status: todo
     comment: paho-mqtt runs in its own thread, not asyncio.

@@ -136,7 +136,7 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 
 ## 6. MQTT-Broker
 
-- **Verbindung.** Host aus `iotUrl`, Port 1883, unverschlüsseltes TCP wie im Code umgesetzt. Der Code nutzt kein TLS. Ob der Broker auch TLS anbietet, ist nicht geprüft.
+- **Verbindung.** Host aus `iotUrl`, Standard-Port 1883 für Klartext-TCP. Port 8883 ist als optionaler TLS-Modus verfügbar. Der Live-Test erreichte 8883, eine Standard-Zertifikatsprüfung konnte jedoch nicht belegt werden; der 0.12.0-TLS-Modus verzichtet deshalb auf Zertifikatsprüfung und ist nur Verschlüsselungsmodus. Der Code nutzt kein TLS. Ob der Broker auch TLS anbietet, ist nicht geprüft.
 - **Anmeldung.** Benutzername aus `iotUserName`. Passwort aus `iotPassword`, entschlüsselt wie in Abschnitt 4 beschrieben. Die Client-ID ist das Sitzungstoken. Das Token wird damit im Klartext mit der Verbindung übertragen. Ob der Broker es protokolliert, ist unbestätigt.
 - **Keepalive und Wiederverbindung.** Keepalive 30 s. Nach einem Verbindungsverlust wartet paho zwischen 1 s und 300 s, bevor es erneut versucht.
 - **Richtung.** Die Integration abonniert nur. Sie veröffentlicht nie.

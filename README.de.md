@@ -11,7 +11,9 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.11.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Release-Reife:** `0.12.0` ist Beta-Qualität. `1.0.0` benötigt das [0.12.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
+
+**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.12.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 ---
 
@@ -224,7 +226,7 @@ Ein Wert wie `19859 kWh` ist ein kumulierter Zählerstand und entspricht `19,859
 ## Sicherheit und Datenschutz
 
 - **Im Klartext gespeichert.** Das Konto-Passwort liegt im Klartext im Home-Assistant-Konfigurationseintrag. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann es lesen. Der öffentliche App-Schlüssel ist im Quellcode enthalten und kein Kontozugang; bei Version-1-Einträgen wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht. Abweichende benutzerdefinierte Alt-Schlüssel bleiben aus Kompatibilitätsgründen erhalten.
-- **MQTT ohne Verschlüsselung.** Die Integration verbindet sich als unverschlüsseltes TCP auf Port 1883 mit dem MQTT-Broker der Cloud. Der Code verwendet kein TLS. Ob der Broker TLS anbietet, ist nicht geprüft. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über diese Verbindung. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
+- **MQTT-Transport ist konfigurierbar.** Klartext-TCP auf Port 1883 bleibt der Standard. 0.12.0 ergänzt einen optionalen TLS-Modus auf Port 8883; die Live-Zertifikatsprüfung ist nicht belegt. Das Aktivieren verschlüsselt den Transport, verifiziert aber keine vertrauenswürdige Zertifikatskette. Die Integration verbindet sich als unverschlüsseltes TCP auf Port 1883 mit dem MQTT-Broker der Cloud. Der Code verwendet kein TLS. Ob der Broker TLS anbietet, ist nicht geprüft. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über diese Verbindung. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
 - **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
 - **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
 - **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts am MQTT-Broker.

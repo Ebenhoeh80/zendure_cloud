@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
+- Optionaler MQTT-TLS-Modus auf Port 8883 ergänzt. Klartext-TCP auf Port 1883 bleibt Standard und kompatibler Modus.
+- Der Live-Test hat verschlüsselten Transport auf 8883 erreicht, die Zertifikatsprüfung konnte aber nicht belegt werden. 0.12.0 verwendet daher TLS ohne Zertifikatsprüfung; das ist ein dokumentiertes Sicherheitsrisiko.
+- MQTT-Credentials und das bestehende 120-Sekunden-Liveoverlay bleiben unverändert. Die Option lädt die Integration neu und ergänzt weder App-Token-, Schreib- noch Steuerungslogik.
+
+
 ## [0.11.0] - 2026-12-15
 
 - Rein lesende Per-Pack-Entities für SOC, Leistung, Strom, Packzustand und Heizzustand für Packs 1–8 ergänzt. Direkte `power`-Felder werden bevorzugt; fehlt das Feld, wird die Leistung aus signiertem `batcur × totalVol / 100` abgeleitet. Pack-Seriennummern werden nicht angezeigt.

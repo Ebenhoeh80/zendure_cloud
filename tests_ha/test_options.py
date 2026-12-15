@@ -17,6 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.zendure_cloud.client import DeviceRef, Session
 from custom_components.zendure_cloud.const import (
     CONF_ACCOUNT,
+    CONF_MQTT_TLS,
     CONF_PASSWORD,
     CONF_POLL_INTERVAL_S,
     DOMAIN,
@@ -89,7 +90,7 @@ async def test_saved_interval_reloads_entry_with_new_interval(hass, enable_custo
         )
         await hass.async_block_till_done()
     assert result["type"] == "create_entry"
-    assert entry.options == {CONF_POLL_INTERVAL_S: 30}
+    assert entry.options == {CONF_POLL_INTERVAL_S: 30, CONF_MQTT_TLS: False}
     assert entry.state is config_entries.ConfigEntryState.LOADED
     assert entry.runtime_data.update_interval == timedelta(seconds=30)
 
@@ -105,6 +106,20 @@ async def test_out_of_range_interval_is_refused(hass, enable_custom_integrations
     assert CONF_POLL_INTERVAL_S in err.value.schema_errors
     assert entry.options == {}
     assert entry.runtime_data.update_interval == timedelta(seconds=60)
+
+
+async def test_mqtt_tls_option_is_saved_and_reload_restarts_entry(hass, enable_custom_integrations):
+    entry = await _setup_entry(hass)
+    with patch("custom_components.zendure_cloud.coordinator.ZendureApi", FakeApi):
+        flow = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            flow["flow_id"],
+            {CONF_POLL_INTERVAL_S: 60, CONF_MQTT_TLS: True},
+        )
+        await hass.async_block_till_done()
+    assert result["type"] == "create_entry"
+    assert entry.options == {CONF_POLL_INTERVAL_S: 60, CONF_MQTT_TLS: True}
+    assert entry.state is config_entries.ConfigEntryState.LOADED
 
 
 async def test_interval_change_keeps_every_entity(hass, enable_custom_integrations):

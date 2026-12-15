@@ -38,6 +38,7 @@ from .const import (
     APP_PUBLIC_KEY_B64,
     CONF_ACCOUNT,
     CONF_APP_KEY,
+    CONF_MQTT_TLS,
     CONF_PASSWORD,
     CONF_POLL_INTERVAL_S,
     DEFAULT_POLL_INTERVAL_S,
@@ -124,6 +125,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._logged_in = False
         self._login_generation = 0
         self._mqtt_credentials: MqttCredentials | None = None
+        self.mqtt_tls = bool(entry.options.get(CONF_MQTT_TLS, False))
         self._live_feed: ZendureMqttFeed | None = None
         self._live_signature: tuple[int, tuple[int, ...]] | None = None
         self._live: dict[int, tuple[float, dict[str, Measurement]]] = {}
@@ -171,7 +173,13 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             raise self._auth_failed() from err
         self._logged_in = True
         self._login_generation += 1
-        self._mqtt_credentials = credentials_from_session(session, self._key)
+        mqtt_tls = bool(self.config_entry.options.get(CONF_MQTT_TLS, False))
+        self.mqtt_tls = mqtt_tls
+        self._mqtt_credentials = credentials_from_session(
+            session,
+            self._key,
+            mqtt_tls=mqtt_tls,
+        )
 
     async def _async_fetch(self) -> dict[int, DeviceData]:
         previous = self.data or {}

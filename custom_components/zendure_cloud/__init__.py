@@ -7,7 +7,13 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 
-from .const import APP_PUBLIC_KEY_B64, CONF_ACCOUNT, CONF_APP_KEY, DOMAIN
+from .const import (
+    APP_PUBLIC_KEY_B64,
+    CONF_ACCOUNT,
+    CONF_APP_KEY,
+    CONF_MQTT_TLS,
+    DOMAIN,
+)
 from .coordinator import ZendureCoordinator, poll_interval_of
 from .repairs import async_delete_reauth_issue
 
@@ -43,8 +49,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> b
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: ZendureConfigEntry) -> None:
-    # Reauth and reconfigure reload the entry themselves; reload here only if the interval changed.
-    if poll_interval_of(entry) != entry.runtime_data.update_interval:
+    coordinator = entry.runtime_data
+    poll_changed = poll_interval_of(entry) != coordinator.update_interval
+    tls_changed = bool(entry.options.get(CONF_MQTT_TLS, False)) != getattr(
+        coordinator, "mqtt_tls", False
+    )
+    if poll_changed or tls_changed:
         await hass.config_entries.async_reload(entry.entry_id)
 
 

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
+- Added an opt-in MQTT TLS mode on port 8883. Plain TCP on port 1883 remains the default and compatible mode.
+- The 8883 test in this environment established encrypted transport, but certificate verification could not be established. 0.12.0 therefore uses the broker TLS mode without certificate verification; this must be clearly considered in the security assessment.
+- MQTT credentials and the existing 120-second live overlay remain unchanged. The option reloads the integration and does not add App-Token, write or control support.
+
+
 ## [0.11.0] - 2026-12-15
 
 - Added read-only per-battery-pack entities for SOC, power, current, pack state and heating state for packs 1–8. Direct `power` fields are used when present; otherwise power is derived from signed `batcur × totalVol / 100`. Pack serial numbers remain excluded.

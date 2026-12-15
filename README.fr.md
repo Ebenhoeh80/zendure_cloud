@@ -11,7 +11,9 @@
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
 Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.11.0 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
+**Préparation de release :** `0.12.0` est une bêta. `1.0.0` nécessite le [gate de release 0.12.0](docs/1.0_RELEASE_READINESS.md).
+
+**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.12.0 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
 ---
 
@@ -224,7 +226,7 @@ Une valeur comme `19859 kWh` est un compteur cumulatif, soit `19,859 MWh` depuis
 ## Sécurité et confidentialité
 
 - **Stocké en clair.** Le mot de passe du compte est stocké en clair dans l'entrée de configuration Home Assistant. Le stockage est local, mais non chiffré. Toute personne ayant accès à votre configuration Home Assistant ou à une sauvegarde peut le lire. La clé publique de l'application est dans le code source et n'est pas un identifiant de compte ; la migration des entrées version 1 supprime une copie si elle correspond à la clé intégrée. Les anciennes clés personnalisées différentes sont conservées pour compatibilité.
-- **MQTT n'est pas chiffré.** L'intégration se connecte au broker MQTT du cloud en TCP simple, sur le port 1883. Le code n'utilise pas TLS. La question de savoir si le broker propose TLS n'a pas été vérifiée. Le nom d'utilisateur du broker, le mot de passe du broker (déchiffré à partir de la réponse de connexion) et le jeton de session (utilisé comme ID client) transitent non chiffrés sur cette connexion. Toute personne pouvant lire le trafic entre votre hôte Home Assistant et le broker peut les lire.
+- **MQTT est configurable.** TCP clair sur le port 1883 reste la valeur par défaut. 0.12.0 ajoute le port 8883 en mode TLS facultatif; la vérification du certificat live n'est pas établie. Le mode chiffre donc le transport, mais ne vérifie pas une chaîne de confiance. L'intégration se connecte au broker MQTT du cloud en TCP simple, sur le port 1883. Le code n'utilise pas TLS. La question de savoir si le broker propose TLS n'a pas été vérifiée. Le nom d'utilisateur du broker, le mot de passe du broker (déchiffré à partir de la réponse de connexion) et le jeton de session (utilisé comme ID client) transitent non chiffrés sur cette connexion. Toute personne pouvant lire le trafic entre votre hôte Home Assistant et le broker peut les lire.
 - **Journaux.** L'intégration n'écrit ni le mot de passe ni les jetons dans le journal de Home Assistant.
 - **Diagnostics.** Le téléchargement des diagnostics masque le compte, le mot de passe, la clé de l'application ainsi que l'identifiant et le titre de l'entrée. Les appareils n'apparaissent que sous les noms `device_1`, `device_2` etc., sans identifiants ni noms d'appareils.
 - **Aucune commande, rien n'est publié.** L'intégration n'envoie au cloud que des requêtes de lecture. Elle ne publie rien sur le broker MQTT.

@@ -69,10 +69,14 @@ class FakeClient:
         self.reconnect = None
         self.address = None
         self.calls = []
+        self.tls = None
 
     def username_pw_set(self, username, password):
         self.username = username
         self.password = password
+
+    def tls_set(self, cert_reqs=None, **kwargs):
+        self.tls = cert_reqs
 
     def reconnect_delay_set(self, min_delay=1, max_delay=120):
         self.reconnect = (min_delay, max_delay)
@@ -127,6 +131,37 @@ def test_missing_iot_data_gives_no_credentials():
 def test_undecryptable_password_gives_no_credentials():
     broken = base64.b64encode(b"\x00" * PUB.size).decode()
     assert credentials_from_session(_session(iot_password_enc=broken), PUB) is None
+
+
+def test_tls_credentials_select_tls_port_and_disable_certificate_verification():
+    credentials = credentials_from_session(_session(), PUB, mqtt_tls=True)
+    assert credentials is not None
+    assert credentials.port == 8883
+    assert credentials.tls is True
+    assert credentials.tls_verify is False
+
+
+def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
+    credentials = MqttCredentials(
+        host=HOST,
+        port=8883,
+        username=IOT_USER,
+        password=IOT_PASSWORD,
+        client_id=TOKEN,
+        tls=True,
+        tls_verify=False,
+    )
+    clients = []
+
+    def factory(client_id):
+        client = FakeClient(client_id)
+        clients.append(client)
+        return client
+
+    feed = ZendureMqttFeed(lambda *args: None, client_factory=factory)
+    feed.start(credentials, DEVICES)
+    assert clients[0].tls is not None
+    assert clients[0].address == (HOST, 8883, KEEPALIVE_S)
 
 
 def test_credentials_hide_secrets_in_repr():

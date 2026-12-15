@@ -55,10 +55,12 @@
     "step": {
       "init": {
         "data": {
-          "poll_interval_s": "Intervalo de consulta"
+          "poll_interval_s": "Intervalo de consulta",
+          "mqtt_tls": "MQTT cifrado (TLS)"
         },
         "data_description": {
-          "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure."
+          "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure.",
+          "mqtt_tls": "Usar MQTT cifrado en el puerto 8883. La verificación del certificado no está disponible en esta versión; actívalo solo si aceptas este riesgo. TCP sin cifrar en el puerto 1883 sigue disponible."
         }
       }
     }
