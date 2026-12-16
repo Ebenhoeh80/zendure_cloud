@@ -193,7 +193,7 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
 @dataclass(frozen=True)
 class Measurement:
     key: str
-    value: float | str | None
+    value: float | bool | str | None
     unit: str
     status: str
     evidence: str
@@ -386,10 +386,10 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     """SolarFlow 800 Pro2 (productType 22, standard O) from device/solarFlow/detail."""
     pack_list = [p for p in detail.get("packDataList") or [] if isinstance(p, dict)]
     pack = pack_list[0] if pack_list else {}
-    pack_temp = max(
-        (_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None),
-        default=None,
-    )
+    pack_temps = [
+        scaled for p in pack_list if (scaled := _scaled(p.get("maxTemp"), 10.0)) is not None
+    ]
+    pack_temp = max(pack_temps) if pack_temps else None
     # Flow A is charging power, flow B discharging power: battery_w is positive while charging.
     flow_a_w = _num(detail.get("outputPackPower"))
     flow_b_w = _num(detail.get("packInputPower"))
@@ -707,10 +707,10 @@ def map_mqtt_energy(properties: Mapping[str, Any]) -> list[Measurement]:
 
     pack_list = [p for p in properties.get("packData") or [] if isinstance(p, dict)]
     pack = pack_list[0] if pack_list else {}
-    pack_temp = max(
-        (_scaled(p.get("maxTemp"), 10.0) for p in pack_list if _num(p.get("maxTemp")) is not None),
-        default=None,
-    )
+    pack_temps = [
+        scaled for p in pack_list if (scaled := _scaled(p.get("maxTemp"), 10.0)) is not None
+    ]
+    pack_temp = max(pack_temps) if pack_temps else None
 
     measurements = [
         Measurement(

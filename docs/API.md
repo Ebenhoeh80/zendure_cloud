@@ -164,6 +164,7 @@ Serial numbers, device keys and network addresses are never stored as entities.
 - **Maintainer test (not reproducible from the repository):** the guest account and the main account see the same home system and the same device IDs.
 - **Failure of the shared path:** an authentication error on the shared path is treated as a failure of that path. It does not trigger a sign-in. Details are in [ENGINEERING.md](ENGINEERING.md), section 4.
 - **Duplicate protection:** the config flow refuses a second entry for devices that another entry already uses. The check runs in the user step only.
+- **HEMS-off discovery fallback:** when **Add to HEMS** is disabled, Zendure discovery may omit a previously known SolarFlow from the account or home-system lists. The coordinator merges the live list with supported devices recovered from the Home Assistant device registry and polls `device/solarFlow/detail` directly by device ID. This is read-only, uses no local protocol or MQTT write, and keeps existing entities only while direct detail access succeeds. The MQTT route also needs product/device keys and can remain unavailable even if HTTP detail polling succeeds.
 
 ## 9. Limits and behaviour
 

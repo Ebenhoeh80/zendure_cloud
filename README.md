@@ -11,9 +11,9 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Release readiness:** `0.12.0` is beta quality. `1.0.0` requires the [0.12.0 release gate](docs/1.0_RELEASE_READINESS.md).
+**Release readiness:** `0.13.0` is beta quality. `1.0.0` requires the [1.0.0 release gate](docs/1.0_RELEASE_READINESS.md).
 
-**Beta.** The cloud interface is not officially documented. Release 0.12.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Beta.** The cloud interface is not officially documented. Release 0.13.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
 
@@ -78,6 +78,7 @@ No local protocol, cloud write operation, MQTT publish operation or device contr
 - Values are not calibrated and must not be used for billing.
 - No local access to devices is used.
 - The app session and account sharing behavior can affect sign-in; see **Accounts and the Zendure app** below.
+- When **Add to HEMS** is disabled in the Zendure app, account/device discovery lists may temporarily omit the SolarFlow. Existing HA device-registry entries are kept and the read-only detail endpoint is polled directly so the entities remain available while direct detail access continues to work.
 - MQTT in the current implementation uses the broker connection described in **Security and privacy** below.
 
 ---
@@ -189,6 +190,7 @@ Entity names come from the integration's translations. The full list is in [docs
 | SolarFlow, verified or derived | Output to home (`verified`), off-grid outlet (`derived`, power comparison open), PV total power, PV inputs 1 and 3 (`verified`), PV inputs 2 and 4 (`derived`, 0 W only) | `verified`, `derived` | yes |
 | SolarFlow PV energy total | PV energy total (calculated): sum of the four PV inputs | `derived` | yes |
 | SolarFlow, unverified | Battery power (sum), AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| SolarFlow HEMS status | Binary sensor `sf_hems_active` for each SolarFlow; on means a fresh `properties/energy` MQTT heartbeat arrived within 60 seconds | `derived` | yes |
 | Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 PV total power (`solarInputPower`, `sf_pv_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: the app showed 266 W and the direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. This does not verify the calculated PV energy total or resolve the earlier 11 W discrepancy with the channels.

@@ -56,6 +56,7 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 | Smart meter report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` to `meter_phase3_w` | as the polled values (`derived`) | yes. No new entities. |
 | SolarFlow properties/energy | SOC, SOC limits, PV, battery charge/discharge, AC/grid input, home/off-grid output, output limit and remaining times | derived or hypothesis according to the field | existing entities only; no new entity for an unknown field |
 | SolarFlow pack data | pack temperature, total voltage, maximum/minimum cell voltage and battery firmware | derived | existing entities only when a pack payload is present |
+| SolarFlow HEMS | `sf_hems_active` binary sensor; active for 60 seconds after a `properties/energy` MQTT report | derived | yes |
 | SolarFlow energy | `sf_output_power_w` (MQTT field `outputPower`) | hypothesis | no |
 | SolarFlow energy | `sf_charge_power_w` (MQTT field `chargePower`) | hypothesis | no |
 
@@ -65,6 +66,7 @@ The MQTT broker of the cloud sends live messages for the smart meter and the Sol
 - The HTTP detail does not map `outputPower` and `chargePower`. They appear here only, from the MQTT energy message.
 - Additional live fields are mapped as overlays only. HTTP polling remains the complete source, and MQTT does not create values for fields that are absent or malformed.
 - A top-level `packData` list is passed from the MQTT message. The first pack supplies temperature, total voltage, maximum/minimum cell voltage and firmware where a recognized field is present.
+- `sf_hems_active` is a binary sensor on one device for each supported SolarFlow. It is on when the cloud MQTT `properties/energy` heartbeat has arrived within the last 60 seconds. After 60 seconds without that heartbeat it is off. This is a HEMS activity signal derived from the MQTT heartbeat, not a HEMS write or control command.
 
 ## Not mapped, with the reason
 

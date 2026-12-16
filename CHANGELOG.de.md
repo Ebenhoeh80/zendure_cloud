@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-16
+
+- Binärsensor `sf_hems_active` je SolarFlow ergänzt. Der rein lesende Status wird ausschließlich aus aktuellen MQTT-`properties/energy`-Heartbeat-Meldungen abgeleitet und fällt 60 Sekunden nach der letzten Meldung auf aus.
+- Fix: Bekannte Geräte (Smart Meter D0 und SolarFlow) werden weiterhin über rein lesende Detail-Endpunkte abgefragt, wenn Zendure die Geräte nach dem Deaktivieren von **Zum HEMS hinzufügen** nicht mehr in Konto- oder HEMS-Geratelisten aufführt. Bestehende Geräte-Registereinträge dienen nach einem Neustart zur Wiederherstellung der Geräte-ID; Entitäten werden erst nach einem fehlgeschlagenen direkten Detailabruf und Ablauf der bestehenden 120-Sekunden-Haltezeit nicht verfügbar.
+- Sicherheits-/Qualitäts-Quick-Wins: temporäre Geräte-ID-Felder aus Diagnostics entfernt, strikte mypy-Prüfung und 95-%-Client-Coverage-Gate ergänzt.
+
 ## [0.12.0] - 2026-12-15
 
 - Optionaler MQTT-TLS-Modus auf Port 8883 ergänzt. Klartext-TCP auf Port 1883 bleibt Standard und kompatibler Modus.

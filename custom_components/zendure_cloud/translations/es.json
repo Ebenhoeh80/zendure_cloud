@@ -358,6 +358,11 @@
       "sf_pack8_heat_state": {
         "name": "Pack de batería 8 estado de calefacción"
       }
+    },
+    "binary_sensor": {
+      "sf_hems_active": {
+        "name": "HEMS activo"
+      }
     }
   }
 }

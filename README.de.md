@@ -11,9 +11,9 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Release-Reife:** `0.12.0` ist Beta-Qualität. `1.0.0` benötigt das [0.12.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
+**Release-Reife:** `0.13.0` ist Beta-Qualität. `1.0.0` benötigt das [1.0.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
 
-**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.12.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.13.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 ---
 
@@ -74,6 +74,7 @@ Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Veröffentlichungen oder Ger�
 - Werte sind nicht kalibriert und nicht für Abrechnung geeignet.
 - Kein lokaler Gerätzugriff.
 - App-Sitzungen und Kontofreigaben können die Anmeldung beeinflussen; siehe **Konten und die Zendure-App**.
+- Wenn **Zum HEMS hinzufügen** in der Zendure-App deaktiviert ist, können Konto-/Gerätelisten den SolarFlow vorübergehend nicht auflisten. Bestehende Einträge im Home-Assistant-Geräteregister bleiben erhalten und der rein lesende Detail-Endpunkt wird direkt abgefragt, solange dieser Zugriff weiterhin funktioniert.
 - Das MQTT-Verhalten ist in **Sicherheit und Datenschutz** beschrieben.
 
 ---
@@ -185,6 +186,7 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | SolarFlow, verifiziert oder abgeleitet | Ausgang zum Haus (`verified`), Off-Grid-Steckdose (`derived`, Leistungsvergleich offen), PV-Gesamtleistung, PV-Eingänge 1 und 3 (`verified`), PV-Eingänge 2 und 4 (`derived`, nur 0 W) | `verified`, `derived` | ja |
 | SolarFlow, PV-Energie gesamt | PV-Energie gesamt (berechnet): Summe der vier PV-Eingänge | `derived` | ja |
 | SolarFlow, nicht bestätigt | Akku-Leistung (Summe), AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| SolarFlow-HEMS-Status | Binärsensor `sf_hems_active` je SolarFlow; an bedeutet, dass innerhalb von 60 Sekunden ein `properties/energy`-MQTT-Heartbeat eingetroffen ist | `derived` | ja |
 | Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: Die App zeigte 266 W, die direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Bei Neuinstallationen ist sie standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Das bestätigt weder die berechnete PV-Energie noch löst es die frühere 11-W-Abweichung zu den Kanälen auf.

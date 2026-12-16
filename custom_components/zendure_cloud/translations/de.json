@@ -358,6 +358,11 @@
       "sf_pack8_heat_state": {
         "name": "Batterypack 8 Heizzustand"
       }
+    },
+    "binary_sensor": {
+      "sf_hems_active": {
+        "name": "HEMS aktiv"
+      }
     }
   }
 }

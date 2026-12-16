@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-15 against release 0.12.0-RC planning. Update on every release.
+# Reviewed on 2026-12-16 against the 0.13.0 release gate. Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -95,7 +95,7 @@ rules:
     comment: A rejected password creates a repair issue that starts the reauthentication flow.
   test-coverage:
     status: done
-    comment: Local coverage is 98 percent overall; every module is at least 95 percent under the 2026-12-14 pytest coverage run.
+    comment: Client coverage gate is 95 percent; the 2026-12-16 pure-client run measured 97 percent.
 
   # Gold
   devices:
@@ -177,5 +177,5 @@ rules:
     status: done
     comment: Uses the web session of Home Assistant.
   strict-typing:
-    status: todo
-    comment: Not yet checked with strict mypy settings.
+    status: done
+    comment: Core package passes mypy 2.4.1 on the 2026-12-16 source run; HA API schema mismatches are documented with narrow type ignores.

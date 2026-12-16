@@ -118,7 +118,7 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
         }
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, suggested),
+            data_schema=self.add_suggested_values_to_schema(STEP_USER_SCHEMA, suggested),  # type: ignore[arg-type]
             errors=errors,
         )
 
@@ -144,7 +144,7 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=STEP_REAUTH_SCHEMA,
+            data_schema=STEP_REAUTH_SCHEMA,  # type: ignore[arg-type]
             description_placeholders={"account": entry.data[CONF_ACCOUNT]},
             errors=errors,
         )
@@ -176,7 +176,7 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
         suggested = {CONF_ACCOUNT: entry.data[CONF_ACCOUNT]}
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(STEP_RECONFIGURE_SCHEMA, suggested),
+            data_schema=self.add_suggested_values_to_schema(STEP_RECONFIGURE_SCHEMA, suggested),  # type: ignore[arg-type]
             errors=errors,
         )
 
@@ -248,5 +248,5 @@ class ZendureOptionsFlow(OptionsFlow):
         mqtt_tls = bool(self.config_entry.options.get(CONF_MQTT_TLS, False))
         return self.async_show_form(
             step_id="init",
-            data_schema=_poll_interval_schema(current, mqtt_tls),
+            data_schema=_poll_interval_schema(current, mqtt_tls),  # type: ignore[arg-type]
         )

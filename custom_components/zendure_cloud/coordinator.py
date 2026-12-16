@@ -12,6 +12,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError, HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -58,6 +59,10 @@ KIND_SOLARFLOW = "solarflow"
 
 # A live MQTT value older than this is no longer shown; the cloud poll supplies the value again.
 MQTT_MAX_AGE_S = 120
+
+# Zendure reports HEMS activity by sending properties/energy MQTT messages. Without a report
+# for this long, the HEMS state is considered inactive.
+HEMS_MAX_AGE_S = 60
 
 # After a failed detail request, the last values of a device are kept for this long at most.
 DETAIL_MAX_AGE_S = 120
@@ -112,6 +117,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             name=DOMAIN,
             update_interval=poll_interval_of(entry),
         )
+        self._entry: ConfigEntry = entry
         try:
             key = parse_spki_base64(entry.data.get(CONF_APP_KEY) or APP_PUBLIC_KEY_B64)
         except (ValueError, IndexError, KeyError, TypeError) as err:
@@ -129,8 +135,11 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._live_feed: ZendureMqttFeed | None = None
         self._live_signature: tuple[int, tuple[int, ...]] | None = None
         self._live: dict[int, tuple[float, dict[str, Measurement]]] = {}
+        self._hems_seen: dict[int, float] = {}
+        self._hems_timeout_handles: dict[int, Any] = {}
         self._detail_seen: dict[int, float] = {}
         self._malformed_devices: set[int] = set()
+        self._known_refs: dict[int, DeviceRef] = {}
         self._energy = EnergyTotals()
         self._energy_loaded = False
         self._energy_saved_s: float | None = None
@@ -161,7 +170,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
 
     def _auth_failed(self) -> ConfigEntryAuthFailed:
         """Show a repair issue so the user sees that a new sign-in is needed, then start the flow."""
-        async_create_reauth_issue(self.hass, self.config_entry)
+        async_create_reauth_issue(self.hass, self._entry)
         # The live feed still uses the rejected token. Stop it; the reauth reloads the entry.
         self.hass.async_create_task(self._async_stop_live())
         return ConfigEntryAuthFailed(translation_domain=DOMAIN, translation_key="auth_rejected")
@@ -173,7 +182,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             raise self._auth_failed() from err
         self._logged_in = True
         self._login_generation += 1
-        mqtt_tls = bool(self.config_entry.options.get(CONF_MQTT_TLS, False))
+        mqtt_tls = bool(self._entry.options.get(CONF_MQTT_TLS, False))
         self.mqtt_tls = mqtt_tls
         self._mqtt_credentials = credentials_from_session(
             session,
@@ -186,9 +195,24 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         result: dict[int, DeviceData] = {}
         if not self._energy_loaded:
             await self._async_load_energy()
+        self._seed_known_refs_from_registry()
         devices = await self._api.list_devices()
-        await self._async_sync_live(devices)
-        for device in devices:
+        by_id = {device.device_id: device for device in devices}
+        # Keep polling devices that were seen before or still exist in the HA device registry,
+        # even if the Zendure account/device lists temporarily omit them (observed while
+        # "Add to HEMS" is disabled). The direct detail endpoints are read-only and do not
+        # depend on HEMS-list membership.
+        for device_id, ref in self._known_refs.items():
+            by_id.setdefault(device_id, ref)
+        listed_ids = {device.device_id for device in devices}
+        missing_ids = [device_id for device_id in self._known_refs if device_id not in listed_ids]
+        if missing_ids:
+            _LOGGER.info(
+                "Some known devices are missing from the cloud device list; trying direct detail poll (%d device(s))",
+                len(missing_ids),
+            )
+        await self._async_sync_live(list(by_id.values()))
+        for device in by_id.values():
             if device.is_meter:
                 kind, model, load, mapper = (
                     KIND_METER,
@@ -207,7 +231,8 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 _LOGGER.debug("Skipping unsupported device type %s", device.product_type)
                 continue
             try:
-                values = {m.key: m for m in mapper(await load(device))}
+                raw_detail = await load(device)
+                values = {m.key: m for m in mapper(raw_detail)}
             except AuthError:
                 raise
             except ApiError as err:
@@ -227,6 +252,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 continue
             self._malformed_devices.discard(device.device_id)
             self._detail_seen[device.device_id] = monotonic()
+            self._known_refs[device.device_id] = device
             if kind == KIND_SOLARFLOW:
                 values.update(
                     {m.key: m for m in self._energy_measurements(device.device_id, values)}
@@ -241,6 +267,43 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         if self._energy_loaded:
             self._save_energy_if_due()
         return self._with_live_values(result)
+
+    def _seed_known_refs_from_registry(self) -> None:
+        """Recover supported device IDs after a cloud-list gap or integration reload.
+
+        The HA device registry survives while the cloud temporarily omits devices, for example
+        while the Zendure app setting "Add to HEMS" is disabled.  The detail endpoints accept
+        the device ID directly, so product/device keys are not needed for this read-only fallback.
+        """
+        registry = dr.async_get(self.hass)
+        for device_entry in dr.async_entries_for_config_entry(registry, self._entry.entry_id):
+            model = str(device_entry.model or "")
+            name = str(device_entry.name or device_entry.name_by_user or model)
+            description = f"{model} {name}".lower()
+            if "smart meter" in description or "meter d0" in description:
+                product_type, standard = 25, "D"
+            elif "solarflow" in description:
+                product_type, standard = 22, "O"
+            else:
+                continue
+            for domain, identifier in device_entry.identifiers:
+                if domain != DOMAIN:
+                    continue
+                try:
+                    device_id = int(identifier)
+                except (TypeError, ValueError):
+                    continue
+                self._known_refs.setdefault(
+                    device_id,
+                    DeviceRef(
+                        device_id=device_id,
+                        product_type=product_type,
+                        standard=standard,
+                        product_key="",
+                        device_key="",
+                        name=name,
+                    ),
+                )
 
     def _keep_held_values(
         self, device_id: int, previous: dict[int, DeviceData], result: dict[int, DeviceData]
@@ -258,7 +321,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         now_s = wall_time()
         device_key = str(device_id)
         # A gap is integrated up to three poll intervals, so a long interval is not lost.
-        max_gap_s = max(MAX_GAP_S, 3 * poll_interval_of(self.config_entry).total_seconds())
+        max_gap_s = max(MAX_GAP_S, 3 * poll_interval_of(self._entry).total_seconds())
         readings = {key: measurement.value for key, measurement in values.items()}
         out: list[Measurement] = []
         for total_key, channel, source_keys, status, evidence in ENERGY_CHANNELS:
@@ -332,6 +395,10 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         feed, self._live_feed = self._live_feed, None
         self._live_signature = None
         self._live.clear()
+        self._hems_seen.clear()
+        for handle in self._hems_timeout_handles.values():
+            handle.cancel()
+        self._hems_timeout_handles.clear()
         if feed is not None:
             await self.hass.async_add_executor_job(feed.stop)
 
@@ -344,8 +411,28 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         if device_id not in (self.data or {}):
             return
         measurements = _live_measurements(kind, payload)
+        now = monotonic()
+        if kind == LIVE_ENERGY:
+            # properties/energy is the Zendure HEMS heartbeat topic.  It is used only for
+            # the read-only HEMS-active state and never for writes or control decisions.
+            self._hems_seen[device_id] = now
+            old_handle = self._hems_timeout_handles.pop(device_id, None)
+            if old_handle is not None:
+                old_handle.cancel()
+
+            @callback
+            def _hems_timeout() -> None:
+                self._hems_timeout_handles.pop(device_id, None)
+                if self.data is not None:
+                    self.data = self._with_live_values(dict(self.data))
+                    self.async_update_listeners()
+
+            self._hems_timeout_handles[device_id] = self.hass.loop.call_later(
+                HEMS_MAX_AGE_S + 1,
+                _hems_timeout,
+            )
         self._live[device_id] = (
-            monotonic(),
+            now,
             {m.key: m for m in measurements if m.value is not None},
         )
         # Not async_set_updated_data: that would restart the cloud poll timer on every message.
@@ -360,6 +447,25 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             if device is None or now - seen > MQTT_MAX_AGE_S:
                 continue
             devices[device_id] = replace(device, values={**device.values, **live})
+        for device_id, device in devices.items():
+            if device.kind != KIND_SOLARFLOW:
+                continue
+            hems_seen = self._hems_seen.get(device_id)
+            heartbeat_active = hems_seen is not None and now - hems_seen <= HEMS_MAX_AGE_S
+            active = heartbeat_active
+            devices[device_id] = replace(
+                device,
+                values={
+                    **device.values,
+                    "sf_hems_active": Measurement(
+                        "sf_hems_active",
+                        active,
+                        "",
+                        DERIVED,
+                        "active when properties/energy MQTT reports arrived within 60 s",
+                    ),
+                },
+            )
         return devices
 
 

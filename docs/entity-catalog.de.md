@@ -56,6 +56,7 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 | Smart-Meter-Report | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` bis `meter_phase3_w` | wie die abgefragten Werte (`derived`) | ja. Keine neuen Entitäten. |
 | SolarFlow-Properties/Energie | SOC, SOC-Grenzen, PV, Batterie-Lade-/Entladeleistung, AC-/Netzeingang, Haus-/Off-grid-Ausgang, Ausgangslimit und Restzeiten | nach Feld abgeleitet oder Hypothese | nur bestehende Entitäten |
 | SolarFlow-Packdaten | Packtemperatur, Gesamtspannung, maximale/minimale Zellspannung und Firmware | abgeleitet | nur bestehende Entitäten, wenn ein Packpayload vorhanden ist |
+| SolarFlow-HEMS | Binärsensor `sf_hems_active`; aktiv für 60 Sekunden nach einer `properties/energy`-MQTT-Meldung | abgeleitet | ja |
 | SolarFlow-Energie | `sf_output_power_w` (MQTT-Feld `outputPower`) | Hypothese | nein |
 | SolarFlow-Energie | `sf_charge_power_w` (MQTT-Feld `chargePower`) | Hypothese | nein |
 
@@ -65,6 +66,7 @@ Der MQTT-Broker der Cloud sendet Live-Meldungen für den Smart Meter und den Sol
 - Die HTTP-Detailabfrage ordnet `outputPower` und `chargePower` nicht zu. Sie erscheinen nur hier, aus der MQTT-Energiemeldung.
 - Zusätzliche Live-Felder werden nur als Überlagerung gemappt. Die HTTP-Abfrage bleibt die vollständige Quelle; MQTT erzeugt keine Werte für fehlende oder fehlerhafte Felder.
 - Eine top-level `packData`-Liste wird aus der MQTT-Meldung übernommen. Der erste Pack liefert Temperatur, Gesamtspannung, maximale/minimale Zellspannung und Firmware, wenn ein erkanntes Feld vorhanden ist.
+- `sf_hems_active` ist ein Binärsensor je unterstütztem SolarFlow-Gerät. Er ist an, wenn in den letzten 60 Sekunden ein `properties/energy`-MQTT-Heartbeat der Cloud eingetroffen ist. Nach 60 Sekunden ohne diesen Heartbeat ist er aus. Das ist ein aus dem MQTT-Heartbeat abgeleitetes HEMS-Aktivitätssignal, keine HEMS-Schreib- oder Steueroperation.
 
 ## Nicht zugeordnet, mit Begründung
 

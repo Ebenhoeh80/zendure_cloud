@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-16
+
+- Added a read-only per-SolarFlow binary sensor `sf_hems_active`. It derives HEMS activity only from fresh MQTT `properties/energy` heartbeats and returns off after 60 seconds without a report.
+- Fix: keep known Smart Meter D0 and SolarFlow devices polling through read-only detail endpoints when Zendure's account or HEMS discovery list omits them after **Add to HEMS** is disabled. Existing Home Assistant device-registry entries are used to recover the device ID after reload; entities become unavailable only after a direct detail request and the existing 120-second hold interval fail.
+- Security/quality quick wins: removed transient device-ID fields from diagnostics, added strict mypy validation and a 95-percent client-coverage gate.
+
 ## [0.12.0] - 2026-12-15
 
 - Added an opt-in MQTT TLS mode on port 8883. Plain TCP on port 1883 remains the default and compatible mode.

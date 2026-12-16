@@ -94,6 +94,7 @@ Other fixed values: `MQTT_PORT` is 1883 (`client/mqtt_live.py`). `NO_ESTIMATE_MI
 | Stored password rejected (at sign-in or after the retry) | `ConfigEntryAuthFailed`. Repair issue `reauth_required`. Live feed stopped. Polling ends. | The user confirms the repair and enters the password. The reauthentication reloads the entry. |
 | Sign-in answer without access token | Error with code 200. The poll fails. | The next poll signs in again. |
 | Shared path fails (home systems or their device lists) | Only own devices are polled. One info log entry. | The shared path is paused for 600 s. Until the cache expires (3600 s) the last shared device list is used. Recovery is logged once. |
+| Account/HEMS discovery omits a known device | The coordinator keeps or recovers the supported device ID from the in-memory list and Home Assistant device registry. It tries direct read-only `meter_detail` or `solarFlow_detail`. | Values update if direct detail access succeeds. Existing values are held for at most 120 s if detail access fails. |
 | Detail request for one device fails | Its last values are kept for at most 120 s. Other devices update normally. | The next successful detail request. After 120 s the device's entities are unavailable. |
 | Unexpected structure in one device's answer | As above. One warning per device, naming only the exception type. | The next successful answer of that device. |
 | Unexpected items in the consumer device list | Items without the expected keys are skipped silently. | The next poll. |

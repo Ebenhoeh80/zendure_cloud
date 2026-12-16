@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-16
+
+- Añadido un sensor binario `sf_hems_active` por cada SolarFlow. El estado se calcula únicamente a partir de los latidos MQTT `properties/energy` recientes y pasa a off después de 60 segundos sin mensaje.
+- Corrección: los dispositivos conocidos siguen consultándose directamente en modo solo lectura cuando el descubrimiento de cuenta o HEMS omite SolarFlow tras desactivar «Añadir a HEMS».
+- Mejora rápida de seguridad/calidad: eliminados los identificadores temporales de los diagnósticos, validación mypy estricta y umbral de cobertura cliente del 95 %.
+
 ## [0.12.0] - 2026-12-15
 
 - Añadido modo MQTT TLS opcional en el puerto 8883. TCP sin cifrar en el puerto 1883 sigue siendo el modo predeterminado y compatible.

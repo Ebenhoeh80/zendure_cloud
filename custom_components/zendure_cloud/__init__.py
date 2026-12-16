@@ -17,7 +17,7 @@ from .const import (
 from .coordinator import ZendureCoordinator, poll_interval_of
 from .repairs import async_delete_reauth_issue
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 type ZendureConfigEntry = ConfigEntry[ZendureCoordinator]
 

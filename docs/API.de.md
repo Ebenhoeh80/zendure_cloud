@@ -163,7 +163,7 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 - Geteilte Geräte stammen aus den Heimsystemen: der Systemliste (erste Seite) und, für jedes System, der Geräte-Liste seines Details. Geteilte Geräte werden über die Geräte-ID mit den eigenen zusammengeführt. Der erste Eintrag gewinnt, eigene Geräte kommen zuerst.
 - **Maintainer-Test (im Repository nicht reproduzierbar):** Das Gastkonto und das Hauptkonto sehen dasselbe Heimsystem und dieselben Geräte-IDs.
 - **Ausfall des geteilten Pfads:** Ein Authentifizierungsfehler auf dem geteilten Pfad wird als Ausfall dieses Pfads behandelt. Er löst keine Anmeldung aus. Details stehen in [ENGINEERING.de.md](ENGINEERING.de.md), Abschnitt 4.
-- **Dublettenschutz:** Der Konfigurationsablauf verweigert einen zweiten Eintrag für Geräte, die schon ein anderer Eintrag nutzt. Die Prüfung läuft nur im Benutzerschritt.
+- **Discovery-Fallback bei deaktiviertem HEMS:** Wenn **Zum HEMS hinzufügen** deaktiviert ist, kann Zendure einen zuvor bekannten SolarFlow aus den Konto- oder Heimsystemlisten auslassen. Der Coordinator ergänzt die aktuelle Liste um unterstützte Geräte aus dem Home-Assistant-Geräteregister und ruft `device/solarFlow/detail` direkt über die Geräte-ID ab. Dies ist rein lesend, verwendet kein lokales Protokoll und keine MQTT-Schreiboperation und erhält bestehende Entitäten nur, solange der direkte Detailabruf funktioniert. Die MQTT-Route benötigt weiterhin Produkt-/Geräteschlüssel und kann auch dann nicht verfügbar sein, wenn der HTTP-Detailabruf funktioniert.
 
 ## 9. Grenzen und Verhalten
 
