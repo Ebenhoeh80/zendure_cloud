@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
+- Hassfest manifest correction: removed cryptography as an integration requirement because it is already bundled by Home Assistant; kept Gold quality-scale metadata and sorted manifest keys.
+
 ## [1.0.0] - 2026-12-16
 
 - First stable read-only release: verified live MQTT TLS pinning for the Zendure private EMQ RootCA, a 12-cycle live HAOS heartbeat/reload soak, Gold quality-scale metadata and complete HACS/Marketplace release assets.

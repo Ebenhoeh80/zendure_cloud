@@ -15,11 +15,10 @@
   "documentation": "https://github.com/Ebenhoeh80/zendure_cloud",
   "integration_type": "device",
   "iot_class": "cloud_push",
-  "quality_scale": "gold",
   "issue_tracker": "https://github.com/Ebenhoeh80/zendure_cloud/issues",
+  "quality_scale": "gold",
   "requirements": [
-    "cryptography>=42.0.0",
     "paho-mqtt>=2.1.0"
   ],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

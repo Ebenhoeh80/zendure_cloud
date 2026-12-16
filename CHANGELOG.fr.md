@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
+- Correction du manifeste Hassfest : suppression de cryptography comme dépendance d'intégration, déjà fourni par Home Assistant; métadonnées Gold conservées.
+
 ## [1.0.0] - 2026-12-16
 
 - Première version stable en lecture seule : épinglage TLS MQTT live vérifié pour la RootCA privée EMQ de Zendure, soak live HAOS de 12 cycles et métadonnées de qualité Gold.

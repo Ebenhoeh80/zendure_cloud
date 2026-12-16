@@ -11,9 +11,9 @@
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
 Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Préparation de release :** `1.0.0` est la première version stable en lecture seule. `1.0.0` nécessite le [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
+**Préparation de release :** `1.0.1` est la première version stable en lecture seule. `1.0.0` nécessite le [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
 
-**Stable en lecture seule.** L'interface cloud n'est pas documentée officiellement. La version 1.0.0 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
+**Stable en lecture seule.** L'interface cloud n'est pas documentée officiellement. La version 1.0.1 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
 ---
 

@@ -3,7 +3,7 @@
 > English primary version: **English** · Deutsche Fassung: [Deutsch](info.de.md) · Version française: [Français](info.fr.md) · Versión en español: [Español](info.es.md)
 
 Read-only Home Assistant integration for Zendure devices on your Zendure account. It uses the same
-cloud service as the Zendure app. Status: 1.0.0 stable read-only release; the cloud interface is not officially documented. Not affiliated with Zendure.
+cloud service as the Zendure app. Status: 1.0.1 stable read-only release; the cloud interface is not officially documented. Not affiliated with Zendure.
 
 ## What it does
 
