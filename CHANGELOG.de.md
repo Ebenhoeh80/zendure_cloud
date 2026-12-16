@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Öffentlichen Next-Steps-Plan mit P0/P1/P2-Prioritäten, HACS-Katalogbereinigung, Live-Soak, Migration, Messwerten und Platinum-Folgearbeit ergänzt.
+- HACS-/TLS-/README-Status und die 1.0.1-Reifeevidenz dokumentiert verknüpft.
+
 ## [1.0.1] - 2026-12-16
 
 - Hassfest-Manifestkorrektur: cryptography als Integrationsanforderung entfernt, da es bereits von Home Assistant bereitgestellt wird; Gold-Qualitätsmetadaten und Manifestreihenfolge beibehalten.

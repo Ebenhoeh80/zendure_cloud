@@ -40,14 +40,26 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 ## Next
 
-1. **Verification of the battery direction.** The charge flow matched the app once (11 W while charging). One natural AC charging phase was observed against a measuring plug, without an app comparison; charging from PV surplus remains unchecked. A discharge under a known load has not been compared with the app. Further comparisons remain open.
-2. **Verification of the PV channels.** PV1 and PV3 matched the app at one reading. PV2 and PV4 matched the app at 0 W only (one reading). Daylight measurements against the app at non-zero values are still needed for all channels; they decide whether the values are real.
-3. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
-4. **Battery temperature unit.** Three readings exist (Kelvin, offset formula, plain division by 10). A comparison with the app at a known temperature decides.
-5. **Test coverage above 95 percent.** Several modules are below 95 percent (coordinator, crypto, MQTT feed).
-6. **Platinum rules.** The async dependency (paho-mqtt runs in its own thread) and strict typing are not yet done.
-7. **Native-speaker review of the translations.** The translations are machine-made and not yet reviewed by native speakers.
-8. **Authorization-Cloud-Key replacement parity.** Live discovery/MQTT is verified, but HTTP bearer/detail parity is empirically rejected (`code=401`). Shared/guest and expiry/revocation parity remain open. Evidence is in [APP_TOKEN_EMPIRICAL_VERIFICATION.md](APP_TOKEN_EMPIRICAL_VERIFICATION.md), [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) and [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md); gates are in [APP_TOKEN_PARITY_PLAN.md](APP_TOKEN_PARITY_PLAN.md).
+### Priority 0 — finish the release path
+
+1. Merge and release the verified TLS/documentation branch as `v1.0.2` after a manifest bump and green CI.
+2. Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active HACS submission; label assignment and HACS team review are external approval steps.
+3. Close or document obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) as a duplicate/old submission.
+4. Upgrade a live HAOS instance to the final stable release and verify HEMS, MQTT, discovery and rollback behavior.
+
+### Priority 1 — close 1.0 evidence gates
+
+5. Run repeatable live soak for reauth, MQTT outage/reconnect, stale values, shared-device changes and removal/re-add.
+6. Test migration from 0.9.x through 0.12.x and 1.0.x; preserve unique IDs and avoid orphaned pack entities.
+7. Complete app comparisons for battery direction, PV2/PV4, battery temperature, `todayEnergy`, live output/charge power and grid input modes.
+8. Raise coverage for every module, not only for the client package, and keep WSL/CI parity explicit.
+
+### Priority 2 — Gold/Platinum and product maturity
+
+9. Evaluate an async MQTT implementation such as `aiomqtt`; keep plain-TCP compatibility and pinned-TLS behavior.
+10. Review German, French and Spanish translations with native speakers.
+11. Complete Authorization-Cloud-Key discovery/MQTT parity only after live expiry, revoke, reauth and shared/guest verification.
+12. Keep this roadmap, readiness documents, changelogs and public README synchronized after every release.
 
 ## Out of scope
 

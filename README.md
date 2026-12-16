@@ -318,6 +318,7 @@ Start with the [documentation index](docs/README.md), then use:
 - [Findings](docs/FINDINGS.md): which cloud fields are verified, derived or open, with the evidence for each.
 - [Entity catalog](docs/entity-catalog.md): which cloud field becomes which entity, and why others do not.
 - [Releasing](RELEASING.md): release steps.
+- [Next steps](docs/NEXT_STEPS.md): prioritized work and public-write approvals.
 - [Roadmap](docs/roadmap.md): planned work.
 
 ## Development

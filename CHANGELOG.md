@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Added a public next-steps plan with P0/P1/P2 priorities, HACS catalog cleanup, live soak, migration, measurement and Platinum follow-up work.
+- Documented the verified HACS/TLS/readme status and linked the 1.0.1 readiness evidence.
+
 ## [1.0.1] - 2026-12-16
 
 - Hassfest manifest correction: removed cryptography as an integration requirement because it is already bundled by Home Assistant; kept Gold quality-scale metadata and sorted manifest keys.

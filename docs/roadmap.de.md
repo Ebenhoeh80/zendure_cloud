@@ -40,14 +40,26 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 ## Als Nächstes
 
-1. **Prüfung der Akkurichtung.** Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Eine natürliche AC-Ladephase wurde mit einer Messsteckdose beobachtet, ohne App-Vergleich; Laden aus PV-Überschuss ist weiterhin ungeprüft. Eine Entladung unter bekannter Last wurde noch nicht mit der App verglichen. Weitere Vergleiche bleiben offen.
-2. **Prüfung der PV-Kanäle.** PV1 und PV3 stimmten bei einer Ablesung mit der App überein. PV2 und PV4 stimmten nur bei 0 W überein (eine Ablesung). Messungen bei Tageslicht gegen die App mit Werten ungleich 0 sind für alle Kanäle weiter nötig; sie entscheiden, ob die Werte echt sind.
-3. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
-4. **Einheit der Akku-Temperatur.** Es gibt drei Lesarten (Kelvin, Offset-Formel, reine Division durch 10). Ein Abgleich mit der App bei bekannter Temperatur entscheidet.
-5. **Testabdeckung über 95 Prozent.** Mehrere Module liegen unter 95 Prozent (Koordinator, Kryptografie, MQTT-Feed).
-6. **Platinum-Regeln.** Die asynchrone Abhängigkeit (paho-mqtt läuft in einem eigenen Thread) und die strikte Typisierung sind noch nicht erfüllt.
-7. **Muttersprachlerprüfung der Übersetzungen.** Die Übersetzungen sind maschinell erstellt und noch nicht von Muttersprachlern geprüft.
-8. **Ersatzparität für den Authorization-Cloud-Key.** Discovery/MQTT ist live verifiziert, HTTP-Bearer-/Detail-Parität wurde empirisch verworfen (`code=401`). Shared-/Guest- und Ablauf-/Widerrufsparität bleiben offen. Evidenz steht in [APP_TOKEN_EMPIRICAL_VERIFICATION.de.md](APP_TOKEN_EMPIRICAL_VERIFICATION.de.md), [LOGIN_METHOD_COMPARISON.de.md](LOGIN_METHOD_COMPARISON.de.md) und [ENTITY_LOGIN_COMPARISON.de.md](ENTITY_LOGIN_COMPARISON.de.md); Gates stehen in [APP_TOKEN_PARITY_PLAN.de.md](APP_TOKEN_PARITY_PLAN.de.md).
+### Priorität 0 — Releaseweg abschließen
+
+1. Verified-TLS-/Dokumentationsbranch als `v1.0.2` nach Manifestbump und grünem CI zusammenführen und veröffentlichen.
+2. [hacs/default#16528](https://github.com/hacs/default/pull/16528) als einzigen aktiven HACS-Einreichungs-PR behalten; Labelsetzung und HACS-Team-Review sind externe Freigabeschritte.
+3. Veraltete [hacs/default#16514](https://github.com/hacs/default/pull/16514) als Duplikat/eingestellten alten Einreichungs-PR schließen oder dokumentieren.
+4. Eine laufende HAOS-Instanz auf das finale stabile Release aktualisieren und HEMS, MQTT, Discovery und Rollback prüfen.
+
+### Priorität 1 — 1.0-Evidenz schließen
+
+5. Wiederholbaren Live-Soak für Reauth, MQTT-Ausfall/Reconnect, Stale-Values, Shared-Geräte und Geräteslöschung/-wiederhinzufügen durchführen.
+6. Migration von 0.9.x über 0.10.x/0.11.x/0.12.x bis 1.0.x testen; Unique IDs erhalten und doppelte/verwaiste Pack-Entitäten vermeiden.
+7. Akku-Richtung, PV2/PV4, Batterietemperatur-Einheit, `todayEnergy`, Live `outputPower`/`chargePower` und Grid-Input in mehreren Betriebsarten mit der App vergleichen.
+8. Coverage für jedes Modul auf über 95 Prozent erhöhen und WSL-/CI-Parität ausdrücklich prüfen.
+
+### Priorität 2 — Gold/Platinum und Produktreife
+
+9. Eine async MQTT-Implementierung wie `aiomqtt` evaluieren; Klartext-Kompatibilität und verifiziertes TLS erhalten.
+10. Deutsche, französische und spanische Endnutzertexte von Muttersprachlern prüfen.
+11. Authorization-Cloud-Key-Discovery/MQTT erst nach live belegtem Ablauf, Widerruf, Reauth und Shared/Guest-Zugriff abschließen.
+12. Roadmap, Reifeprüfung, Changelogs und öffentliche README nach jedem Release synchron halten.
 
 ## Nicht im Umfang
 

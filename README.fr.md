@@ -318,6 +318,8 @@ Commencez par l’[index de documentation](docs/README.md), puis utilisez :
 - [Constats](docs/FINDINGS.fr.md) : quels champs du cloud sont vérifiés, dérivés ou ouverts, avec les preuves pour chacun.
 - [Catalogue des entités](docs/entity-catalog.fr.md) : quel champ du cloud devient quelle entité, et pourquoi d'autres ne le font pas.
 - [Publier une version](RELEASING.fr.md) : étapes pour publier une version.
+- [Prochaines étapes](docs/NEXT_STEPS.md) : travail priorisé et approbations d'écriture publique.
+- [Prochaines étapes](docs/NEXT_STEPS.md) : travail priorisé et approbations d'écriture publique.
 - [Feuille de route](docs/roadmap.fr.md) : travaux prévus.
 
 ## Développement

@@ -30,6 +30,20 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 - **Vérification de PV1 et PV3 par rapport à l'appli.** Un relevé le 2026-12-11 correspondait à l'appli pour chacune (110 contre 111 W, 125 contre 126 W). Les deux sont activées par défaut. Couvert par `tests/test_mapping.py` et `tests_ha/test_integration.py`. Méthode et limites : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
 
+## Prochaines priorités
+
+1. Finaliser `v1.0.2` sur la branche TLS/documentation vérifiée, puis lancer les validations complètes.
+2. Traiter le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
+3. Ajouter les tests de migration, de soak live, de HACS/HAOS et de mesures non encore vérifiées.
+4. Évaluer une implémentation MQTT asynchrone pour atteindre les règles Platinum.
+
+## Prochaines priorités
+
+1. Finaliser la branche TLS/documentation vérifiée comme `v1.0.2`, puis exécuter toutes les validations.
+2. Gestionner le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
+3. Ajouter les tests de migration, de soak live, HACS/HAOS et les preuves de mesures.
+4. Évaluer une implémentation MQTT asynchrone pour les règles Platinum.
+
 ## Ensuite
 
 1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). Une phase naturelle de charge CA a été observée avec une prise de mesure, sans comparaison avec l'appli ; la charge à partir du surplus PV reste non vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. D'autres comparaisons restent ouvertes.

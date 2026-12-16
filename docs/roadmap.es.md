@@ -30,6 +30,20 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 
 - **Verificación de PV1 y PV3 frente a la app.** Una lectura el 2026-12-11 coincidió con la app en cada una (110 frente a 111 W, 125 frente a 126 W). Ambas están activadas por defecto. Cubierto por `tests/test_mapping.py` y `tests_ha/test_integration.py`. Método y límites: [FINDINGS.es.md](FINDINGS.es.md), sección 17.
 
+## Próximas prioridades
+
+1. Finalizar `v1.0.2` en la rama TLS/documentación verificada y ejecutar todas las validaciones.
+2. Gestionar el PR HACS #16528 y eliminar o documentar el PR duplicado #16514.
+3. Añadir pruebas de migración, soak live, HACS/HAOS y mediciones aún no verificadas.
+4. Evaluar una implementación MQTT asíncrona para las reglas Platinum.
+
+## Próximas prioridades
+
+1. Finalizar la rama TLS/documentación verificada como `v1.0.2` y ejecutar todas las validaciones.
+2. Gestionar el PR HACS #16528 y eliminar o documentar el PR duplicado #16514.
+3. Añadir pruebas de migración, soak live, HACS/HAOS y evidencia de mediciones.
+4. Evaluar una implementación MQTT asíncrona para las reglas Platinum.
+
 ## Siguiente
 
 1. **Verificación del sentido de la batería.** El flujo de carga coincidió una vez con la aplicación (11 W cargando). Se observó una fase natural de carga CA con un enchufe medidor, sin comparación con la app; la carga desde excedente FV sigue sin comprobarse. Una descarga con una carga conocida no se ha comparado con la aplicación. Siguen pendientes más comparaciones.

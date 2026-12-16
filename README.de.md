@@ -318,6 +318,7 @@ Beginne mit dem [Dokumentationsindex](docs/README.md), danach:
 - [Erkenntnisse](docs/FINDINGS.de.md): welche Cloud-Felder bestätigt, abgeleitet oder offen sind, mit Belegen.
 - [Entitätenübersicht](docs/entity-catalog.de.md): welches Cloud-Feld zu welcher Entität wird und warum andere nicht.
 - [Freigabe](RELEASING.de.md): Schritte zur Freigabe.
+- [Nächste Schritte](docs/NEXT_STEPS.de.md): priorisierte Arbeit und öffentliche Schreibfreigaben.
 - [Roadmap](docs/roadmap.de.md): geplante Arbeiten.
 
 ## Entwicklung

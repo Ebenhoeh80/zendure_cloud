@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Plan public des prochaines étapes ajouté avec priorités P0/P1/P2, nettoyage du catalogue HACS, soak live, migration, preuves de mesures et travaux Platinum.
+- Statut HACS/TLS/README et lien vers les preuves de préparation 1.0.1 documentés.
+
 ## [1.0.1] - 2026-12-16
 
 - Correction du manifeste Hassfest : suppression de cryptography comme dépendance d'intégration, déjà fourni par Home Assistant; métadonnées Gold conservées.

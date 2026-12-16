@@ -318,6 +318,8 @@ Empieza por el [índice de documentación](docs/README.md) y continúa con:
 - [Hallazgos](docs/FINDINGS.es.md): qué campos de la nube están verificados, derivados o abiertos, con la evidencia de cada uno.
 - [Catálogo de entidades](docs/entity-catalog.es.md): qué campo de la nube se convierte en qué entidad, y por qué otros no.
 - [Publicar una versión](RELEASING.es.md): pasos para publicar una versión.
+- [Próximos pasos](docs/NEXT_STEPS.md): trabajo priorizado y aprobaciones de escritura pública.
+- [Próximos pasos](docs/NEXT_STEPS.md): trabajo priorizado y aprobaciones de escritura pública.
 - [Hoja de ruta](docs/roadmap.es.md): trabajo previsto.
 
 ## Desarrollo
