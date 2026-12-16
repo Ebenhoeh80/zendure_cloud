@@ -247,7 +247,17 @@ class ZendureMqttFeed:
         if credentials.tls:
             if credentials.tls_verify:
                 _verify_zendure_tls_certificate(credentials.host, credentials.port)
-            client.tls_set(cert_reqs=ssl.CERT_NONE)
+                client.tls_set(
+                    ca_certs=str(_ZENDURE_MQTT_ROOT),
+                    cert_reqs=ssl.CERT_REQUIRED,
+                    tls_version=ssl.PROTOCOL_TLS_CLIENT,
+                )
+                # The broker uses a private RootCA and may not expose a public DNS SAN.
+                # Certificate chain verification remains CERT_REQUIRED; only hostname checking
+                # is disabled after the separate Zendure host allowlist and chain preflight.
+                client.tls_insecure_set(True)
+            else:
+                client.tls_set(cert_reqs=ssl.CERT_NONE)
         self._client = client
         client.connect_async(credentials.host, credentials.port, keepalive=KEEPALIVE_S)
         client.loop_start()

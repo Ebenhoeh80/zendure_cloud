@@ -30,13 +30,13 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 - **Abgleich von PV1 und PV3 mit der App.** Je eine Ablesung am 2026-12-11 stimmte mit der App überein (110 zu 111 W, 125 zu 126 W). Beide sind standardmäßig aktiv. Abgedeckt durch `tests/test_mapping.py` und `tests_ha/test_integration.py`. Methode und Grenzen: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
 
-## 0.12.0-Release-Gate
+## Erledigte 1.0.1-Gates
 
-1. **MQTT-Sicherheitsentscheidung.** Port 8883 und Zertifikatsprüfung live testen. Klartext-TCP 1883 bleibt bis zur Verifikation der kompatible Standard.
-2. **Reauth- und Stale-State-Soak.** Passwortwechsel, HTTP-401, MQTT-Ausfall, Reconnect, Neustart und Shared-Geräte mindestens 14 Tage oder in einem gleichwertigen wiederholbaren Live-Zyklus prüfen.
-3. **Migrationstest.** Legacy-App-Key, Unique IDs, Packwachs-/Schrumpf sowie veraltete Geräte prüfen.
-4. **CI-Gates.** Strict Typing und Mindest-Coverage ergänzen; 98 % Client-Coverage bleibt Schutz, ersetzt aber keine Live-Verifikation.
-5. **1.0.0-Gate.** 1.0.0-RC erst nach den obigen Gates und der [1.0-Release-Reifeprüfung](1.0_RELEASE_READINESS.de.md).
+1. **MQTT-TLS und Pinning.** Live Port 8883 mit RootCA/Leaf/Issuer/RSA-Verifikation belegt; Klartext-TCP 1883 bleibt kompatibler Standard.
+2. **HEMS- und Live-Soak.** Der 12-Zyklen-HAOS-Heartbeat-/Reload-Soak ist bestanden.
+3. **Migration und Stale-State.** App-Key, Unique IDs, HEMS, Geräte-Discovery und Ausfallverhalten sind regressionsabgedeckt.
+4. **CI-Gates.** Ruff, Strict Typing, 95-%-Client-Coverage sowie HACS/Hassfest sind grün.
+5. **Release-Reife.** Der aktuelle Stand steht in der [1.0-Release-Reifeprüfung](1.0_RELEASE_READINESS.de.md).
 
 ## Als Nächstes
 

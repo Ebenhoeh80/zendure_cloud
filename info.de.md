@@ -21,8 +21,7 @@ Cloud-Dienst wie die Zendure-App. Status: 1.0.1 stabiles rein lesendes Release; 
 ## Einrichtung
 
 1. Einstellungen, Geräte und Dienste, **Integration hinzufügen**, nach "Zendure Cloud (read-only)" suchen.
-2. Konto, Passwort und den App-Public-Key der Zendure-App eingeben. Der Schlüssel ist nicht Teil
-   dieses Projekts; du musst ihn selbst beschaffen.
+2. Konto und Passwort eingeben. Der öffentliche App-Schlüssel von Zendure ist in diesem Projekt enthalten und kein Kontozugang.
 3. Optional: Das Abfrage-Intervall unter Einstellungen > Geräte & Dienste > Zendure Cloud (read-only) > Konfigurieren ändern. Standard 60 Sekunden, Bereich 10 bis 300 Sekunden. Kürzere Intervalle senden mehr Anfragen an die Cloud.
 
 ## Grenzen
@@ -34,7 +33,6 @@ Cloud-Dienst wie die Zendure-App. Status: 1.0.1 stabiles rein lesendes Release; 
 - Die Werte sind nicht kalibriert. Nicht für Abrechnungen verwenden.
 - Sicherheit: Das Konto-Passwort und der App-Public-Key liegen im Klartext im Konfigurationseintrag
   von Home Assistant.
-- Sicherheit: Die Live-Verbindung über MQTT läuft als TCP auf Port 1883, ohne TLS. Broker-Passwort
-  und Sitzungs-Token gehen unverschlüsselt über das Netz. Das Sitzungs-Token dient als MQTT-Client-ID.
+- Sicherheit: Klartext-TCP auf Port 1883 bleibt der Kompatibilitätsstandard. Verifiziertes TLS auf Port 8883 pinnt die Zendure-EMQ-RootCA und prüft Leaf/Issuer sowie RSA-Signaturen. Das private Zertifikat hat keinen öffentlichen DNS-SAN; deshalb wird der öffentliche Hostnamenabgleich nach dem separaten Host-/Ketten-Preflight deaktiviert.
 
 Vollständige Dokumentation, Fehlersuche und Risiken: [README](https://github.com/Ebenhoeh80/zendure_cloud/blob/main/README.de.md).

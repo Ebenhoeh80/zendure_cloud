@@ -135,7 +135,7 @@ Los números de serie, las claves de dispositivo y las direcciones de red nunca 
 
 ## 6. Broker MQTT
 
-- **Conexión.** Host de `iotUrl`, puerto 1883 por defecto para TCP sin cifrar. El puerto 8883 está disponible como modo TLS opcional. La prueba live llegó a 8883, pero no se estableció la verificación estándar del certificado; el modo TLS 0.12.0 no verifica el certificado y debe considerarse solo cifrado. El código no usa TLS. No se ha comprobado si el broker también ofrece TLS.
+- **Conexión.** Host de `iotUrl`, puerto 1883 por defecto para TCP sin cifrar. El puerto 8883 es opcional. Cuando se activa, el cliente ejecuta un preflight de la lista de hosts, la RootCA privada, leaf/emisor y firmas, y exige una cadena firmada por la RootCA Zendure fijada. Como el certificado live no tiene SAN DNS público, la comprobación pública del nombre de host se desactiva después del preflight separado.
 - **Credenciales.** Nombre de usuario de `iotUserName`. Contraseña de `iotPassword`, descifrada como se describe en la sección 4. El ID de cliente es el token de sesión. Por tanto, el token se envía en texto plano con la conexión. Si el broker lo registra no está verificado.
 - **Keepalive y reconexión.** Keepalive de 30 s. Tras una conexión perdida, paho espera entre 1 s y 300 s antes de volver a intentarlo.
 - **Sentido.** La integración solo se suscribe. Nunca publica.

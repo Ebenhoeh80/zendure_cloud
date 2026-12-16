@@ -14,7 +14,7 @@ El repositorio tiene dos capas.
 - `api.py`: cliente HTTP (`ZendureApi`), gestión de sesiones, búsqueda de dispositivos, tipos de error `ApiError` y `AuthError`.
 - `mapping.py`: convierte los datos brutos de la nube en objetos `Measurement` con clave, valor, unidad, estado de evidencia y una breve nota de origen.
 - `mqtt_feed.py`: analizador de los mensajes en vivo `/report` y de energía, y el enrutamiento de los temas. Cubierto por pruebas.
-- `mqtt_live.py`: flujo en vivo a través del broker MQTT de la nube (paho-mqtt), en TCP sin cifrar por el puerto 1883, sin TLS. Solo se suscribe y nunca publica.
+- `mqtt_live.py`: flujo en vivo a través del broker MQTT de la nube (paho-mqtt), TCP sin cifrar en el puerto 1883 por defecto; TLS opcional en el puerto 8883 con preflight de RootCA/hoja/emisor/firmas y verificación de cadena Paho. Solo se suscribe y nunca publica.
 
 El paquete cliente no importa Home Assistant. Esto es lo que permite ejecutar las pruebas de la biblioteca sin Home Assistant (véase la sección 2).
 

@@ -185,7 +185,7 @@ Les workflows ne contiennent ni étape mypy ni seuil de couverture.
 - **Valeurs en direct.** Le sens des valeurs SolarFlow en direct n'est pas validé.
 - **Accès invité et partagé.** Vérifié par un test du mainteneur sur une instance en service, non reproductible à partir du dépôt.
 - **Sessions.** Une session active par compte est observée dans les tests. Non vérifié indépendamment.
-- **Transport MQTT.** Le code se connecte au port 1883 sans TLS. La question de savoir si le broker propose aussi TLS n'a pas été vérifiée. Le jeton de session est l'identifiant de client MQTT ; s'il apparaît dans les journaux du broker n'est pas vérifié.
+- **Transport MQTT.** TCP clair sur le port 1883 reste le mode de compatibilité. Le port 8883 est facultatif et fait un preflight des hôtes Zendure autorisés, de la RootCA privée épinglée, du leaf/issuer et des signatures RSA. Paho exige aussi une chaîne signée par la RootCA épinglée ; la vérification publique du nom d'hôte est désactivée, car le certificat live n'a pas de SAN DNS public. Le jeton de session reste l'identifiant client MQTT.
 - **Pagination du chemin partagé.** Seule la première page des systèmes domestiques (50 entrées) est lue.
 - **Jeton refusé dans le chemin partagé.** Il est traité comme un échec du chemin partagé (pause), et non comme un déclencheur de connexion.
 - **Réponse non JSON à la liste d'appareils du consommateur.** Signalée comme « non joignable ».

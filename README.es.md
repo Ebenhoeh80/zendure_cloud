@@ -11,7 +11,7 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni control de dispositivos.
 
-**Preparación de release:** `1.0.1` es la primera versión estable de solo lectura. `1.0.0` necesita el [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
+**Estado de release:** `1.0.1` es la versión estable de solo lectura. Las pruebas y los puntos pendientes están documentados en la [evaluación de preparación 1.0](docs/1.0_RELEASE_READINESS.md).
 
 **Estable de solo lectura.** La interfaz de la nube no está documentada oficialmente. La versión 1.0.1 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
@@ -31,6 +31,7 @@ Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni co
 - **Nube solo de lectura** — sin cambios de ajustes ni comandos a dispositivos.
 - **Consulta de la nube más valores MQTT en vivo** — cada 60 segundos por defecto, con actualizaciones MQTT entre consultas si el broker está disponible.
 - **Lecturas por pack de batería** — SOC, potencia, corriente, estado y estado de calefacción para cada pack informado (packs 1–8); no se muestran números de serie.
+- **Estado HEMS** — un sensor binario por SolarFlow indica un latido MQTT `properties/energy` recibido durante los últimos 60 segundos.
 - **Dispositivos propios y compartidos** — cuenta principal y acceso de invitado o familiar.
 - **Estado de evidencia** — cada sensor expone `evidence_status`: `verified`, `derived` o `hypothesis`.
 - **Hipótesis desactivadas por defecto** — los campos no confirmados se crean, pero quedan desactivados.
@@ -74,6 +75,7 @@ No se admite protocolo local, escritura en la nube, publicación MQTT ni control
 - Los valores no están calibrados y no deben usarse para facturación.
 - No se usa acceso local a los dispositivos.
 - Las sesiones de la app y el uso compartido pueden afectar al inicio de sesión; véase **Cuentas y app de Zendure**.
+- Cuando **Añadir a HEMS** está desactivado en la app de Zendure, las listas de cuenta o de sistema pueden omitir temporalmente el SolarFlow. Las entradas existentes del registro de Home Assistant se conservan y el endpoint de detalle solo de lectura se consulta directamente.
 - El comportamiento MQTT se describe en **Seguridad y privacidad**.
 
 ---
@@ -185,6 +187,7 @@ Los nombres de las entidades provienen de las traducciones de la integración. L
 | SolarFlow, verificado o derivado | Salida a la casa (`verified`), toma fuera de red (`derived`, comparación de potencia pendiente), potencia FV total, entradas PV 1 y 3 (`verified`), entradas PV 2 y 4 (`derived`, solo 0 W) | `verified`, `derived` | sí |
 | SolarFlow, total de energía FV | Total de energía FV (calculado): suma de las cuatro entradas FV | `derived` | sí |
 | SolarFlow, no verificado | Potencia de la batería (suma), salida AC y DC, tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
+| Estado HEMS de SolarFlow | Sensor binario `sf_hems_active` por SolarFlow; on significa que llegó un latido MQTT `properties/energy` reciente en los últimos 60 segundos | `derived` | sí |
 | Valores en vivo por MQTT | Los valores del Smart Meter actualizan las entidades existentes. La potencia de salida y la potencia de carga del SolarFlow son dos entidades nuevas. | `derived` (Smart Meter); `hypothesis` (SolarFlow) | sí (Smart Meter); no (SolarFlow) |
 
 La potencia FV total (`solarInputPower`, `sf_pv_power_w`) está verificada mediante una comparación aproximadamente simultánea el 2026-12-11 hacia las 09:15: la app mostró 266 W y la entidad directa de Home Assistant 270 W (recorder a las 09:15:10). Está activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. Esto no verifica la energía FV calculada ni resuelve la anterior discrepancia de 11 W con los canales.
@@ -242,7 +245,7 @@ La evidencia en directo, unitaria, simulada y de hardware se mantiene separada. 
 ## Seguridad y privacidad
 
 - **Almacenada en texto plano.** La contraseña de la cuenta se guarda en texto plano en la entrada de configuración de Home Assistant. El almacenamiento es local, pero no está cifrado. Cualquiera con acceso a tu configuración de Home Assistant o a una copia de seguridad puede leerla. La clave pública de la app está en el código fuente y no es una credencial de cuenta; la migración de entradas de versión 1 elimina la copia si coincide con la clave incluida. Las claves antiguas personalizadas que sean distintas se conservan por compatibilidad.
-- **MQTT es configurable.** TCP sin cifrar en el puerto 1883 sigue siendo el predeterminado. 0.12.0 añade TLS opcional en el puerto 8883; la verificación live del certificado no está establecida. El modo cifra el transporte, pero no verifica una cadena de confianza. La integración se conecta al broker MQTT de la nube como TCP sin cifrar en el puerto 1883. El código no usa TLS. No se ha comprobado si el broker ofrece TLS. El nombre de usuario del broker, la contraseña del broker (descifrada de la respuesta de inicio de sesión) y el token de sesión (usado como ID de cliente) viajan sin cifrar por esta conexión. Cualquiera que pueda leer el tráfico entre tu host de Home Assistant y el broker puede leerlos.
+- **MQTT configurable.** TCP sin cifrar en el puerto 1883 sigue siendo el modo de compatibilidad. El TLS del puerto 8883 es opcional y valida la lista autorizada de hosts MQTT de Zendure, la RootCA EMQ fijada, la validez hoja/emisor y las firmas RSA. El broker en vivo usa una RootCA privada sin SAN DNS público; por eso la comprobación pública del nombre de host se desactiva después del preflight separado de host y cadena. La conexión Paho sigue exigiendo una cadena de certificado firmada por la RootCA fijada. Las credenciales del broker y el token de sesión no se escriben en los registros ni se exportan en los diagnósticos.
 - **Registros.** La integración no escribe la contraseña ni los tokens en el registro de Home Assistant.
 - **Diagnósticos.** La descarga de diagnósticos oculta la cuenta, la contraseña, la clave de la app, y el identificador y el título de la entrada. Los dispositivos aparecen solo como `device_1`, `device_2` y así sucesivamente, sin ID ni nombres de dispositivo.
 - **Sin comandos, nada publicado.** La integración solo envía solicitudes de lectura a la nube. No publica nada en el broker MQTT.

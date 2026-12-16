@@ -186,7 +186,7 @@ Die Workflows enthalten keinen mypy-Schritt und keine Schwelle für die Testabde
 - **Live-Werte.** Die Richtung der Live-Werte von SolarFlow ist nicht geprüft.
 - **Gast- und geteilter Zugang.** Durch einen Maintainer-Test auf einer Live-Instanz geprüft, im Repository nicht reproduzierbar.
 - **Sitzungen.** Eine aktive Sitzung je Konto wird in Tests beobachtet. Nicht unabhängig geprüft.
-- **MQTT-Transport.** Klartext-TCP auf Port 1883 bleibt Standard. 0.12.0 ergänzt einen optionalen TLS-Modus auf Port 8883; Live-Zertifikatsprüfung ist nicht belegt, daher ist der Modus nur Verschlüsselungsmodus. Ob der Broker auch TLS anbietet, ist nicht geprüft. Das Sitzungstoken ist die MQTT-Client-ID; ob es in Broker-Protokollen erscheint, ist unbestätigt.
+- **MQTT-Transport.** Klartext-TCP auf Port 1883 bleibt der Kompatibilitätsstandard. Port 8883 ist optional und führt einen Preflight für erlaubte Zendure-Hosts, eingebettete private RootCA, Leaf/Issuer und RSA-Signaturen aus. Paho verlangt außerdem eine von der eingebetteten RootCA signierte Kette; der öffentliche Hostnamenabgleich ist deaktiviert, weil das Live-Zertifikat keinen öffentlichen DNS-SAN hat. Das Sitzungstoken ist die MQTT-Client-ID.
 - **Seitenweise Abfrage geteilter Systeme.** Es wird nur die erste Seite der Heimsysteme (50 Einträge) gelesen.
 - **Abgelehntes Token im geteilten Pfad.** Wird als Fehler des geteilten Pfads behandelt (Pause), nicht als Auslöser einer Anmeldung.
 - **Keine JSON-Antwort auf die Geräte-Liste des Kontos.** Wird als „nicht erreichbar“ gemeldet.

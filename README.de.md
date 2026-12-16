@@ -11,7 +11,7 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Release-Reife:** `1.0.1` ist das erste stabile rein lesende Release. `1.0.0` benötigt das [1.0.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
+**Release-Status:** `1.0.1` ist das stabile rein lesende Release. Die Evidenz und verbleibenden offenen Punkte stehen in der [1.0-Release-Reifeprüfung](docs/1.0_RELEASE_READINESS.de.md).
 
 **Stabiles Rein-Lese-Release.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 1.0.1 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
@@ -31,6 +31,7 @@ Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll un
 - **Nur lesende Cloud-Integration** — keine Einstellungsänderungen und keine Gerätebefehle.
 - **Cloud-Abfrage plus MQTT-Livewerte** — standardmäßig alle 60 Sekunden, mit MQTT-Aktualisierung dazwischen, sofern der Broker erreichbar ist.
 - **Batterypack-Einzelwerte** — SOC, Leistung, Strom, Zustand und Heizzustand je gemeldetem Pack (Packs 1–8); keine Pack-Seriennummern werden angezeigt.
+- **HEMS-Status** — je SolarFlow ein Binärsensor für einen frischen `properties/energy`-MQTT-Heartbeat innerhalb von 60 Sekunden.
 - **Eigene und freigegebene Geräte** — Hauptkonto sowie Gast- oder Familienfreigaben.
 - **Evidenzstatus** — jeder Sensor enthält `evidence_status`: `verified`, `derived` oder `hypothesis`.
 - **Hypothesen standardmäßig deaktiviert** — unbestätigte Felder werden angelegt, bleiben aber deaktiviert.
@@ -244,7 +245,7 @@ Live-, Unit-Test-, Mock- und Hardware-Evidenz bleiben getrennt. Einzelbeispiele 
 ## Sicherheit und Datenschutz
 
 - **Im Klartext gespeichert.** Das Konto-Passwort liegt im Klartext im Home-Assistant-Konfigurationseintrag. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann es lesen. Der öffentliche App-Schlüssel ist im Quellcode enthalten und kein Kontozugang; bei Version-1-Einträgen wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht. Abweichende benutzerdefinierte Alt-Schlüssel bleiben aus Kompatibilitätsgründen erhalten.
-- **MQTT-Transport ist konfigurierbar.** Klartext-TCP auf Port 1883 bleibt der Kompatibilitätsstandard. Ein optionaler, verifizierter TLS-Modus auf Port 8883 ist verfügbar. Die TLS-Prüfung verwendet eine Positivliste der Zendure-MQTT-Hosts, eine eingebettete RootCA sowie Gültigkeits- und RSA-Signaturprüfungen des Leaf-/Issuer-Pfads; der Live-Broker verwendet eine private EMQ-RootCA und keinen öffentlichen DNS-SAN. Broker-Credentials und Sitzungstoken werden weder in Logs noch Diagnostics ausgegeben.
+- **MQTT-Transport ist konfigurierbar.** Klartext-TCP auf Port 1883 bleibt der Kompatibilitätsstandard. Ein optionaler TLS-Modus auf Port 8883 prüft die Positivliste der Zendure-MQTT-Hosts, die eingebettete EMQ-RootCA, Leaf-/Issuer-Gültigkeit und RSA-Signaturen. Der Live-Broker verwendet eine private RootCA und keinen öffentlichen DNS-SAN; deshalb wird der öffentliche Hostnamenabgleich nach dem separaten Host-/Ketten-Preflight absichtlich deaktiviert. Die Paho-Verbindung verlangt weiterhin eine von der eingebetteten RootCA signierte Zertifikatskette. Broker-Credentials und Sitzungstoken werden weder in Logs noch Diagnostics ausgegeben.
 - **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
 - **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
 - **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts am MQTT-Broker.

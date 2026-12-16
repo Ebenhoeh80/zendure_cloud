@@ -60,7 +60,7 @@
         },
         "data_description": {
           "poll_interval_s": "Interval for cloud polling in seconds (10 to 300, default 60). Shorter intervals send more requests to the Zendure cloud.",
-          "mqtt_tls": "Use encrypted MQTT on port 8883. Certificate verification is not available in this release, so enable only if you accept this risk. Plain TCP on port 1883 remains available."
+          "mqtt_tls": "Use verified MQTT on port 8883. The integration validates the pinned Zendure EMQ RootCA, leaf/issuer validity and RSA signatures. Plain TCP on port 1883 remains available for compatibility."
         }
       }
     }

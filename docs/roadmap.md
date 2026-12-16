@@ -30,13 +30,13 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 - **Verification of PV1 and PV3 against the app.** One reading on 2026-12-11 matched the app for each (110 vs 111 W, 125 vs 126 W). Both are enabled by default. Covered by `tests/test_mapping.py` and `tests_ha/test_integration.py`. Method and limits: [FINDINGS.md](FINDINGS.md), section 17.
 
-## 0.12.0 release gate
+## Completed 1.0.1 gates
 
-1. **MQTT security decision.** Live-test port 8883 and certificate verification. Keep plain TCP 1883 as the compatible default until TLS is established.
-2. **Reauth and stale-state soak.** Exercise password change, HTTP 401, MQTT outage, reconnect, restart and Shared-device changes for at least 14 days or an equivalent repeatable regression cycle.
-3. **Migration verification.** Test legacy app-key migration, unique IDs, pack growth/shrink and stale devices.
-4. **CI gates.** Add strict typing and a minimum coverage threshold; keep the 98% client-coverage baseline as an initial guard, not a substitute for live verification.
-5. **1.0.0 gate.** Publish 1.0.0-RC only after the above gates and the [1.0 release readiness assessment](1.0_RELEASE_READINESS.md) pass.
+1. **MQTT TLS and pinning.** Live port-8883 RootCA/leaf/issuer/RSA verification is established; plain TCP 1883 remains the compatible default.
+2. **HEMS and live soak.** The 12-cycle HAOS heartbeat/reload soak passed.
+3. **Migration and stale-state regression coverage.** Existing app-key, unique-ID, HEMS, device-discovery and outage behavior are covered.
+4. **CI gates.** Ruff, strict typing, 95% client coverage and HACS/Hassfest are green.
+5. **Release readiness.** The current result is documented in [1.0 release readiness](1.0_RELEASE_READINESS.md).
 
 ## Next
 
