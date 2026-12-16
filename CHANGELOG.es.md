@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Candidato 1.0.2: alineación del manejo verificado de cadenas TLS MQTT con Paho, sincronización de documentación pública README/seguridad/engineering y pruebas de próximos pasos.
+
 - Añadido un plan público de próximos pasos con prioridades P0/P1/P2, limpieza del catálogo HACS, soak live, migración, evidencia de medidas y trabajo Platinum.
 - Documentado el estado HACS/TLS/README y enlazadas las pruebas de preparación 1.0.1.
 

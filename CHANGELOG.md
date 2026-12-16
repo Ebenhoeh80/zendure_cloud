@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Candidate 1.0.2: align verified MQTT TLS chain handling with Paho certificate requirements, synchronize public README/security/engineering documentation and add public next-steps evidence.
+
 - Added a public next-steps plan with P0/P1/P2 priorities, HACS catalog cleanup, live soak, migration, measurement and Platinum follow-up work.
 - Documented the verified HACS/TLS/readme status and linked the 1.0.1 readiness evidence.
 

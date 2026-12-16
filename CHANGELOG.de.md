@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- Kandidat 1.0.2: Verifizierte MQTT-TLS-Kettenhandlung mit Paho-Zertifikatanforderungen abgleichen sowie öffentliche README-/Security-/Engineering-Dokumentation und Next-Steps-Evidenz synchronisieren.
+
 - Öffentlichen Next-Steps-Plan mit P0/P1/P2-Prioritäten, HACS-Katalogbereinigung, Live-Soak, Migration, Messwerten und Platinum-Folgearbeit ergänzt.
 - HACS-/TLS-/README-Status und die 1.0.1-Reifeevidenz dokumentiert verknüpft.
 
