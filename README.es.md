@@ -11,9 +11,9 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni control de dispositivos.
 
-**Preparación de release:** `0.13.1` es una beta. `1.0.0` necesita el [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
+**Preparación de release:** `1.0.0` es la primera versión estable de solo lectura. `1.0.0` necesita el [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
 
-**Beta.** La interfaz de la nube no está documentada oficialmente. La versión 0.13.0 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Estable de solo lectura.** La interfaz de la nube no está documentada oficialmente. La versión 1.0.0 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 ---
 
@@ -218,6 +218,18 @@ Añádelos en la sección de batería del panel de energía: el total cargado co
 
 Un valor como `19859 kWh` es un contador acumulado, equivalente a `19,859 MWh` desde la base del contador. No es consumo diario ni anual. No uses los contadores acumulados como fuente periódica. Los dos valores diarios usan `TOTAL` con un `last_reset` a medianoche UTC (01:00 CET / 02:00 CEST), para que el reinicio de la 1 h se trate como reset y no como energía negativa. La exportación de hoy todavía debe confirmarse con la app de Zendure; las estadísticas negativas antiguas no se reescriben retroactivamente.
 
+## Estado de la evidencia
+
+Las afirmaciones públicas usan esta nomenclatura:
+
+- **verified** — comportamiento comprobado varias veces o de forma independiente;
+- **measured** — medición en directo con fecha, fuente o entorno de prueba;
+- **derived** — calculado o inferido a partir de valores observados;
+- **hypothesis** — plausible, pero no confirmado;
+- **unknown** — sin evidencia; no supone garantía de implementación ni de soporte.
+
+La evidencia en directo, unitaria, simulada y de hardware se mantiene separada. Los ejemplos y comparaciones abiertas se conservan en el [catálogo de entidades](docs/entity-catalog.es.md) y en los [hallazgos](docs/FINDINGS.es.md). Una comparación con la aplicación no convierte automáticamente en resultados verificados toda una gama de productos ni todos los modos de funcionamiento.
+
 ## Fuentes de datos y actualidad
 
 - **Consulta de la nube.** Con el intervalo de consulta (60 segundos por defecto, véase la sección Intervalo de consulta), con una sesión por cuenta. Un nuevo inicio de sesión solo ocurre cuando la nube rechaza la sesión.
@@ -295,6 +307,8 @@ El ID de la entidad depende del nombre de tu dispositivo y del idioma de Home As
 | Las entidades muestran "unavailable" | Descarga los diagnósticos (menú de la entrada, Descargar diagnósticos). Muestran los últimos valores y el estado de cada uno, sin credenciales. |
 
 ## Documentación
+
+Empieza por el [índice de documentación](docs/README.md) y continúa con:
 
 - [Notas de ingeniería](docs/ENGINEERING.es.md): arquitectura, modos de fallo y comprobaciones de calidad.
 - [Notas de la API](docs/API.es.md): las interfaces de la nube que lee la integración, solo lectura.

@@ -2,7 +2,7 @@
 
 > English primary version: [English](info.md) · Deutsche Fassung: [Deutsch](info.de.md) · Version française: **Français** · Versión en español: [Español](info.es.md)
 
-Intégration Home Assistant en lecture seule pour les appareils Zendure de votre compte Zendure. Elle utilise le même service cloud que l'application Zendure. Statut : bêta, car l'interface du cloud n'est pas documentée officiellement. Non affiliée à Zendure.
+Intégration Home Assistant en lecture seule pour les appareils Zendure de votre compte Zendure. Elle utilise le même service cloud que l'application Zendure. Statut : 1.0.0 stable en lecture seule; l'interface cloud n'est pas documentée officiellement. Non affiliée à Zendure.
 
 ## Fonctions
 

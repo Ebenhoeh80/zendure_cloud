@@ -11,9 +11,9 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Release-Reife:** `0.13.1` ist Beta-Qualität. `1.0.0` benötigt das [1.0.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
+**Release-Reife:** `1.0.0` ist das erste stabile rein lesende Release. `1.0.0` benötigt das [1.0.0-Release-Gate](docs/1.0_RELEASE_READINESS.de.md).
 
-**Beta.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 0.13.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Stabiles Rein-Lese-Release.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 1.0.0 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 ---
 
@@ -220,6 +220,18 @@ Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ al
 
 Ein Wert wie `19859 kWh` ist ein kumulierter Zählerstand und entspricht `19,859 MWh` seit der Zählerbasis. Er ist kein Tages- oder Jahresverbrauch. Verwende für Periodenansichten nicht die kumulierten Zähler als Netzbezug/-einspeisung. Beide Tageswerte verwenden `TOTAL` mit UTC-Midnight-`last_reset` (01:00 CET / 02:00 CEST), damit der 1-Uhr-Reset als Reset statt als negativer Energiezuwachs behandelt wird. Die Einspeisung heute ist noch nicht vollständig gegen die Zendure-App bestätigt. Bereits gespeicherte negative Langzeitwerte werden nicht rückwirkend umgeschrieben.
 
+## Evidenzstatus
+
+Öffentliche Aussagen verwenden folgende Einordnung:
+
+- **verified** — wiederholt oder unabhängig geprüftes Verhalten;
+- **measured** — Live-Messung mit Datum, Quelle oder Testumgebung;
+- **derived** — aus beobachteten Werten berechnet oder abgeleitet;
+- **hypothesis** — plausibel, aber noch nicht bestätigt;
+- **unknown** — keine Evidenz; kein Hinweis auf Implementierungs- oder Support-Sicherheit.
+
+Live-, Unit-Test-, Mock- und Hardware-Evidenz bleiben getrennt. Einzelbeispiele und offene Vergleiche stehen im [Entitätenkatalog](docs/entity-catalog.de.md) und in den [Erkenntnissen](docs/FINDINGS.de.md). Ein App-Vergleich macht nicht automatisch die gesamte Produktlinie oder jeden Betriebsmodus verifiziert.
+
 ## Datenquellen und Aktualität
 
 - **Abfrage der Cloud.** Im Abfrage-Intervall (standardmäßig 60 Sekunden, siehe Abschnitt Abfrage-Intervall), mit einer Sitzung pro Konto. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt.
@@ -232,7 +244,7 @@ Ein Wert wie `19859 kWh` ist ein kumulierter Zählerstand und entspricht `19,859
 ## Sicherheit und Datenschutz
 
 - **Im Klartext gespeichert.** Das Konto-Passwort liegt im Klartext im Home-Assistant-Konfigurationseintrag. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann es lesen. Der öffentliche App-Schlüssel ist im Quellcode enthalten und kein Kontozugang; bei Version-1-Einträgen wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht. Abweichende benutzerdefinierte Alt-Schlüssel bleiben aus Kompatibilitätsgründen erhalten.
-- **MQTT-Transport ist konfigurierbar.** Klartext-TCP auf Port 1883 bleibt der Standard. 0.12.0 ergänzt einen optionalen TLS-Modus auf Port 8883; die Live-Zertifikatsprüfung ist nicht belegt. Das Aktivieren verschlüsselt den Transport, verifiziert aber keine vertrauenswürdige Zertifikatskette. Die Integration verbindet sich als unverschlüsseltes TCP auf Port 1883 mit dem MQTT-Broker der Cloud. Der Code verwendet kein TLS. Ob der Broker TLS anbietet, ist nicht geprüft. Der Broker-Benutzername, das Broker-Passwort (aus der Anmeldeantwort entschlüsselt) und das Sitzungs-Token (als Client-ID) gehen unverschlüsselt über diese Verbindung. Wer den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann sie lesen.
+- **MQTT-Transport ist konfigurierbar.** Klartext-TCP auf Port 1883 bleibt der Kompatibilitätsstandard. Ein optionaler, verifizierter TLS-Modus auf Port 8883 ist verfügbar. Die TLS-Prüfung verwendet eine Positivliste der Zendure-MQTT-Hosts, eine eingebettete RootCA sowie Gültigkeits- und RSA-Signaturprüfungen des Leaf-/Issuer-Pfads; der Live-Broker verwendet eine private EMQ-RootCA und keinen öffentlichen DNS-SAN. Broker-Credentials und Sitzungstoken werden weder in Logs noch Diagnostics ausgegeben.
 - **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
 - **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
 - **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts am MQTT-Broker.
@@ -297,6 +309,8 @@ Die Entitäts-ID hängt von deinem Gerätenamen und der Sprache von Home Assista
 | Entitäten zeigen „nicht verfügbar“ | Lade die Diagnose herunter (Menü des Eintrags, Diagnose herunterladen). Sie zeigt die letzten Werte und den Status jedes Werts, ohne Anmeldedaten. |
 
 ## Dokumentation
+
+Beginne mit dem [Dokumentationsindex](docs/README.md), danach:
 
 - [Entwicklungsnotizen](docs/ENGINEERING.de.md): Aufbau, Fehlerfälle und Qualitätsprüfungen.
 - [API-Notizen](docs/API.de.md): die Cloud-Schnittstellen, die die Integration nur lesend nutzt.

@@ -11,9 +11,9 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Release readiness:** `0.13.1` is beta quality. `1.0.0` requires the [1.0.0 release gate](docs/1.0_RELEASE_READINESS.md).
+**Release readiness:** `1.0.0` is the first stable read-only release. `1.0.0` requires the [1.0.0 release gate](docs/1.0_RELEASE_READINESS.md).
 
-**Beta.** The cloud interface is not officially documented. Release 0.13.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Stable read-only.** The cloud interface is not officially documented. Release 1.0.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
 
@@ -224,6 +224,18 @@ Add them in the battery section of the Energy dashboard: the charged total as en
 
 A value such as `19859 kWh` is a lifetime counter value, equivalent to `19.859 MWh` since the counter basis. It is not a daily or yearly consumption value. Do not use lifetime counters as the grid-import source if you expect the dashboard to show periods and historical differences. Both daily sensors use `TOTAL` with a UTC-midnight `last_reset` (01:00 CET / 02:00 CEST), so the 1-hour reset is reported as a reset rather than negative energy. Export today is not yet confirmed against the Zendure app; existing negative long-term statistics are not retroactively rewritten.
 
+## Evidence status
+
+Public claims use the following vocabulary:
+
+- **verified** — repeatedly or independently checked behavior;
+- **measured** — a live measurement with date, source or test environment;
+- **derived** — calculated or inferred from observed values;
+- **hypothesis** — plausible but unconfirmed;
+- **unknown** — no evidence; it is not implementation or support assurance.
+
+Live, unit-test, mock and hardware evidence are separate. Examples and open comparisons are retained in the [entity catalog](docs/entity-catalog.md) and [findings](docs/FINDINGS.md). An app comparison does not turn a whole product line or every operating mode into a verified result.
+
 ## Data sources and freshness
 
 - **Cloud polling.** At the polling interval (60 seconds by default, see Polling interval), using one session per account. A new sign-in happens only when the cloud rejects the session.
@@ -236,7 +248,7 @@ A value such as `19859 kWh` is a lifetime counter value, equivalent to `19.859 M
 ## Security and privacy
 
 - **Stored in plain text.** The account password is stored in plain text in the Home Assistant config entry. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or a backup can read it. The public app key is bundled in the source and is not an account credential; version 1 entries drop a duplicate copy when it matches the bundled key, while different legacy overrides are preserved for compatibility.
-- **MQTT transport is configurable.** Plain TCP on port 1883 remains the default. 0.12.0 adds an opt-in TLS mode on port 8883, but live certificate verification is not established; enabling it encrypts the transport without verifying a trusted certificate chain. The integration connects to the MQTT broker of the cloud as plain TCP on port 1883. The code does not use TLS. Whether the broker offers TLS has not been checked. The broker user name, the broker password (decrypted from the sign-in answer) and the session token (used as client ID) travel unencrypted over this connection. Anyone who can read the traffic between your Home Assistant host and the broker can read them.
+- **MQTT transport is configurable.** Plain TCP on port 1883 remains the compatibility default. An opt-in verified TLS mode on port 8883 is available. TLS verification uses an allowlist of Zendure MQTT hostnames, a bundled RootCA, leaf/issuer validity and RSA-signature checks; the live broker chain is a private EMQ RootCA and does not expose a public DNS SAN. Broker credentials and the session token are not sent in logs or diagnostics.
 - **Logs.** The integration does not write the password or tokens to the Home Assistant log.
 - **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
 - **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to the MQTT broker.
@@ -301,6 +313,8 @@ The entity ID depends on your device name and on the language of Home Assistant.
 | Entities show "unavailable" | Download the diagnostics (entry menu, Download diagnostics). It shows the last values and the status of each one, without credentials. |
 
 ## Documentation
+
+Start with the [documentation index](docs/README.md), then use:
 
 - [Engineering notes](docs/ENGINEERING.md): architecture, failure modes and quality checks.
 - [API notes](docs/API.md): the cloud interfaces the integration reads, read-only.

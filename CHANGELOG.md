@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+- First stable read-only release: verified live MQTT TLS pinning for the Zendure private EMQ RootCA, a 12-cycle live HAOS heartbeat/reload soak, Gold quality-scale metadata and complete HACS/Marketplace release assets.
+- HEMS status remains derived only from fresh MQTT `properties/energy` heartbeats and expires after 60 seconds.
+- HEMS-off discovery remains resilient through direct read-only detail polling and HA device-registry recovery.
+
 ## [0.13.1] - 2026-12-16
 
 - Fixed the HEMS heartbeat timeout and binary-sensor entity-registry regression tests. No runtime behavior changed from 0.13.0.

@@ -11,9 +11,9 @@
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
 Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Préparation de release :** `0.13.1` est une bêta. `1.0.0` nécessite le [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
+**Préparation de release :** `1.0.0` est la première version stable en lecture seule. `1.0.0` nécessite le [gate de release 1.0.0](docs/1.0_RELEASE_READINESS.md).
 
-**Bêta.** L'interface cloud n'est pas documentée officiellement. La version 0.13.0 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
+**Stable en lecture seule.** L'interface cloud n'est pas documentée officiellement. La version 1.0.0 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
 ---
 
@@ -218,6 +218,18 @@ Ajoutez-les dans la section batterie du tableau de bord énergie : le total char
 
 Une valeur comme `19859 kWh` est un compteur cumulatif, soit `19,859 MWh` depuis sa base. Ce n'est pas une consommation journalière ou annuelle. N'utilisez pas les compteurs cumulatifs comme source périodique. Les deux valeurs journalières utilisent `TOTAL` avec un `last_reset` à minuit UTC (01:00 CET / 02:00 CEST), afin que la remise à zéro de 1 h soit reconnue comme reset. L'injection du jour reste à confirmer avec l'application Zendure ; les anciennes statistiques négatives ne sont pas réécrites rétroactivement.
 
+## État des preuves
+
+Les affirmations publiques utilisent cette nomenclature :
+
+- **verified** — comportement vérifié à plusieurs reprises ou de façon indépendante ;
+- **measured** — mesure en direct avec date, source ou environnement de test ;
+- **derived** — calculé ou déduit à partir de valeurs observées ;
+- **hypothesis** — plausible mais non confirmé ;
+- **unknown** — aucune preuve ; ne constitue pas une garantie d’implémentation ou de prise en charge.
+
+Les preuves en direct, unitaires, simulées et matérielles restent séparées. Les exemples et comparaisons ouvertes sont conservés dans le [catalogue des entités](docs/entity-catalog.fr.md) et dans les [résultats](docs/FINDINGS.fr.md). Une comparaison avec l’application ne rend pas automatiquement vérifiées toute une gamme de produits ou tous les modes de fonctionnement.
+
 ## Sources de données et fraîcheur
 
 - **Interrogation du cloud.** À l'intervalle d'interrogation (60 secondes par défaut, voir la section Intervalle d'interrogation), avec une session par compte. Une nouvelle connexion n'a lieu que lorsque le cloud rejette la session.
@@ -296,7 +308,9 @@ L'identifiant de l'entité dépend du nom de votre appareil et de la langue de H
 
 ## Documentation
 
-- [Notes d'ingénierie](docs/ENGINEERING.fr.md) : architecture, modes de défaillance et contrôles qualité.
+Commencez par l’[index de documentation](docs/README.md), puis utilisez :
+
+- [Notes d’ingénierie](docs/ENGINEERING.fr.md) : architecture, modes de défaillance et contrôles qualité.
 - [Notes sur l'API](docs/API.fr.md) : les interfaces du cloud que l'intégration lit, en lecture seule.
 - [Constats](docs/FINDINGS.fr.md) : quels champs du cloud sont vérifiés, dérivés ou ouverts, avec les preuves pour chacun.
 - [Catalogue des entités](docs/entity-catalog.fr.md) : quel champ du cloud devient quelle entité, et pourquoi d'autres ne le font pas.

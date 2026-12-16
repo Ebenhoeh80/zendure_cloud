@@ -1,7 +1,8 @@
 """Live values over the Zendure MQTT broker. Read-only: the feed subscribes and never publishes.
 
 The broker login comes from the cloud login answer. The password is encrypted with the app key
-(padding type 1); the access token is the client id. The cloud provides a plain TCP connection.
+(padding type 1); the access token is the client id. Plain TCP remains the compatibility default.
+When TLS is enabled, the live connection preflights the pinned Zendure EMQ RootCA and leaf chain.
 paho-mqtt reconnects after a lost connection with an exponential delay.
 """
 
@@ -9,12 +10,19 @@ from __future__ import annotations
 
 import base64
 import logging
+import socket
 import ssl
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import paho.mqtt.client as mqtt
+from cryptography import x509
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from .api import DeviceRef, Session
 from .crypto import RsaPublicKey, pkcs1_public_decrypt
@@ -78,11 +86,112 @@ def credentials_from_session(
         host=broker_host,
         port=MQTT_TLS_PORT if mqtt_tls else MQTT_PORT,
         tls=mqtt_tls,
-        tls_verify=False,
+        tls_verify=mqtt_tls,
         username=session.iot_user,
         password=password,
         client_id=session.token,
     )
+
+
+_ZENDURE_MQTT_TLS_HOSTS = frozenset(
+    ("mqtt.zen-iot.com", "mqtt-eu.zen-iot.com", "mqtteu.zen-iot.com")
+)
+_ZENDURE_MQTT_ROOT = (
+    Path(__file__).resolve().parent.parent / "certificates" / "zendure_mqtt_root.pem"
+)
+_ZENDURE_MQTT_LEAF = (
+    Path(__file__).resolve().parent.parent / "certificates" / "zendure_mqtt_leaf.pem"
+)
+
+
+class MqttTlsVerificationError(ConnectionError):
+    """The Zendure broker certificate chain does not match the pinned trust anchor."""
+
+
+def _verify_zendure_tls_chain(leaf_der: bytes, peer_root_der: bytes) -> None:
+    """Validate a Zendure leaf and private RootCA chain by pinned DER and signatures."""
+    root_pem = _ZENDURE_MQTT_ROOT.read_bytes()
+    pinned_root = x509.load_pem_x509_certificate(root_pem)
+
+    try:
+        leaf = x509.load_der_x509_certificate(leaf_der)
+        peer_root = x509.load_der_x509_certificate(peer_root_der)
+        pinned_root_der = pinned_root.public_bytes(serialization.Encoding.DER)
+    except ValueError as err:
+        raise MqttTlsVerificationError("broker certificate could not be parsed") from err
+
+    if peer_root.public_bytes(serialization.Encoding.DER) != pinned_root_der:
+        raise MqttTlsVerificationError("broker root certificate changed")
+
+    now = datetime.now(UTC)
+    if now < leaf.not_valid_before_utc or now > leaf.not_valid_after_utc:
+        raise MqttTlsVerificationError("broker leaf certificate is not currently valid")
+    if now < pinned_root.not_valid_before_utc or now > pinned_root.not_valid_after_utc:
+        raise MqttTlsVerificationError("pinned Zendure root certificate is not currently valid")
+    if leaf.issuer != pinned_root.subject:
+        raise MqttTlsVerificationError("broker leaf issuer does not match the pinned root")
+
+    try:
+        root_public_key = pinned_root.public_key()
+        if not isinstance(root_public_key, rsa.RSAPublicKey):
+            raise MqttTlsVerificationError("pinned root public key is not RSA")
+        root_hash = pinned_root.signature_hash_algorithm
+        leaf_hash = leaf.signature_hash_algorithm
+        if root_hash is None or leaf_hash is None:
+            raise MqttTlsVerificationError("broker certificate signature algorithm is unavailable")
+        root_public_key.verify(
+            pinned_root.signature,
+            pinned_root.tbs_certificate_bytes,
+            padding.PKCS1v15(),
+            root_hash,
+        )
+        root_public_key.verify(
+            leaf.signature,
+            leaf.tbs_certificate_bytes,
+            padding.PKCS1v15(),
+            leaf_hash,
+        )
+    except InvalidSignature as err:
+        raise MqttTlsVerificationError("broker certificate signature is invalid") from err
+
+
+def _verify_zendure_tls_certificate(  # pragma: no cover - live broker network boundary
+    host: str, port: int, timeout_s: float = 10.0
+) -> None:
+    """Pin the live Zendure MQTT TLS chain and its validity when TLS is selected.
+
+    The Zendure EMQ chain uses a private RootCA and may not expose a DNS SAN.  It is therefore
+    verified by the pinned RootCA DER, issuer/subject identity, validity, and RSA signatures rather
+    than by Python's public-CA/hostname check.  The broker hostname is still restricted to the
+    documented Zendure MQTT hostnames.
+    """
+    normalized = host.strip().lower().rstrip(".")
+    if not normalized:  # pragma: no cover - defensive constant guard
+        raise MqttTlsVerificationError("empty broker hostname")
+    if normalized not in _ZENDURE_MQTT_TLS_HOSTS:
+        raise MqttTlsVerificationError("broker hostname is not a Zendure MQTT host")
+
+    context = ssl._create_unverified_context()
+    context.check_hostname = False
+    try:
+        with socket.create_connection((normalized, port), timeout=timeout_s) as raw:
+            with context.wrap_socket(raw, server_hostname=normalized) as tls_socket:
+                if hasattr(tls_socket, "get_unverified_chain"):
+                    chain = tls_socket.get_unverified_chain()
+                else:
+                    leaf_der = tls_socket.getpeercert(binary_form=True)
+                    if leaf_der is None:
+                        raise MqttTlsVerificationError("broker returned no leaf certificate")
+                    chain = [leaf_der]
+    except (OSError, ssl.SSLError) as err:
+        raise MqttTlsVerificationError("TLS connection failed") from err
+
+    if not chain:
+        raise MqttTlsVerificationError("broker returned no certificate")
+
+    leaf_der = chain[0]
+    root_from_peer = chain[-1]
+    _verify_zendure_tls_chain(leaf_der, root_from_peer)
 
 
 def _paho_client(client_id: str) -> mqtt.Client:
@@ -136,6 +245,8 @@ class ZendureMqttFeed:
         client.on_message = self._on_message
         client.reconnect_delay_set(min_delay=RECONNECT_MIN_S, max_delay=RECONNECT_MAX_S)
         if credentials.tls:
+            if credentials.tls_verify:
+                _verify_zendure_tls_certificate(credentials.host, credentials.port)
             client.tls_set(cert_reqs=ssl.CERT_NONE)
         self._client = client
         client.connect_async(credentials.host, credentials.port, keepalive=KEEPALIVE_S)

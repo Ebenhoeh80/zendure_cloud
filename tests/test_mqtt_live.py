@@ -3,6 +3,10 @@ import inspect
 import json
 import logging
 from types import SimpleNamespace
+from unittest.mock import patch
+
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 
 from tests import _client  # noqa: F401  (loads the library)
 from zendure_client import mqtt_live
@@ -14,7 +18,10 @@ from zendure_client.mqtt_live import (
     LIVE_REPORT,
     MQTT_PORT,
     MqttCredentials,
+    MqttTlsVerificationError,
     ZendureMqttFeed,
+    _verify_zendure_tls_certificate,
+    _verify_zendure_tls_chain,
     credentials_from_session,
 )
 
@@ -123,6 +130,20 @@ def test_password_is_decrypted_and_token_is_the_client_id():
     assert credentials_from_session(_session(), PUB) == CREDS
 
 
+def test_broker_url_scheme_and_port_are_normalized():
+    credentials = credentials_from_session(
+        _session(iot_url="mqtts://mqtt-eu.zen-iot.com:8883"), PUB, mqtt_tls=True
+    )
+    assert credentials is not None
+    assert credentials.host == "mqtt-eu.zen-iot.com"
+    assert credentials.port == 8883
+
+    credentials = credentials_from_session(_session(iot_url="mqtt://mqtt.zen-iot.com:1883"), PUB)
+    assert credentials is not None
+    assert credentials.host == "mqtt.zen-iot.com"
+    assert credentials.port == 1883
+
+
 def test_missing_iot_data_gives_no_credentials():
     assert credentials_from_session(_session(iot_url=""), PUB) is None
     assert credentials_from_session(_session(iot_user=""), PUB) is None
@@ -133,12 +154,12 @@ def test_undecryptable_password_gives_no_credentials():
     assert credentials_from_session(_session(iot_password_enc=broken), PUB) is None
 
 
-def test_tls_credentials_select_tls_port_and_disable_certificate_verification():
+def test_tls_credentials_select_tls_port_and_enable_certificate_verification():
     credentials = credentials_from_session(_session(), PUB, mqtt_tls=True)
     assert credentials is not None
     assert credentials.port == 8883
     assert credentials.tls is True
-    assert credentials.tls_verify is False
+    assert credentials.tls_verify is True
 
 
 def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
@@ -149,7 +170,7 @@ def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
         password=IOT_PASSWORD,
         client_id=TOKEN,
         tls=True,
-        tls_verify=False,
+        tls_verify=True,
     )
     clients = []
 
@@ -159,9 +180,58 @@ def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
         return client
 
     feed = ZendureMqttFeed(lambda *args: None, client_factory=factory)
-    feed.start(credentials, DEVICES)
+    with patch("zendure_client.mqtt_live._verify_zendure_tls_certificate") as verify:
+        feed.start(credentials, DEVICES)
+    verify.assert_called_once_with(HOST, 8883)
     assert clients[0].tls is not None
     assert clients[0].address == (HOST, 8883, KEEPALIVE_S)
+
+
+def test_tls_chain_parse_error_is_rejected():
+    try:
+        _verify_zendure_tls_chain(b"not-a-certificate", b"not-a-certificate")
+    except MqttTlsVerificationError:
+        pass
+    else:
+        raise AssertionError("unparseable TLS chain was accepted")
+
+
+def test_tls_chain_rejects_another_root():
+    leaf = x509.load_pem_x509_certificate(mqtt_live._ZENDURE_MQTT_LEAF.read_bytes())
+    try:
+        _verify_zendure_tls_chain(
+            leaf.public_bytes(serialization.Encoding.DER),
+            leaf.public_bytes(serialization.Encoding.DER),
+        )
+    except MqttTlsVerificationError:
+        pass
+    else:
+        raise AssertionError("different TLS root was accepted")
+
+
+def test_unrecognized_tls_broker_is_rejected_before_connect():
+    try:
+        _verify_zendure_tls_certificate("broker.example.invalid", 8883)
+    except MqttTlsVerificationError:
+        pass
+    else:
+        raise AssertionError("unrecognized broker hostname was accepted")
+
+
+def test_pinned_zendure_root_certificate_is_parseable_and_self_signed():
+    root = x509.load_pem_x509_certificate(mqtt_live._ZENDURE_MQTT_ROOT.read_bytes())
+    assert root.subject == root.issuer
+    constraints = root.extensions.get_extension_for_class(x509.BasicConstraints).value
+    assert constraints.ca is True
+
+
+def test_pinned_zendure_leaf_and_root_chain_is_valid():
+    leaf = x509.load_pem_x509_certificate(mqtt_live._ZENDURE_MQTT_LEAF.read_bytes())
+    root = x509.load_pem_x509_certificate(mqtt_live._ZENDURE_MQTT_ROOT.read_bytes())
+    _verify_zendure_tls_chain(
+        leaf.public_bytes(serialization.Encoding.DER),
+        root.public_bytes(serialization.Encoding.DER),
+    )
 
 
 def test_credentials_hide_secrets_in_repr():

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+- Primera versión estable de solo lectura: fijación TLS MQTT verificada en vivo para la RootCA privada EMQ de Zendure, soak HAOS de 12 ciclos y metadatos de calidad Gold.
+- El estado HEMS se deriva solo de latidos MQTT `properties/energy` recientes y expira tras 60 segundos.
+- El descubrimiento con HEMS desactivado sigue estable mediante endpoints de detalle de solo lectura.
+
 ## [0.13.1] - 2026-12-16
 
 - Corregidas las pruebas de regresión del timeout HEMS y del registro del sensor binario. No cambia el comportamiento en ejecución respecto a 0.13.0.
