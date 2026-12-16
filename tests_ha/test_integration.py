@@ -609,6 +609,7 @@ EXPECTED_UNIQUE_IDS = sorted(
         "2_sf_fault_level",
         "2_sf_grid_input_w",
         "2_sf_grid_state",
+        "2_sf_hems_active",
         "2_sf_home_power_w",
         "2_sf_inverse_max_power_w",
         "2_sf_inverter_output_power_w",
@@ -647,8 +648,8 @@ EXPECTED_UNIQUE_IDS = sorted(
 async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    # 45 static entities plus five readings for the one-pack fixture.
-    assert len(entries) == 50
+    # 45 static sensor entities, one HEMS binary sensor, plus five pack readings.
+    assert len(entries) == 51
     assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
 
 

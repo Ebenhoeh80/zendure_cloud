@@ -140,6 +140,7 @@ async def test_hems_binary_sensor_tracks_energy_heartbeat(hass, enable_custom_in
 
     coordinator._hems_seen[2] = monotonic() - 61
     coordinator.data = coordinator._with_live_values(dict(coordinator.data))
+    coordinator.async_update_listeners()
     await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == "off"
 

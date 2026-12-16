@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-16
+
+- HEMS-Heartbeat-Timeout und Binary-Sensor-Registry-Regressiontests korrigiert. Das Laufzeitverhalten gegenüber 0.13.0 bleibt unverändert.
+
 ## [0.13.0] - 2026-12-16
 
 - Binärsensor `sf_hems_active` je SolarFlow ergänzt. Der rein lesende Status wird ausschließlich aus aktuellen MQTT-`properties/energy`-Heartbeat-Meldungen abgeleitet und fällt 60 Sekunden nach der letzten Meldung auf aus.

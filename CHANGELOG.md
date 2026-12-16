@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-16
+
+- Fixed the HEMS heartbeat timeout and binary-sensor entity-registry regression tests. No runtime behavior changed from 0.13.0.
+
 ## [0.13.0] - 2026-12-16
 
 - Added a read-only per-SolarFlow binary sensor `sf_hems_active`. It derives HEMS activity only from fresh MQTT `properties/energy` heartbeats and returns off after 60 seconds without a report.

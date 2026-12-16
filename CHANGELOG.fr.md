@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-16
+
+- Correction des tests de régression du timeout HEMS et du registre du capteur binaire. Aucun changement de comportement d'exécution par rapport à 0.13.0.
+
 ## [0.13.0] - 2026-12-16
 
 - Ajout d'un détecteur binaire `sf_hems_active` pour chaque SolarFlow. L'état est calculé uniquement à partir des battements MQTT `properties/energy` récents et passe à off après 60 secondes sans message.

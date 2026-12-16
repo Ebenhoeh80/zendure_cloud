@@ -11,7 +11,7 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Release readiness:** `0.13.0` is beta quality. `1.0.0` requires the [1.0.0 release gate](docs/1.0_RELEASE_READINESS.md).
+**Release readiness:** `0.13.1` is beta quality. `1.0.0` requires the [1.0.0 release gate](docs/1.0_RELEASE_READINESS.md).
 
 **Beta.** The cloud interface is not officially documented. Release 0.13.0 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
