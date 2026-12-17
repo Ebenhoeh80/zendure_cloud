@@ -30,24 +30,41 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 - **Verification of PV1 and PV3 against the app.** One reading on 2026-12-11 matched the app for each (110 vs 111 W, 125 vs 126 W). Both are enabled by default. Covered by `tests/test_mapping.py` and `tests_ha/test_integration.py`. Method and limits: [FINDINGS.md](FINDINGS.md), section 17.
 
-## 0.12.0 release gate
+## Completed 1.0.1 gates
 
-1. **MQTT security decision.** Live-test port 8883 and certificate verification. Keep plain TCP 1883 as the compatible default until TLS is established.
-2. **Reauth and stale-state soak.** Exercise password change, HTTP 401, MQTT outage, reconnect, restart and Shared-device changes for at least 14 days or an equivalent repeatable regression cycle.
-3. **Migration verification.** Test legacy app-key migration, unique IDs, pack growth/shrink and stale devices.
-4. **CI gates.** Add strict typing and a minimum coverage threshold; keep the 98% client-coverage baseline as an initial guard, not a substitute for live verification.
-5. **1.0.0 gate.** Publish 1.0.0-RC only after the above gates and the [1.0 release readiness assessment](1.0_RELEASE_READINESS.md) pass.
+1. **MQTT TLS and pinning.** Live port-8883 RootCA/leaf/issuer/RSA verification is established; plain TCP 1883 remains the compatible default.
+2. **HEMS and live soak.** The 12-cycle HAOS heartbeat/reload soak passed.
+3. **Migration and stale-state regression coverage.** Existing app-key, unique-ID, HEMS, device-discovery and outage behavior are covered.
+4. **CI gates.** Ruff, strict typing, 95% client coverage and HACS/Hassfest are green.
+5. **Release readiness.** The current result is documented in [1.0 release readiness](1.0_RELEASE_READINESS.md).
+
+## Completed in 1.0.2
+
+1. **Verified TLS transport enforcement.** The Paho connection now requires a broker certificate chain signed by the pinned Zendure EMQ RootCA; hostname matching stays disabled only after the separate host-allowlist and chain preflight, and the encryption-only fallback is removed.
+2. **Documentation and test-workflow alignment.** README, SECURITY, readiness, roadmap, status texts and the Windows/WSL contribution notes are synchronized.
 
 ## Next
 
-1. **Verification of the battery direction.** The charge flow matched the app once (11 W while charging). One natural AC charging phase was observed against a measuring plug, without an app comparison; charging from PV surplus remains unchecked. A discharge under a known load has not been compared with the app. Further comparisons remain open.
-2. **Verification of the PV channels.** PV1 and PV3 matched the app at one reading. PV2 and PV4 matched the app at 0 W only (one reading). Daylight measurements against the app at non-zero values are still needed for all channels; they decide whether the values are real.
-3. **Guest-only setup.** The guest account works, but a second entry for the same devices is refused. Removing the main account entry first would allow a guest-only setup. This needs a decision by the owner of the installation.
-4. **Battery temperature unit.** Three readings exist (Kelvin, offset formula, plain division by 10). A comparison with the app at a known temperature decides.
-5. **Test coverage above 95 percent.** Several modules are below 95 percent (coordinator, crypto, MQTT feed).
-6. **Platinum rules.** The async dependency (paho-mqtt runs in its own thread) and strict typing are not yet done.
-7. **Native-speaker review of the translations.** The translations are machine-made and not yet reviewed by native speakers.
-8. **Authorization-Cloud-Key replacement parity.** Live discovery/MQTT is verified, but HTTP bearer/detail parity is empirically rejected (`code=401`). Shared/guest and expiry/revocation parity remain open. Evidence is in [APP_TOKEN_EMPIRICAL_VERIFICATION.md](APP_TOKEN_EMPIRICAL_VERIFICATION.md), [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) and [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md); gates are in [APP_TOKEN_PARITY_PLAN.md](APP_TOKEN_PARITY_PLAN.md).
+### Priority 0 - release follow-up
+
+1. Verify 1.0.2 on a live HAOS instance (HEMS, MQTT reconnect, verified TLS, rollback to 1.0.1) and record the result separately from unit tests.
+2. Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active HACS submission; label assignment and HACS team review are external approval steps.
+3. Close or document obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) as a duplicate/old submission.
+4. Verify 1.0.2 is visible in HAOS Update/Marketplace after the HACS catalog merge and keep the active PR body synchronized.
+
+### Priority 1 - close 1.0 evidence gates
+
+5. Run a repeatable live soak (reload, MQTT outage/reconnect, HTTP 401/reauth, HEMS on/off, stale values, device removal/re-add) with `tools/live_soak.mjs`.
+6. Test `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x` migrations; preserve unique IDs and avoid duplicate or orphaned pack entities.
+7. Complete app comparisons for battery direction, PV2/PV4 at non-zero values, battery temperature unit, `todayEnergy`, live `outputPower`/`chargePower` and grid input in more than one mode.
+8. Raise coverage above 95% for every module and keep WSL/CI parity explicit.
+
+### Priority 2 - Gold/Platinum and product maturity
+
+9. Evaluate an async MQTT implementation such as `aiomqtt`; preserve plain-TCP compatibility and verified TLS behavior.
+10. Review German, French and Spanish translations with native speakers.
+11. Complete Authorization-Cloud-Key parity only after live expiry, revoke, reauth and shared/guest verification.
+12. Keep roadmap, readiness documents, changelogs and public README synchronized after every release.
 
 ## Out of scope
 

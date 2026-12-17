@@ -23,6 +23,22 @@ Danke, dass du diese Home-Assistant-Integration verbessern möchtest. Beiträge 
    python -m pytest
    ```
 
+   **Windows-Testumgebung:** Führe die Home-Assistant- und pytest-Prüfung in **WSL2** mit einer
+   Linux-Python-Umgebung aus. Die pytest-/Home-Assistant-Plugins importieren `fcntl`, ein
+   POSIX-only-Modul der Python-Standardbibliothek, das unter nativem Windows-Python nicht verfügbar ist.
+   Dadurch entsteht sonst `ModuleNotFoundError: No module named 'fcntl'`.
+
+   ```bash
+   cd /mnt/c/Users/<windows-user>/OneDrive/Coding/zendure_cloud
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements-test.txt
+   python -m pytest
+   ```
+
+   Verwende keine virtuelle Umgebung, die mit Windows-Python erstellt wurde. WSL und CI müssen dieselben
+   Linux-Laufzeitannahmen verwenden; CI ist die Referenzumgebung für POSIX-Abhängigkeiten.
+
 4. Füge Tests hinzu oder passe sie an das geänderte Verhalten an und ergänze einen Eintrag im
    Abschnitt der noch nicht veröffentlichten Version in `CHANGELOG.md` und `CHANGELOG.de.md`.
 5. Wenn du sichtbaren Text hinzufügst oder änderst, aktualisiere jede Übersetzungsdatei im

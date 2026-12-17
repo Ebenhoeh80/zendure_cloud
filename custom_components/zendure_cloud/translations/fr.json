@@ -60,7 +60,7 @@
         },
         "data_description": {
           "poll_interval_s": "Intervalle d'interrogation du cloud en secondes (10 à 300, par défaut 60). Des intervalles plus courts envoient plus de requêtes au cloud Zendure.",
-          "mqtt_tls": "Utiliser MQTT chiffré sur le port 8883. La vérification du certificat n'est pas disponible dans cette version ; activez seulement si vous acceptez ce risque. TCP en clair sur le port 1883 reste disponible."
+          "mqtt_tls": "Utiliser MQTT vérifié sur le port 8883. L'intégration valide la RootCA EMQ Zendure épinglée, la validité feuille/émetteur et les signatures RSA. TCP clair sur le port 1883 reste disponible pour compatibilité."
         }
       }
     }

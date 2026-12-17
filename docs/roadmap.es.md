@@ -30,16 +30,41 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 
 - **Verificación de PV1 y PV3 frente a la app.** Una lectura el 2026-12-11 coincidió con la app en cada una (110 frente a 111 W, 125 frente a 126 W). Ambas están activadas por defecto. Cubierto por `tests/test_mapping.py` y `tests_ha/test_integration.py`. Método y límites: [FINDINGS.es.md](FINDINGS.es.md), sección 17.
 
-## Siguiente
+## Hitos 1.0.1 completados
 
-1. **Verificación del sentido de la batería.** El flujo de carga coincidió una vez con la aplicación (11 W cargando). Se observó una fase natural de carga CA con un enchufe medidor, sin comparación con la app; la carga desde excedente FV sigue sin comprobarse. Una descarga con una carga conocida no se ha comparado con la aplicación. Siguen pendientes más comparaciones.
-2. **Verificación de los canales PV.** PV1 y PV3 coincidieron con la app solo en una lectura. PV2 y PV4 coincidieron solo a 0 W (una lectura). Siguen haciendo falta mediciones con luz de día, a valores distintos de cero y frente a la app, para todos los canales; decidirán si los valores son reales.
-3. **Configuración solo con invitado.** La cuenta de invitado funciona, pero se rechaza una segunda entrada para los mismos dispositivos. Eliminar primero la entrada de la cuenta principal permitiría una configuración solo con invitado. Esto necesita una decisión del propietario de la instalación.
-4. **Unidad de la temperatura de la batería.** Hay tres lecturas (kelvin, fórmula con desfase, división simple entre 10). Una comparación con la app a una temperatura conocida lo decidirá.
-5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía, feed MQTT).
-6. **Reglas Platinum.** La dependencia asíncrona (paho-mqtt se ejecuta en su propio hilo) y el tipado estricto aún no están cumplidos.
-7. **Revisión de las traducciones por hablantes nativos.** Las traducciones son automáticas y aún no han sido revisadas por hablantes nativos.
-8. **Paridad de sustitución mediante Authorization Cloud Key.** El descubrimiento y MQTT están verificados en vivo, pero la paridad HTTP Bearer/detalle se rechaza empíricamente (`code=401`). La paridad compartida/invitado y las reglas de expiración/revocación siguen abiertas. Comparación detallada: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparación entidad por entidad: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
+1. **MQTT TLS y fijación.** La verificación RootCA/hoja/emisor/RSA en vivo en el puerto 8883 está establecida; TCP sin cifrar en 1883 sigue siendo el valor predeterminado compatible.
+2. **HEMS y soak en vivo.** El soak HAOS de 12 ciclos con heartbeat/reload se ha superado.
+3. **Cobertura de migración y estado obsoleto.** El comportamiento existente de app-key, unique IDs, HEMS, descubrimiento y caídas está cubierto por regresiones.
+4. **Gates de CI.** Ruff, tipado estricto, cobertura de cliente de 95 % y HACS/Hassfest en verde.
+5. **Preparación de release.** El resultado actual está documentado en la [evaluación de preparación 1.0](1.0_RELEASE_READINESS.md).
+
+## Completado en 1.0.2
+
+1. **Aplicación de TLS verificado en el transporte.** La conexión Paho exige ahora una cadena de certificados del broker firmada por la RootCA EMQ Zendure fijada; la comprobación del nombre de host solo se desactiva tras el preflight separado de host y cadena, y se eliminó el fallback de solo cifrado.
+2. **Alineación de documentación y flujo de pruebas.** README, SECURITY, preparación, hoja de ruta, textos de estado y notas de contribución Windows/WSL quedaron sincronizados.
+
+## Próximos pasos
+
+### Prioridad 0 - seguimiento del release
+
+1. Verificar 1.0.2 en una instancia HAOS en vivo (HEMS, reconexión MQTT, TLS verificado, rollback a 1.0.1) y registrar el resultado separado de las pruebas unitarias.
+2. Mantener [hacs/default#16528](https://github.com/hacs/default/pull/16528) como única candidatura activa de HACS; la asignación de etiquetas y la revisión del equipo HACS son pasos externos de aprobación.
+3. Cerrar o documentar la obsoleta [hacs/default#16514](https://github.com/hacs/default/pull/16514) como duplicada/antigua.
+4. Verificar que 1.0.2 es visible en HAOS Update/Marketplace tras el merge del catálogo HACS y mantener sincronizado el cuerpo del PR activo.
+
+### Prioridad 1 - cerrar la evidencia 1.0
+
+5. Ejecutar un soak en vivo repetible (reload, caída/reconexión MQTT, 401/reauth, HEMS on/off, valores obsoletos y eliminación/reañadido de dispositivos) con `tools/live_soak.mjs`.
+6. Probar migraciones `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x`; conservar unique IDs y evitar entidades de pack huérfanas o duplicadas.
+7. Completar las comparaciones con la app: dirección de carga/descarga, PV2/PV4 distintos de cero, unidad de temperatura, `todayEnergy`, `outputPower`/`chargePower` en vivo y entrada de red en varios modos.
+8. Elevar la cobertura por módulo por encima del 95 % manteniendo paridad WSL/CI.
+
+### Prioridad 2 - Gold/Platinum y madurez del producto
+
+9. Evaluar una implementación MQTT asíncrona como `aiomqtt`; conservar compatibilidad TCP sin cifrar y TLS verificado.
+10. Revisar las traducciones alemana, francesa y española con hablantes nativos.
+11. Completar la paridad de Authorization-Cloud-Key solo tras verificación en vivo de expiración, revocación, reauth y acceso compartido/invitado.
+12. Mantener sincronizados hoja de ruta, preparación, changelogs y README público tras cada release.
 
 ## Fuera de alcance
 

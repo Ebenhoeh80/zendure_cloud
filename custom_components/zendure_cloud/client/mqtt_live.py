@@ -2,7 +2,8 @@
 
 The broker login comes from the cloud login answer. The password is encrypted with the app key
 (padding type 1); the access token is the client id. Plain TCP remains the compatibility default.
-When TLS is enabled, the live connection preflights the pinned Zendure EMQ RootCA and leaf chain.
+When TLS is enabled, the live connection preflights the pinned Zendure EMQ RootCA and leaf chain,
+and Paho requires a certificate chain signed by that pinned RootCA.
 paho-mqtt reconnects after a lost connection with an exponential delay.
 """
 
@@ -51,7 +52,6 @@ class MqttCredentials:
     password: str = field(repr=False)
     client_id: str = field(repr=False)
     tls: bool = False
-    tls_verify: bool = False
 
 
 def credentials_from_session(
@@ -86,7 +86,6 @@ def credentials_from_session(
         host=broker_host,
         port=MQTT_TLS_PORT if mqtt_tls else MQTT_PORT,
         tls=mqtt_tls,
-        tls_verify=mqtt_tls,
         username=session.iot_user,
         password=password,
         client_id=session.token,
@@ -245,9 +244,16 @@ class ZendureMqttFeed:
         client.on_message = self._on_message
         client.reconnect_delay_set(min_delay=RECONNECT_MIN_S, max_delay=RECONNECT_MAX_S)
         if credentials.tls:
-            if credentials.tls_verify:
-                _verify_zendure_tls_certificate(credentials.host, credentials.port)
-            client.tls_set(cert_reqs=ssl.CERT_NONE)
+            _verify_zendure_tls_certificate(credentials.host, credentials.port)
+            client.tls_set(
+                ca_certs=str(_ZENDURE_MQTT_ROOT),
+                cert_reqs=ssl.CERT_REQUIRED,
+                tls_version=ssl.PROTOCOL_TLS_CLIENT,
+            )
+            # The broker uses a private RootCA and may not expose a public DNS SAN.
+            # Certificate chain verification remains CERT_REQUIRED; only hostname checking
+            # is disabled after the separate Zendure host allowlist and chain preflight.
+            client.tls_insecure_set(True)
         self._client = client
         client.connect_async(credentials.host, credentials.port, keepalive=KEEPALIVE_S)
         client.loop_start()

@@ -186,7 +186,7 @@ The workflows contain no mypy step and no coverage threshold.
 - **Live values.** The direction of the live SolarFlow values is not validated.
 - **Guest and shared access.** Verified by a maintainer test on a live instance, not reproducible from the repository.
 - **Sessions.** One active session per account is observed in tests. Not verified independently.
-- **MQTT transport.** Plain TCP port 1883 remains the default. 0.12.0 adds an opt-in TLS mode on port 8883; live certificate verification is not established, so the mode is encryption-only. Whether the broker also offers TLS is not checked. The session token is the MQTT client ID; whether it appears in broker logs is unverified.
+- **MQTT transport.** Plain TCP port 1883 remains the compatibility default. Port 8883 is opt-in and preflights the allowed Zendure hosts, pinned private RootCA, leaf/issuer validity and RSA signatures. Paho also requires a chain signed by the pinned RootCA; public hostname matching is disabled because the live certificate has no public DNS SAN. The session token is the MQTT client ID.
 - **Shared path paging.** Only the first page of home systems (50 entries) is read.
 - **Rejected token in the shared path.** It is handled as a shared-path failure (pause), not as a sign-in trigger.
 - **Non-JSON answer to the consumer device list.** Reported as "not reachable".

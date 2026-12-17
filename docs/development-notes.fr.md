@@ -14,7 +14,7 @@ Le dépôt comporte deux couches.
 - `api.py` : client HTTP (`ZendureApi`), gestion de session, recherche d'appareils, types d'erreurs `ApiError` et `AuthError`.
 - `mapping.py` : transforme les données brutes du cloud en objets `Measurement` avec clé, valeur, unité, statut de preuve et une courte note d'origine.
 - `mqtt_feed.py` : analyseur des messages en direct `/report` et énergie, ainsi que l'acheminement des sujets. Couvert par des tests.
-- `mqtt_live.py` : flux en direct via le broker MQTT du cloud (paho-mqtt), en TCP simple sur le port 1883, sans TLS. Il ne fait que s'abonner et ne publie jamais rien.
+- `mqtt_live.py` : flux live via le broker MQTT du cloud (paho-mqtt), TCP clair sur le port 1883 par défaut ; TLS facultatif sur le port 8883 avec preflight RootCA/leaf/émetteur/signatures et vérification de chaîne Paho. Il ne fait que s'abonner et ne publie jamais rien.
 
 Le paquet client n'importe pas Home Assistant. C'est ce qui permet de lancer les tests de la bibliothèque sans Home Assistant (voir section 2).
 

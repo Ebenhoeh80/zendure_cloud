@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
+- Application de la vérification de chaîne de certificats Paho contre la RootCA EMQ Zendure épinglée pour le MQTT TLS vérifié ; la vérification du nom d'hôte ne reste désactivée qu'après le preflight séparé hôte/chaîne, et le repli chiffrement seul a été supprimé.
+- Alignement de README, SECURITY, notes API/engineering, textes de statut préparation/feuille de route et traductions d'options sur le comportement TLS vérifié.
+- Ajout du plan public des prochaines étapes, du flux de tests Windows/WSL et de l'index de documentation ; correction des entrées 1.0.1 obsolètes et des doublons.
+
 ## [1.0.1] - 2026-12-16
 
 - Correction du manifeste Hassfest : suppression de cryptography comme dépendance d'intégration, déjà fourni par Home Assistant; métadonnées Gold conservées.

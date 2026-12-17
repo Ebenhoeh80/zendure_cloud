@@ -60,7 +60,7 @@
         },
         "data_description": {
           "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure.",
-          "mqtt_tls": "Usar MQTT cifrado en el puerto 8883. La verificación del certificado no está disponible en esta versión; actívalo solo si aceptas este riesgo. TCP sin cifrar en el puerto 1883 sigue disponible."
+          "mqtt_tls": "Usar MQTT verificado en el puerto 8883. La integración valida la RootCA EMQ de Zendure fijada, la validez hoja/emisor y las firmas RSA. TCP sin cifrar en el puerto 1883 sigue disponible por compatibilidad."
         }
       }
     }

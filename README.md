@@ -11,9 +11,9 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Release readiness:** `1.0.1` is the first stable read-only release. `1.0.0` requires the [1.0.0 release gate](docs/1.0_RELEASE_READINESS.md).
+**Release status:** `1.0.2` is the stable read-only release. Evidence and remaining open points are documented in the [1.0 release readiness assessment](docs/1.0_RELEASE_READINESS.md).
 
-**Stable read-only.** The cloud interface is not officially documented. Release 1.0.1 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Stable read-only.** The cloud interface is not officially documented. Release 1.0.2 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
 
@@ -24,20 +24,17 @@ It reads the Zendure cloud through polling and MQTT live updates — it does not
 3. Open **Settings > Devices & services**, choose **Add integration**, and search for `Zendure Cloud (read-only)`.
 4. Enter your Zendure account and password. The integration is read-only: it does not send device commands or publish MQTT messages.
 
-> **Before setup:** the account password is stored locally in the Home Assistant config entry, the cloud connection is used for polling, and this beta integration also uses a Zendure MQTT broker connection. No value is suitable for billing until it has been calibrated and independently checked.
+> **Before setup:** the account password is stored locally in the Home Assistant config entry, the cloud connection is used for polling, and this stable read-only integration also uses a Zendure MQTT broker connection. No value is suitable for billing until it has been calibrated and independently checked.
 
 ## Features
 
 - **Read-only cloud integration** — no settings changes and no device commands.
 - **Cloud polling plus MQTT live values** — cloud polling every 60 seconds by default, with MQTT updates between polls where the broker is available.
 - **Per-battery-pack readings** — SOC, power, current, state and heating state for each reported pack (packs 1–8); no pack serial numbers are exposed.
-- **Own and shared devices** — supports the owner account and systems shared with guest or family access.
-- **Evidence labels** — each sensor exposes `evidence_status`: `verified`, `derived`, or `hypothesis`.
+- **Own and shared devices** — supports owner accounts and systems shared through guest or family access.
+- **HEMS status** — a per-SolarFlow binary sensor reports a fresh `properties/energy` MQTT heartbeat within 60 seconds.
+- **Evidence labels** — `verified`, `derived`, and `hypothesis` distinguish app comparisons, derived values, and unconfirmed fields.
 - **Hypotheses disabled by default** — unconfirmed fields are created but disabled unless explicitly enabled.
-- **Own and shared devices** — devices in the owner account and systems shared through guest or family access.
-- **Live cloud and MQTT values** — polling is the fallback; MQTT updates the Smart Meter and SolarFlow between polls where available.
-- **Per-battery-pack readings** — SOC, power, current, state and heating state are mapped for packs 1–8 when the cloud/MQTT payload provides them; pack serial numbers are not exposed.
-- **Evidence status** — `verified`, `derived`, and `hypothesis` labels distinguish app comparisons, derived values, and unconfirmed fields.
 - **Diagnostics and reconfiguration** — sign-in repair, options-based polling, credential reconfiguration and redacted diagnostics.
 
 ## Supported devices
@@ -248,7 +245,7 @@ Live, unit-test, mock and hardware evidence are separate. Examples and open comp
 ## Security and privacy
 
 - **Stored in plain text.** The account password is stored in plain text in the Home Assistant config entry. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or a backup can read it. The public app key is bundled in the source and is not an account credential; version 1 entries drop a duplicate copy when it matches the bundled key, while different legacy overrides are preserved for compatibility.
-- **MQTT transport is configurable.** Plain TCP on port 1883 remains the compatibility default. An opt-in verified TLS mode on port 8883 is available. TLS verification uses an allowlist of Zendure MQTT hostnames, a bundled RootCA, leaf/issuer validity and RSA-signature checks; the live broker chain is a private EMQ RootCA and does not expose a public DNS SAN. Broker credentials and the session token are not sent in logs or diagnostics.
+- **MQTT transport is configurable.** Plain TCP on port 1883 remains the compatibility default. An opt-in TLS mode on port 8883 validates the Zendure MQTT host allowlist, the pinned EMQ RootCA, leaf/issuer validity and RSA signatures. The live broker uses a private RootCA and does not expose a public DNS SAN, so public hostname matching is intentionally disabled after the separate host-and-chain preflight; the Paho connection still requires a certificate chain signed by the pinned RootCA. Broker credentials and the session token are not sent in logs or diagnostics.
 - **Logs.** The integration does not write the password or tokens to the Home Assistant log.
 - **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
 - **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to the MQTT broker.
@@ -321,6 +318,7 @@ Start with the [documentation index](docs/README.md), then use:
 - [Findings](docs/FINDINGS.md): which cloud fields are verified, derived or open, with the evidence for each.
 - [Entity catalog](docs/entity-catalog.md): which cloud field becomes which entity, and why others do not.
 - [Releasing](RELEASING.md): release steps.
+- [Next steps](docs/NEXT_STEPS.md): prioritized work and public-write approvals.
 - [Roadmap](docs/roadmap.md): planned work.
 
 ## Development

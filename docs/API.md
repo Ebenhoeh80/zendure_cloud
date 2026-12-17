@@ -136,7 +136,7 @@ Serial numbers, device keys and network addresses are never stored as entities.
 
 ## 6. MQTT broker
 
-- **Connection.** Host from `iotUrl`, default port 1883 for plain TCP. Port 8883 is available as an opt-in TLS mode. The live test reached port 8883, but standard certificate verification was not established; the 0.12.0 TLS mode intentionally uses no certificate verification and must be treated as encryption-only.
+- **Connection.** Host from `iotUrl`, default port 1883 for plain TCP. Port 8883 is available as an opt-in TLS mode. When enabled, the client preflights the Zendure host allowlist and private RootCA/leaf/issuer chain, then Paho requires a certificate chain signed by the pinned RootCA. Because the live certificate has no public DNS SAN, public hostname matching is intentionally disabled after the separate preflight.
 - **Login.** User name from `iotUserName`. Password from `iotPassword`, decrypted as described in section 4. The client ID is the session token. The token is therefore sent in clear text with the connection. Whether the broker logs it is unverified.
 - **Keepalive and reconnect.** Keepalive 30 s. After a lost connection, paho waits between 1 s and 300 s before it tries again.
 - **Direction.** The integration only subscribes. It never publishes.
