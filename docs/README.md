@@ -12,6 +12,8 @@ This index links the maintained public documentation for the Zendure Cloud (read
 - [Engineering notes](ENGINEERING.md)
 - [Troubleshooting and support](../SUPPORT.md)
 - [Release readiness](1.0_RELEASE_READINESS.md)
+- [1.0.2 verification report](1.0_VERIFICATION_REPORT.md)
+- [1.0.2-Verifizierungsbericht](1.0_VERIFICATION_REPORT.de.md)
 - [Next steps](NEXT_STEPS.md)
 - [Roadmap](roadmap.md)
 
