@@ -185,7 +185,7 @@ Los workflows no contienen ningún paso de mypy ni umbral de cobertura.
 - **Valores en vivo.** El sentido de los valores en vivo de SolarFlow no está validado.
 - **Acceso de invitado y compartido.** Verificado mediante una prueba del mantenedor en una instancia en producción, no reproducible desde el repositorio.
 - **Sesiones.** En las pruebas se observa una sola sesión activa por cuenta. No verificado de forma independiente.
-- **Transporte MQTT.** El código se conecta al puerto 1883 sin TLS. No se ha comprobado si el broker también ofrece TLS. El token de sesión es el ID de cliente MQTT; si aparece en los registros del broker no está verificado.
+- **Transporte MQTT.** TCP sin cifrar en el puerto 1883 sigue siendo el modo de compatibilidad. El puerto 8883 es opcional y hace un preflight de los hosts Zendure autorizados, la RootCA privada fijada, leaf/emisor y firmas RSA. Paho exige además una cadena firmada por la RootCA fijada; la comprobación pública del nombre de host se desactiva porque el certificado live no tiene SAN DNS público. El token de sesión sigue siendo el ID de cliente MQTT.
 - **Paginación de la ruta compartida.** Solo se lee la primera página de sistemas domésticos (50 entradas).
 - **Token rechazado en la ruta compartida.** Se trata como un fallo de la ruta compartida (pausa), no como un desencadenante de inicio de sesión.
 - **Respuesta no JSON a la lista de dispositivos del consumidor.** Se notifica como «no accesible».

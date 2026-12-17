@@ -36,8 +36,5 @@ in Home Assistant selbst. Melde sie bitte dem jeweiligen Hersteller oder Projekt
 - Passwörter, Tokens, Kontodaten und Geräte-Kennungen dürfen nie in Logs oder Diagnosen erscheinen.
   Der Diagnose-Download schwärzt sie. Wenn du eine findest, die nicht geschwärzt ist, ist das eine
   Schwachstelle: bitte privat melden.
-- Die MQTT-Live-Verbindung führt standardmäßig als unverschlüsseltes TCP (Port 1883) zum Broker der Cloud. In 0.12.0 gibt es einen optionalen TLS-Modus auf Port 8883; die Zertifikatsprüfung ist dort noch nicht belegt und der Modus verschlüsselt ohne vertrauenswürdige Zertifikatsprüfung. Ob der Broker TLS anbietet, ist nicht geprüft. Broker-Passwort und
-  Sitzungs-Token gehen daher unverschlüsselt über das Netz; das Token dient als MQTT-Client-ID. Wer
-  den Datenverkehr zwischen deinem Home-Assistant-System und dem Broker mitlesen kann, kann beides
-  lesen. Ob die Integration das beheben kann, hängt davon ab, ob der Broker TLS anbietet.
+- Die MQTT-Live-Verbindung führt standardmäßig als unverschlüsseltes TCP (Port 1883) zum Broker der Cloud. Der optionale TLS-Modus auf Port 8883 führt einen Host-/Ketten-Preflight aus und verlangt von Paho eine Zertifikatskette, die von der eingebetteten Zendure-EMQ-RootCA signiert ist. Das private Zertifikat hat keinen öffentlichen DNS-SAN; deshalb wird der öffentliche Hostnamenabgleich erst nach dem separaten Host-/Ketten-Preflight deaktiviert. Klartext-TCP schützt die Broker-Credentials nicht. Verifiziertes TLS schützt sie während der Übertragung und bindet die Brokerkette an die eingebettete RootCA. Das Sitzungs-Token dient weiterhin als MQTT-Client-ID.
 - Der eingebettete App-Public-Key ist absichtlich öffentlich. Veröffentliche keine Konto-Passwörter, Sitzungs- oder Broker-Tokens, Kontodaten oder Geräte-Kennungen in Issues oder Pull Requests.

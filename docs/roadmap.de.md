@@ -30,24 +30,41 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 - **Abgleich von PV1 und PV3 mit der App.** Je eine Ablesung am 2026-12-11 stimmte mit der App überein (110 zu 111 W, 125 zu 126 W). Beide sind standardmäßig aktiv. Abgedeckt durch `tests/test_mapping.py` und `tests_ha/test_integration.py`. Methode und Grenzen: [FINDINGS.de.md](FINDINGS.de.md), Abschnitt 17.
 
-## 0.12.0-Release-Gate
+## Erledigte 1.0.1-Gates
 
-1. **MQTT-Sicherheitsentscheidung.** Port 8883 und Zertifikatsprüfung live testen. Klartext-TCP 1883 bleibt bis zur Verifikation der kompatible Standard.
-2. **Reauth- und Stale-State-Soak.** Passwortwechsel, HTTP-401, MQTT-Ausfall, Reconnect, Neustart und Shared-Geräte mindestens 14 Tage oder in einem gleichwertigen wiederholbaren Live-Zyklus prüfen.
-3. **Migrationstest.** Legacy-App-Key, Unique IDs, Packwachs-/Schrumpf sowie veraltete Geräte prüfen.
-4. **CI-Gates.** Strict Typing und Mindest-Coverage ergänzen; 98 % Client-Coverage bleibt Schutz, ersetzt aber keine Live-Verifikation.
-5. **1.0.0-Gate.** 1.0.0-RC erst nach den obigen Gates und der [1.0-Release-Reifeprüfung](1.0_RELEASE_READINESS.de.md).
+1. **MQTT-TLS und Pinning.** Live Port 8883 mit RootCA/Leaf/Issuer/RSA-Verifikation belegt; Klartext-TCP 1883 bleibt kompatibler Standard.
+2. **HEMS- und Live-Soak.** Der 12-Zyklen-HAOS-Heartbeat-/Reload-Soak ist bestanden.
+3. **Migration und Stale-State.** App-Key, Unique IDs, HEMS, Geräte-Discovery und Ausfallverhalten sind regressionsabgedeckt.
+4. **CI-Gates.** Ruff, Strict Typing, 95-%-Client-Coverage sowie HACS/Hassfest sind grün.
+5. **Release-Reife.** Der aktuelle Stand steht in der [1.0-Release-Reifeprüfung](1.0_RELEASE_READINESS.de.md).
+
+## In 1.0.2 abgeschlossen
+
+1. **Durchgesetzte TLS-Transportprüfung.** Die Paho-Verbindung verlangt jetzt eine von der eingebetteten Zendure-EMQ-RootCA signierte Broker-Zertifikatskette; der Hostnamenabgleich bleibt nur nach dem separaten Host-Allowlist- und Ketten-Preflight deaktiviert, und der reine Verschlüsselungs-Fallback ist entfernt.
+2. **Abgleich von Dokumentation und Testablauf.** README, SECURITY, Reifeprüfung, Roadmap, Statustexte und Windows-/WSL-Beitragshinweise sind synchronisiert.
 
 ## Als Nächstes
 
-1. **Prüfung der Akkurichtung.** Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Eine natürliche AC-Ladephase wurde mit einer Messsteckdose beobachtet, ohne App-Vergleich; Laden aus PV-Überschuss ist weiterhin ungeprüft. Eine Entladung unter bekannter Last wurde noch nicht mit der App verglichen. Weitere Vergleiche bleiben offen.
-2. **Prüfung der PV-Kanäle.** PV1 und PV3 stimmten bei einer Ablesung mit der App überein. PV2 und PV4 stimmten nur bei 0 W überein (eine Ablesung). Messungen bei Tageslicht gegen die App mit Werten ungleich 0 sind für alle Kanäle weiter nötig; sie entscheiden, ob die Werte echt sind.
-3. **Reiner Gastbetrieb.** Das Gastkonto funktioniert, aber ein zweiter Eintrag für dieselben Geräte wird abgelehnt. Wer den Haupt-Eintrag entfernt, könnte mit dem Gastkonto allein einrichten. Das entscheidet der Besitzer der Installation.
-4. **Einheit der Akku-Temperatur.** Es gibt drei Lesarten (Kelvin, Offset-Formel, reine Division durch 10). Ein Abgleich mit der App bei bekannter Temperatur entscheidet.
-5. **Testabdeckung über 95 Prozent.** Mehrere Module liegen unter 95 Prozent (Koordinator, Kryptografie, MQTT-Feed).
-6. **Platinum-Regeln.** Die asynchrone Abhängigkeit (paho-mqtt läuft in einem eigenen Thread) und die strikte Typisierung sind noch nicht erfüllt.
-7. **Muttersprachlerprüfung der Übersetzungen.** Die Übersetzungen sind maschinell erstellt und noch nicht von Muttersprachlern geprüft.
-8. **Ersatzparität für den Authorization-Cloud-Key.** Discovery/MQTT ist live verifiziert, HTTP-Bearer-/Detail-Parität wurde empirisch verworfen (`code=401`). Shared-/Guest- und Ablauf-/Widerrufsparität bleiben offen. Evidenz steht in [APP_TOKEN_EMPIRICAL_VERIFICATION.de.md](APP_TOKEN_EMPIRICAL_VERIFICATION.de.md), [LOGIN_METHOD_COMPARISON.de.md](LOGIN_METHOD_COMPARISON.de.md) und [ENTITY_LOGIN_COMPARISON.de.md](ENTITY_LOGIN_COMPARISON.de.md); Gates stehen in [APP_TOKEN_PARITY_PLAN.de.md](APP_TOKEN_PARITY_PLAN.de.md).
+### Priorität 0 - Release-Nachbereitung
+
+1. 1.0.2 auf einer laufenden HAOS-Instanz prüfen (HEMS, MQTT-Reconnect, verifiziertes TLS, Rollback auf 1.0.1) und das Ergebnis getrennt von Unit-Tests dokumentieren.
+2. [hacs/default#16528](https://github.com/hacs/default/pull/16528) als einzigen aktiven HACS-Einreichungs-PR behalten; Labelsetzung und HACS-Team-Review sind externe Freigabeschritte.
+3. Veraltete [hacs/default#16514](https://github.com/hacs/default/pull/16514) als Duplikat/alten Einreichungs-PR schließen oder dokumentieren.
+4. Nach dem HACS-Katalog-Merge prüfen, dass 1.0.2 in HAOS Update/Marketplace sichtbar ist, und den aktiven PR-Text synchron halten.
+
+### Priorität 1 - 1.0-Evidenz schließen
+
+5. Wiederholbaren Live-Soak (Reload, MQTT-Ausfall/Reconnect, HTTP-401/Reauth, HEMS an/aus, Stale-Values, Geräteslöschung/-wiederhinzufügen) mit `tools/live_soak.mjs` durchführen.
+6. Migration von `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x` testen; Unique IDs erhalten und doppelte oder verwaiste Pack-Entitäten vermeiden.
+7. App-Vergleiche für Akku-Richtung, PV2/PV4 bei Nicht-Null-Werten, Batterie-Temperatureinheit, `todayEnergy`, Live `outputPower`/`chargePower` und Grid-Input in mehreren Betriebsarten abschließen.
+8. Coverage für jedes Modul auf über 95 % erhöhen und WSL-/CI-Parität ausdrücklich prüfen.
+
+### Priorität 2 - Gold/Platinum und Produktreife
+
+9. Eine async MQTT-Implementierung wie `aiomqtt` evaluieren; Klartext-Kompatibilität und verifiziertes TLS erhalten.
+10. Deutsche, französische und spanische Übersetzungen von Muttersprachlern prüfen.
+11. Authorization-Cloud-Key-Parität erst nach live belegtem Ablauf, Widerruf, Reauth und Shared/Guest-Zugriff abschließen.
+12. Roadmap, Reifeprüfung, Changelogs und öffentliche README nach jedem Release synchron halten.
 
 ## Nicht im Umfang
 

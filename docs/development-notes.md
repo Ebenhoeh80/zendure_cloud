@@ -14,7 +14,7 @@ The repository has two layers.
 - `api.py`: HTTP client (`ZendureApi`), session handling, device discovery, error types `ApiError` and `AuthError`.
 - `mapping.py`: turns raw cloud payloads into `Measurement` objects with a key, value, unit, evidence status and a short evidence note.
 - `mqtt_feed.py`: parser for live `/report` and energy messages, and the topic routing. Covered by tests.
-- `mqtt_live.py`: live feed over the cloud MQTT broker (paho-mqtt), plain TCP on port 1883 by default; optional TLS mode on port 8883 without certificate verification. It only subscribes and never publishes.
+- `mqtt_live.py`: live feed over the cloud MQTT broker (paho-mqtt), plain TCP on port 1883 by default; optional TLS on port 8883 with pinned RootCA/leaf/issuer/signature preflight and Paho chain verification. It only subscribes and never publishes.
 
 The client package does not import Home Assistant. This is what allows the library tests to run without Home Assistant (see section 2).
 
