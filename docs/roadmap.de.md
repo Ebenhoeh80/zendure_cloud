@@ -49,7 +49,7 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 1. 1.0.2 auf einer laufenden HAOS-Instanz prüfen (HEMS, MQTT-Reconnect, verifiziertes TLS, Rollback auf 1.0.1) und das Ergebnis getrennt von Unit-Tests dokumentieren.
 2. [hacs/default#16528](https://github.com/hacs/default/pull/16528) als einzigen aktiven HACS-Einreichungs-PR behalten; Labelsetzung und HACS-Team-Review sind externe Freigabeschritte.
-3. Veraltete [hacs/default#16514](https://github.com/hacs/default/pull/16514) als Duplikat/alten Einreichungs-PR schließen oder dokumentieren.
+3. Das Duplikat [hacs/default#16514](https://github.com/hacs/default/pull/16514) wurde am 2026-12-17 als ersetzt geschlossen; [hacs/default#16528](https://github.com/hacs/default/pull/16528) bleibt aktiv.
 4. Nach dem HACS-Katalog-Merge prüfen, dass 1.0.2 in HAOS Update/Marketplace sichtbar ist, und den aktiven PR-Text synchron halten.
 
 ### Priorität 1 - 1.0-Evidenz schließen
