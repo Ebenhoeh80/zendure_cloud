@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
+- Enforced Paho certificate-chain verification against the pinned Zendure EMQ RootCA for verified MQTT TLS; hostname matching remains disabled only after the separate host-allowlist and chain preflight, and the encryption-only fallback was removed.
+- Aligned README, SECURITY, API/engineering notes, readiness/roadmap status text and option translations with the verified TLS behavior.
+- Added the public next-steps plan, Windows/WSL test workflow and documentation index; corrected stale 1.0.1 and duplicate documentation entries.
+
 ## [1.0.1] - 2026-12-16
 
 - Hassfest manifest correction: removed cryptography as an integration requirement because it is already bundled by Home Assistant; kept Gold quality-scale metadata and sorted manifest keys.
