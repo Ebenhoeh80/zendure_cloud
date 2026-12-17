@@ -49,7 +49,7 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 
 1. Verificar 1.0.2 en una instancia HAOS en vivo (HEMS, reconexión MQTT, TLS verificado, rollback a 1.0.1) y registrar el resultado separado de las pruebas unitarias.
 2. Mantener [hacs/default#16528](https://github.com/hacs/default/pull/16528) como única candidatura activa de HACS; la asignación de etiquetas y la revisión del equipo HACS son pasos externos de aprobación.
-3. Cerrar o documentar la obsoleta [hacs/default#16514](https://github.com/hacs/default/pull/16514) como duplicada/antigua.
+3. La duplicada [hacs/default#16514](https://github.com/hacs/default/pull/16514) se cerró como sustituida el 2026-12-17; [hacs/default#16528](https://github.com/hacs/default/pull/16528) sigue activa.
 4. Verificar que 1.0.2 es visible en HAOS Update/Marketplace tras el merge del catálogo HACS y mantener sincronizado el cuerpo del PR activo.
 
 ### Prioridad 1 - cerrar la evidencia 1.0

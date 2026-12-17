@@ -17,9 +17,9 @@ Status date: 2026-12-17
    - Verify HEMS, MQTT reconnect, verified TLS mode and rollback to `v1.0.1`.
    - Record the live result separately from the unit-tested Paho configuration.
 
-2. **Clean up the HACS catalog PR**
+2. **Maintain the HACS catalog PR**
    - Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active submission; label assignment and HACS team review remain external approval steps.
-   - Close or document obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) as a duplicate/old submission.
+   - The older [hacs/default#16514](https://github.com/hacs/default/pull/16514) was closed as superseded on 2026-12-17; keep #16528 as the only active submission.
    - Do not merge or close a public PR without explicit public-write approval.
 
 3. **Complete the HACS Marketplace update**

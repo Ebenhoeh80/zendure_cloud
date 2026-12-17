@@ -49,7 +49,7 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 1. Verify 1.0.2 on a live HAOS instance (HEMS, MQTT reconnect, verified TLS, rollback to 1.0.1) and record the result separately from unit tests.
 2. Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active HACS submission; label assignment and HACS team review are external approval steps.
-3. Close or document obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) as a duplicate/old submission.
+3. The duplicate [hacs/default#16514](https://github.com/hacs/default/pull/16514) was closed as superseded on 2026-12-17; keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) active.
 4. Verify 1.0.2 is visible in HAOS Update/Marketplace after the HACS catalog merge and keep the active PR body synchronized.
 
 ### Priority 1 - close 1.0 evidence gates

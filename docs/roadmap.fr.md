@@ -49,7 +49,7 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 1. Vérifier 1.0.2 sur une instance HAOS live (HEMS, reconnexion MQTT, TLS vérifié, rollback vers 1.0.1) et consigner le résultat séparément des tests unitaires.
 2. Garder [hacs/default#16528](https://github.com/hacs/default/pull/16528) comme seule soumission HACS active ; l'attribution des labels et la revue de l'équipe HACS sont des étapes externes d'approbation.
-3. Fermer ou documenter l'ancienne [hacs/default#16514](https://github.com/hacs/default/pull/16514) comme doublon/ancienne soumission.
+3. Le doublon [hacs/default#16514](https://github.com/hacs/default/pull/16514) a été fermé comme remplacé le 2026-12-17 ; [hacs/default#16528](https://github.com/hacs/default/pull/16528) reste la soumission active.
 4. Vérifier que 1.0.2 est visible dans HAOS Update/Marketplace après le merge du catalogue HACS et garder le corps du PR actif synchronisé.
 
 ### Priorité 1 - clore les preuves 1.0
