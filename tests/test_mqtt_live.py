@@ -2,6 +2,7 @@ import base64
 import inspect
 import json
 import logging
+import ssl
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -77,6 +78,7 @@ class FakeClient:
         self.address = None
         self.calls = []
         self.tls = None
+        self.tls_insecure = None
 
     def username_pw_set(self, username, password):
         self.username = username
@@ -84,6 +86,10 @@ class FakeClient:
 
     def tls_set(self, cert_reqs=None, **kwargs):
         self.tls = cert_reqs
+        self.tls_kwargs = kwargs
+
+    def tls_insecure_set(self, value):
+        self.tls_insecure = value
 
     def reconnect_delay_set(self, min_delay=1, max_delay=120):
         self.reconnect = (min_delay, max_delay)
@@ -154,15 +160,14 @@ def test_undecryptable_password_gives_no_credentials():
     assert credentials_from_session(_session(iot_password_enc=broken), PUB) is None
 
 
-def test_tls_credentials_select_tls_port_and_enable_certificate_verification():
+def test_tls_credentials_select_tls_port_and_tls_mode():
     credentials = credentials_from_session(_session(), PUB, mqtt_tls=True)
     assert credentials is not None
     assert credentials.port == 8883
     assert credentials.tls is True
-    assert credentials.tls_verify is True
 
 
-def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
+def test_verified_tls_start_pins_root_and_keeps_plain_port_available():
     credentials = MqttCredentials(
         host=HOST,
         port=8883,
@@ -170,7 +175,6 @@ def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
         password=IOT_PASSWORD,
         client_id=TOKEN,
         tls=True,
-        tls_verify=True,
     )
     clients = []
 
@@ -183,7 +187,10 @@ def test_tls_start_sets_cert_none_and_keeps_plain_port_available():
     with patch("zendure_client.mqtt_live._verify_zendure_tls_certificate") as verify:
         feed.start(credentials, DEVICES)
     verify.assert_called_once_with(HOST, 8883)
-    assert clients[0].tls is not None
+    assert clients[0].tls == ssl.CERT_REQUIRED
+    assert clients[0].tls_kwargs.get("ca_certs") == str(mqtt_live._ZENDURE_MQTT_ROOT)
+    assert clients[0].tls_kwargs.get("tls_version") == ssl.PROTOCOL_TLS_CLIENT
+    assert clients[0].tls_insecure is True
     assert clients[0].address == (HOST, 8883, KEEPALIVE_S)
 
 
