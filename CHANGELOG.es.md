@@ -4,11 +4,23 @@
 
 ## [Unreleased]
 
+- Documentado el alcance solo de lectura del D0 y la revisión HEMS-aware del SolarFlow. Sin cambios de ejecución.
+- Preparados runtimes WSL, gates de cobertura, consistencia de archivos de release y regresiones migration/dynamic-device/TLS.
+- Manifiesto mantenido con el mínimo compatible con Hassfest `paho-mqtt>=2.1.0`; `paho-mqtt==2.1.0` se fija solo en el entorno WSL de pruebas; arranque MQTT TLS sin verificación rechazado.
+
+## [1.0.3] - 2026-12-22
+
+- Endurecido el ciclo MQTT live con invalidación de generación de feed y expiración de valores live.
+- Añadidos diagnostics de setup retry, reañadido dinámico de dispositivos y regresión TLS sin CERT_NONE.
+- Añadida consistencia de release, entorno WSL/HAOS y cobertura completa de integración.
+- Documentado el alcance D0 solo lectura y los límites de control HEMS/SolarFlow.
+- No se añadió ninguna ruta de escritura o control de dispositivo.
+
 ## [1.0.2] - 2026-12-17
 
-- Aplicada la verificación de cadena de certificados de Paho contra la RootCA EMQ Zendure fijada para MQTT TLS verificado; la comprobación del nombre de host solo permanece desactivada tras el preflight separado de host y cadena, y se eliminó el fallback de solo cifrado.
-- Alineados README, SECURITY, notas de API/engineering, textos de estado de preparación/hoja de ruta y traducciones de opciones con el comportamiento TLS verificado.
-- Añadidos el plan público de próximos pasos, el flujo de pruebas Windows/WSL y el índice de documentación; corregidas entradas obsoletas de 1.0.1 y duplicadas.
+- Verificación Paho de la cadena TLS MQTT contra la RootCA privada EMQ de Zendure; eliminado el fallback de cifrado sin verificación.
+- README, seguridad, notas API/engineering, estado de preparación y traducciones alineados con el comportamiento TLS verificado.
+- Preparados el índice público de próximos pasos, el procedimiento Windows/WSL y la limpieza documental.
 
 ## [1.0.1] - 2026-12-16
 

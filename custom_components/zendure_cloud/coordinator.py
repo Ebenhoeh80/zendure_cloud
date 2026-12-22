@@ -134,7 +134,10 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self.mqtt_tls = bool(entry.options.get(CONF_MQTT_TLS, False))
         self._live_feed: ZendureMqttFeed | None = None
         self._live_signature: tuple[int, tuple[int, ...]] | None = None
+        self._live_generation = 0
         self._live: dict[int, tuple[float, dict[str, Measurement]]] = {}
+        self._live_timeout_handles: dict[int, Any] = {}
+        self._cloud_data: dict[int, DeviceData] = {}
         self._hems_seen: dict[int, float] = {}
         self._hems_timeout_handles: dict[int, Any] = {}
         self._detail_seen: dict[int, float] = {}
@@ -266,7 +269,8 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             )
         if self._energy_loaded:
             self._save_energy_if_due()
-        return self._with_live_values(result)
+        self._cloud_data = dict(result)
+        return self._with_live_values(dict(self._cloud_data))
 
     def _seed_known_refs_from_registry(self) -> None:
         """Recover supported device IDs after a cloud-list gap or integration reload.
@@ -380,35 +384,66 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         if signature == self._live_signature:
             return
         await self._async_stop_live()
-        feed = ZendureMqttFeed(self._on_live_message)
+        generation = self._live_generation
+        feed = ZendureMqttFeed(
+            lambda device_id, kind, payload: self._on_live_message(
+                device_id, kind, payload, generation
+            )
+        )
+        self._live_feed = feed
+        self._live_signature = signature
         try:
             feed.start(credentials, live)
         except Exception as err:
+            self._live_feed = None
+            self._live_signature = None
             _LOGGER.warning(
                 "Live MQTT feed could not start (%s), cloud polling continues", type(err).__name__
             )
             return
-        self._live_feed = feed
-        self._live_signature = signature
 
     async def _async_stop_live(self) -> None:
+        self._live_generation += 1
         feed, self._live_feed = self._live_feed, None
         self._live_signature = None
         self._live.clear()
+        for handle in self._live_timeout_handles.values():
+            handle.cancel()
+        self._live_timeout_handles.clear()
         self._hems_seen.clear()
         for handle in self._hems_timeout_handles.values():
             handle.cancel()
         self._hems_timeout_handles.clear()
+        if self._cloud_data:
+            self.data = self._with_live_values(dict(self._cloud_data))
         if feed is not None:
             await self.hass.async_add_executor_job(feed.stop)
 
-    def _on_live_message(self, device_id: int, kind: str, payload: dict[str, Any]) -> None:
-        """Called from the MQTT thread; hands the message over to the event loop."""
-        self.hass.loop.call_soon_threadsafe(self._async_apply_live, device_id, kind, payload)
+    def _on_live_message(
+        self,
+        device_id: int,
+        kind: str,
+        payload: dict[str, Any],
+        generation: int,
+    ) -> None:
+        """Called from the MQTT thread; hand only this feed's message to the event loop."""
+        self.hass.loop.call_soon_threadsafe(
+            self._async_apply_live, device_id, kind, payload, generation
+        )
 
     @callback
-    def _async_apply_live(self, device_id: int, kind: str, payload: dict[str, Any]) -> None:
-        if device_id not in (self.data or {}):
+    def _async_apply_live(
+        self,
+        device_id: int,
+        kind: str,
+        payload: dict[str, Any],
+        generation: int | None = None,
+    ) -> None:
+        if generation is not None and generation != self._live_generation:
+            return
+        if self._live_feed is None and generation is not None:
+            return
+        if device_id not in (self._cloud_data or self.data or {}):
             return
         measurements = _live_measurements(kind, payload)
         now = monotonic()
@@ -423,8 +458,8 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             @callback
             def _hems_timeout() -> None:
                 self._hems_timeout_handles.pop(device_id, None)
-                if self.data is not None:
-                    self.data = self._with_live_values(dict(self.data))
+                if self._cloud_data:
+                    self.data = self._with_live_values(dict(self._cloud_data))
                     self.async_update_listeners()
 
             self._hems_timeout_handles[device_id] = self.hass.loop.call_later(
@@ -435,8 +470,25 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             now,
             {m.key: m for m in measurements if m.value is not None},
         )
+        old_live_handle = self._live_timeout_handles.pop(device_id, None)
+        if old_live_handle is not None:
+            old_live_handle.cancel()
+
+        @callback
+        def _live_timeout() -> None:
+            self._live_timeout_handles.pop(device_id, None)
+            self._live.pop(device_id, None)
+            if self._cloud_data:
+                self.data = self._with_live_values(dict(self._cloud_data))
+                self.async_update_listeners()
+
+        self._live_timeout_handles[device_id] = self.hass.loop.call_later(
+            MQTT_MAX_AGE_S + 1,
+            _live_timeout,
+        )
         # Not async_set_updated_data: that would restart the cloud poll timer on every message.
-        self.data = self._with_live_values(dict(self.data or {}))
+        base = dict(self._cloud_data or self.data or {})
+        self.data = self._with_live_values(base)
         self.async_update_listeners()
 
     def _with_live_values(self, devices: dict[int, DeviceData]) -> dict[int, DeviceData]:

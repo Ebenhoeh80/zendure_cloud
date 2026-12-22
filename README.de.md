@@ -11,7 +11,7 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
 
-**Release-Status:** `1.0.2` ist das stabile rein lesende Release. Die Evidenz und verbleibenden offenen Punkte stehen in der [1.0-Release-Reifeprüfung](docs/1.0_RELEASE_READINESS.de.md).
+**Release-Status:** `1.0.3` ist das Kandidaten-Release für den stabilen rein lesenden Betrieb. Aktueller Stand und der Unterschied zu diesem lokalen Checkout stehen im [1.0.2-Release-Status](docs/RELEASE_STATUS_1_0_2.de.md); die datierte 1.0.1-Evidenz bleibt in der [1.0-Release-Reifeprüfung](docs/1.0_RELEASE_READINESS.de.md).
 
 **Stabiles Rein-Lese-Release.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 1.0.2 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
@@ -319,6 +319,8 @@ Beginne mit dem [Dokumentationsindex](docs/README.md), danach:
 - [Entitätenübersicht](docs/entity-catalog.de.md): welches Cloud-Feld zu welcher Entität wird und warum andere nicht.
 - [Freigabe](RELEASING.de.md): Schritte zur Freigabe.
 - [Nächste Schritte](docs/NEXT_STEPS.de.md): priorisierte Arbeit und öffentliche Schreibfreigaben.
+- [Gold-Standard-Umsetzungsplan](GOLD_STANDARD_PLAN.de.md): evidenzbasierter lokaler Plan und Freigabegates.
+- [Lese-/Steuerungsumfang](docs/CONTROL_SCOPE.de.md): rein lesender D0-Umfang und HEMS-bewusste SolarFlow-Schreibprüfung.
 - [Roadmap](docs/roadmap.de.md): geplante Arbeiten.
 
 ## Entwicklung
@@ -329,6 +331,17 @@ python -m pytest
 python -m ruff check custom_components tests tests_ha
 python -m ruff format --check custom_components tests tests_ha
 ```
+
+### WSL-Testumgebung
+
+Unter Windows die Prüfungen in WSL ausführen:
+
+```
+wsl -e bash /mnt/c/Users/ebenh/OneDrive/Coding/zendure_cloud/tools/wsl_setup.sh
+wsl -e bash /mnt/c/Users/ebenh/OneDrive/Coding/zendure_cloud/tools/wsl_test.sh
+```
+
+Das Setup-Skript erstellt eine getrennte virtuelle Umgebung unter `~/.venv-zendure`; es verändert weder die Windows-Pythonumgebung noch Gerätedaten oder Zugangsdaten.
 
 - Die Tests in `tests/` laufen ohne Home Assistant.
 - Die Tests in `tests_ha/` nutzen das Testwerkzeug von Home Assistant. Es braucht Linux (es nutzt `fcntl`).

@@ -38,35 +38,32 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 4. **CI-Gates.** Ruff, Strict Typing, 95-%-Client-Coverage sowie HACS/Hassfest sind grün.
 5. **Release-Reife.** Der aktuelle Stand steht in der [1.0-Release-Reifeprüfung](1.0_RELEASE_READINESS.de.md).
 
-## In 1.0.2 abgeschlossen
-
-1. **Durchgesetzte TLS-Transportprüfung.** Die Paho-Verbindung verlangt jetzt eine von der eingebetteten Zendure-EMQ-RootCA signierte Broker-Zertifikatskette; der Hostnamenabgleich bleibt nur nach dem separaten Host-Allowlist- und Ketten-Preflight deaktiviert, und der reine Verschlüsselungs-Fallback ist entfernt.
-2. **Abgleich von Dokumentation und Testablauf.** README, SECURITY, Reifeprüfung, Roadmap, Statustexte und Windows-/WSL-Beitragshinweise sind synchronisiert.
-
 ## Als Nächstes
 
-### Priorität 0 - Release-Nachbereitung
+### Priorität 0 — Releaseweg abschließen
 
-1. 1.0.2 auf einer laufenden HAOS-Instanz prüfen (HEMS, MQTT-Reconnect, verifiziertes TLS, Rollback auf 1.0.1) und das Ergebnis getrennt von Unit-Tests dokumentieren.
+1. Verified-TLS-/Dokumentationsbranch als `v1.0.2` nach Manifestbump und grünem CI zusammenführen und veröffentlichen.
 2. [hacs/default#16528](https://github.com/hacs/default/pull/16528) als einzigen aktiven HACS-Einreichungs-PR behalten; Labelsetzung und HACS-Team-Review sind externe Freigabeschritte.
-3. Das Duplikat [hacs/default#16514](https://github.com/hacs/default/pull/16514) wurde am 2026-12-17 als ersetzt geschlossen; [hacs/default#16528](https://github.com/hacs/default/pull/16528) bleibt aktiv.
-4. Nach dem HACS-Katalog-Merge prüfen, dass 1.0.2 in HAOS Update/Marketplace sichtbar ist, und den aktiven PR-Text synchron halten.
+3. Veraltete [hacs/default#16514](https://github.com/hacs/default/pull/16514) als Duplikat/eingestellten alten Einreichungs-PR schließen oder dokumentieren.
+4. Eine laufende HAOS-Instanz auf das finale stabile Release aktualisieren und HEMS, MQTT, Discovery und Rollback prüfen.
 
-### Priorität 1 - 1.0-Evidenz schließen
+### Priorität 1 — 1.0-Evidenz schließen
 
-5. Wiederholbaren Live-Soak (Reload, MQTT-Ausfall/Reconnect, HTTP-401/Reauth, HEMS an/aus, Stale-Values, Geräteslöschung/-wiederhinzufügen) mit `tools/live_soak.mjs` durchführen.
-6. Migration von `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x` testen; Unique IDs erhalten und doppelte oder verwaiste Pack-Entitäten vermeiden.
-7. App-Vergleiche für Akku-Richtung, PV2/PV4 bei Nicht-Null-Werten, Batterie-Temperatureinheit, `todayEnergy`, Live `outputPower`/`chargePower` und Grid-Input in mehreren Betriebsarten abschließen.
-8. Coverage für jedes Modul auf über 95 % erhöhen und WSL-/CI-Parität ausdrücklich prüfen.
+5. Wiederholbaren Live-Soak für Reauth, MQTT-Ausfall/Reconnect, Stale-Values, Shared-Geräte und Geräteslöschung/-wiederhinzufügen durchführen.
+6. Migration von 0.9.x über 0.10.x/0.11.x/0.12.x bis 1.0.x testen; Unique IDs erhalten und doppelte/verwaiste Pack-Entitäten vermeiden.
+7. Akku-Richtung, PV2/PV4, Batterietemperatur-Einheit, `todayEnergy`, Live `outputPower`/`chargePower` und Grid-Input in mehreren Betriebsarten mit der App vergleichen.
+8. Coverage für jedes Modul auf über 95 Prozent erhöhen und WSL-/CI-Parität ausdrücklich prüfen.
 
-### Priorität 2 - Gold/Platinum und Produktreife
+### Priorität 2 — Gold/Platinum und Produktreife
 
 9. Eine async MQTT-Implementierung wie `aiomqtt` evaluieren; Klartext-Kompatibilität und verifiziertes TLS erhalten.
-10. Deutsche, französische und spanische Übersetzungen von Muttersprachlern prüfen.
-11. Authorization-Cloud-Key-Parität erst nach live belegtem Ablauf, Widerruf, Reauth und Shared/Guest-Zugriff abschließen.
+10. Deutsche, französische und spanische Endnutzertexte von Muttersprachlern prüfen.
+11. Authorization-Cloud-Key-Discovery/MQTT erst nach live belegtem Ablauf, Widerruf, Reauth und Shared/Guest-Zugriff abschließen.
 12. Roadmap, Reifeprüfung, Changelogs und öffentliche README nach jedem Release synchron halten.
 
 ## Nicht im Umfang
 
-- Schreiben auf Geräte oder Ändern von Einstellungen. Die Integration bleibt rein lesend.
+- Schreiben auf den Smart Meter D0 oder Änderungen von D0-Einstellungen. Der D0 ist in diesem Projekt eine rein lesende Messquelle.
+- Schreiben in SolarFlow-Felder oder Ändern von Einstellungen durch diese rein lesende Integration.
+- Live-Steuerung von HEMS oder dem Netz durch dieses Projekt. Ein separates, ausdrücklich autorisiertes Steuerungsprojekt darf `socSet`, `minSoc` und `inverseMaxPower` erst nach Live-HEMS- und Rollback-Verifikation prüfen. Siehe [CONTROL_SCOPE.de.md](CONTROL_SCOPE.de.md).
 - Lokale Steuerung im Netzwerk. Das gehört zu einem anderen Projekt.

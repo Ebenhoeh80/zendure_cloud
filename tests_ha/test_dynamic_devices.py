@@ -9,12 +9,15 @@ from time import monotonic
 from unittest.mock import patch
 
 from homeassistant import config_entries
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.zendure_cloud.client import LIVE_ENERGY, DeviceRef, Session
+from custom_components.zendure_cloud import coordinator as coordinator_module
+from custom_components.zendure_cloud.client import ApiError, LIVE_ENERGY, DeviceRef, Session
 from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
+from custom_components.zendure_cloud.coordinator import DETAIL_MAX_AGE_S
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 SNAPSHOT = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -96,6 +99,47 @@ async def test_device_missing_at_setup_appears_at_the_next_poll_without_reload(
     assert dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "2"), entry.entry_id)
     assert entry.runtime_data is coordinator
     assert entry.state is config_entries.ConfigEntryState.LOADED
+
+
+async def test_device_shrinks_and_readds_without_reload(hass, enable_custom_integrations):
+    clock = [1000.0]
+    FakeApi.devices = [METER, SOLARFLOW]
+    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
+    entry.add_to_hass(hass)
+
+    with patch.object(coordinator_module, "monotonic", lambda: clock[0]):
+        with _PatchedApi():
+            assert await hass.config_entries.async_setup(entry.entry_id)
+            await hass.async_block_till_done()
+
+        coordinator = entry.runtime_data
+        registry = er.async_get(hass)
+        soc = registry.async_get_entity_id("sensor", DOMAIN, "2_sf_soc_percent")
+        assert soc is not None
+        assert float(hass.states.get(soc).state) == 10.0
+
+        FakeApi.devices = [METER]
+
+        async def missing_solarflow(self, device):
+            raise ApiError(None, "network error")
+
+        clock[0] = 1000.0 + DETAIL_MAX_AGE_S + 1
+        with patch.object(FakeApi, "solarflow_detail", missing_solarflow), _PatchedApi():
+            await coordinator.async_refresh()
+            await hass.async_block_till_done()
+
+        assert set(coordinator.data) == {1}
+        assert hass.states.get(soc).state == STATE_UNAVAILABLE
+
+        FakeApi.devices = [METER, SOLARFLOW]
+        with _PatchedApi():
+            await coordinator.async_refresh()
+            await hass.async_block_till_done()
+
+        assert set(coordinator.data) == {1, 2}
+        assert float(hass.states.get(soc).state) == 10.0
+        assert entry.runtime_data is coordinator
+        assert entry.state is config_entries.ConfigEntryState.LOADED
 
 
 async def test_known_devices_are_polled_directly_when_device_list_omits_hems_members(

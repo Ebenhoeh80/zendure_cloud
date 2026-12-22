@@ -11,7 +11,7 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa consultas a la nube y valores MQTT en vivo — ningún protocolo local ni control de dispositivos.
 
-**Estado de release:** `1.0.2` es la versión estable de solo lectura. Las pruebas y los puntos pendientes están documentados en la [evaluación de preparación 1.0](docs/1.0_RELEASE_READINESS.md).
+**Estado de release:** `1.0.3` es el candidato estable publicado de solo lectura. El estado actual está documentado en [el estado de release 1.0.2](docs/RELEASE_STATUS_1_0_2.md); la evidencia datada de 1.0.1 permanece en [la evaluación de preparación 1.0](docs/1.0_RELEASE_READINESS.md).
 
 **Estable de solo lectura.** La interfaz de la nube no está documentada oficialmente. La versión 1.0.2 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
@@ -318,6 +318,7 @@ Empieza por el [índice de documentación](docs/README.md) y continúa con:
 - [Hallazgos](docs/FINDINGS.es.md): qué campos de la nube están verificados, derivados o abiertos, con la evidencia de cada uno.
 - [Catálogo de entidades](docs/entity-catalog.es.md): qué campo de la nube se convierte en qué entidad, y por qué otros no.
 - [Publicar una versión](RELEASING.es.md): pasos para publicar una versión.
+- [Próximos pasos](docs/NEXT_STEPS.md): trabajo priorizado y aprobaciones de escritura pública.
 - [Próximos pasos](docs/NEXT_STEPS.md): trabajo priorizado y aprobaciones de escritura pública.
 - [Hoja de ruta](docs/roadmap.es.md): trabajo previsto.
 

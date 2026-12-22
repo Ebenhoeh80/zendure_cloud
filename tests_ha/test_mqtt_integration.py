@@ -8,6 +8,7 @@ import base64
 import contextlib
 import json
 import pathlib
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -220,6 +221,26 @@ async def test_live_value_survives_cloud_poll_and_expires_afterwards(
     assert float(_state(hass, "1_meter_power_w").state) == 177.0
 
 
+async def test_live_value_times_out_without_a_following_poll(hass, enable_custom_integrations):
+    await _setup(hass)
+    callbacks = []
+
+    def capture_call_later(delay, callback, *args):
+        callbacks.append((delay, callback))
+        return SimpleNamespace(cancel=lambda: None)
+
+    with patch.object(hass.loop, "call_later", side_effect=capture_call_later):
+        FakeFeed.created[0].on_message(1, "report", {"properties": {"totalPower": 300}})
+        await hass.async_block_till_done()
+        assert float(_state(hass, "1_meter_power_w").state) == 300.0
+
+    matching = [callback for delay, callback in callbacks if delay == MQTT_MAX_AGE_S + 1]
+    assert len(matching) == 1
+    matching[0]()
+    await hass.async_block_till_done()
+    assert float(_state(hass, "1_meter_power_w").state) == 177.0
+
+
 async def test_cloud_poll_does_not_restart_the_feed(hass, enable_custom_integrations):
     entry = await _setup(hass)
     with _patched():
@@ -266,9 +287,14 @@ async def test_live_message_for_unknown_device_is_ignored(hass, enable_custom_in
 async def test_unload_stops_the_feed(hass, enable_custom_integrations):
     entry = await _setup(hass)
     feed = FakeFeed.created[0]
+    assert float(_state(hass, "1_meter_power_w").state) == 177.0
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert feed.stopped
+
+    feed.on_message(1, "report", {"properties": {"totalPower": 999}})
+    await hass.async_block_till_done()
+    assert _state(hass, "1_meter_power_w").state == "unavailable"
 
 
 async def test_rejected_sign_in_stops_the_live_feed(hass, enable_custom_integrations):

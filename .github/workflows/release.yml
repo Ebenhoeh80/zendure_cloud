@@ -9,7 +9,45 @@ permissions:
   contents: write
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+          python -m pip install ruff==0.17.6 coverage==7.16.2 mypy==2.4.1
+      - name: Verify manifest tag and changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 tools/release_consistency.py --tag "$TAG"
+      - name: Ruff
+        run: |
+          python -m ruff check custom_components tests tests_ha
+          python -m ruff format --check custom_components tests tests_ha
+      - name: Tests
+        run: python -m pytest
+      - name: Coverage gates
+        run: |
+          python -m coverage erase
+          python -m coverage run --source=custom_components/zendure_cloud -m pytest tests tests_ha
+          python -m coverage report --fail-under=95
+          python -m coverage erase
+          python -m coverage run --source=custom_components/zendure_cloud/client -m pytest tests
+          python -m coverage report --fail-under=95
+      - name: Strict typing
+        run: python -m mypy custom_components/zendure_cloud
+
   release:
+    needs: preflight
     uses: Ebenhoeh80/.github/.github/workflows/release-zip.yml@v1
     with:
       domain: zendure_cloud

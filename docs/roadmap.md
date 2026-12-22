@@ -38,35 +38,32 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 4. **CI gates.** Ruff, strict typing, 95% client coverage and HACS/Hassfest are green.
 5. **Release readiness.** The current result is documented in [1.0 release readiness](1.0_RELEASE_READINESS.md).
 
-## Completed in 1.0.2
-
-1. **Verified TLS transport enforcement.** The Paho connection now requires a broker certificate chain signed by the pinned Zendure EMQ RootCA; hostname matching stays disabled only after the separate host-allowlist and chain preflight, and the encryption-only fallback is removed.
-2. **Documentation and test-workflow alignment.** README, SECURITY, readiness, roadmap, status texts and the Windows/WSL contribution notes are synchronized.
-
 ## Next
 
-### Priority 0 - release follow-up
+### Priority 0 — finish the release path
 
-1. Verify 1.0.2 on a live HAOS instance (HEMS, MQTT reconnect, verified TLS, rollback to 1.0.1) and record the result separately from unit tests.
+1. Merge and release the verified TLS/documentation branch as `v1.0.2` after a manifest bump and green CI.
 2. Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active HACS submission; label assignment and HACS team review are external approval steps.
-3. The duplicate [hacs/default#16514](https://github.com/hacs/default/pull/16514) was closed as superseded on 2026-12-17; keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) active.
-4. Verify 1.0.2 is visible in HAOS Update/Marketplace after the HACS catalog merge and keep the active PR body synchronized.
+3. Close or document obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) as a duplicate/old submission.
+4. Upgrade a live HAOS instance to the final stable release and verify HEMS, MQTT, discovery and rollback behavior.
 
-### Priority 1 - close 1.0 evidence gates
+### Priority 1 — close 1.0 evidence gates
 
-5. Run a repeatable live soak (reload, MQTT outage/reconnect, HTTP 401/reauth, HEMS on/off, stale values, device removal/re-add) with `tools/live_soak.mjs`.
-6. Test `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x` migrations; preserve unique IDs and avoid duplicate or orphaned pack entities.
-7. Complete app comparisons for battery direction, PV2/PV4 at non-zero values, battery temperature unit, `todayEnergy`, live `outputPower`/`chargePower` and grid input in more than one mode.
-8. Raise coverage above 95% for every module and keep WSL/CI parity explicit.
+5. Run repeatable live soak for reauth, MQTT outage/reconnect, stale values, shared-device changes and removal/re-add.
+6. Test migration from 0.9.x through 0.12.x and 1.0.x; preserve unique IDs and avoid orphaned pack entities.
+7. Complete app comparisons for battery direction, PV2/PV4, battery temperature, `todayEnergy`, live output/charge power and grid input modes.
+8. Raise coverage for every module, not only for the client package, and keep WSL/CI parity explicit.
 
-### Priority 2 - Gold/Platinum and product maturity
+### Priority 2 — Gold/Platinum and product maturity
 
-9. Evaluate an async MQTT implementation such as `aiomqtt`; preserve plain-TCP compatibility and verified TLS behavior.
+9. Evaluate an async MQTT implementation such as `aiomqtt`; keep plain-TCP compatibility and pinned-TLS behavior.
 10. Review German, French and Spanish translations with native speakers.
-11. Complete Authorization-Cloud-Key parity only after live expiry, revoke, reauth and shared/guest verification.
-12. Keep roadmap, readiness documents, changelogs and public README synchronized after every release.
+11. Complete Authorization-Cloud-Key discovery/MQTT parity only after live expiry, revoke, reauth and shared/guest verification.
+12. Keep this roadmap, readiness documents, changelogs and public README synchronized after every release.
 
 ## Out of scope
 
-- Writing to the device or changing settings. The integration stays read-only.
-- Local control over the network. This belongs to a different project.
+- Writing to the Smart Meter D0 or changing D0 settings. The D0 is a read-only measuring source in this project.
+- Writing to SolarFlow fields or changing settings from this read-only integration.
+- Live control over HEMS or the network from this project. A separate, explicitly authorized control project may evaluate `socSet`, `minSoc` and `inverseMaxPower` only after live HEMS and rollback verification. See [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
+- Local control over the network. This belongs to a separate project.

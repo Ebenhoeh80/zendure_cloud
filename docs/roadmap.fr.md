@@ -30,41 +30,30 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 - **Vérification de PV1 et PV3 par rapport à l'appli.** Un relevé le 2026-12-11 correspondait à l'appli pour chacune (110 contre 111 W, 125 contre 126 W). Les deux sont activées par défaut. Couvert par `tests/test_mapping.py` et `tests_ha/test_integration.py`. Méthode et limites : [FINDINGS.fr.md](FINDINGS.fr.md), section 17.
 
-## Jalons 1.0.1 terminés
+## Prochaines priorités
 
-1. **MQTT TLS et épinglage.** La vérification live RootCA/feuille/émetteur/RSA sur le port 8883 est établie ; le TCP clair sur 1883 reste la valeur par défaut compatible.
-2. **HEMS et soak live.** Le soak HAOS de 12 cycles heartbeat/reload est réussi.
-3. **Couverture migration et état obsolète.** Le comportement existant app-key, unique IDs, HEMS, découverte et pannes est couvert par des régressions.
-4. **Gates CI.** Ruff, typage strict, couverture client de 95 % et HACS/Hassfest sont verts.
-5. **Préparation de release.** Le résultat actuel est documenté dans l'[évaluation de préparation 1.0](1.0_RELEASE_READINESS.md).
+1. Finaliser `v1.0.2` sur la branche TLS/documentation vérifiée, puis lancer les validations complètes.
+2. Traiter le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
+3. Ajouter les tests de migration, de soak live, de HACS/HAOS et de mesures non encore vérifiées.
+4. Évaluer une implémentation MQTT asynchrone pour atteindre les règles Platinum.
 
-## Terminé dans 1.0.2
+## Prochaines priorités
 
-1. **Application du TLS vérifié au transport.** La connexion Paho exige désormais une chaîne de certificats du broker signée par la RootCA EMQ Zendure épinglée ; la vérification du nom d'hôte n'est désactivée qu'après le preflight séparé hôte/chaîne, et le repli chiffrement seul est supprimé.
-2. **Alignement de la documentation et du flux de tests.** README, SECURITY, préparation, feuille de route, textes de statut et notes de contribution Windows/WSL ont été synchronisés.
+1. Finaliser la branche TLS/documentation vérifiée comme `v1.0.2`, puis exécuter toutes les validations.
+2. Gestionner le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
+3. Ajouter les tests de migration, de soak live, HACS/HAOS et les preuves de mesures.
+4. Évaluer une implémentation MQTT asynchrone pour les règles Platinum.
 
-## Prochaines étapes
+## Ensuite
 
-### Priorité 0 - suivi de release
-
-1. Vérifier 1.0.2 sur une instance HAOS live (HEMS, reconnexion MQTT, TLS vérifié, rollback vers 1.0.1) et consigner le résultat séparément des tests unitaires.
-2. Garder [hacs/default#16528](https://github.com/hacs/default/pull/16528) comme seule soumission HACS active ; l'attribution des labels et la revue de l'équipe HACS sont des étapes externes d'approbation.
-3. Le doublon [hacs/default#16514](https://github.com/hacs/default/pull/16514) a été fermé comme remplacé le 2026-12-17 ; [hacs/default#16528](https://github.com/hacs/default/pull/16528) reste la soumission active.
-4. Vérifier que 1.0.2 est visible dans HAOS Update/Marketplace après le merge du catalogue HACS et garder le corps du PR actif synchronisé.
-
-### Priorité 1 - clore les preuves 1.0
-
-5. Exécuter un soak live reproductible (reload, panne/reconnexion MQTT, 401/reauth, HEMS on/off, valeurs obsolètes, suppression/réajout d'appareils) avec `tools/live_soak.mjs`.
-6. Tester les migrations `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x` ; conserver les unique IDs et éviter les entités de pack orphelines ou en double.
-7. Compléter les comparaisons avec l'application : sens de charge/décharge, PV2/PV4 non nuls, unité de température, `todayEnergy`, `outputPower`/`chargePower` live et entrée réseau dans plusieurs modes.
-8. Porter la couverture par module au-delà de 95 % en maintenant la parité WSL/CI.
-
-### Priorité 2 - Gold/Platinum et maturité produit
-
-9. Évaluer une implémentation MQTT asynchrone comme `aiomqtt` ; conserver la compatibilité TCP clair et le TLS vérifié.
-10. Revoir les traductions allemande, française et espagnole avec des locuteurs natifs.
-11. Clore la parité Authorization-Cloud-Key uniquement après vérification live de l'expiration, de la révocation, du reauth et de l'accès partagé/invité.
-12. Garder feuille de route, préparation, changelogs et README public synchronisés après chaque release.
+1. **Vérification du sens de la batterie.** Le flux de charge a une fois concordé avec l'application (11 W en charge). Une phase naturelle de charge CA a été observée avec une prise de mesure, sans comparaison avec l'appli ; la charge à partir du surplus PV reste non vérifiée. Une décharge sous charge connue n'a pas été comparée à l'application. D'autres comparaisons restent ouvertes.
+2. **Vérification des canaux PV.** PV1 et PV3 ne correspondaient à l'appli que sur un relevé. PV2 et PV4 ne correspondaient qu'à 0 W (un relevé). Des mesures en plein jour, à des valeurs non nulles et comparées à l'appli, restent nécessaires pour tous les canaux ; elles diront si les valeurs sont réelles.
+3. **Configuration en invité seul.** Le compte invité fonctionne, mais une seconde entrée pour les mêmes appareils est refusée. Supprimer d'abord l'entrée du compte principal permettrait une configuration avec le compte invité seul. Cette décision revient au propriétaire de l'installation.
+4. **Unité de la température de la batterie.** Il existe trois lectures (kelvins, formule avec décalage, division simple par 10). Une comparaison avec l'application à une température connue tranchera.
+5. **Couverture des tests au-delà de 95 %.** Plusieurs modules sont en dessous de 95 % (coordinateur, cryptographie, flux MQTT).
+6. **Règles Platinum.** La dépendance asynchrone (paho-mqtt s'exécute dans son propre thread) et le typage strict ne sont pas encore traités.
+7. **Relecture des traductions par des locuteurs natifs.** Les traductions sont automatiques et n'ont pas encore été relues par des locuteurs natifs.
+8. **Parité de remplacement par Authorization Cloud Key.** La découverte et MQTT sont vérifiés live, mais la parité HTTP Bearer/détail est rejetée empiriquement (`code=401`). La parité partagé/invité et expiration/révocation reste ouverte. Comparaison détaillée: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparaison entité par entité: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
 
 ## Hors périmètre
 

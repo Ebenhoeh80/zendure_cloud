@@ -11,7 +11,7 @@
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
 Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
 
-**Statut de release :** `1.0.2` est la version stable en lecture seule. Les preuves et les points encore ouverts sont documentés dans l'[évaluation de préparation 1.0](docs/1.0_RELEASE_READINESS.md).
+**Statut de release :** `1.0.3` est le candidat stable publié en lecture seule. Le statut actuel est documenté dans [l'état de release 1.0.2](docs/RELEASE_STATUS_1_0_2.md) ; les preuves datées 1.0.1 restent dans [l'évaluation de préparation 1.0](docs/1.0_RELEASE_READINESS.md).
 
 **Stable en lecture seule.** L'interface cloud n'est pas documentée officiellement. La version 1.0.2 est déclarée dans [`manifest.json`](custom_components/zendure_cloud/manifest.json) ; le domaine est `zendure_cloud`. Licence : Apache License 2.0. Non affiliée à Zendure.
 
@@ -318,6 +318,7 @@ Commencez par l’[index de documentation](docs/README.md), puis utilisez :
 - [Constats](docs/FINDINGS.fr.md) : quels champs du cloud sont vérifiés, dérivés ou ouverts, avec les preuves pour chacun.
 - [Catalogue des entités](docs/entity-catalog.fr.md) : quel champ du cloud devient quelle entité, et pourquoi d'autres ne le font pas.
 - [Publier une version](RELEASING.fr.md) : étapes pour publier une version.
+- [Prochaines étapes](docs/NEXT_STEPS.md) : travail priorisé et approbations d'écriture publique.
 - [Prochaines étapes](docs/NEXT_STEPS.md) : travail priorisé et approbations d'écriture publique.
 - [Feuille de route](docs/roadmap.fr.md) : travaux prévus.
 

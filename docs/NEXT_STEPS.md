@@ -2,32 +2,29 @@
 
 > English primary version: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Status date: 2026-12-17
+Status date: 2026-12-22
 
-## Completed in 1.0.2
+## Priority 0 — finish the release path
 
-- Enforced Paho certificate-chain verification against the pinned Zendure EMQ RootCA after the separate host-allowlist and chain preflight; the encryption-only TLS fallback was removed.
-- Synchronized README, SECURITY, API/engineering notes, readiness and roadmap status text with the verified TLS behavior.
-- Documented the Windows/WSL test workflow and added the documentation index.
+1. **Merge the verified TLS/documentation branch**
+   - Branch: `docs/public-readme-gold`
+   - Contains the verified Paho/TLS chain handling, README corrections, security/documentation synchronization and MQTT regression tests.
+   - Bump the manifest to `1.0.2` before merging or releasing.
+   - Run Ruff, mypy, the client suite, the HAOS suite if available, Hassfest and HACS validation.
 
-## Priority 0 - release follow-up
+2. **Publish v1.0.2**
+   - Update `CHANGELOG.md` and all translated changelogs.
+   - Run the full release workflow.
+   - Verify the release ZIP, manifest version and live update entity.
+   - Do not publish the 1.0.2 release while its CI gate is failing.
 
-1. **Verify 1.0.2 on a live HAOS instance**
-   - Update an existing installation through HACS, restart Home Assistant and confirm diagnostics report version `1.0.2`.
-   - Verify HEMS, MQTT reconnect, verified TLS mode and rollback to `v1.0.1`.
-   - Record the live result separately from the unit-tested Paho configuration.
-
-2. **Maintain the HACS catalog PR**
-   - Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active submission; label assignment and HACS team review remain external approval steps.
-   - The older [hacs/default#16514](https://github.com/hacs/default/pull/16514) was closed as superseded on 2026-12-17; keep #16528 as the only active submission.
+3. **Clean up the HACS catalog PR**
+   - Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active submission.
+   - Apply the required HACS labels and obtain the HACS team review.
+   - Close or document the obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) PR instead of leaving duplicate submissions.
    - Do not merge or close a public PR without explicit public-write approval.
 
-3. **Complete the HACS Marketplace update**
-   - Verify 1.0.2 is visible in HAOS Update/Marketplace after the HACS catalog merge.
-   - Verify direct-install, update and rollback behavior.
-   - Keep the active HACS PR synchronized with successful workflow runs and the latest release.
-
-## Priority 1 - close 1.0 evidence gates
+## Priority 1 — close the 1.0 evidence gates
 
 4. **Run a repeatable live-soak release verification**
    - Use `tools/live_soak.mjs` with a real config-entry ID.
@@ -46,24 +43,35 @@ Status date: 2026-12-17
    - Compare `todayEnergy` and live `outputPower`/`chargePower` with app values.
    - Check grid input in more than one operating mode.
 
-## Priority 2 - strengthen Gold and Platinum
+7. **Complete the HACS Marketplace update**
+   - Verify 1.0.2 is visible in HAOS Update/Marketplace after HACS catalog merge.
+   - Verify direct-install, update and rollback behavior.
+   - Keep the working HACS PR body synchronized with successful workflow runs and the latest release.
 
-7. **Raise test coverage per module**
+8. **Execute the D0 read-evidence and HEMS-control plan**
+    - Follow [DAILY_PLAN.md](DAILY_PLAN.md) days 1–6 for account cloud, passive MQTT and local read routes.
+    - On days 7–8, record HEMS and model/firmware evidence without any device writes.
+    - On days 9–14, require explicit owner approval before `socSet`, `minSoc` or `inverseMaxPower` canary work.
+    - Do not introduce D0 writes or independent controls for rejected fields.
+
+## Priority 2 — strengthen Gold and Platinum
+
+9. **Raise test coverage per module**
    - Target more than 95% coverage for every module, not only 97% client-package coverage.
    - Add HAOS and migration harness coverage where native Windows `fcntl` issues require WSL.
 
-8. **Replace or isolate Paho transport blocking**
+10. **Replace or isolate Paho transport blocking**
    - Evaluate `aiomqtt` or another fully async MQTT implementation.
    - Preserve plain-TCP compatibility and verified TLS behavior.
    - Complete an `async-dependency` Platinum review only after actual async transport is implemented.
 
-9. **Native-speaker translation review**
-   - Review German, French and Spanish end-user strings.
-   - Keep technical evidence labels consistent across all languages.
+11. **Native-speaker translation review**
+    - Review German, French and Spanish end-user strings.
+    - Keep technical evidence labels consistent across all languages.
 
-10. **Keep historical and current documentation separated**
+12. **Close remaining public documentation inconsistencies**
     - Mark historical 0.12.0/0.13.x statements explicitly as historical.
-    - Remove stale readiness/gate wording where it contradicts the current 1.0.2 status.
+    - Remove stale readiness/gate wording where it contradicts the 1.0.1/1.0.2 status.
     - Keep English primary and German complete; French and Spanish should remain structurally parallel.
 
 ## Public-write approvals required
@@ -86,4 +94,5 @@ Do not publish a tag or merge public state until:
 - Hassfest and HACS validation are green;
 - the manifest version matches the tag;
 - the release ZIP has been verified;
+- live HEMS and MQTT behavior is still on/available;
 - the prior release remains available for rollback.

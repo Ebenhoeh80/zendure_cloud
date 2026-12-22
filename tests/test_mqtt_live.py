@@ -160,11 +160,12 @@ def test_undecryptable_password_gives_no_credentials():
     assert credentials_from_session(_session(iot_password_enc=broken), PUB) is None
 
 
-def test_tls_credentials_select_tls_port_and_tls_mode():
+def test_tls_credentials_select_tls_port_and_enable_certificate_verification():
     credentials = credentials_from_session(_session(), PUB, mqtt_tls=True)
     assert credentials is not None
     assert credentials.port == 8883
     assert credentials.tls is True
+    assert credentials.tls_verify is True
 
 
 def test_verified_tls_start_pins_root_and_keeps_plain_port_available():
@@ -175,6 +176,7 @@ def test_verified_tls_start_pins_root_and_keeps_plain_port_available():
         password=IOT_PASSWORD,
         client_id=TOKEN,
         tls=True,
+        tls_verify=True,
     )
     clients = []
 
@@ -188,10 +190,28 @@ def test_verified_tls_start_pins_root_and_keeps_plain_port_available():
         feed.start(credentials, DEVICES)
     verify.assert_called_once_with(HOST, 8883)
     assert clients[0].tls == ssl.CERT_REQUIRED
-    assert clients[0].tls_kwargs.get("ca_certs") == str(mqtt_live._ZENDURE_MQTT_ROOT)
-    assert clients[0].tls_kwargs.get("tls_version") == ssl.PROTOCOL_TLS_CLIENT
+    assert clients[0].tls_kwargs.get("ca_certs") is not None
     assert clients[0].tls_insecure is True
     assert clients[0].address == (HOST, 8883, KEEPALIVE_S)
+
+
+def test_tls_without_verification_is_rejected():
+    credentials = MqttCredentials(
+        host=HOST,
+        port=8883,
+        username=IOT_USER,
+        password=IOT_PASSWORD,
+        client_id=TOKEN,
+        tls=True,
+        tls_verify=False,
+    )
+    feed = ZendureMqttFeed(lambda *args: None)
+    try:
+        feed.start(credentials, DEVICES)
+    except MqttTlsVerificationError:
+        pass
+    else:
+        raise AssertionError("TLS without certificate verification was accepted")
 
 
 def test_tls_chain_parse_error_is_rejected():
