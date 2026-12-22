@@ -3,7 +3,7 @@
 > English primary version: [English](info.md) · Deutsche Fassung: **Deutsch** · Version française: [Français](info.fr.md) · Versión en español: [Español](info.es.md)
 
 Home-Assistant-Integration nur zum Lesen für Zendure-Geräte im Zendure-Konto. Sie nutzt denselben
-Cloud-Dienst wie die Zendure-App. Status: 1.0.1 stabiles rein lesendes Release; die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Keine Zugehörigkeit zu Zendure.
+Cloud-Dienst wie die Zendure-App. Status: 1.0.2 stabiles rein lesendes Release; die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Keine Zugehörigkeit zu Zendure.
 
 ## Funktionen
 

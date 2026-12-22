@@ -2,7 +2,7 @@
 
 > English primary version: [English](info.md) · Deutsche Fassung: [Deutsch](info.de.md) · Version française: [Français](info.fr.md) · Versión en español: **Español**
 
-Integración de Home Assistant solo de lectura para dispositivos Zendure de tu cuenta de Zendure. Usa el mismo servicio en la nube que la app de Zendure. Estado: 1.0.1 estable de solo lectura; la interfaz de la nube no está documentada oficialmente. No está afiliada a Zendure.
+Integración de Home Assistant solo de lectura para dispositivos Zendure de tu cuenta de Zendure. Usa el mismo servicio en la nube que la app de Zendure. Estado: 1.0.2 estable de solo lectura; la interfaz de la nube no está documentada oficialmente. No está afiliada a Zendure.
 
 ## Funciones
 
