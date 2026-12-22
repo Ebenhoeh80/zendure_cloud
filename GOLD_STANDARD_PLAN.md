@@ -53,6 +53,8 @@ The integration, live/HEMS, security/API and overall-picture reviews converge on
 
 ## Live gates requiring approval
 
+A dated live readback of the existing installation is recorded in [1.0.3_LIVE_GATE.md](docs/1.0.3_LIVE_GATE.md). It is not candidate deployment evidence.
+
 - Fresh HAOS readback of the exact candidate commit: entry loaded, entities available, MQTT heartbeat and reload behavior.
 - HEMS on/off and stale/reconnect/reauth test with a real config entry.
 - D0 discovery and read-only field matrix through owner account, shared account or guest account.

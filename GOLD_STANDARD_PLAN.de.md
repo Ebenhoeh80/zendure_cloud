@@ -53,6 +53,8 @@ Die Perspektiven Integrationstechnik, Live/HEMS, Security/API und Gesamtbild kom
 
 ## Live-Gates, die Freigabe benötigen
 
+Ein datierter Live-Readback der bestehenden Installation steht in [1.0.3_LIVE_GATE.de.md](docs/1.0.3_LIVE_GATE.de.md). Er ist keine Candidate-Deployment-Evidenz.
+
 - Frischer HAOS-Readback des exakten Kandidatencommits: Entry geladen, Entitäten verfügbar, MQTT-Heartbeat und Reload-Verhalten.
 - HEMS an/aus sowie Stale-/Reconnect-/Reauth-Test mit einer echten Config Entry.
 - D0-Erkennung und rein lesende Feldmatrix über Besitzer-, Shared- oder Gastkonto.

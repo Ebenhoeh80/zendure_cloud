@@ -15,6 +15,8 @@ This index links the maintained public documentation for the Zendure Cloud (read
 - [German 14-day plan](DAILY_PLAN.de.md)
 - [Gold-standard implementation plan](../GOLD_STANDARD_PLAN.md)
 - [German Gold-standard implementation plan](../GOLD_STANDARD_PLAN.de.md)
+- [1.0.3 live gate](1.0.3_LIVE_GATE.md)
+- [German 1.0.3 live gate](1.0.3_LIVE_GATE.de.md)
 - [Engineering notes](ENGINEERING.md)
 - [Troubleshooting and support](../SUPPORT.md)
 - [Release readiness](1.0_RELEASE_READINESS.md)
