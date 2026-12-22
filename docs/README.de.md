@@ -13,6 +13,8 @@ Diese Übersicht verweist auf die gepflegte öffentliche Dokumentation der rein 
 - [14-Tageplan](DAILY_PLAN.de.md)
 - [Gold-Standard-Umsetzungsplan](../GOLD_STANDARD_PLAN.de.md)
 - [Englischer Gold-Standard-Umsetzungsplan](../GOLD_STANDARD_PLAN.md)
+- [1.0.3-Livegate](1.0.3_LIVE_GATE.de.md)
+- [Englisches 1.0.3-Livegate](1.0.3_LIVE_GATE.md)
 - [Nächste Schritte](NEXT_STEPS.de.md)
 - [Engineering-Notizen](ENGINEERING.de.md)
 - [Roadmap](roadmap.de.md)
