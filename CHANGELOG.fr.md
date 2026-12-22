@@ -4,10 +4,23 @@
 
 ## [Unreleased]
 
-- Candidat 1.0.2 : alignement de la gestion vérifiée des chaînes TLS MQTT avec Paho, synchronisation des documents README/sécurité/engineering publics et preuves des prochaines étapes.
+- Efforts de documentation du périmètre en lecture seule pour le D0 et revue HEMS-aware du SolarFlow. Aucun changement d'exécution.
+- Runtimes WSL, gates de couverture, cohérence des release files et régressions migration/dynamic-device/TLS préparés.
+- `paho-mqtt` épinglé dans le manifest et démarrage MQTT TLS sans vérification rejeté.
 
-- Plan public des prochaines étapes ajouté avec priorités P0/P1/P2, nettoyage du catalogue HACS, soak live, migration, preuves de mesures et travaux Platinum.
-- Statut HACS/TLS/README et lien vers les preuves de préparation 1.0.1 documentés.
+## [1.0.3] - 2026-12-22
+
+- Durci le cycle MQTT live avec invalidation de génération de flux et expiration des valeurs live.
+- Ajouté diagnostics de setup retry, recréation dynamique des appareils et régression TLS sans CERT_NONE.
+- Ajouté cohérence de release, environnement WSL/HAOS et couverture d'intégration complète.
+- Documenté le périmètre D0 en lecture seule et les limites de contrôle HEMS/SolarFlow.
+- Aucun chemin d'écriture appareil ou de contrôle ajouté.
+
+## [1.0.2] - 2026-12-17
+
+- Vérification Paho de la chaîne TLS MQTT contre la RootCA privée Zendure EMQ; le fallback sans chiffrement uniquement a été retiré.
+- README, sécurité, notes API/engineering, statut de préparation et traductions alignés avec le comportement TLS vérifié.
+- Index public des prochaines étapes, procédure Windows/WSL et nettoyage de la documentation préparés.
 
 ## [1.0.1] - 2026-12-16
 

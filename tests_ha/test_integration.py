@@ -190,6 +190,36 @@ async def test_v1_migration_preserves_entry_and_keeps_only_custom_legacy_keys(ha
     assert entry.options == {CONF_POLL_INTERVAL_S: 30}
 
 
+async def test_version2_migration_is_a_noop(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=LEGACY_CONFIG,
+        options={CONF_POLL_INTERVAL_S: 30},
+        unique_id="user-1",
+        version=2,
+    )
+    entry.add_to_hass(hass)
+
+    assert await async_migrate_entry(hass, entry)
+    assert entry.version == 2
+    assert entry.data == LEGACY_CONFIG
+    assert entry.options == {CONF_POLL_INTERVAL_S: 30}
+
+
+async def test_future_entry_version_is_not_migrated(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=CONFIG,
+        unique_id="user-1",
+        version=99,
+    )
+    entry.add_to_hass(hass)
+
+    assert not await async_migrate_entry(hass, entry)
+    assert entry.version == 99
+    assert entry.data == CONFIG
+
+
 async def test_migrated_entry_uses_bundled_key(hass, enable_custom_integrations):
     entry = MockConfigEntry(domain=DOMAIN, data=BUNDLED_KEY_CONFIG, unique_id="user-1", version=1)
     entry.add_to_hass(hass)
@@ -578,12 +608,31 @@ async def test_held_values_of_a_failing_device_expire_after_the_age_limit(
 
 async def test_diagnostics_hide_credentials(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
-    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_APP_KEY: APP_KEY_TEXT})
+    hass.config_entries.async_update_entry(
+        entry,
+        data={
+            **entry.data,
+            CONF_APP_KEY: APP_KEY_TEXT,
+            "accessToken": "synthetic-access-token",
+            "iotPassword": "synthetic-iot-password",
+            "iotUserName": "synthetic-iot-user",
+            "deviceKey": "synthetic-device-key",
+            "serialNumber": "synthetic-serial",
+        },
+    )
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
     dumped = json.dumps(diagnostics)
     assert GOOD_PASSWORD not in dumped
     assert ACCOUNT not in dumped
     assert APP_KEY_TEXT not in dumped
+    for secret in (
+        "synthetic-access-token",
+        "synthetic-iot-password",
+        "synthetic-iot-user",
+        "synthetic-device-key",
+        "synthetic-serial",
+    ):
+        assert secret not in dumped
     assert diagnostics["devices"]["device_1"]["model"] == "Smart Meter D0"
     assert diagnostics["devices"]["device_1"]["values"]["meter_power_w"]["value"] == 177.0
 

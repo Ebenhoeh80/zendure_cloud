@@ -20,6 +20,7 @@ from custom_components.zendure_cloud import coordinator as coordinator_module
 from custom_components.zendure_cloud.client import ApiError, DeviceRef, Session
 from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
 from custom_components.zendure_cloud.coordinator import DETAIL_MAX_AGE_S
+from custom_components.zendure_cloud.diagnostics import async_get_config_entry_diagnostics
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 SNAPSHOT = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -132,6 +133,9 @@ async def test_unreachable_cloud_at_setup_leaves_entry_in_setup_retry(
         await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.SETUP_RETRY
     assert er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id) == []
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["entry"]["data"]["account"] == "**REDACTED**"
+    assert diagnostics["devices"] == {}
     await hass.config_entries.async_unload(entry.entry_id)
 
 

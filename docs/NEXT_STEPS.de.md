@@ -2,7 +2,7 @@
 
 > Englische Primärfassung: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Stand: 2026-12-16
+Stand: 22.12.2026
 
 ## Priorität 0 — Releaseweg abschließen
 
@@ -48,22 +48,28 @@ Stand: 2026-12-16
    - Direktinstallation, Update und Rollback prüfen.
    - HACS-PR-Beschreibung mit erfolgreichen Workflows und neuestem Release synchron halten.
 
+8. **D0-Leseevidenz und HEMS-Steuerungsplan ausführen**
+    - [DAILY_PLAN.de.md](DAILY_PLAN.de.md) Tage 1–6 für Konto-Cloud, passives MQTT und lokale Lesekanäle verwenden.
+    - An Tag 7–8 HEMS sowie Modell-/Firmware-Evidenz ohne Geräteschreibzugriffe erfassen.
+    - An Tag 9–14 eine ausdrückliche Besitzerfreigabe vor Canary-Arbeiten mit `socSet`, `minSoc` oder `inverseMaxPower` verlangen.
+    - Keine D0-Schreibschicht oder unabhängigen Steuerungen für abgelehnte Felder einführen.
+
 ## Priorität 2 — Gold/Platinum verstärken
 
-8. **Testabdeckung je Modul erhöhen**
+9. **Testabdeckung je Modul erhöhen**
    - Mehr als 95 % Coverage in jedem Modul, nicht nur 97 % im Client-Paket.
    - HAOS-/Migrationstests ergänzen, wo natives Windows-Python wegen `fcntl` WSL benötigt.
 
-9. **Paho-Transport oder Async-Implementierung prüfen**
+10. **Paho-Transport oder Async-Implementierung prüfen**
    - `aiomqtt` oder eine vollständig async MQTT-Implementierung evaluieren.
    - Klartext-Kompatibilität und verifiziertes TLS erhalten.
    - Das `async-dependency`-Platinum-Gate erst nach tatsächlicher async Transportimplementierung schließen.
 
-10. **Übersetzungen von Muttersprachlern prüfen**
+11. **Übersetzungen von Muttersprachlern prüfen**
     - Deutsche, französische und spanische Endnutzertexte reviewen.
     - Technische Evidenzlabels sprachübergreifend konsistent halten.
 
-11. **Verbleibende öffentliche Dokumentationswidersprüche schließen**
+12. **Verbleibende öffentliche Dokumentationswidersprüche schließen**
     - Historische 0.12.0-/0.13.x-Aussagen ausdrücklich als historische Evidenz kennzeichnen.
     - Veraltete Reife-/Gate-Texte nach 1.0.1/1.0.2 entfernen.
     - Englisch primär, Deutsch vollständig; Französisch und Spanisch strukturell parallel halten.

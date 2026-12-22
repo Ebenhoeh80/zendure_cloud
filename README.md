@@ -11,9 +11,9 @@
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
 It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
 
-**Release status:** `1.0.1` is the stable read-only release. Evidence and remaining open points are documented in the [1.0 release readiness assessment](docs/1.0_RELEASE_READINESS.md).
+**Release status:** `1.0.3` is the candidate stable read-only release. Current status and the difference to this local checkout are documented in the [1.0.2 release status](docs/RELEASE_STATUS_1_0_2.md); the dated 1.0.1 evidence remains in the [1.0 release readiness assessment](docs/1.0_RELEASE_READINESS.md).
 
-**Stable read-only.** The cloud interface is not officially documented. Release 1.0.1 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
+**Stable read-only.** The cloud interface is not officially documented. Release 1.0.2 is declared in [`manifest.json`](custom_components/zendure_cloud/manifest.json); the domain is `zendure_cloud`. License: Apache License 2.0. Not affiliated with Zendure.
 
 ---
 
@@ -319,6 +319,8 @@ Start with the [documentation index](docs/README.md), then use:
 - [Entity catalog](docs/entity-catalog.md): which cloud field becomes which entity, and why others do not.
 - [Releasing](RELEASING.md): release steps.
 - [Next steps](docs/NEXT_STEPS.md): prioritized work and public-write approvals.
+- [Gold-standard implementation plan](GOLD_STANDARD_PLAN.md): evidence-driven local plan and execution gates.
+- [Read/control scope](docs/CONTROL_SCOPE.md): D0 read-only scope and HEMS-aware SolarFlow write review.
 - [Roadmap](docs/roadmap.md): planned work.
 
 ## Development
@@ -329,6 +331,17 @@ python -m pytest
 python -m ruff check custom_components tests tests_ha
 python -m ruff format --check custom_components tests tests_ha
 ```
+
+### WSL test environment
+
+Use WSL when running from Windows:
+
+```
+wsl -e bash /mnt/c/Users/ebenh/OneDrive/Coding/zendure_cloud/tools/wsl_setup.sh
+wsl -e bash /mnt/c/Users/ebenh/OneDrive/Coding/zendure_cloud/tools/wsl_test.sh
+```
+
+The setup script creates a separate virtual environment in `~/.venv-zendure`; it does not change the Windows Python environment or add device credentials.
 
 - The tests in `tests/` run without Home Assistant.
 - The tests in `tests_ha/` use the Home Assistant test harness, which needs Linux (it uses `fcntl`).

@@ -195,6 +195,25 @@ def test_verified_tls_start_pins_root_and_keeps_plain_port_available():
     assert clients[0].address == (HOST, 8883, KEEPALIVE_S)
 
 
+def test_tls_without_verification_is_rejected():
+    credentials = MqttCredentials(
+        host=HOST,
+        port=8883,
+        username=IOT_USER,
+        password=IOT_PASSWORD,
+        client_id=TOKEN,
+        tls=True,
+        tls_verify=False,
+    )
+    feed = ZendureMqttFeed(lambda *args: None)
+    try:
+        feed.start(credentials, DEVICES)
+    except MqttTlsVerificationError:
+        pass
+    else:
+        raise AssertionError("TLS without certificate verification was accepted")
+
+
 def test_tls_chain_parse_error_is_rejected():
     try:
         _verify_zendure_tls_chain(b"not-a-certificate", b"not-a-certificate")

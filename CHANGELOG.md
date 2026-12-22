@@ -4,10 +4,26 @@
 
 ## [Unreleased]
 
-- Candidate 1.0.2: align verified MQTT TLS chain handling with Paho certificate requirements, synchronize public README/security/engineering documentation and add public next-steps evidence.
+- Added WSL setup and test wrappers for repeatable Linux/`fcntl` validation, including Python 3.14 and the compatible HAOS test dependency pin.
+- Added an MQTT feed-generation guard, live-value timeout callbacks, setup-retry diagnostics and migration/dynamic-device/TLS/diagnostic regression coverage.
+- Pinned `paho-mqtt` in the manifest and rejected MQTT TLS starts that disable certificate verification.
+- Added integration-wide 95-percent coverage gates and a release preflight for manifest/tag and localized changelog consistency.
+- Documented read-only scope for the D0 and the HEMS-aware SolarFlow control review. The D0 is explicitly treated as a measuring device without write requests; `socSet`, `minSoc` and `inverseMaxPower` are identified only as future, separate control candidates. No runtime behavior changes.
+- Documentation-only follow-ups for the published `1.0.2`: current release status and a pre-tag preflight checklist.
 
-- Added a public next-steps plan with P0/P1/P2 priorities, HACS catalog cleanup, live soak, migration, measurement and Platinum follow-up work.
-- Documented the verified HACS/TLS/readme status and linked the 1.0.1 readiness evidence.
+## [1.0.3] - 2026-12-22
+
+- Hardened live MQTT lifecycle with feed-generation invalidation and live-value timeout callbacks.
+- Added setup-retry diagnostics, dynamic-device shrink/re-add and no-CERT-NONE TLS regression coverage.
+- Added release consistency, WSL/HAOS test setup and complete integration coverage gates.
+- Documented D0 read-only scope and HEMS-aware SolarFlow control boundaries in separate English/German plans.
+- Kept all existing device, MQTT and Cloud behavior read-only; no device write path was added.
+
+## [1.0.2] - 2026-12-17
+
+- Enforced Paho certificate-chain verification against the pinned Zendure EMQ RootCA for verified MQTT TLS; hostname matching remains disabled only after the separate host-allowlist and chain preflight, and the encryption-only fallback was removed.
+- Aligned README, SECURITY, API/engineering notes, readiness/roadmap status text and option translations with the verified TLS behavior.
+- Added the public next-steps plan, Windows/WSL test workflow and documentation index; corrected stale 1.0.1 and duplicate documentation entries.
 
 ## [1.0.1] - 2026-12-16
 

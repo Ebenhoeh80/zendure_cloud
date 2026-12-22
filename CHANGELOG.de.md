@@ -4,10 +4,26 @@
 
 ## [Unreleased]
 
-- Kandidat 1.0.2: Verifizierte MQTT-TLS-Kettenhandlung mit Paho-Zertifikatanforderungen abgleichen sowie öffentliche README-/Security-/Engineering-Dokumentation und Next-Steps-Evidenz synchronisieren.
+- WSL-Setup- und Testskripte für wiederholbare Linux-/`fcntl`-Prüfung ergänzt, einschließlich Python 3.14 und kompatibler HAOS-Test-Pin.
+- MQTT-Feed-Generation-Guard, Live-Value-Timeout-Callbacks, Setup-Retry-Diagnostics sowie Migration-/Dynamic-Device-/TLS-/Diagnostics-Regressionen ergänzt.
+- `paho-mqtt` im Manifest gepinnt und MQTT-TLS-Start ohne Zertifikatsprüfung abgelehnt.
+- 95-%-Coverage-Gates für das gesamte Integrationspaket und einen Release-Preflight für Manifest-/Tag- sowie mehrsprachige Changelog-Konsistenz ergänzt.
+- Rein lesenden Umfang für den D0 und die HEMS-bewusste SolarFlow-Steuerungsprüfung dokumentiert. Der D0 wird ausdrücklich als Messgerät ohne Schreibanfragen behandelt; `socSet`, `minSoc` und `inverseMaxPower` sind nur als künftige Kandidaten für ein separates Steuerungsprojekt ausgewiesen. Keine Laufzeitänderung.
+- Reine Dokumentationsfolgen zum veröffentlichten `1.0.2`: aktueller Release-Status und eine Preflight-Checkliste vor dem Taggen.
 
-- Öffentlichen Next-Steps-Plan mit P0/P1/P2-Prioritäten, HACS-Katalogbereinigung, Live-Soak, Migration, Messwerten und Platinum-Folgearbeit ergänzt.
-- HACS-/TLS-/README-Status und die 1.0.1-Reifeevidenz dokumentiert verknüpft.
+## [1.0.3] - 22.12.2026
+
+- Live-MQTT-Lebenszyklus mit Feed-Generation-Ungültigmachung und Live-Value-Timeout-Callbacks gehärtet.
+- Setup-Retry-Diagnostics, Dynamic-Device-Shrink/Re-add und TLS-No-CERT-NONE-Regressionsabdeckung ergänzt.
+- Release-Konsistenz, WSL-/HAOS-Testumgebung und vollständige Integrations-Coverage-Gates ergänzt.
+- D0-Reinleseumfang und HEMS-bewusste SolarFlow-Steuerungsgrenzen in getrennten englischen/deutschen Plänen dokumentiert.
+- Bestehendes Geräte-, MQTT- und Cloud-Verhalten unverändert rein lesend gehalten; kein Geräteschreibpfad ergänzt.
+
+## [1.0.2] - 2026-12-17
+
+- Paho-Zertifikatskettenprüfung gegen die eingebettete Zendure-EMQ-RootCA für verifiziertes MQTT-TLS durchgesetzt; der Hostnamenabgleich bleibt nur nach dem separaten Host-Allowlist- und Ketten-Preflight deaktiviert, und der reine Verschlüsselungs-Fallback wurde entfernt.
+- README, SECURITY, API-/Engineering-Hinweise, Reifeprüfungs-/Roadmap-Statustexte und Optionsübersetzungen mit dem verifizierten TLS-Verhalten abgeglichen.
+- Öffentlichen Next-Steps-Plan, Windows-/WSL-Testablauf und Dokumentationsindex ergänzt; veraltete 1.0.1- und doppelte Dokumentationseinträge korrigiert.
 
 ## [1.0.1] - 2026-12-16
 

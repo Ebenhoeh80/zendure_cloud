@@ -40,9 +40,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> b
     if entry.title != entry.data[CONF_ACCOUNT]:
         hass.config_entries.async_update_entry(entry, title=entry.data[CONF_ACCOUNT])
     coordinator = ZendureCoordinator(hass, entry)
+    entry.runtime_data = coordinator
     await coordinator.async_config_entry_first_refresh()
     async_delete_reauth_issue(hass, entry)
-    entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

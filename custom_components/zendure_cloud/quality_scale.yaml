@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-16 against the 1.0.0 Gold release gate. Update on every release.
+# Reviewed on 2026-12-22 against the 1.0.2 Gold release gate and the WSL/HAOS 298-test run. Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -24,7 +24,7 @@ rules:
     comment: tests_ha/test_integration.py covers the flow, including error paths.
   dependency-transparency:
     status: done
-    comment: paho-mqtt is open source and published on PyPI.
+    comment: paho-mqtt is open source and published on PyPI; the manifest pins paho-mqtt 2.1.0 and the test environment pins the HAOS compatibility set.
   docs-actions:
     status: exempt
     comment: The integration provides no actions.
@@ -54,13 +54,13 @@ rules:
     comment: Entities use has_entity_name.
   runtime-data:
     status: done
-    comment: Stored in ConfigEntry.runtime_data.
+    comment: Stored in ConfigEntry.runtime_data before the first refresh, so setup retries and diagnostics can still inspect the coordinator.
   test-before-configure:
     status: done
     comment: The config flow checks the sign-in, the app key and the device list before it saves.
   test-before-setup:
     status: done
-    comment: Setup raises ConfigEntryNotReady or ConfigEntryAuthFailed as appropriate.
+    comment: The coordinator is assigned as runtime data before the first refresh; setup raises ConfigEntryNotReady or ConfigEntryAuthFailed as appropriate.
   unique-config-entry:
     status: done
     comment: A second entry for the same devices is refused.
@@ -95,7 +95,7 @@ rules:
     comment: A rejected password creates a repair issue that starts the reauthentication flow.
   test-coverage:
     status: done
-    comment: Client coverage gate is 95 percent; the 2026-12-16 pure-client run measured 97 percent.
+    comment: 95-percent gates cover both the complete integration package and the client package; the 2026-12-22 WSL run passed 298 tests plus subtests and measured 97 percent for both package scopes.
 
   # Gold
   devices:
@@ -103,7 +103,7 @@ rules:
     comment: Entities are grouped in devices with model and name.
   diagnostics:
     status: done
-    comment: diagnostics.py redacts credentials, the app key and identifiers.
+    comment: diagnostics.py redacts account/password/app-key fields, session/broker aliases and device identifiers; setup-retry diagnostics are covered.
   discovery:
     status: exempt
     comment: The devices are reached through the cloud; nothing is discovered on the network.
@@ -160,16 +160,16 @@ rules:
     comment: Repair issue for a new sign-in.
   stale-devices:
     status: done
-    comment: async_remove_config_entry_device removes a device only when the cloud no longer provides it.
+    comment: async_remove_config_entry_device removes a device only when the cloud no longer provides it; shrink/re-add and 120-second detail hold behavior are regression-tested.
 
   # Platinum
   # 0.12.0 gate
   mqtt-security:
     status: done
-    comment: TLS 8883 preflights the pinned Zendure EMQ RootCA chain, leaf/issuer validity and RSA signatures; plain TCP 1883 remains the compatibility default.
+    comment: TLS 8883 preflights the pinned Zendure EMQ RootCA chain, leaf/issuer validity and RSA signatures; plain TCP 1883 remains an explicit compatibility mode, and TLS without verification is rejected.
   live-soak:
     status: done
-    comment: 12-cycle live HAOS MQTT reload/heartbeat soak passed on 2026-12-16; equivalent repeatable regression soak, plus reauth/outage unit and HAOS outage tests.
+    comment: Historical 12-cycle live HAOS MQTT reload/heartbeat evidence passed on 2026-12-16; repeatable 298-test HAOS/regression evidence and setup/reload/readd/stale tests are maintained locally.
   async-dependency:
     status: todo
     comment: paho-mqtt runs in its own thread, not asyncio.

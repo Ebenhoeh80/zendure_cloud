@@ -185,7 +185,7 @@ Der Abruf hat keinen eigenen Backoff. Nach einem fehlgeschlagenen Abruf folgt de
 
 - **Andere Endpunkte.** Die Integration ruft nur lesende Endpunkte auf. Endpunkte zum Ändern von Geräteeinstellungen oder für andere Aktionen sind nicht dokumentiert.
 - **Kryptografische Details.** Die Signaturbildung und der Entschlüsselungsalgorithmus des Broker-Passworts sind nicht dokumentiert. Der eingebettete öffentliche Schlüssel ist oben beschrieben; private oder kontospezifische Schlüssel sind nicht enthalten.
-- **Gerätesteuerung.** Das Steuern von Geräten gehört nicht zu dieser Integration und wird nicht beschrieben.
+- **Gerätesteuerung.** Das Steuern von Geräten gehört nicht zu dieser Integration und wird nicht beschrieben. Der D0 ist eine rein lesende Messquelle. SolarFlow-Schreibkandidaten und die HEMS-Arbitrierungsentscheidung stehen in [CONTROL_SCOPE.de.md](CONTROL_SCOPE.de.md).
 
 ## Verwandte Dokumente
 

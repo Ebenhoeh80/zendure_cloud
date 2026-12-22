@@ -63,5 +63,7 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 ## Out of scope
 
-- Writing to the device or changing settings. The integration stays read-only.
-- Local control over the network. This belongs to a different project.
+- Writing to the Smart Meter D0 or changing D0 settings. The D0 is a read-only measuring source in this project.
+- Writing to SolarFlow fields or changing settings from this read-only integration.
+- Live control over HEMS or the network from this project. A separate, explicitly authorized control project may evaluate `socSet`, `minSoc` and `inverseMaxPower` only after live HEMS and rollback verification. See [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
+- Local control over the network. This belongs to a separate project.

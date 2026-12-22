@@ -10,13 +10,43 @@ from homeassistant.core import HomeAssistant
 from . import ZendureConfigEntry
 from .const import CONF_ACCOUNT, CONF_APP_KEY, CONF_PASSWORD
 
-TO_REDACT = {CONF_ACCOUNT, CONF_PASSWORD, CONF_APP_KEY, "unique_id", "title"}
+TO_REDACT = {
+    CONF_ACCOUNT,
+    CONF_PASSWORD,
+    CONF_APP_KEY,
+    "unique_id",
+    "title",
+    "accessToken",
+    "token",
+    "iotPassword",
+    "iotPasswordEnc",
+    "iotPasswordEncrypted",
+    "iotUserName",
+    "iotUser",
+    "productKey",
+    "deviceKey",
+    "deviceId",
+    "product_key",
+    "device_key",
+    "serial",
+    "serialNumber",
+    "sn",
+}
 
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ZendureConfigEntry
 ) -> dict[str, Any]:
-    coordinator = entry.runtime_data
+    coordinator = getattr(entry, "runtime_data", None)
+    if coordinator is None:
+        return {
+            "entry": async_redact_data(
+                {"data": dict(entry.data), "title": entry.title, "unique_id": entry.unique_id},
+                TO_REDACT,
+            ),
+            "last_update_success": None,
+            "devices": {},
+        }
     devices = {
         f"device_{number}": {
             "kind": device.kind,

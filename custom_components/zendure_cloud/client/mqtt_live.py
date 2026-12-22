@@ -257,7 +257,7 @@ class ZendureMqttFeed:
                 # is disabled after the separate Zendure host allowlist and chain preflight.
                 client.tls_insecure_set(True)
             else:
-                client.tls_set(cert_reqs=ssl.CERT_NONE)
+                raise MqttTlsVerificationError("TLS verification is required")
         self._client = client
         client.connect_async(credentials.host, credentials.port, keepalive=KEEPALIVE_S)
         client.loop_start()

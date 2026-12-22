@@ -21,6 +21,22 @@ Merci de vouloir améliorer cette intégration Home Assistant. Les contributions
    python -m pytest
    ```
 
+   **Environnement de test sous Windows :** exécutez les tests Home Assistant et pytest dans **WSL2**
+   avec un environnement virtuel Python Linux. Les plugins pytest/Home Assistant importent `fcntl`,
+   module POSIX de la bibliothèque standard non disponible avec Python natif Windows. Sinon, l'erreur
+   est `ModuleNotFoundError: No module named 'fcntl'`.
+
+   ```bash
+   cd /mnt/c/Users/<windows-user>/OneDrive/Coding/zendure_cloud
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements-test.txt
+   python -m pytest
+   ```
+
+   Ne réutilisez pas un `.venv` créé avec Python Windows. WSL et CI doivent suivre les mêmes hypothèses
+   Linux ; CI reste l'environnement de référence pour les dépendances POSIX.
+
 4. Ajoutez ou mettez à jour les tests du comportement que vous modifiez, et ajoutez une entrée dans la section de la version non encore publiée, à la fois dans `CHANGELOG.md` et `CHANGELOG.de.md`.
 5. Si vous ajoutez ou modifiez un texte visible par l'utilisateur, mettez à jour chaque fichier de traduction du dépôt.
 6. Ouvrez une pull request et décrivez **ce qui** a changé, **pourquoi**, et **comment vous l'avez testé** (y compris le compte, l'appareil ou la configuration utilisés, sans données personnelles).

@@ -63,5 +63,7 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 ## Nicht im Umfang
 
-- Schreiben auf Geräte oder Ändern von Einstellungen. Die Integration bleibt rein lesend.
+- Schreiben auf den Smart Meter D0 oder Änderungen von D0-Einstellungen. Der D0 ist in diesem Projekt eine rein lesende Messquelle.
+- Schreiben in SolarFlow-Felder oder Ändern von Einstellungen durch diese rein lesende Integration.
+- Live-Steuerung von HEMS oder dem Netz durch dieses Projekt. Ein separates, ausdrücklich autorisiertes Steuerungsprojekt darf `socSet`, `minSoc` und `inverseMaxPower` erst nach Live-HEMS- und Rollback-Verifikation prüfen. Siehe [CONTROL_SCOPE.de.md](CONTROL_SCOPE.de.md).
 - Lokale Steuerung im Netzwerk. Das gehört zu einem anderen Projekt.

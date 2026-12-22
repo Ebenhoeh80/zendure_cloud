@@ -186,7 +186,7 @@ The poll has no backoff of its own. After a failed poll the next poll follows th
 
 - **Other endpoints.** The integration only calls read endpoints. Endpoints for changing device settings or for other actions are not documented.
 - **Cryptographic details.** The signature construction and broker-password decryption algorithm are not documented. The bundled public key is described above; private or account-specific keys are not included.
-- **Device control.** Controlling devices is not part of this integration and is not described.
+- **Device control.** Controlling devices is not part of this integration and is not described. The D0 is a read-only measuring source. SolarFlow write candidates and the HEMS arbitration decision are documented in [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
 
 ## Related documents
 

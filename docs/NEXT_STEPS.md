@@ -2,7 +2,7 @@
 
 > English primary version: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Status date: 2026-12-16
+Status date: 2026-12-22
 
 ## Priority 0 — finish the release path
 
@@ -48,22 +48,28 @@ Status date: 2026-12-16
    - Verify direct-install, update and rollback behavior.
    - Keep the working HACS PR body synchronized with successful workflow runs and the latest release.
 
+8. **Execute the D0 read-evidence and HEMS-control plan**
+    - Follow [DAILY_PLAN.md](DAILY_PLAN.md) days 1–6 for account cloud, passive MQTT and local read routes.
+    - On days 7–8, record HEMS and model/firmware evidence without any device writes.
+    - On days 9–14, require explicit owner approval before `socSet`, `minSoc` or `inverseMaxPower` canary work.
+    - Do not introduce D0 writes or independent controls for rejected fields.
+
 ## Priority 2 — strengthen Gold and Platinum
 
-8. **Raise test coverage per module**
+9. **Raise test coverage per module**
    - Target more than 95% coverage for every module, not only 97% client-package coverage.
    - Add HAOS and migration harness coverage where native Windows `fcntl` issues require WSL.
 
-9. **Replace or isolate Paho transport blocking**
+10. **Replace or isolate Paho transport blocking**
    - Evaluate `aiomqtt` or another fully async MQTT implementation.
    - Preserve plain-TCP compatibility and verified TLS behavior.
    - Complete an `async-dependency` Platinum review only after actual async transport is implemented.
 
-10. **Native-speaker translation review**
+11. **Native-speaker translation review**
     - Review German, French and Spanish end-user strings.
     - Keep technical evidence labels consistent across all languages.
 
-11. **Close remaining public documentation inconsistencies**
+12. **Close remaining public documentation inconsistencies**
     - Mark historical 0.12.0/0.13.x statements explicitly as historical.
     - Remove stale readiness/gate wording where it contradicts the 1.0.1/1.0.2 status.
     - Keep English primary and German complete; French and Spanish should remain structurally parallel.

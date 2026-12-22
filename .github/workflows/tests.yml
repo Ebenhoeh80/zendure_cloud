@@ -42,6 +42,13 @@ jobs:
           python -m pip install coverage==7.16.2 mypy==2.4.1
       - name: Run tests
         run: python -m pytest
+      - name: Release consistency
+        run: python tools/release_consistency.py
+      - name: Integration coverage gate
+        run: |
+          python -m coverage erase
+          python -m coverage run --source=custom_components/zendure_cloud -m pytest tests tests_ha
+          python -m coverage report --fail-under=95
       - name: Client coverage gate
         run: |
           python -m coverage erase
