@@ -6,7 +6,7 @@
 
 - Documentado el alcance solo de lectura del D0 y la revisión HEMS-aware del SolarFlow. Sin cambios de ejecución.
 - Preparados runtimes WSL, gates de cobertura, consistencia de archivos de release y regresiones migration/dynamic-device/TLS.
-- `paho-mqtt` fijado en el manifiesto y rechazo del arranque MQTT TLS sin verificación.
+- Manifiesto mantenido con el mínimo compatible con Hassfest `paho-mqtt>=2.1.0`; `paho-mqtt==2.1.0` se fija solo en el entorno WSL de pruebas; arranque MQTT TLS sin verificación rechazado.
 
 ## [1.0.3] - 2026-12-22
 

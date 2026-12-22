@@ -24,7 +24,7 @@ rules:
     comment: tests_ha/test_integration.py covers the flow, including error paths.
   dependency-transparency:
     status: done
-    comment: paho-mqtt is open source and published on PyPI; the manifest pins paho-mqtt 2.1.0 and the test environment pins the HAOS compatibility set.
+    comment: paho-mqtt is open source and published on PyPI; the manifest uses the Hassfest-compatible minimum paho-mqtt>=2.1.0 and the isolated test environment pins paho-mqtt 2.1.0.
   docs-actions:
     status: exempt
     comment: The integration provides no actions.

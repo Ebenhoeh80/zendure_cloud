@@ -33,7 +33,7 @@ The integration, live/HEMS, security/API and overall-picture reviews converge on
 - Migration no-op/future-version tests and release preflight coverage.
 - Dynamic shrink/re-add and stale-detail lifecycle coverage.
 - MQTT TLS with verification-only mode: `tls_verify=false` is rejected.
-- Exact `paho-mqtt==2.1.0` dependency pin.
+- Manifest uses Hassfest-compatible `paho-mqtt>=2.1.0`; the isolated WSL test environment pins `paho-mqtt==2.1.0`.
 - Broader Diagnostics redaction for session, broker and device identifiers.
 - No public tag, release, PR, issue or HACS action.
 

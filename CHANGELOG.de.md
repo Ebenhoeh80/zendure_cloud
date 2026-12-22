@@ -6,7 +6,7 @@
 
 - WSL-Setup- und Testskripte für wiederholbare Linux-/`fcntl`-Prüfung ergänzt, einschließlich Python 3.14 und kompatibler HAOS-Test-Pin.
 - MQTT-Feed-Generation-Guard, Live-Value-Timeout-Callbacks, Setup-Retry-Diagnostics sowie Migration-/Dynamic-Device-/TLS-/Diagnostics-Regressionen ergänzt.
-- `paho-mqtt` im Manifest gepinnt und MQTT-TLS-Start ohne Zertifikatsprüfung abgelehnt.
+- Manifest auf die Hassfest-kompatible Mindestversion `paho-mqtt>=2.1.0` belassen und `paho-mqtt==2.1.0` nur in der isolierten WSL-Testumgebung gepinnt; MQTT-TLS-Start ohne Zertifikatsprüfung abgelehnt.
 - 95-%-Coverage-Gates für das gesamte Integrationspaket und einen Release-Preflight für Manifest-/Tag- sowie mehrsprachige Changelog-Konsistenz ergänzt.
 - Rein lesenden Umfang für den D0 und die HEMS-bewusste SolarFlow-Steuerungsprüfung dokumentiert. Der D0 wird ausdrücklich als Messgerät ohne Schreibanfragen behandelt; `socSet`, `minSoc` und `inverseMaxPower` sind nur als künftige Kandidaten für ein separates Steuerungsprojekt ausgewiesen. Keine Laufzeitänderung.
 - Reine Dokumentationsfolgen zum veröffentlichten `1.0.2`: aktueller Release-Status und eine Preflight-Checkliste vor dem Taggen.

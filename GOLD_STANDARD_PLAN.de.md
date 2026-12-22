@@ -33,7 +33,7 @@ Die Perspektiven Integrationstechnik, Live/HEMS, Security/API und Gesamtbild kom
 - Migration-No-op-/Future-Version-Tests und Release-Preflight-Abdeckung.
 - Dynamic-Device-Shrink-/Re-add- und Stale-Detail-Lifecycle-Test.
 - MQTT-TLS nur mit Verifikation; `tls_verify=false` wird abgelehnt.
-- Exakter `paho-mqtt==2.1.0`-Dependency-Pin.
+- Manifest verwendet die Hassfest-kompatible Mindestversion `paho-mqtt>=2.1.0`; die isolierte WSL-Testumgebung pinnt `paho-mqtt==2.1.0`.
 - Breitere Diagnostics-Redaction für Session-, Broker- und Gerätekennungen.
 - Kein öffentliches Tag, Release, PR, Issue oder HACS-Write.
 
