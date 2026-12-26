@@ -4,6 +4,12 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # habluetooth==9.0.0 is pinned to the pytest-homeassistant-custom-component 0.13.x
+    # test contract (patch("habluetooth.util.recover_adapter")). Re-enable >= 10.0.0
+    # only after pytest-homeassistant 10.x is available.
+    ignore:
+      - dependency-name: "habluetooth"
+        versions: [">= 10.0.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
