@@ -55,12 +55,10 @@
     "step": {
       "init": {
         "data": {
-          "poll_interval_s": "Intervalle d'interrogation",
-          "mqtt_tls": "MQTT chiffré (TLS)"
+          "poll_interval_s": "Intervalle d'interrogation"
         },
         "data_description": {
-          "poll_interval_s": "Intervalle d'interrogation du cloud en secondes (10 à 300, par défaut 60). Des intervalles plus courts envoient plus de requêtes au cloud Zendure.",
-          "mqtt_tls": "Utiliser MQTT vérifié sur le port 8883. L'intégration valide la RootCA EMQ Zendure épinglée, la validité feuille/émetteur et les signatures RSA. TCP clair sur le port 1883 reste disponible pour compatibilité."
+          "poll_interval_s": "Intervalle d'interrogation du cloud en secondes (10 à 300, par défaut 60). Des intervalles plus courts envoient plus de requêtes au cloud Zendure. Le MQTT live utilise toujours TLS vérifié sur le port 8883."
         }
       }
     }

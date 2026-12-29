@@ -29,7 +29,6 @@ from .const import (
     APP_PUBLIC_KEY_B64,
     CONF_ACCOUNT,
     CONF_APP_KEY,
-    CONF_MQTT_TLS,
     CONF_PASSWORD,
     CONF_POLL_INTERVAL_S,
     DEFAULT_POLL_INTERVAL_S,
@@ -63,8 +62,8 @@ def _title_for(account: str) -> str:
     return account
 
 
-def _poll_interval_schema(current: int, mqtt_tls: bool) -> vol.Schema:
-    """Poll interval and optional MQTT TLS mode are the only options."""
+def _poll_interval_schema(current: int) -> vol.Schema:
+    """The only options entry field is the cloud polling interval."""
     return vol.Schema(
         {
             vol.Required(CONF_POLL_INTERVAL_S, default=current): NumberSelector(
@@ -75,8 +74,7 @@ def _poll_interval_schema(current: int, mqtt_tls: bool) -> vol.Schema:
                     unit_of_measurement="s",
                     mode=NumberSelectorMode.BOX,
                 )
-            ),
-            vol.Optional(CONF_MQTT_TLS, default=mqtt_tls): bool,
+            )
         }
     )
 
@@ -239,14 +237,10 @@ class ZendureOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(
-                data={
-                    CONF_POLL_INTERVAL_S: int(user_input[CONF_POLL_INTERVAL_S]),
-                    CONF_MQTT_TLS: bool(user_input.get(CONF_MQTT_TLS, False)),
-                }
+                data={CONF_POLL_INTERVAL_S: int(user_input[CONF_POLL_INTERVAL_S])}
             )
         current = self.config_entry.options.get(CONF_POLL_INTERVAL_S, DEFAULT_POLL_INTERVAL_S)
-        mqtt_tls = bool(self.config_entry.options.get(CONF_MQTT_TLS, False))
         return self.async_show_form(
             step_id="init",
-            data_schema=_poll_interval_schema(current, mqtt_tls),  # type: ignore[arg-type]
+            data_schema=_poll_interval_schema(current),  # type: ignore[arg-type]
         )

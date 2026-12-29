@@ -39,7 +39,6 @@ from .const import (
     APP_PUBLIC_KEY_B64,
     CONF_ACCOUNT,
     CONF_APP_KEY,
-    CONF_MQTT_TLS,
     CONF_PASSWORD,
     CONF_POLL_INTERVAL_S,
     DEFAULT_POLL_INTERVAL_S,
@@ -131,7 +130,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._logged_in = False
         self._login_generation = 0
         self._mqtt_credentials: MqttCredentials | None = None
-        self.mqtt_tls = bool(entry.options.get(CONF_MQTT_TLS, False))
+        self.mqtt_tls = True
         self._live_feed: ZendureMqttFeed | None = None
         self._live_signature: tuple[int, tuple[int, ...]] | None = None
         self._live_generation = 0
@@ -185,12 +184,10 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             raise self._auth_failed() from err
         self._logged_in = True
         self._login_generation += 1
-        mqtt_tls = bool(self._entry.options.get(CONF_MQTT_TLS, False))
-        self.mqtt_tls = mqtt_tls
+        self.mqtt_tls = True
         self._mqtt_credentials = credentials_from_session(
             session,
             self._key,
-            mqtt_tls=mqtt_tls,
         )
 
     async def _async_fetch(self) -> dict[int, DeviceData]:
@@ -393,7 +390,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._live_feed = feed
         self._live_signature = signature
         try:
-            feed.start(credentials, live)
+            await self.hass.async_add_executor_job(feed.start, credentials, live)
         except Exception as err:
             self._live_feed = None
             self._live_signature = None

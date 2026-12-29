@@ -57,8 +57,6 @@ class MqttCredentials:
 def credentials_from_session(
     session: Session,
     key: RsaPublicKey,
-    *,
-    mqtt_tls: bool = False,
 ) -> MqttCredentials | None:
     """Broker login from the cloud login answer. None if the answer has no usable IoT data."""
     if not (session.iot_url and session.iot_user and session.iot_password_enc and session.token):
@@ -84,9 +82,9 @@ def credentials_from_session(
             break
     return MqttCredentials(
         host=broker_host,
-        port=MQTT_TLS_PORT if mqtt_tls else MQTT_PORT,
-        tls=mqtt_tls,
-        tls_verify=mqtt_tls,
+        port=MQTT_TLS_PORT,
+        tls=True,
+        tls_verify=True,
         username=session.iot_user,
         password=password,
         client_id=session.token,
@@ -247,15 +245,11 @@ class ZendureMqttFeed:
         if credentials.tls:
             if credentials.tls_verify:
                 _verify_zendure_tls_certificate(credentials.host, credentials.port)
-                client.tls_set(
-                    ca_certs=str(_ZENDURE_MQTT_ROOT),
-                    cert_reqs=ssl.CERT_REQUIRED,
-                    tls_version=ssl.PROTOCOL_TLS_CLIENT,
-                )
-                # The broker uses a private RootCA and may not expose a public DNS SAN.
-                # Certificate chain verification remains CERT_REQUIRED; only hostname checking
-                # is disabled after the separate Zendure host allowlist and chain preflight.
-                client.tls_insecure_set(True)
+                context = ssl.create_default_context(cafile=str(_ZENDURE_MQTT_ROOT))
+                context.check_hostname = False
+                context.verify_mode = ssl.CERT_REQUIRED
+                client.tls_set_context(context)
+                client.tls_insecure_set(False)
             else:
                 raise MqttTlsVerificationError("TLS verification is required")
         self._client = client
