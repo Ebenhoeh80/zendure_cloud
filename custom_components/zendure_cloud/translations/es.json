@@ -58,7 +58,7 @@
           "poll_interval_s": "Intervalo de consulta"
         },
         "data_description": {
-          "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure. MQTT live siempre usa TLS verificado en el puerto 8883."
+          "poll_interval_s": "Intervalo de consulta a la nube en segundos (de 10 a 300, por defecto 60). Los intervalos más cortos envían más solicitudes a la nube de Zendure."
         }
       }
     }
@@ -230,12 +230,6 @@
       "sf_fault_level": {
         "name": "Nivel de fallo"
       },
-      "sf_output_power_w": {
-        "name": "Potencia de salida, MQTT"
-      },
-      "sf_charge_power_w": {
-        "name": "Potencia de carga, MQTT"
-      },
       "sf_pack1_soc_percent": {
         "name": "Pack de batería 1 SOC"
       },
@@ -355,11 +349,6 @@
       },
       "sf_pack8_heat_state": {
         "name": "Pack de batería 8 estado de calefacción"
-      }
-    },
-    "binary_sensor": {
-      "sf_hems_active": {
-        "name": "HEMS activo"
       }
     }
   }

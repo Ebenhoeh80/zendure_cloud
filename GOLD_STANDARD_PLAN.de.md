@@ -1,5 +1,7 @@
 # Gold-Standard-Umsetzungsplan
 
+> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen.
+
 > English primary version: [GOLD_STANDARD_PLAN.md](GOLD_STANDARD_PLAN.md) · Deutsche Fassung: [GOLD_STANDARD_PLAN.de.md](GOLD_STANDARD_PLAN.de.md)
 
 Stand: 22.12.2026

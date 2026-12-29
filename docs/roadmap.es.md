@@ -14,7 +14,7 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 
 ## Terminado desde 0.4.1 (en 0.5.0)
 
-- **Actualizaciones en vivo mediante MQTT (solo lectura).** El broker MQTT de la nube entrega valores en vivo para el Smart Meter y el SolarFlow entre los sondeos cada 60 segundos. La integración solo se suscribe y nunca publica. Comprobado: cubierto por pruebas unitarias y de integración (`tests/test_mqtt_live.py`, `tests_ha/test_mqtt_integration.py`). Este repositorio no documenta una comparación de los valores en vivo con la aplicación.
+- **Actualizaciones en vivo mediante MQTT (eliminadas el 2026-12-29).** El antiguo feed MQTT en vivo se eliminó porque el certificado del broker no supera la verificación del nombre de host. La integración usa únicamente consultas HTTPS a la nube.
 - **Flujos de batería nombrados por dirección.** `outputPackPower` es la potencia de carga: confirmada frente a un valor de la aplicación (11 W cargando), y otros proyectos externos coinciden. `packInputPower` es la potencia de descarga: derivada de proyectos externos y de un evento de descarga medido, no comparada con la aplicación. La suma de potencia de la batería (positiva = carga) sigue siendo una hipótesis.
 - **Las entidades eliminadas vuelven sin reiniciar.** Una entidad eliminada del registro de entidades se vuelve a crear en la siguiente actualización, siempre que el dispositivo siga entregando su valor. Cubierto por `tests_ha/test_sensor_platform.py`.
 
@@ -34,15 +34,15 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 
 1. Finalizar `v1.0.2` en la rama TLS/documentación verificada y ejecutar todas las validaciones.
 2. Gestionar el PR HACS #16528 y eliminar o documentar el PR duplicado #16514.
-3. Añadir pruebas de migración, soak live, HACS/HAOS y mediciones aún no verificadas.
-4. Evaluar una implementación MQTT asíncrona para las reglas Platinum.
+3. Añadir pruebas de migración, soak live de la variante solo-HTTPS, HACS/HAOS y mediciones aún no verificadas.
+4. Mantener el transporte de solo consulta HTTPS; no reintroducir MQTT sin un certificado de broker que supere la verificación del nombre de host y una revisión de seguridad.
 
 ## Próximas prioridades
 
 1. Finalizar la rama TLS/documentación verificada como `v1.0.2` y ejecutar todas las validaciones.
 2. Gestionar el PR HACS #16528 y eliminar o documentar el PR duplicado #16514.
-3. Añadir pruebas de migración, soak live, HACS/HAOS y evidencia de mediciones.
-4. Evaluar una implementación MQTT asíncrona para las reglas Platinum.
+3. Añadir pruebas de migración, soak live de la variante solo-HTTPS, HACS/HAOS y evidencia de mediciones.
+4. Mantener el transporte de solo consulta HTTPS; no reintroducir MQTT sin un certificado de broker que supere la verificación del nombre de host y una revisión de seguridad.
 
 ## Siguiente
 
@@ -50,10 +50,10 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 2. **Verificación de los canales PV.** PV1 y PV3 coincidieron con la app solo en una lectura. PV2 y PV4 coincidieron solo a 0 W (una lectura). Siguen haciendo falta mediciones con luz de día, a valores distintos de cero y frente a la app, para todos los canales; decidirán si los valores son reales.
 3. **Configuración solo con invitado.** La cuenta de invitado funciona, pero se rechaza una segunda entrada para los mismos dispositivos. Eliminar primero la entrada de la cuenta principal permitiría una configuración solo con invitado. Esto necesita una decisión del propietario de la instalación.
 4. **Unidad de la temperatura de la batería.** Hay tres lecturas (kelvin, fórmula con desfase, división simple entre 10). Una comparación con la app a una temperatura conocida lo decidirá.
-5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía, feed MQTT).
-6. **Reglas Platinum.** La dependencia asíncrona (paho-mqtt se ejecuta en su propio hilo) y el tipado estricto aún no están cumplidos.
+5. **Cobertura de pruebas por encima del 95 %.** Varios módulos están por debajo del 95 % (coordinador, criptografía).
+6. **Reglas Platinum.** El soak live de la variante solo-HTTPS aún no está cumplido.
 7. **Revisión de las traducciones por hablantes nativos.** Las traducciones son automáticas y aún no han sido revisadas por hablantes nativos.
-8. **Paridad de sustitución mediante Authorization Cloud Key.** El descubrimiento y MQTT están verificados en vivo, pero la paridad HTTP Bearer/detalle se rechaza empíricamente (`code=401`). La paridad compartida/invitado y las reglas de expiración/revocación siguen abiertas. Comparación detallada: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparación entidad por entidad: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
+8. **Paridad de sustitución mediante Authorization Cloud Key.** No se persigue la paridad basada en MQTT; la integración usa únicamente consultas HTTPS. Comparación detallada: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparación entidad por entidad: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
 
 ## Fuera de alcance
 

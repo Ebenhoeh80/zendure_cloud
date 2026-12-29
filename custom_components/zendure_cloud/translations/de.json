@@ -58,7 +58,7 @@
           "poll_interval_s": "Abfrage-Intervall"
         },
         "data_description": {
-          "poll_interval_s": "Abstand der Cloud-Abfrage in Sekunden (10 bis 300, Standard 60). Kürzere Abstände senden mehr Anfragen an die Zendure-Cloud. Live-MQTT verwendet immer verifiziertes TLS auf Port 8883."
+          "poll_interval_s": "Abstand der Cloud-Abfrage in Sekunden (10 bis 300, Standard 60). Kürzere Abstände senden mehr Anfragen an die Zendure-Cloud."
         }
       }
     }
@@ -230,12 +230,6 @@
       "sf_fault_level": {
         "name": "Fehlerstufe"
       },
-      "sf_output_power_w": {
-        "name": "Ausgangsleistung, MQTT"
-      },
-      "sf_charge_power_w": {
-        "name": "Ladeleistung, MQTT"
-      },
       "sf_pack1_soc_percent": {
         "name": "Batterypack 1 Ladestand"
       },
@@ -355,11 +349,6 @@
       },
       "sf_pack8_heat_state": {
         "name": "Batterypack 8 Heizzustand"
-      }
-    },
-    "binary_sensor": {
-      "sf_hems_active": {
-        "name": "HEMS aktiv"
       }
     }
   }

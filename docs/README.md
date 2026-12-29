@@ -25,6 +25,8 @@ This index links the maintained public documentation for the Zendure Cloud (read
 
 ## Evidence and freshness
 
+Historical evidence pages (release readiness, live-soak, HEMS/MQTT verification, login/API comparisons and earlier release status) keep their original dates. The MQTT live feed and its HEMS binary sensor and live-only entities were removed on 2026-12-29; the integration uses HTTPS cloud polling only.
+
 Public evidence is labelled as `verified`, `measured`, `derived`, `hypothesis`, or `unknown`. Live, unit-test, mock and hardware evidence remain separate, and dates or test environments are kept where a result may become stale.
 
 ## Translations

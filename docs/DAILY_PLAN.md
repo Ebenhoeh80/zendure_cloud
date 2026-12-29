@@ -1,5 +1,7 @@
 # 14-day plan — D0 reading and SolarFlow control evidence
 
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+
 > English primary version: [DAILY_PLAN.md](DAILY_PLAN.md) · Deutsche Fassung: [DAILY_PLAN.de.md](DAILY_PLAN.de.md)
 
 Status date: 2026-12-22

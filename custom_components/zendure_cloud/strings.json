@@ -58,7 +58,7 @@
           "poll_interval_s": "Poll interval"
         },
         "data_description": {
-          "poll_interval_s": "Interval for cloud polling in seconds (10 to 300, default 60). Shorter intervals send more requests to the Zendure cloud. Live MQTT always uses verified TLS on port 8883."
+          "poll_interval_s": "Interval for cloud polling in seconds (10 to 300, default 60). Shorter intervals send more requests to the Zendure cloud."
         }
       }
     }
@@ -230,12 +230,6 @@
       "sf_fault_level": {
         "name": "Fault level"
       },
-      "sf_output_power_w": {
-        "name": "Output power, MQTT"
-      },
-      "sf_charge_power_w": {
-        "name": "Charge power, MQTT"
-      },
       "sf_pack1_soc_percent": {
         "name": "Battery pack 1 SOC"
       },
@@ -355,11 +349,6 @@
       },
       "sf_pack8_heat_state": {
         "name": "Battery pack 8 heat state"
-      }
-    },
-    "binary_sensor": {
-      "sf_hems_active": {
-        "name": "HEMS active"
       }
     }
   }

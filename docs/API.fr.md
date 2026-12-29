@@ -1,5 +1,7 @@
 # API cloud de Zendure, telle qu'utilisée par l'intégration
 
+> **Preuve historique :** Cette page documente l'état à sa date d'origine. Le flux MQTT en direct, le capteur binaire HEMS et les entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` ont été supprimés le 2026-12-29 ; l'intégration utilise désormais uniquement l'interrogation HTTPS du cloud.
+
 > English primary version: [API.md](API.md) · Deutsche Fassung: [API.de.md](API.de.md) · Version française: [API.fr.md](API.fr.md) · Versión en español: [API.es.md](API.es.md)
 
 Architecture et gestion des défaillances : [ENGINEERING.fr.md](ENGINEERING.fr.md).

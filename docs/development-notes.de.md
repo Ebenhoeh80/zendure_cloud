@@ -13,8 +13,6 @@ Das Repository hat zwei Schichten.
 - `crypto.py`: verarbeitet den eingebetteten öffentlichen App-Schlüssel (Base64, SPKI), baut die Anfragesignatur und die RSA-Verschlüsselung für die Anmeldung.
 - `api.py`: HTTP-Client (`ZendureApi`), Sitzungsverwaltung, Gerätesuche, Fehlertypen `ApiError` und `AuthError`.
 - `mapping.py`: wandelt Rohdaten der Cloud in `Measurement`-Objekte mit Schlüssel, Wert, Einheit, Evidenzstatus und einem kurzen Herkunftshinweis.
-- `mqtt_feed.py`: Parser für Live-`/report`- und Energie-Nachrichten sowie das Routing der Themen. Durch Tests abgedeckt.
-- `mqtt_live.py`: Live-Verbindung über den MQTT-Broker der Cloud (paho-mqtt), standardmäßig Klartext-TCP auf Port 1883; optional TLS auf Port 8883 mit eingebettetem RootCA-/Leaf-/Issuer-/Signatur-Preflight und Paho-Kettenprüfung. Sie abonniert nur und veröffentlicht nichts.
 
 Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests ohne Home Assistant (siehe Abschnitt 2).
 
@@ -22,11 +20,10 @@ Das Client-Paket importiert Home Assistant nicht. So laufen die Bibliothekstests
 
 - `coordinator.py`: ein `DataUpdateCoordinator`, der im eingestellten Intervall abfragt (Standard 60 Sekunden, `DEFAULT_POLL_INTERVAL_S` in `const.py`; Bereich 10 bis 300 Sekunden, `MIN_POLL_INTERVAL_S` und `MAX_POLL_INTERVAL_S`). Die blockierenden Client-Aufrufe laufen im Executor.
   - Eine Anmeldung pro Sitzung. Nicht unterstützte Gerätetypen werden übersprungen.
-  - Nach der Anmeldung startet der Koordinator den MQTT-Feed, wenn die Anmeldeantwort Broker-Daten enthält. Live-Werte, die älter als 120 Sekunden sind (`MQTT_MAX_AGE_S`), werden nicht mehr verwendet. Ein ausgefallener Feed stoppt die Abfrage nicht. Schlägt die Detailabfrage eines Geräts fehl, behält es seine letzten Werte höchstens 120 Sekunden (`DETAIL_MAX_AGE_S`); danach fällt es aus dem Ergebnis, und seine Entitäten zeigen „nicht verfügbar“.
+  - Der Koordinator nutzt ausschließlich HTTPS-Cloud-Abfragen und öffnet keine MQTT-Verbindung. Schlägt die Detailabfrage eines Geräts fehl, behält es seine letzten Werte höchstens 120 Sekunden (`DETAIL_MAX_AGE_S`); danach fällt es aus dem Ergebnis, und seine Entitäten zeigen „nicht verfügbar“.
   - Lehnt die Cloud die Sitzung ab (`AuthError`), meldet sich der Koordinator einmal neu an und wiederholt die Abfrage.
   - Lehnt auch der zweite Versuch ab, löst er `ConfigEntryAuthFailed` aus. Home Assistant startet dann die Neuanmeldung.
   - Andere API- und Netzwerkfehler lösen `UpdateFailed` aus. Die Entitäten sind dann bis zur nächsten erfolgreichen Abfrage nicht verfügbar.
-  - Eine abgelehnte Anmeldung stoppt den MQTT-Feed (`_auth_failed`), weil der Feed noch das abgelehnte Token nutzt. Die Neuanmeldung lädt den Eintrag neu.
   - Fehler sind pro Gerät isoliert. Ein API-Fehler oder unerwartete Daten in der Antwort für ein Gerät stoppen die anderen Geräte nicht. Unerwartete Daten werden einmal pro Gerät protokolliert.
   - Geteilte Geräte (Gast- oder Familienzugang): Ein Ausfall wird einmal auf Informationsebene protokolliert. Der geteilte Teil wird 10 Minuten lang nicht erneut angefragt (`SHARED_RETRY_S` in `client/api.py`). Die geteilten Geräte des letzten Erfolgs bleiben höchstens 3600 Sekunden erhalten (`SHARED_CACHE_MAX_S`).
 - `config_flow.py`: fragt Konto und Passwort ab und prüft Anmeldung und Geräteliste mit dem eingebetteten App-Schlüssel. Außerdem enthält er den Schritt zur Neuanmeldung bei geändertem Passwort. Bei Version-1-Einträgen wird eine doppelte Schlüsselkopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht; abweichende alte Schlüssel bleiben aus Kompatibilitätsgründen erhalten.

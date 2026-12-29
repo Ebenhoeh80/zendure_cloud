@@ -1,5 +1,7 @@
 # 1.0.2-Release-Status — 2026-12-20
 
+> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen.
+
 > Englische Fassung: [RELEASE_STATUS_1_0_2.md](RELEASE_STATUS_1_0_2.md). Checkliste vor dem Taggen: [RELEASE_PREFLIGHT.de.md](RELEASE_PREFLIGHT.de.md). Diese Datei ist reine Dokumentation; sie führt keinen Commit, Tag, Release, Login oder Geräteaktion aus.
 
 ## Veröffentlichter Stand

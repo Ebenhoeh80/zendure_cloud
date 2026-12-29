@@ -34,5 +34,5 @@ Assistant itself. Please report those to the respective vendor or project.
 - Passwords, tokens, account data and device identifiers must never appear in logs or
   diagnostics. The diagnostics download redacts them. If you find one that does not, that is a
   vulnerability: please report it privately.
-- The live MQTT connection uses verified TLS on port 8883. The host is restricted to the documented Zendure MQTT allowlist and the Paho connection validates a certificate chain signed by the pinned Zendure EMQ RootCA. Plain TCP port 1883 is not used for live MQTT credentials. Verified TLS protects broker credentials and the session token in transit; the private live certificate does not expose a public DNS SAN.
-- The bundled app public key is public by design. Do not post account passwords, session or broker tokens, account data, or device identifiers in issues or pull requests.
+- The integration does not connect to an MQTT broker. It communicates with the Zendure cloud only over HTTPS polling, and it does not use broker credentials or MQTT client identifiers. The session token is kept in memory only and is not written to logs or diagnostics.
+- The bundled app public key is public by design. Do not post account passwords, session tokens, account data, or device identifiers in issues or pull requests.

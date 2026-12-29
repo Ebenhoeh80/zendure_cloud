@@ -3,12 +3,11 @@ import random
 
 import pytest
 from tests import _client  # noqa: F401  (loads the library)
-from tests.test_crypto import D, E, N, PUB, _int, _tlv, build_spki_base64
+from tests.test_crypto import E, N, PUB, _int, _tlv, build_spki_base64
 from zendure_client.crypto import (
     RsaPublicKey,
     parse_spki_base64,
     pkcs1_encrypt,
-    pkcs1_public_decrypt,
 )
 
 ALGORITHM = _tlv(0x30, bytes.fromhex("06092a864886f70d0101010500"))
@@ -18,11 +17,6 @@ def _spki_with(rsa: bytes) -> str:
     """SubjectPublicKeyInfo whose BIT STRING holds the given RSAPublicKey bytes."""
     bit_string = _tlv(0x03, b"\x00" + rsa)
     return base64.b64encode(_tlv(0x30, ALGORITHM + bit_string)).decode("ascii")
-
-
-def _private_block(em: bytes) -> bytes:
-    """Encrypt an encoded block with the private key, as the cloud does for the broker password."""
-    return pow(int.from_bytes(em, "big"), D, N).to_bytes(PUB.size, "big")
 
 
 @pytest.mark.parametrize(
@@ -92,32 +86,6 @@ def test_key_text_with_line_breaks_is_accepted():
     text = build_spki_base64(N, E)
     wrapped = "\n".join(text[i : i + 64] for i in range(0, len(text), 64))
     assert parse_spki_base64(wrapped) == PUB
-
-
-@pytest.mark.parametrize(
-    "em",
-    [
-        b"\x00\x00" + b"\xff" * 30 + b"\x00" + b"msg",
-        b"\x00\x02" + b"\xff" * 30 + b"\x00" + b"msg",
-        b"\x01\x01" + b"\xff" * 30 + b"\x00" + b"msg",
-        b"\x00\x01" + b"\xff" * (PUB.size - 2),
-    ],
-    ids=["zero-type", "type-two", "bad-lead-byte", "no-separator"],
-)
-def test_bad_padding_block_is_rejected(em):
-    em = em + b"\x00" * (PUB.size - len(em))
-    with pytest.raises(ValueError):
-        pkcs1_public_decrypt(PUB, _private_block(em))
-
-
-def test_all_zero_block_is_rejected():
-    with pytest.raises(ValueError, match="unexpected padding"):
-        pkcs1_public_decrypt(PUB, bytes(PUB.size))
-
-
-def test_empty_message_in_type_one_block_is_returned_as_empty_bytes():
-    em = b"\x00\x01" + b"\xff" * (PUB.size - 3) + b"\x00"
-    assert pkcs1_public_decrypt(PUB, _private_block(em)) == b""
 
 
 def test_longest_message_that_fits_is_encrypted():

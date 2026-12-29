@@ -9,7 +9,7 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
 
 Une intégration Home Assistant en lecture seule qui apporte les **mesures cloud Zendure** dans les tableaux de bord, l'historique et les automatisations.
-Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — aucun protocole local ni aucune commande d'appareil.
+Elle utilise uniquement l'interrogation HTTPS du cloud — aucun protocole local, aucun MQTT et aucune commande d'appareil.
 
 **Statut de release :** `1.0.3` est le candidat stable publié en lecture seule. Le statut actuel est documenté dans [l'état de release 1.0.2](docs/RELEASE_STATUS_1_0_2.md) ; les preuves datées 1.0.1 restent dans [l'évaluation de préparation 1.0](docs/1.0_RELEASE_READINESS.md).
 
@@ -22,16 +22,15 @@ Elle utilise l'interrogation du cloud et les mises à jour MQTT en direct — au
 1. Ouvrez Zendure Cloud via le [lien HACS direct](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration) ou recherchez **Zendure Cloud (read-only)** dans le Marketplace HACS. Jusqu'à la fin de l'examen du catalogue par défaut, ajoutez `Ebenhoeh80/zendure_cloud` comme dépôt personnalisé de catégorie **Intégration**.
 2. Installer **Zendure Cloud (lecture seule)** puis redémarrer Home Assistant.
 3. Ouvrir **Paramètres > Appareils et services**, sélectionner **Ajouter une intégration** et rechercher `Zendure Cloud (read-only)`.
-4. Saisir le compte et le mot de passe Zendure. L’intégration est en lecture seule : elle n’envoie aucune commande et ne publie aucun message MQTT.
+4. Saisir le compte et le mot de passe Zendure. L'intégration est en lecture seule : elle n'envoie aucune commande et ne se connecte à aucun broker MQTT.
 
-> **Avant la configuration:** le mot de passe du compte est stocké localement dans l’entrée de configuration de Home Assistant. L’intégration interroge le cloud et utilise également une connexion MQTT pour les valeurs en direct. Aucun résultat n’est adapté à une facturation ou à une décision matérielle sans étalonnage et vérification indépendante.
+> **Avant la configuration:** le mot de passe du compte est stocké localement dans l'entrée de configuration de Home Assistant. La connexion au cloud sert uniquement à l'interrogation HTTPS. Aucun résultat n'est adapté à une facturation ou à une décision matérielle sans étalonnage et vérification indépendante.
 
 ## Fonctionnalités
 
 - **Cloud en lecture seule** — aucun réglage modifié et aucune commande d'appareil.
-- **Interrogation du cloud plus valeurs MQTT en direct** — toutes les 60 secondes par défaut, avec mises à jour MQTT entre les interrogations si le broker est disponible.
+- **Interrogation HTTPS du cloud en lecture seule** — toutes les 60 secondes par défaut, sans connexion MQTT.
 - **Mesures par pack de batterie** — SOC, puissance, courant, état et état de chauffage pour chaque pack rapporté (packs 1–8); aucun numéro de série de pack n'est affiché.
-- **Statut HEMS** — un capteur binaire par SolarFlow indique un battement MQTT `properties/energy` reçu durant les 60 dernières secondes.
 - **Appareils propres et partagés** — compte principal ainsi qu'accès invité ou famille.
 - **Statut de preuve** — chaque capteur expose `evidence_status` : `verified`, `derived` ou `hypothesis`.
 - **Hypothèses désactivées par défaut** — les champs non confirmés sont créés, mais désactivés.
@@ -50,16 +49,15 @@ Voir [docs/entity-catalog.fr.md](docs/entity-catalog.fr.md) pour les corresponda
 ## Fonctions prises en charge
 
 - Lire les entités de puissance, d'énergie, de batterie et PV.
-- Suivre les valeurs en direct du Smart Meter et les valeurs MQTT du SolarFlow.
+- Lire les valeurs du Smart Meter et du SolarFlow.
 - Utiliser les entités dans les tableaux de bord, l'historique, le tableau de bord énergie et les automatisations en lecture seule.
 - Configurer l'intervalle d'interrogation et reconfigurer les identifiants du compte.
 
-Aucun protocole local, écriture cloud, publication MQTT ou contrôle d'appareil n'est pris en charge.
+Aucun protocole local, écriture cloud, connexion MQTT ou contrôle d'appareil n'est pris en charge.
 
 ## Mises à jour des données / interrogation
 
 - **Interrogation :** toutes les 60 secondes par défaut ; réglable de 10 à 300 secondes.
-- **MQTT :** les valeurs en direct sont utilisées pendant 120 secondes après leur arrivée ; ensuite, la valeur interrogée ou l'état indisponible reprend selon l'entité.
 - Un intervalle plus court augmente la charge de requêtes vers le cloud.
 
 ## Cas d'usage
@@ -76,7 +74,7 @@ Aucun protocole local, écriture cloud, publication MQTT ou contrôle d'appareil
 - Aucun accès local aux appareils n'est utilisé.
 - Les sessions d'application et le partage de compte peuvent affecter la connexion ; voir **Comptes et application Zendure**.
 - Lorsque **Ajouter au HEMS** est désactivé dans l'application Zendure, les listes de compte ou de système peuvent omettre temporairement le SolarFlow. Les entrées existantes du registre Home Assistant sont conservées et l'endpoint de détail en lecture seule est interrogé directement.
-- Le comportement MQTT est décrit dans **Sécurité et confidentialité**.
+- L'intégration utilise uniquement l'interrogation HTTPS du cloud et ne se connecte pas au broker MQTT Zendure. Si vous avez utilisé une version antérieure avec des valeurs MQTT en direct, les entités supprimées (`sf_hems_active`, `sf_output_power_w`, `sf_charge_power_w`) ne sont plus fournies ; vous pouvez supprimer les entrées restantes du registre des entités.
 
 ---
 
@@ -187,16 +185,12 @@ Les noms des entités proviennent des traductions de l'intégration. La liste co
 | SolarFlow, vérifié ou dérivé | Sortie vers la maison (`verified`), prise hors réseau (`derived`, comparaison de puissance ouverte), puissance PV totale, entrées PV 1 et 3 (`verified`), entrées PV 2 et 4 (`derived`, 0 W seulement) | `verified`, `derived` | oui |
 | SolarFlow, énergie PV totale | Énergie PV totale (calculée) : somme des quatre entrées PV | `derived` | oui |
 | SolarFlow, non vérifié | Puissance de la batterie (somme), sortie AC et DC, durée de sortie restante, énergie du jour (Wh), codes d'état | `hypothesis` | non |
-| Statut HEMS du SolarFlow | Capteur binaire `sf_hems_active` par SolarFlow ; on signifie qu'un battement MQTT `properties/energy` frais est arrivé dans les 60 secondes | `derived` | oui |
-| Valeurs en direct via MQTT | Les valeurs du Smart Meter mettent à jour les entités existantes. La puissance de sortie et la puissance de charge du SolarFlow sont deux nouvelles entités. | `derived` (Smart Meter) ; `hypothesis` (SolarFlow) | oui (Smart Meter) ; non (SolarFlow) |
 
 La puissance PV totale (`solarInputPower`, `sf_pv_power_w`) est vérifiée par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : l'appli indiquait 266 W et l'entité Home Assistant directe 270 W (recorder à 09 h 15 min 10 s). Elle est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Cela ne vérifie ni l'énergie PV calculée ni ne résout l'ancien écart de 11 W avec les canaux.
 
 La sortie vers la maison (`outputHomePower`, `sf_home_power_w`) est vérifiée par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 202 W, entité Home Assistant directe 203 W. Ce n'est ni la consommation totale ni la puissance de la batterie seule ; cela ne confirme pas le sens du soutirage ou de l'injection réseau.
 
 L'entrée CA du SolarFlow (`gridInputPower`, `sf_grid_input_w`) est `derived` (dérivée) d'une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s : 1000 W contre environ 999,7 W à une prise de mesure. Pas de comparaison avec l'appli ni de validation des autres modes ; la prise affiche des valeurs positives dans les deux sens. Ce n'est ni l'injection réseau ni le soutirage total du foyer. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage.
-
-Les deux entités MQTT du SolarFlow apparaissent après le premier message en direct. Voir [Sources de données et fraîcheur](#sources-de-données-et-fraîcheur).
 
 ## Tableau de bord énergie
 
@@ -235,20 +229,18 @@ Les preuves en direct, unitaires, simulées et matérielles restent séparées. 
 
 ## Sources de données et fraîcheur
 
-- **Interrogation du cloud.** À l'intervalle d'interrogation (60 secondes par défaut, voir la section Intervalle d'interrogation), avec une session par compte. Une nouvelle connexion n'a lieu que lorsque le cloud rejette la session.
-- **Valeurs en direct via MQTT.** Après la connexion, l'intégration se connecte au broker MQTT du cloud, si la réponse de connexion contient les données du broker. Elle s'abonne aux messages du Smart Meter et du SolarFlow. Elle ne fait que s'abonner et ne publie jamais rien.
-- Les valeurs en direct mettent à jour les entités entre deux interrogations. Une valeur en direct de plus de 120 secondes n'est plus utilisée. Les entités qui proviennent aussi de l'interrogation affichent alors à nouveau la valeur interrogée. Les deux entités MQTT du SolarFlow n'ont pas de valeur interrogée et affichent "unavailable" à la place. Si la requête de détail du cloud pour un appareil échoue, ses dernières valeurs restent au maximum 120 secondes, puis ses entités affichent "unavailable".
+- **Interrogation du cloud.** À l'intervalle d'interrogation (60 secondes par défaut, voir la section Intervalle d'interrogation), avec une session par compte via HTTPS. Une nouvelle connexion n'a lieu que lorsque le cloud rejette la session. Aucune connexion MQTT n'est ouverte.
+- Si la requête de détail du cloud pour un appareil échoue, ses dernières valeurs restent au maximum 120 secondes, puis ses entités affichent "unavailable".
 
-- Sans données de broker dans la réponse de connexion, ou si le broker refuse la connexion, seule l'interrogation fonctionne. La connexion MQTT se rétablit automatiquement, avec des attentes allant jusqu'à 5 minutes.
 - La configuration est limitée à 65 secondes au total. Chaque requête vers le cloud est limitée à 30 secondes.
 
 ## Sécurité et confidentialité
 
 - **Stocké en clair.** Le mot de passe du compte est stocké en clair dans l'entrée de configuration Home Assistant. Le stockage est local, mais non chiffré. Toute personne ayant accès à votre configuration Home Assistant ou à une sauvegarde peut le lire. La clé publique de l'application est dans le code source et n'est pas un identifiant de compte ; la migration des entrées version 1 supprime une copie si elle correspond à la clé intégrée. Les anciennes clés personnalisées différentes sont conservées pour compatibilité.
-- **MQTT configurable.** TCP clair sur le port 1883 reste le mode de compatibilité. Le TLS sur le port 8883 est facultatif et vérifie la liste autorisée des hôtes MQTT Zendure, la RootCA EMQ épinglée, la validité feuille/émetteur et les signatures RSA. Le broker live utilise une RootCA privée sans SAN DNS public ; la vérification du nom d'hôte public est donc désactivée après le preflight séparé de l'hôte et de la chaîne. La connexion Paho exige toutefois une chaîne de certificat signée par la RootCA épinglée. Les identifiants du broker et le jeton de session ne sont ni écrits dans les journaux ni exportés dans les diagnostics.
+- **Aucune connexion MQTT.** L'intégration ne se connecte à aucun broker MQTT et n'utilise aucun identifiant de broker. Le jeton de session n'est ni écrit dans les journaux ni exporté dans les diagnostics.
 - **Journaux.** L'intégration n'écrit ni le mot de passe ni les jetons dans le journal de Home Assistant.
 - **Diagnostics.** Le téléchargement des diagnostics masque le compte, le mot de passe, la clé de l'application ainsi que l'identifiant et le titre de l'entrée. Les appareils n'apparaissent que sous les noms `device_1`, `device_2` etc., sans identifiants ni noms d'appareils.
-- **Aucune commande, rien n'est publié.** L'intégration n'envoie au cloud que des requêtes de lecture. Elle ne publie rien sur le broker MQTT.
+- **Aucune commande, rien n'est publié.** L'intégration n'envoie au cloud que des requêtes de lecture. Elle ne publie rien sur un broker MQTT.
 
 ## Limites et risques
 
@@ -260,7 +252,7 @@ Les preuves en direct, unitaires, simulées et matérielles restent séparées. 
 - **Non étalonnées.** Les valeurs ne sont pas étalonnées. Ne les utilisez pas pour la facturation.
 - **Non confirmé :**
   - le sens des flux de la batterie. Le flux de charge a correspondu une fois à l'application (11 W pendant la charge). La charge à partir du surplus PV n'a pas été vérifiée ; une phase naturelle de charge CA a été observée sans comparaison avec l'appli. Le flux de décharge est dérivé de sources externes et d'un événement mesuré, et n'a pas été comparé à l'application,
-  - la puissance de la batterie (somme, positive = charge) et les valeurs en direct de sortie et de charge, qui restent des hypothèses,
+  - la puissance de la batterie (somme, positive = charge), qui reste une hypothèse,
   - l'énergie du jour en Wh : le bilan quotidien de l'application n'a pas été reproduit,
   - l'affectation des canaux PV,
   - la remise à zéro quotidienne des compteurs journaliers du Smart Meter,

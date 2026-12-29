@@ -12,8 +12,8 @@ cloud service as the Zendure app. Status: 1.0.2 stable read-only release; the cl
   maximum inverter power.
 - **Own and shared devices:** devices shared with your account (guest or family access through the
   home system) are found as well. A guest account works when the system is shared with it.
-- **Live values:** the MQTT broker of the Zendure cloud delivers live values for the smart meter and
-  the SolarFlow, between the polls (60 seconds by default). The integration only reads them.
+- **HTTPS polling only:** values are read from the Zendure cloud by HTTPS polling (60 seconds by
+  default). The integration does not connect to an MQTT broker.
 - Unverified values (hypotheses) are created, but disabled by default. Each sensor has an
   `evidence_status` attribute (`verified`, `derived` or `hypothesis`).
 
@@ -32,6 +32,6 @@ cloud service as the Zendure app. Status: 1.0.2 stable read-only release; the cl
 - Values are not calibrated. Do not use them for billing.
 - Security: the account password and the app public key are stored in plain text in the Home
   Assistant configuration entry.
-- Security: plain TCP on port 1883 remains the compatibility default. Verified TLS on port 8883 pins the Zendure EMQ RootCA and validates the leaf/issuer chain and RSA signatures. The private certificate has no public DNS SAN, so public hostname matching is intentionally disabled after the host-and-chain preflight.
+- Security: the integration uses HTTPS cloud polling only and does not connect to an MQTT broker.
 
 Full documentation, troubleshooting and risks: [README](https://github.com/Ebenhoeh80/zendure_cloud/blob/main/README.md).

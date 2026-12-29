@@ -13,8 +13,6 @@ The repository has two layers.
 - `crypto.py`: parses the bundled app public key (Base64 SPKI), builds the request signature and the RSA encryption used for the login.
 - `api.py`: HTTP client (`ZendureApi`), session handling, device discovery, error types `ApiError` and `AuthError`.
 - `mapping.py`: turns raw cloud payloads into `Measurement` objects with a key, value, unit, evidence status and a short evidence note.
-- `mqtt_feed.py`: parser for live `/report` and energy messages, and the topic routing. Covered by tests.
-- `mqtt_live.py`: live feed over the cloud MQTT broker (paho-mqtt), plain TCP on port 1883 by default; optional TLS on port 8883 with pinned RootCA/leaf/issuer/signature preflight and Paho chain verification. It only subscribes and never publishes.
 
 The client package does not import Home Assistant. This is what allows the library tests to run without Home Assistant (see section 2).
 
@@ -22,11 +20,10 @@ The client package does not import Home Assistant. This is what allows the libra
 
 - `coordinator.py`: a `DataUpdateCoordinator` that polls at the configured interval (default 60 seconds, `DEFAULT_POLL_INTERVAL_S` in `const.py`; range 10 to 300 seconds, `MIN_POLL_INTERVAL_S` and `MAX_POLL_INTERVAL_S`). The blocking client calls run in the executor.
   - One login per session. Unsupported device types are skipped.
-  - After a sign-in, the coordinator starts the MQTT feed if the sign-in answer contains broker data. Live values older than 120 seconds (`MQTT_MAX_AGE_S`) are no longer used. A failing feed does not stop the polling. A failing detail request of one device keeps its last values for at most 120 seconds (`DETAIL_MAX_AGE_S`); then the device leaves the result and its entities show "unavailable".
+  - The coordinator uses HTTPS cloud polling only and opens no MQTT connection. A failing detail request of one device keeps its last values for at most 120 seconds (`DETAIL_MAX_AGE_S`); then the device leaves the result and its entities show "unavailable".
   - If the cloud rejects the session (`AuthError`), the coordinator logs in once more and retries the fetch.
   - If the second attempt is also rejected, it raises `ConfigEntryAuthFailed`. Home Assistant then starts the reauthentication flow.
   - Other API errors and network errors raise `UpdateFailed`, so the entities become unavailable until the next successful poll.
-  - A rejected sign-in stops the MQTT feed (`_auth_failed`), because the feed still uses the rejected token. The reauthentication reloads the entry.
   - Errors are isolated per device. An API error or unexpected data in the answer for one device does not stop the other devices. Unexpected data is logged once per device.
   - Shared (guest or family) devices: a failure is logged once, at information level. The shared part is not requested again for 10 minutes (`SHARED_RETRY_S` in `client/api.py`). The shared devices of the last success are kept for at most 3600 seconds (`SHARED_CACHE_MAX_S`).
 - `config_flow.py`: asks for account and password, then checks the sign-in and device list using the bundled app key. It also contains the reauthentication step for a changed password. Version 1 entries drop a duplicate key copy when it matches the bundled key; different legacy overrides are preserved for compatibility.

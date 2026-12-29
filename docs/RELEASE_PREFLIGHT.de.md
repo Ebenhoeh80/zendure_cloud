@@ -13,9 +13,9 @@
 - [ ] **Lokale Gates auf genau diesem Commit.** `ruff check .`, Formatprüfung, `pytest` mit konfigurierter Coverage-Untergrenze (95 % in `pyproject.toml`), `mypy` strict. Zahlen und Datum festhalten.
 - [ ] **HA/HACS-Gates.** Hassfest-Manifestprüfung und HACS-Validierung auf demselben Commit grün. Run-URLs und Datum festhalten.
 - [ ] **Security-Gates.** CodeQL grün; keine Zugangsdaten, Tokens, Kontonamen, Zertifikatschlüssel oder Gerätekennungen in Diffs, Doku, Diagnostics-Beispielen oder Logs; Redaction-Test in `diagnostics.py` bestanden.
-- [ ] **Laufzeit-Gates.** Rein-lesendes Verhalten unverändert: MQTT-Client abonniert nur, kein Publish-Pfad; TLS-Ketten-Pinning aktiv, kein reiner Verschlüsselungs-Fallback; Passwortbehandlung im Config Entry dokumentiert.
+- [ ] **Laufzeit-Gates.** Rein-lesendes Verhalten unverändert: ausschließlich HTTPS-Cloud-Abfragen, keine MQTT-Verbindung und kein Publish-Pfad, keine Laufzeit-Abhängigkeit von Drittanbietern; Passwortbehandlung im Config Entry dokumentiert.
 - [ ] **Migrations-Gate.** Regression für die Config-Entry-Migration `0.9 → 1.0` vorhanden und bestanden; Reload nach Optionsänderung hält Entitäten stabil.
-- [ ] **Live-Gate.** Ein datierter, redigierter HAOS-Readback der exakten Kandidatenversion liegt vor (Entry geladen, Entitäten verfügbar, Heartbeat-/Reload-Verhalten). Fehlen wird als `unbelegt` vermerkt, nie als grün.
+- [ ] **Live-Gate.** Ein datierter, redigierter HAOS-Readback der exakten Kandidatenversion liegt vor (Entry geladen, Entitäten verfügbar, Reload-/Ausfallverhalten). Fehlen wird als `unbelegt` vermerkt, nie als grün.
 - [ ] **Gremiumseintrag.** Vier Perspektiven (Integrationstechnik, Live-/HAOS-Reife, Security-/API-Reife, Gesamt-Schaubild) mit Evidenzstufen sind dokumentiert. Ein fehlender Eintrag ist keine Freigabe.
 - [ ] **Katalogstatus.** Eine kanonische HACS-Default-Einreichung ist benannt; keine Duplikate erzeugen. Der Maintainer-Merge wird als extern vermerkt, nicht als lokale Freigabe.
 - [ ] **Rollback-Hinweis.** Vor der Veröffentlichung sind vorheriger Tag und Rollback-Schritte dokumentiert.

@@ -51,10 +51,6 @@ class Session:
     token: str = field(repr=False)
     base_url: str
     user_id: str
-    iot_url: str
-    iot_user: str
-    iot_password_enc: str = field(repr=False)
-    raw_login: dict[str, Any] = field(repr=False, default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -183,7 +179,7 @@ class ZendureApi:
         return payload
 
     async def login(self, account: str, password: str) -> Session:
-        """Password login. The server returns the region, the session token and the IoT credentials."""
+        """Password login. The server returns the region, the session token and the user id."""
         payload = await self._post(
             PATH_LOGIN,
             {
@@ -202,10 +198,6 @@ class ZendureApi:
             token=str(data["accessToken"]),
             base_url=_region_base(data),
             user_id=str(data.get("userId") or ""),
-            iot_url=str(data.get("iotUrl") or ""),
-            iot_user=str(data.get("iotUserName") or ""),
-            iot_password_enc=str(data.get("iotPassword") or ""),
-            raw_login={k: v for k, v in data.items() if k not in ("accessToken", "iotPassword")},
         )
         self._session = session
         return session

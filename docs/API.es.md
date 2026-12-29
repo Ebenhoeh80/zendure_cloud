@@ -1,5 +1,7 @@
 # API en la nube de Zendure tal como la usa la integración
 
+> **Evidencia histórica:** Esta página documenta el estado en su fecha original. El feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` se eliminaron el 2026-12-29; la integración usa ahora únicamente consultas HTTPS a la nube.
+
 > English primary version: [API.md](API.md) · Deutsche Fassung: [API.de.md](API.de.md) · Version française: [API.fr.md](API.fr.md) · Versión en español: [API.es.md](API.es.md)
 
 Arquitectura y gestión de fallos: [ENGINEERING.es.md](ENGINEERING.es.md).

@@ -42,9 +42,6 @@ class FakeApi:
             token="fake-token",
             base_url="https://fake.invalid/v2/",
             user_id="user-1",
-            iot_url="",
-            iot_user="",
-            iot_password_enc="",
         )
 
     async def list_devices(self):
@@ -111,8 +108,7 @@ async def test_options_offer_only_poll_interval(hass, enable_custom_integrations
     entry = await _setup_entry(hass)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     keys = {str(key) for key in flow["data_schema"].schema}
-    assert CONF_POLL_INTERVAL_S in keys
-    assert "mqtt_tls" not in keys
+    assert keys == {CONF_POLL_INTERVAL_S}
 
 
 async def test_interval_change_keeps_every_entity(hass, enable_custom_integrations):
@@ -126,6 +122,6 @@ async def test_interval_change_keeps_every_entity(hass, enable_custom_integratio
         )
         await hass.async_block_till_done()
     after = er.async_entries_for_config_entry(registry, entry.entry_id)
-    assert len(before) == 51
+    assert len(before) == 50
     assert len(after) == len(before)
     assert sorted(e.unique_id for e in after) == sorted(e.unique_id for e in before)

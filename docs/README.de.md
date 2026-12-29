@@ -23,6 +23,8 @@ Diese Übersicht verweist auf die gepflegte öffentliche Dokumentation der rein 
 
 ## Evidenz und Aktualität
 
+Historische Evidenzseiten (Reifeprüfung, Live-Soak, HEMS-/MQTT-Verifikation, Login-/API-Vergleiche und frühere Release-Statusseiten) behalten ihr ursprüngliches Datum. Der MQTT-Live-Feed mit HEMS-Binärsensor und reinen Live-Entitäten wurde am 2026-12-29 entfernt; die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen.
+
 Öffentliche Aussagen erhalten die Stufen `verifiziert`, `gemessen`, `abgeleitet`, `Hypothese` oder `unbekannt`. Live-, Unit-Test-, Mock- und Hardware-Evidenz bleiben getrennt. Datum und Testumgebung werden mitgeführt, wenn ein Ergebnis veralten kann.
 
 ## Regelwerk
