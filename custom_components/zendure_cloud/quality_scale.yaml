@@ -166,7 +166,7 @@ rules:
   # 0.12.0 gate
   mqtt-security:
     status: done
-    comment: TLS 8883 preflights the pinned Zendure EMQ RootCA chain, leaf/issuer validity and RSA signatures; plain TCP 1883 remains an explicit compatibility mode, and TLS without verification is rejected.
+    comment: TLS 8883 preflights the pinned Zendure EMQ RootCA chain, leaf/issuer validity and RSA signatures; plain TCP 1883 is not used for live MQTT credentials and TLS without verification is rejected.
   live-soak:
     status: done
     comment: Historical 12-cycle live HAOS MQTT reload/heartbeat evidence passed on 2026-12-16; repeatable 298-test HAOS/regression evidence and setup/reload/readd/stale tests are maintained locally.
