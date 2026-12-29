@@ -13,8 +13,6 @@ Le dépôt comporte deux couches.
 - `crypto.py` : traite la clé publique intégrée de l'application (Base64, SPKI), construit la signature des requêtes et le chiffrement RSA utilisé pour la connexion.
 - `api.py` : client HTTP (`ZendureApi`), gestion de session, recherche d'appareils, types d'erreurs `ApiError` et `AuthError`.
 - `mapping.py` : transforme les données brutes du cloud en objets `Measurement` avec clé, valeur, unité, statut de preuve et une courte note d'origine.
-- `mqtt_feed.py` : analyseur des messages en direct `/report` et énergie, ainsi que l'acheminement des sujets. Couvert par des tests.
-- `mqtt_live.py` : flux live via le broker MQTT du cloud (paho-mqtt), TCP clair sur le port 1883 par défaut ; TLS facultatif sur le port 8883 avec preflight RootCA/leaf/émetteur/signatures et vérification de chaîne Paho. Il ne fait que s'abonner et ne publie jamais rien.
 
 Le paquet client n'importe pas Home Assistant. C'est ce qui permet de lancer les tests de la bibliothèque sans Home Assistant (voir section 2).
 
@@ -22,11 +20,10 @@ Le paquet client n'importe pas Home Assistant. C'est ce qui permet de lancer les
 
 - `coordinator.py` : un `DataUpdateCoordinator` qui interroge à l'intervalle réglé (60 secondes par défaut, `DEFAULT_POLL_INTERVAL_S` dans `const.py` ; plage de 10 à 300 secondes, `MIN_POLL_INTERVAL_S` et `MAX_POLL_INTERVAL_S`). Les appels bloquants du client s'exécutent dans l'exécuteur.
   - Une connexion par session. Les types d'appareils non pris en charge sont ignorés.
-  - Après la connexion, le coordinateur démarre le flux MQTT si la réponse de connexion contient des données du broker. Les valeurs en direct de plus de 120 secondes (`MQTT_MAX_AGE_S`) ne sont plus utilisées. Un flux défaillant n'arrête pas l'interrogation. Si la requête de détail d'un appareil échoue, celui-ci conserve ses dernières valeurs pendant 120 secondes au maximum (`DETAIL_MAX_AGE_S`) ; ensuite, l'appareil sort du résultat et ses entités affichent « indisponible ».
+  - Le coordinateur utilise uniquement l'interrogation HTTPS du cloud et n'ouvre aucune connexion MQTT. Si la requête de détail d'un appareil échoue, celui-ci conserve ses dernières valeurs pendant 120 secondes au maximum (`DETAIL_MAX_AGE_S`) ; ensuite, l'appareil sort du résultat et ses entités affichent « indisponible ».
   - Si le cloud refuse la session (`AuthError`), le coordinateur se reconnecte une fois et relance la requête.
   - Si la seconde tentative est aussi refusée, il lève `ConfigEntryAuthFailed`. Home Assistant lance alors le flux de réauthentification.
   - Les autres erreurs d'API et erreurs réseau lèvent `UpdateFailed`, de sorte que les entités deviennent indisponibles jusqu'à la prochaine interrogation réussie.
-  - Une connexion refusée arrête le flux MQTT (`_auth_failed`), car le flux utilise encore le jeton refusé. La réauthentification recharge l'entrée.
   - Les erreurs sont isolées par appareil. Une erreur d'API ou des données inattendues dans la réponse pour un appareil n'arrêtent pas les autres appareils. Les données inattendues sont journalisées une fois par appareil.
   - Appareils partagés (accès invité ou famille) : un échec est journalisé une fois, au niveau information. La partie partagée n'est plus demandée pendant 10 minutes (`SHARED_RETRY_S` dans `client/api.py`). Les appareils partagés de la dernière réussite sont conservés pendant 3600 secondes au maximum (`SHARED_CACHE_MAX_S`).
 - `config_flow.py` : demande le compte et le mot de passe, puis vérifie la connexion et la liste des appareils avec la clé intégrée. Il contient aussi l'étape de réauthentification en cas de mot de passe modifié. Pour les entrées de version 1, la copie de clé est supprimée si elle correspond à la clé intégrée ; les anciennes clés personnalisées différentes sont conservées pour compatibilité.

@@ -14,7 +14,7 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 ## Seit 0.4.1 erledigt (in 0.5.0)
 
-- **Live-Aktualisierung über MQTT (nur lesend).** Der MQTT-Broker der Cloud liefert Live-Werte für Smart Meter und SolarFlow zwischen den Abfragen alle 60 Sekunden. Die Integration abonniert nur und veröffentlicht nichts. Geprüft: durch Unit- und Integrationstests abgedeckt (`tests/test_mqtt_live.py`, `tests_ha/test_mqtt_integration.py`). Dieses Repository dokumentiert keinen Abgleich der Live-Werte mit der App.
+- **MQTT-Livewerte (entfernt am 2026-12-29).** Der frühere MQTT-Live-Feed wurde entfernt, weil das Broker-Zertifikat keine Hostnamenprüfung besteht. Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen.
 - **Akkuflüsse nach Richtung benannt.** `outputPackPower` ist die Ladeleistung: gegen einen App-Wert bestätigt (11 W beim Laden), externe Projekte stimmen überein. `packInputPower` ist die Entladeleistung: aus externen Projekten und einem gemessenen Entladeereignis abgeleitet, nicht mit der App verglichen. Die Akku-Leistung (Summe, positiv = Laden) bleibt eine Hypothese.
 - **Entfernte Entitäten kommen ohne Neustart zurück.** Eine aus dem Entitätenregister entfernte Entität wird beim nächsten Update wieder angelegt, solange das Gerät ihren Wert liefert. Abgedeckt durch `tests_ha/test_sensor_platform.py`.
 
@@ -32,9 +32,9 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 ## Erledigte 1.0.1-Gates
 
-1. **MQTT-TLS und Pinning.** Live Port 8883 mit RootCA/Leaf/Issuer/RSA-Verifikation belegt; Klartext-TCP 1883 bleibt kompatibler Standard.
-2. **HEMS- und Live-Soak.** Der 12-Zyklen-HAOS-Heartbeat-/Reload-Soak ist bestanden.
-3. **Migration und Stale-State.** App-Key, Unique IDs, HEMS, Geräte-Discovery und Ausfallverhalten sind regressionsabgedeckt.
+1. **MQTT-TLS und Pinning (überholt am 2026-12-29).** Der MQTT-Live-Feed wurde entfernt; HTTPS-Cloud-Abfragen sind der einzige Transport.
+2. **HEMS- und Live-Soak (historisch).** Der 12-Zyklen-HAOS-Heartbeat-/Reload-Soak bestand am 2026-12-16 mit dem früheren MQTT-Build; ein Live-Soak des HTTPS-Polling-only-Builds steht noch aus.
+3. **Migration und Stale-State.** App-Key, Unique IDs, Geräte-Discovery und Ausfallverhalten sind regressionsabgedeckt; die MQTT-/HEMS-Entitäten wurden entfernt.
 4. **CI-Gates.** Ruff, Strict Typing, 95-%-Client-Coverage sowie HACS/Hassfest sind grün.
 5. **Release-Reife.** Der aktuelle Stand steht in der [1.0-Release-Reifeprüfung](1.0_RELEASE_READINESS.de.md).
 
@@ -45,20 +45,20 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 1. Verified-TLS-/Dokumentationsbranch als `v1.0.2` nach Manifestbump und grünem CI zusammenführen und veröffentlichen.
 2. [hacs/default#16528](https://github.com/hacs/default/pull/16528) als einzigen aktiven HACS-Einreichungs-PR behalten; Labelsetzung und HACS-Team-Review sind externe Freigabeschritte.
 3. Veraltete [hacs/default#16514](https://github.com/hacs/default/pull/16514) als Duplikat/eingestellten alten Einreichungs-PR schließen oder dokumentieren.
-4. Eine laufende HAOS-Instanz auf das finale stabile Release aktualisieren und HEMS, MQTT, Discovery und Rollback prüfen.
+4. Eine laufende HAOS-Instanz auf das finale stabile Release aktualisieren und Discovery, Entitäten und Rollback prüfen.
 
 ### Priorität 1 — 1.0-Evidenz schließen
 
-5. Wiederholbaren Live-Soak für Reauth, MQTT-Ausfall/Reconnect, Stale-Values, Shared-Geräte und Geräteslöschung/-wiederhinzufügen durchführen.
+5. Wiederholbaren Live-Soak für Reauth, Cloud-Ausfälle, Stale-Values, Shared-Geräte und Geräteslöschung/-wiederhinzufügen durchführen.
 6. Migration von 0.9.x über 0.10.x/0.11.x/0.12.x bis 1.0.x testen; Unique IDs erhalten und doppelte/verwaiste Pack-Entitäten vermeiden.
-7. Akku-Richtung, PV2/PV4, Batterietemperatur-Einheit, `todayEnergy`, Live `outputPower`/`chargePower` und Grid-Input in mehreren Betriebsarten mit der App vergleichen.
+7. Akku-Richtung, PV2/PV4, Batterietemperatur-Einheit, `todayEnergy` und Grid-Input in mehreren Betriebsarten mit der App vergleichen.
 8. Coverage für jedes Modul auf über 95 Prozent erhöhen und WSL-/CI-Parität ausdrücklich prüfen.
 
 ### Priorität 2 — Gold/Platinum und Produktreife
 
-9. Eine async MQTT-Implementierung wie `aiomqtt` evaluieren; Klartext-Kompatibilität und verifiziertes TLS erhalten.
+9. Den HTTPS-Polling-only-Transport beibehalten; MQTT nicht ohne Broker-Zertifikat mit bestandener Hostnamenprüfung und Maintainer-Sicherheitsreview wieder einführen.
 10. Deutsche, französische und spanische Endnutzertexte von Muttersprachlern prüfen.
-11. Authorization-Cloud-Key-Discovery/MQTT erst nach live belegtem Ablauf, Widerruf, Reauth und Shared/Guest-Zugriff abschließen.
+11. Keine MQTT-basierte Authorization-Cloud-Key-Parität weiterverfolgen; die Integration bleibt reines HTTPS-Polling.
 12. Roadmap, Reifeprüfung, Changelogs und öffentliche README nach jedem Release synchron halten.
 
 ## Nicht im Umfang

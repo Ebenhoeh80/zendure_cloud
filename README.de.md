@@ -9,7 +9,7 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
 
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
-Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll und keine Steuerung.
+Sie nutzt ausschließlich HTTPS-Cloud-Abfragen - kein lokales Geräteprotokoll, kein MQTT und keine Steuerung.
 
 **Release-Status:** `1.0.3` ist das Kandidaten-Release für den stabilen rein lesenden Betrieb. Aktueller Stand und der Unterschied zu diesem lokalen Checkout stehen im [1.0.2-Release-Status](docs/RELEASE_STATUS_1_0_2.de.md); die datierte 1.0.1-Evidenz bleibt in der [1.0-Release-Reifeprüfung](docs/1.0_RELEASE_READINESS.de.md).
 
@@ -22,16 +22,15 @@ Sie nutzt Cloud-Abfragen und MQTT-Livewerte — kein lokales Geräteprotokoll un
 1. Zendure Cloud über den [direkten HACS-Link](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration) öffnen oder im HACS-Marketplace nach **Zendure Cloud (read-only)** suchen. Bis die Aufnahme in den Standardkatalog abgeschlossen ist, `Ebenhoeh80/zendure_cloud` als benutzerdefiniertes Repository der Kategorie **Integration** hinzufügen.
 2. **Zendure Cloud (nur lesend)** installieren und Home Assistant neu starten.
 3. Unter **Einstellungen > Geräte & Dienste** die Integration **Hinzufügen** wählen und nach `Zendure Cloud (read-only)` suchen.
-4. Zendure-Konto und Passwort eintragen. Die Integration ist nur lesend: Sie sendet keine Gerätebefehle und veröffentlicht keine MQTT-Nachrichten.
+4. Zendure-Konto und Passwort eintragen. Die Integration ist nur lesend: Sie sendet keine Gerätebefehle und verbindet sich mit keinem MQTT-Broker.
 
-> **Vor der Einrichtung:** Das Kontopasswort wird lokal im Home-Assistant-Konfigurationseintrag gespeichert. Die Cloud wird abgefragt und für Livewerte zusätzlich eine MQTT-Brokerverbindung verwendet. Kein Wert ist für Abrechnung oder Geräteentscheidung geeignet, solange er nicht kalibriert und unabhängig geprüft ist.
+> **Vor der Einrichtung:** Das Kontopasswort wird lokal im Home-Assistant-Konfigurationseintrag gespeichert. Die Cloud wird ausschließlich per HTTPS abgefragt. Kein Wert ist für Abrechnung oder Geräteentscheidung geeignet, solange er nicht kalibriert und unabhängig geprüft ist.
 
 ## Funktionen
 
 - **Nur lesende Cloud-Integration** — keine Einstellungsänderungen und keine Gerätebefehle.
-- **Cloud-Abfrage plus MQTT-Livewerte** — standardmäßig alle 60 Sekunden, mit MQTT-Aktualisierung dazwischen, sofern der Broker erreichbar ist.
+- **Rein lesende HTTPS-Cloud-Abfrage** - standardmäßig alle 60 Sekunden, ohne MQTT-Verbindung.
 - **Batterypack-Einzelwerte** — SOC, Leistung, Strom, Zustand und Heizzustand je gemeldetem Pack (Packs 1–8); keine Pack-Seriennummern werden angezeigt.
-- **HEMS-Status** — je SolarFlow ein Binärsensor für einen frischen `properties/energy`-MQTT-Heartbeat innerhalb von 60 Sekunden.
 - **Eigene und freigegebene Geräte** — Hauptkonto sowie Gast- oder Familienfreigaben.
 - **Evidenzstatus** — jeder Sensor enthält `evidence_status`: `verified`, `derived` oder `hypothesis`.
 - **Hypothesen standardmäßig deaktiviert** — unbestätigte Felder werden angelegt, bleiben aber deaktiviert.
@@ -50,16 +49,15 @@ Siehe [docs/entity-catalog.de.md](docs/entity-catalog.de.md) für Feldzuordnung 
 ## Unterstützte Funktionen
 
 - Leistung, Energie, Akku- und PV-Entitäten lesen.
-- Livewerte des Smart Meter und MQTT-Werte des SolarFlow verfolgen.
+- Smart-Meter- und SolarFlow-Werte lesen.
 - Entitäten in Dashboards, Verlauf, Energie-Dashboard und nur lesenden Automationen verwenden.
 - Abfrageintervall und Kontozugang neu konfigurieren.
 
-Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Veröffentlichungen oder Gerätesteuerung werden nicht unterstützt.
+Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Verbindungen oder Gerätesteuerung werden nicht unterstützt.
 
 ## Datenaktualisierung / Abfrage
 
 - **Abfrage:** standardmäßig alle 60 Sekunden; 10 bis 300 Sekunden einstellbar.
-- **MQTT:** Livewerte werden 120 Sekunden nach Eingang verwendet; danach gilt wieder Abfrage oder „nicht verfügbar“, je nach Entität.
 - Kürzere Intervalle erhöhen die Cloud-Anfragelast.
 
 ## Anwendungsfälle
@@ -76,7 +74,7 @@ Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Veröffentlichungen oder Ger�
 - Kein lokaler Gerätzugriff.
 - App-Sitzungen und Kontofreigaben können die Anmeldung beeinflussen; siehe **Konten und die Zendure-App**.
 - Wenn **Zum HEMS hinzufügen** in der Zendure-App deaktiviert ist, können Konto-/Gerätelisten den SolarFlow vorübergehend nicht auflisten. Bestehende Einträge im Home-Assistant-Geräteregister bleiben erhalten und der rein lesende Detail-Endpunkt wird direkt abgefragt, solange dieser Zugriff weiterhin funktioniert.
-- Das MQTT-Verhalten ist in **Sicherheit und Datenschutz** beschrieben.
+- Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen und verbindet sich nicht mit dem Zendure-MQTT-Broker. Wer eine frühere Version mit MQTT-Livewerten genutzt hat: Die entfernten Entitäten (`sf_hems_active`, `sf_output_power_w`, `sf_charge_power_w`) werden nicht mehr bereitgestellt; übrig gebliebene Entitätsregister-Einträge können gelöscht werden.
 
 ---
 
@@ -187,16 +185,12 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | SolarFlow, verifiziert oder abgeleitet | Ausgang zum Haus (`verified`), Off-Grid-Steckdose (`derived`, Leistungsvergleich offen), PV-Gesamtleistung, PV-Eingänge 1 und 3 (`verified`), PV-Eingänge 2 und 4 (`derived`, nur 0 W) | `verified`, `derived` | ja |
 | SolarFlow, PV-Energie gesamt | PV-Energie gesamt (berechnet): Summe der vier PV-Eingänge | `derived` | ja |
 | SolarFlow, nicht bestätigt | Akku-Leistung (Summe), AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
-| SolarFlow-HEMS-Status | Binärsensor `sf_hems_active` je SolarFlow; an bedeutet, dass innerhalb von 60 Sekunden ein `properties/energy`-MQTT-Heartbeat eingetroffen ist | `derived` | ja |
-| Live-Werte über MQTT | Smart-Meter-Werte aktualisieren die bestehenden Entitäten. Ausgangs- und Ladeleistung des SolarFlow sind zwei neue Entitäten. | `derived` (Zähler); `hypothesis` (SolarFlow) | ja (Zähler); nein (SolarFlow) |
 
 Die PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: Die App zeigte 266 W, die direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Bei Neuinstallationen ist sie standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Das bestätigt weder die berechnete PV-Energie noch löst es die frühere 11-W-Abweichung zu den Kanälen auf.
 
 Der Ausgang zum Haus (`outputHomePower`, `sf_home_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: App 202 W, direkte Home-Assistant-Entität 203 W. Er ist nicht der Gesamtverbrauch oder die Akkuleistung allein und bestätigt nicht die Richtung von Netzbezug und Einspeisung.
 
 Der SolarFlow-AC-Eingang (`gridInputPower`, `sf_grid_input_w`) ist aus einer natürlichen Ladephase am 2026-12-11 gegen 16:38:20 `derived` (abgeleitet): 1000 W gegenüber ca. 999,7 W an einer Messsteckdose. Kein App-Vergleich und keine Bestätigung weiterer Betriebsarten; die Steckdose zeigt in beiden Richtungen positive Werte. Es ist nicht Netzeinspeisung oder gesamter Hausnetzbezug. Bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung.
-
-Die beiden MQTT-Entitäten des SolarFlow erscheinen erst nach der ersten Live-Meldung. Siehe [Datenquellen und Aktualität](#datenquellen-und-aktualität).
 
 ## Energie-Dashboard
 
@@ -235,20 +229,18 @@ Live-, Unit-Test-, Mock- und Hardware-Evidenz bleiben getrennt. Einzelbeispiele 
 
 ## Datenquellen und Aktualität
 
-- **Abfrage der Cloud.** Im Abfrage-Intervall (standardmäßig 60 Sekunden, siehe Abschnitt Abfrage-Intervall), mit einer Sitzung pro Konto. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt.
-- **Live-Werte über MQTT.** Nach der Anmeldung verbindet sich die Integration mit dem MQTT-Broker der Cloud, sofern die Anmeldeantwort die Broker-Daten enthält. Sie abonniert die Meldungen von Smart Meter und SolarFlow. Sie abonniert nur und veröffentlicht nichts.
-- Live-Werte aktualisieren die Entitäten zwischen zwei Abfragen. Ein Live-Wert, der älter als 120 Sekunden ist, wird nicht mehr verwendet. Entitäten, die auch aus der Abfrage kommen, zeigen dann wieder den Abfragewert. Die beiden reinen MQTT-Entitäten des SolarFlow haben keinen Abfragewert und zeigen stattdessen „nicht verfügbar“. Schlägt die Detailabfrage eines Geräts fehl, bleiben seine letzten Werte höchstens 120 Sekunden; danach zeigen seine Entitäten „nicht verfügbar“.
+- **Abfrage der Cloud.** Im Abfrage-Intervall (standardmäßig 60 Sekunden, siehe Abschnitt Abfrage-Intervall), mit einer Sitzung pro Konto über HTTPS. Neu angemeldet wird nur, wenn die Cloud die Sitzung ablehnt. Es wird keine MQTT-Verbindung geöffnet.
+- Schlägt die Detailabfrage eines Geräts fehl, bleiben seine letzten Werte höchstens 120 Sekunden; danach zeigen seine Entitäten "nicht verfügbar".
 
-- Ohne Broker-Daten in der Anmeldeantwort oder wenn der Broker die Verbindung ablehnt, läuft nur die Abfrage. Die MQTT-Verbindung baut sich automatisch wieder auf, mit Wartezeiten von bis zu 5 Minuten.
 - Die Einrichtung ist insgesamt auf 65 Sekunden begrenzt. Jede Anfrage an die Cloud ist auf 30 Sekunden begrenzt.
 
 ## Sicherheit und Datenschutz
 
 - **Im Klartext gespeichert.** Das Konto-Passwort liegt im Klartext im Home-Assistant-Konfigurationseintrag. Die Ablage ist lokal, aber nicht verschlüsselt. Wer Zugriff auf deine Home-Assistant-Konfiguration oder auf ein Backup hat, kann es lesen. Der öffentliche App-Schlüssel ist im Quellcode enthalten und kein Kontozugang; bei Version-1-Einträgen wird eine doppelte Kopie entfernt, wenn sie dem eingebetteten Schlüssel entspricht. Abweichende benutzerdefinierte Alt-Schlüssel bleiben aus Kompatibilitätsgründen erhalten.
-- **MQTT-Transport ist ausschließlich verifiziertes TLS.** Live-MQTT verwendet Port 8883 und prüft die eingebettete Zendure-EMQ-RootCA sowie Leaf-/Issuer-Kette und RSA-Signaturen. Der Broker-Host ist auf die dokumentierte Zendure-MQTT-Hostpositivliste beschränkt. Klartext-TCP auf Port 1883 wird für Live-MQTT nicht verwendet. Broker-Credentials und Sitzungstoken werden weder in Logs noch Diagnostics ausgegeben.
+- **Keine MQTT-Verbindung.** Die Integration verbindet sich nicht mit einem MQTT-Broker und nutzt keine Broker-Credentials. Das Sitzungstoken wird weder in Logs noch Diagnostics ausgegeben.
 - **Protokoll.** Die Integration schreibt weder Passwort noch Token in das Home-Assistant-Protokoll.
 - **Diagnose.** Der Diagnose-Download schwärzt das Konto, das Passwort, den App-Schlüssel sowie die Kennung und den Titel des Eintrags. Geräte erscheinen nur als `device_1`, `device_2` usw., ohne Geräte-IDs und Namen.
-- **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts am MQTT-Broker.
+- **Keine Befehle, nichts veröffentlicht.** Die Integration sendet nur Leseanfragen an die Cloud. Sie veröffentlicht nichts an einem MQTT-Broker.
 
 ## Einschränkungen und Risiken
 
@@ -260,7 +252,7 @@ Live-, Unit-Test-, Mock- und Hardware-Evidenz bleiben getrennt. Einzelbeispiele 
 - **Nicht kalibriert.** Die Werte sind nicht kalibriert. Nicht zur Abrechnung verwenden.
 - **Nicht bestätigt:**
   - die Richtung der Akkuflüsse. Der Ladefluss stimmte einmal mit der App überein (11 W beim Laden). Laden aus PV-Überschuss ist nicht geprüft; eine natürliche AC-Ladephase wurde ohne App-Vergleich beobachtet. Der Entladefluss ist aus externen Quellen und einem gemessenen Ereignis abgeleitet und nicht mit der App verglichen,
-  - die Akku-Leistung (Summe, positiv = Laden) und die Live-Werte für Ausgangs- und Ladeleistung; sie sind noch Hypothesen,
+  - die Akku-Leistung (Summe, positiv = Laden); sie ist noch eine Hypothese,
   - die Energie heute in Wh: Die Tagesbilanz der App wurde nicht reproduziert,
   - die Zuordnung der PV-Kanäle,
   - der Tagesreset der Zählerwerte,

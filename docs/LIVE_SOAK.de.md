@@ -1,5 +1,7 @@
 # Live-HAOS-Soak — 2026-12-16
 
+> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen.
+
 ## Umfang
 
 Das wiederholbare Live-Soak-Skript prüft HAOS-Reload, HEMS-Heartbeat-Kontinuität, MQTT-Stale-State-Verhalten und Entity-Verfügbarkeit über mehrere Zyklen.

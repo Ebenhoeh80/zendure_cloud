@@ -82,16 +82,6 @@ def pkcs1_encrypt(key: RsaPublicKey, message: bytes, rng: random.Random | None =
     return pow(int.from_bytes(em, "big"), key.e, key.n).to_bytes(k, "big")
 
 
-def pkcs1_public_decrypt(key: RsaPublicKey, ciphertext: bytes) -> bytes:
-    """Undo a padding-type-1 block with the public key (as used for the MQTT password)."""
-    k = key.size
-    em = pow(int.from_bytes(ciphertext, "big"), key.e, key.n).to_bytes(k, "big")
-    if em[0] != 0x00 or em[1] != 0x01:
-        raise ValueError("unexpected padding")
-    separator = em.index(b"\x00", 2)
-    return em[separator + 1 :]
-
-
 def signature_header(
     key: RsaPublicKey, app_version: str, path: str, timestamp: int, rng: random.Random | None = None
 ) -> str:

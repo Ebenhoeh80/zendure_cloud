@@ -36,5 +36,5 @@ in Home Assistant selbst. Melde sie bitte dem jeweiligen Hersteller oder Projekt
 - Passwörter, Tokens, Kontodaten und Geräte-Kennungen dürfen nie in Logs oder Diagnosen erscheinen.
   Der Diagnose-Download schwärzt sie. Wenn du eine findest, die nicht geschwärzt ist, ist das eine
   Schwachstelle: bitte privat melden.
-- Die MQTT-Live-Verbindung verwendet verifiziertes TLS auf Port 8883. Der Broker-Host ist auf die dokumentierte Zendure-MQTT-Host-Positivliste beschränkt, Paho prüft eine Zertifikatskette gegen die eingebettete Zendure-EMQ-RootCA. Klartext-TCP Port 1883 wird für Live-MQTT-Credentials nicht verwendet. Verifiziertes TLS schützt Broker-Credentials und Sitzungstoken während der Übertragung.
-- Der eingebettete App-Public-Key ist absichtlich öffentlich. Veröffentliche keine Konto-Passwörter, Sitzungs- oder Broker-Tokens, Kontodaten oder Geräte-Kennungen in Issues oder Pull Requests.
+- Die Integration verbindet sich nicht mit einem MQTT-Broker. Sie kommuniziert ausschließlich per HTTPS-Abfrage mit der Zendure-Cloud und verwendet weder Broker-Credentials noch MQTT-Client-Kennungen. Das Sitzungstoken wird nur im Speicher gehalten und nicht in Logs oder Diagnosen geschrieben.
+- Der eingebettete App-Public-Key ist absichtlich öffentlich. Veröffentliche keine Konto-Passwörter, Sitzungs-Tokens, Kontodaten oder Geräte-Kennungen in Issues oder Pull Requests.

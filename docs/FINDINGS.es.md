@@ -1,5 +1,7 @@
 # Hallazgos: lo que muestran los datos de la cloud de Zendure
 
+> **Evidencia histórica:** Esta página documenta el estado en su fecha original. El feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` se eliminaron el 2026-12-29; la integración usa ahora únicamente consultas HTTPS a la nube.
+
 > English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: this page
 
 Estado: 2026-12-11. Las mediciones son del 2026-12-10, salvo que se indique otra fecha. Proceden de una sola instalación: un SolarFlow 800 Pro2 y un Smart Meter D0. Relacionados: [ENGINEERING.md](ENGINEERING.es.md), [API.md](API.es.md), [entity-catalog.es.md](entity-catalog.es.md), [CHANGELOG.md](../CHANGELOG.es.md).

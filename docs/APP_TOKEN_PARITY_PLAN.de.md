@@ -1,5 +1,7 @@
 # Plan zur Ersatzparität für Authorization Cloud Key / App-Token
 
+> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen.
+
 > Englische Primärfassung: [APP_TOKEN_PARITY_PLAN.md](APP_TOKEN_PARITY_PLAN.md) · Deutsche Fassung: [APP_TOKEN_PARITY_PLAN.de.md](APP_TOKEN_PARITY_PLAN.de.md)
 >
 > Status: **Untersuchung abgeschlossen; Discovery/MQTT live verifiziert, HTTP-Ersatzparität empirisch verworfen**

@@ -2,97 +2,49 @@
 
 > English primary version: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Status date: 2026-12-22
+Status date: 2026-12-29
 
-## Priority 0 — finish the release path
+## Current state
 
-1. **Merge the verified TLS/documentation branch**
-   - Branch: `docs/public-readme-gold`
-   - Contains the verified Paho/TLS chain handling, README corrections, security/documentation synchronization and MQTT regression tests.
-   - Bump the manifest to `1.0.2` before merging or releasing.
-   - Run Ruff, mypy, the client suite, the HAOS suite if available, Hassfest and HACS validation.
+- The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w` / `sf_charge_power_w` entities were removed after maintainer review: the broker certificate has no public DNS SAN, so verified hostname matching is impossible. The integration uses HTTPS cloud polling only, has no third-party runtime dependency and keeps `iot_class: cloud_polling`.
+- Existing cloud-polled entities, device discovery, reauth repair, dynamic devices, migration and diagnostics behavior remain in place and are covered by regression tests.
+- Removed entities may leave orphaned entity-registry entries for upgraders; they can be deleted manually. This is documented in the READMEs.
 
-2. **Publish v1.0.2**
-   - Update `CHANGELOG.md` and all translated changelogs.
-   - Run the full release workflow.
-   - Verify the release ZIP, manifest version and live update entity.
-   - Do not publish the 1.0.2 release while its CI gate is failing.
+## Priority 0 — merge the polling-only branch and update the HACS submission
 
-3. **Clean up the HACS catalog PR**
-   - Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active submission.
-   - Apply the required HACS labels and obtain the HACS team review.
-   - Close or document the obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) PR instead of leaving duplicate submissions.
-   - Do not merge or close a public PR without explicit public-write approval.
+1. Merge the polling-only branch after all local and CI gates pass.
+2. Update the HACS default catalog PR with the review response (English primary plus German summary) and live post-readback.
+3. Do not create a tag or release until a four-perspective Gremium and a dated live HAOS readback of the candidate commit exist.
 
-## Priority 1 — close the 1.0 evidence gates
+## Priority 1 — close the open evidence gates
 
-4. **Run a repeatable live-soak release verification**
-   - Use `tools/live_soak.mjs` with a real config-entry ID.
-   - Cover reload, MQTT outage/reconnect, HTTP 401/reauth, HEMS on/off, stale values and device removal/re-add.
-   - Store evidence with dates and HAOS versions. The 12-cycle run is a repeatable soak, not a claim of continuous 14-day uptime.
+4. **Live HAOS readback and soak**
+   - Use `tools/live_soak.mjs` with a real config-entry ID on the candidate build.
+   - Cover reload, cloud outages, HTTP 401/reauth, stale values and device removal/re-add.
+   - Record dates, HAOS version and redacted results. Historical 2026-12-16 evidence covered the earlier MQTT build.
 
-5. **Add upgrade and migration regression coverage**
-   - Test `0.9.x -> 0.10.x -> 0.11.x -> 0.12.x -> 1.0.x` migrations.
-   - Verify legacy app-key compatibility, unique IDs, device/pack growth and shrink behavior.
+5. **Upgrade and migration regression coverage**
+   - Verify `0.9.x -> ... -> 1.0.x` upgrades, legacy app-key compatibility, unique IDs and device/pack growth and shrink.
    - Verify no duplicate or orphaned battery-pack entities after repeated reload/restart cycles.
 
-6. **Complete independent measurement evidence**
-   - Compare battery charge/discharge direction against the app.
-   - Check PV2/PV4 at non-zero values.
-   - Verify battery temperature units.
-   - Compare `todayEnergy` and live `outputPower`/`chargePower` with app values.
-   - Check grid input in more than one operating mode.
+6. **Independent measurement evidence**
+   - Compare battery charge/discharge direction, PV2/PV4 at non-zero values, battery temperature units, `todayEnergy` and grid input modes against the app.
 
-7. **Complete the HACS Marketplace update**
-   - Verify 1.0.2 is visible in HAOS Update/Marketplace after HACS catalog merge.
-   - Verify direct-install, update and rollback behavior.
-   - Keep the working HACS PR body synchronized with successful workflow runs and the latest release.
-
-8. **Execute the D0 read-evidence and HEMS-control plan**
-    - Follow [DAILY_PLAN.md](DAILY_PLAN.md) days 1–6 for account cloud, passive MQTT and local read routes.
-    - On days 7–8, record HEMS and model/firmware evidence without any device writes.
-    - On days 9–14, require explicit owner approval before `socSet`, `minSoc` or `inverseMaxPower` canary work.
-    - Do not introduce D0 writes or independent controls for rejected fields.
+7. **HACS Marketplace verification**
+   - After the catalog PR is merged, verify discovery, update and rollback behavior in HAOS.
 
 ## Priority 2 — strengthen Gold and Platinum
 
-9. **Raise test coverage per module**
-   - Target more than 95% coverage for every module, not only 97% client-package coverage.
-   - Add HAOS and migration harness coverage where native Windows `fcntl` issues require WSL.
+8. **Coverage per module**
+   - Keep the 95-percent coverage gates for the integration and client packages green.
 
-10. **Replace or isolate Paho transport blocking**
-   - Evaluate `aiomqtt` or another fully async MQTT implementation.
-   - Preserve plain-TCP compatibility and verified TLS behavior.
-   - Complete an `async-dependency` Platinum review only after actual async transport is implemented.
+9. **Native-speaker translation review**
+   - Review German, French and Spanish user-facing strings and keep technical evidence labels consistent.
 
-11. **Native-speaker translation review**
-    - Review German, French and Spanish end-user strings.
-    - Keep technical evidence labels consistent across all languages.
+## Public-write approvals
 
-12. **Close remaining public documentation inconsistencies**
-    - Mark historical 0.12.0/0.13.x statements explicitly as historical.
-    - Remove stale readiness/gate wording where it contradicts the 1.0.1/1.0.2 status.
-    - Keep English primary and German complete; French and Spanish should remain structurally parallel.
-
-## Public-write approvals required
-
-The following are external actions and must remain separate from autonomous code changes:
-
-- HACS PR label assignment
-- HACS PR review request
-- HACS PR merge or close
-- Issue comments or labels
-- Releases or tags
-- Public release comments
-- GitHub branch protection changes
+Public PR/issue comments, labels, review requests, merges and releases follow the project's risk-based approval rules and require live pre-check and post-action readback. Tags and releases additionally require the four-perspective Gremium.
 
 ## Rollback rule
 
-Do not publish a tag or merge public state until:
-
-- Ruff and tests are green;
-- Hassfest and HACS validation are green;
-- the manifest version matches the tag;
-- the release ZIP has been verified;
-- live HEMS and MQTT behavior is still on/available;
-- the prior release remains available for rollback.
+Do not publish a tag or merge public state until Ruff, tests, Hassfest and HACS validation are green, the manifest version matches the tag, the release ZIP is verified and the prior release remains available for rollback.

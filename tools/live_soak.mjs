@@ -10,7 +10,6 @@ if (!entryId) {
   throw new Error("ZENDURE_ENTRY_ID is required");
 }
 
-const hemsEntity = "binary_sensor.solarflow_800_pro2_hems_aktiv";
 const socEntity = "sensor.solarflow_800_pro2_akku_ladestand";
 
 function stateOf(result) {
@@ -27,13 +26,8 @@ async function readEntity(entityId) {
 }
 
 const results = [];
-let heartbeatAdvanced = false;
 
 for (let cycle = 1; cycle <= cycles; cycle += 1) {
-  const before = await readEntity(hemsEntity);
-  const socBefore = await readEntity(socEntity);
-  const heartbeatBefore = before?.last_reported;
-
   if (cycle === 3 || cycle === 7 || cycle === 10) {
     await callTool("ha_set_integration", { entry_id: entryId, enabled: false });
     await sleep(2_000);
@@ -42,7 +36,6 @@ for (let cycle = 1; cycle <= cycles; cycle += 1) {
 
   await sleep(intervalMs);
 
-  const after = await readEntity(hemsEntity);
   const socAfter = await readEntity(socEntity);
   const search = await callTool("ha_search", {
     query: "zendure",
@@ -56,28 +49,21 @@ for (let cycle = 1; cycle <= cycles; cycle += 1) {
   const unavailable = entities.filter((entity) => entity.state === "unavailable");
   const unknown = entities.filter((entity) => entity.state === "unknown");
 
-  const heartbeatAfter = after?.last_reported;
-  if (heartbeatBefore !== heartbeatAfter) {
-    heartbeatAdvanced = true;
-  }
-
   const result = {
     cycle,
-    hems: stateOf(after),
     soc: stateOf(socAfter),
     solarflowCount: solarflow.length,
     solarflowAvailable: solarflow.filter((entity) => entity.state !== "unavailable" && entity.state !== "unknown").length,
     unavailable: unavailable.length,
     unknown: unknown.length,
-    heartbeatAdvanced: heartbeatBefore !== heartbeatAfter,
   };
   results.push(result);
   console.log(JSON.stringify(result));
 
-  if (result.hems !== "on") {
-    throw new Error(`HEMS heartbeat inactive in soak cycle ${cycle}`);
+  if (stateOf(socAfter) === "unavailable") {
+    throw new Error(`SolarFlow SOC entity unavailable in soak cycle ${cycle}`);
   }
-  if (result.solarflowAvailable < 42) {
+  if (result.solarflowAvailable < 39) {
     throw new Error(`Too few SolarFlow entities available in soak cycle ${cycle}`);
   }
   if (result.unavailable > 2) {
@@ -88,8 +74,4 @@ for (let cycle = 1; cycle <= cycles; cycle += 1) {
   }
 }
 
-if (!heartbeatAdvanced) {
-  throw new Error("MQTT heartbeat did not advance during the soak");
-}
-
-console.log(JSON.stringify({ success: true, cycles: results.length, heartbeatAdvanced }));
+console.log(JSON.stringify({ success: true, cycles: results.length }));

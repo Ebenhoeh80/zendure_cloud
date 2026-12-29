@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- Suppression du flux MQTT en direct, du capteur binaire HEMS et des entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` après la revue du mainteneur, car le certificat du broker ne passe pas la vérification du nom d'hôte. L'intégration utilise désormais uniquement l'interrogation HTTPS du cloud (`iot_class: cloud_polling`) et n'a aucune dépendance d'exécution tierce. Les entités supprimées peuvent laisser des entrées orphelines dans le registre des entités ; supprimez-les manuellement.
 - Efforts de documentation du périmètre en lecture seule pour le D0 et revue HEMS-aware du SolarFlow. Aucun changement d'exécution.
 - Runtimes WSL, gates de couverture, cohérence des release files et régressions migration/dynamic-device/TLS préparés.
 - Manifest conservé sur la minimum compatible Hassfest `paho-mqtt>=2.1.0`; `paho-mqtt==2.1.0` est épinglé seulement dans l'environnement WSL de test; démarrage MQTT TLS sans vérification rejeté.

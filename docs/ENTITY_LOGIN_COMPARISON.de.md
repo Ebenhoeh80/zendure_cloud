@@ -1,5 +1,7 @@
 # Entitätsvergleich nach Loginart: Benutzer/Passwort und Authorization Cloud Key
 
+> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen.
+
 > Englische Primärfassung: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md) · Deutsche Fassung: [ENTITY_LOGIN_COMPARISON.de.md](ENTITY_LOGIN_COMPARISON.de.md)
 
 Status: **Für den autorisierten Testaccount live verifiziert; keine Garantie für jedes Zendure-Modell oder jede Firmware**

@@ -9,7 +9,7 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
 
 A read-only Home Assistant integration that brings Zendure **cloud measurements** into dashboards, history and automations.
-It reads the Zendure cloud through polling and MQTT live updates — it does not use a local device protocol and cannot control devices.
+It reads the Zendure cloud through HTTPS polling only — it does not use a local device protocol, MQTT or device control.
 
 **Release status:** `1.0.3` is the candidate stable read-only release. Current status and the difference to this local checkout are documented in the [1.0.2 release status](docs/RELEASE_STATUS_1_0_2.md); the dated 1.0.1 evidence remains in the [1.0 release readiness assessment](docs/1.0_RELEASE_READINESS.md).
 
@@ -22,17 +22,16 @@ It reads the Zendure cloud through polling and MQTT live updates — it does not
 1. Open Zendure Cloud in HACS from the [direct HACS link](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration), or search for **Zendure Cloud (read-only)** in the HACS marketplace. Until the default-catalog review is complete, add `Ebenhoeh80/zendure_cloud` as a custom repository of category **Integration**.
 2. Install **Zendure Cloud (read-only)** and restart Home Assistant.
 3. Open **Settings > Devices & services**, choose **Add integration**, and search for `Zendure Cloud (read-only)`.
-4. Enter your Zendure account and password. The integration is read-only: it does not send device commands or publish MQTT messages.
+4. Enter your Zendure account and password. The integration is read-only: it does not send device commands and does not connect to an MQTT broker.
 
-> **Before setup:** the account password is stored locally in the Home Assistant config entry, the cloud connection is used for polling, and this stable read-only integration also uses a Zendure MQTT broker connection. No value is suitable for billing until it has been calibrated and independently checked.
+> **Before setup:** the account password is stored locally in the Home Assistant config entry, and the cloud connection is used for HTTPS polling only. No value is suitable for billing until it has been calibrated and independently checked.
 
 ## Features
 
 - **Read-only cloud integration** — no settings changes and no device commands.
-- **Cloud polling plus MQTT live values** — cloud polling every 60 seconds by default, with MQTT updates between polls where the broker is available.
+- **HTTPS cloud polling only** — cloud polling every 60 seconds by default; no MQTT connection.
 - **Per-battery-pack readings** — SOC, power, current, state and heating state for each reported pack (packs 1–8); no pack serial numbers are exposed.
 - **Own and shared devices** — supports owner accounts and systems shared through guest or family access.
-- **HEMS status** — a per-SolarFlow binary sensor reports a fresh `properties/energy` MQTT heartbeat within 60 seconds.
 - **Evidence labels** — `verified`, `derived`, and `hypothesis` distinguish app comparisons, derived values, and unconfirmed fields.
 - **Hypotheses disabled by default** — unconfirmed fields are created but disabled unless explicitly enabled.
 - **Diagnostics and reconfiguration** — sign-in repair, options-based polling, credential reconfiguration and redacted diagnostics.
@@ -50,16 +49,14 @@ See [docs/entity-catalog.md](docs/entity-catalog.md) for field-to-entity mapping
 ## Supported functions
 
 - Read power, energy, battery and PV entities.
-- Follow live Smart Meter values and MQTT-provided SolarFlow values.
 - Use entities in dashboards, history, the Energy dashboard and read-only automations.
 - Configure the polling interval and reconfigure the account credentials.
 
-No local protocol, cloud write operation, MQTT publish operation or device control is supported.
+No local protocol, cloud write operation, MQTT connection or device control is supported.
 
 ## Data updates / polling
 
 - **Polling:** every 60 seconds by default; configurable from 10 to 300 seconds.
-- **MQTT:** live values are used for 120 seconds after arrival, then polling or unavailable state resumes as applicable.
 - Shorter polling intervals increase cloud request load.
 
 ## Use cases
@@ -76,7 +73,7 @@ No local protocol, cloud write operation, MQTT publish operation or device contr
 - No local access to devices is used.
 - The app session and account sharing behavior can affect sign-in; see **Accounts and the Zendure app** below.
 - When **Add to HEMS** is disabled in the Zendure app, account/device discovery lists may temporarily omit the SolarFlow. Existing HA device-registry entries are kept and the read-only detail endpoint is polled directly so the entities remain available while direct detail access continues to work.
-- MQTT in the current implementation uses the broker connection described in **Security and privacy** below.
+- The integration uses HTTPS cloud polling only and does not connect to the Zendure MQTT broker. If you used an earlier release with MQTT live values, the removed entities (`sf_hems_active`, `sf_output_power_w`, `sf_charge_power_w`) are no longer provided; you can delete leftover entity registry entries.
 
 ---
 
@@ -187,16 +184,12 @@ Entity names come from the integration's translations. The full list is in [docs
 | SolarFlow, verified or derived | Output to home (`verified`), off-grid outlet (`derived`, power comparison open), PV total power, PV inputs 1 and 3 (`verified`), PV inputs 2 and 4 (`derived`, 0 W only) | `verified`, `derived` | yes |
 | SolarFlow PV energy total | PV energy total (calculated): sum of the four PV inputs | `derived` | yes |
 | SolarFlow, unverified | Battery power (sum), AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
-| SolarFlow HEMS status | Binary sensor `sf_hems_active` for each SolarFlow; on means a fresh `properties/energy` MQTT heartbeat arrived within 60 seconds | `derived` | yes |
-| Live values over MQTT | Smart meter values update the existing entities. SolarFlow output power and charge power are two new entities. | `derived` (meter); `hypothesis` (SolarFlow) | yes (meter); no (SolarFlow) |
 
 PV total power (`solarInputPower`, `sf_pv_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: the app showed 266 W and the direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. This does not verify the calculated PV energy total or resolve the earlier 11 W discrepancy with the channels.
 
 Output to home (`outputHomePower`, `sf_home_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: app 202 W, direct Home Assistant entity 203 W. It is not total consumption or battery power alone, and does not establish grid import/export direction.
 
 SolarFlow AC input (`gridInputPower`, `sf_grid_input_w`) is `derived` from one natural charging phase on 2026-12-11 around 16:38:20: 1000 W versus ~999.7 W at a measuring plug. No app comparison or validation of other modes; the plug displays positive values in both directions. It is not grid export or total household grid draw. Enabled by default for new installations; existing registry entries keep their setting.
-
-The two SolarFlow MQTT entities appear after the first live message. See [Data sources and freshness](#data-sources-and-freshness).
 
 ## Energy dashboard
 
@@ -235,20 +228,17 @@ Live, unit-test, mock and hardware evidence are separate. Examples and open comp
 
 ## Data sources and freshness
 
-- **Cloud polling.** At the polling interval (60 seconds by default, see Polling interval), using one session per account. A new sign-in happens only when the cloud rejects the session.
-- **Live values over MQTT.** After sign-in, the integration connects to the MQTT broker of the cloud, if the sign-in answer contains the broker data. It subscribes to the messages of the smart meter and the SolarFlow. It only subscribes and never publishes.
-- Live values update the entities between two polls. A live value older than 120 seconds is no longer used. Entities that also come from polling then show the polled value again. The two SolarFlow MQTT entities have no polled value and show "unavailable" instead. If the cloud detail request of one device fails, its last values stay for at most 120 seconds, then its entities show "unavailable".
-
-- Without broker data in the sign-in answer, or when the broker refuses the connection, only polling runs. The MQTT connection reconnects automatically, with waits of up to 5 minutes.
+- **Cloud polling.** At the polling interval (60 seconds by default, see Polling interval), using one session per account over HTTPS. A new sign-in happens only when the cloud rejects the session. No MQTT connection is opened.
+- If the cloud detail request of one device fails, its last values stay for at most 120 seconds, then its entities show "unavailable".
 - Setup is limited to 65 seconds in total. Each request to the cloud is limited to 30 seconds.
 
 ## Security and privacy
 
 - **Stored in plain text.** The account password is stored in plain text in the Home Assistant config entry. Storage is local, but not encrypted. Anyone with access to your Home Assistant configuration or a backup can read it. The public app key is bundled in the source and is not an account credential; version 1 entries drop a duplicate copy when it matches the bundled key, while different legacy overrides are preserved for compatibility.
-- **MQTT transport is verified TLS only.** Live MQTT uses port 8883 and verifies the pinned Zendure EMQ RootCA/leaf/issuer chain. The broker host is restricted to the documented Zendure MQTT host allowlist. Plain TCP port 1883 is not used for live MQTT credentials or MQTT startup. Broker credentials and the session token are not sent in logs or diagnostics.
+- **No MQTT connection.** The integration does not connect to an MQTT broker and does not use broker credentials. The session token is not sent in logs or diagnostics.
 - **Logs.** The integration does not write the password or tokens to the Home Assistant log.
 - **Diagnostics.** The diagnostics download redacts the account, the password, the app key, and the entry's identifier and title. Devices appear only as `device_1`, `device_2` and so on, without device IDs or names.
-- **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to the MQTT broker.
+- **No commands, nothing published.** The integration sends only read requests to the cloud. It does not publish anything to an MQTT broker.
 
 ## Limits and risks
 
@@ -260,7 +250,7 @@ Live, unit-test, mock and hardware evidence are separate. Examples and open comp
 - **Not calibrated.** Values are not calibrated. Do not use them for billing.
 - **Unconfirmed:**
   - the direction of the battery flows. The charge flow matched the app once (11 W while charging). Charging from PV surplus has not been checked; a natural AC charging phase was observed, without an app comparison. The discharge flow is derived from external sources and one measured event, and has not been compared with the app,
-  - the battery power (sum, positive = charging) and the live output and charge values, which are still hypotheses,
+  - the battery power (sum, positive = charging), which is still a hypothesis,
   - the energy of the day in Wh: the app's daily balance was not reproduced,
   - the assignment of the PV channels,
   - the daily reset of the meter's daily counters,

@@ -1,5 +1,7 @@
 # Note 2 transport-hardening plan (prepared 2026-12-20, not applied)
 
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+
 > German version: [NOTE2_TRANSPORT_HARDENING_PLAN.de.md](NOTE2_TRANSPORT_HARDENING_PLAN.de.md). This is a preparation document. No code, tag, release, login or device action was performed.
 
 ## Best-practice baseline

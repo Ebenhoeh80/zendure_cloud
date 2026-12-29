@@ -1,5 +1,7 @@
 # Notes d'ingénierie : architecture, flux de données, modes de défaillance, contrôles qualité
 
+> **Preuve historique :** Cette page documente l'état à sa date d'origine. Le flux MQTT en direct, le capteur binaire HEMS et les entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` ont été supprimés le 2026-12-29 ; l'intégration utilise désormais uniquement l'interrogation HTTPS du cloud.
+
 > English primary version: [ENGINEERING.md](ENGINEERING.md) · Deutsche Fassung: [ENGINEERING.de.md](ENGINEERING.de.md) · Version française: [ENGINEERING.fr.md](ENGINEERING.fr.md) · Versión en español: [ENGINEERING.es.md](ENGINEERING.es.md)
 
 Interface cloud : [API.fr.md](API.fr.md).

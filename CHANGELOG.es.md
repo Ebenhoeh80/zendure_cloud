@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- Eliminados el feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` tras la revisión del mantenedor, porque el certificado del broker no supera la verificación del nombre de host. La integración usa ahora únicamente consultas HTTPS a la nube (`iot_class: cloud_polling`) y no tiene dependencias de ejecución de terceros. Las entidades eliminadas pueden dejar entradas huérfanas en el registro de entidades; elimínelas manualmente.
 - Documentado el alcance solo de lectura del D0 y la revisión HEMS-aware del SolarFlow. Sin cambios de ejecución.
 - Preparados runtimes WSL, gates de cobertura, consistencia de archivos de release y regresiones migration/dynamic-device/TLS.
 - Manifiesto mantenido con el mínimo compatible con Hassfest `paho-mqtt>=2.1.0`; `paho-mqtt==2.1.0` se fija solo en el entorno WSL de pruebas; arranque MQTT TLS sin verificación rechazado.

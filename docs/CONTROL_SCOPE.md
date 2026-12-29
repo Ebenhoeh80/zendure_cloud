@@ -1,5 +1,7 @@
 # Read and control scope — D0 and SolarFlow
 
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+
 > English primary version: [CONTROL_SCOPE.md](CONTROL_SCOPE.md) · Deutsche Fassung: [CONTROL_SCOPE.de.md](CONTROL_SCOPE.de.md)
 
 Status date: 2026-12-22

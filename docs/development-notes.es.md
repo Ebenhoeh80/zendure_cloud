@@ -13,8 +13,6 @@ El repositorio tiene dos capas.
 - `crypto.py`: procesa la clave pública incluida de la aplicación (Base64, SPKI), construye la firma de las solicitudes y el cifrado RSA usado para el inicio de sesión.
 - `api.py`: cliente HTTP (`ZendureApi`), gestión de sesiones, búsqueda de dispositivos, tipos de error `ApiError` y `AuthError`.
 - `mapping.py`: convierte los datos brutos de la nube en objetos `Measurement` con clave, valor, unidad, estado de evidencia y una breve nota de origen.
-- `mqtt_feed.py`: analizador de los mensajes en vivo `/report` y de energía, y el enrutamiento de los temas. Cubierto por pruebas.
-- `mqtt_live.py`: flujo en vivo a través del broker MQTT de la nube (paho-mqtt), TCP sin cifrar en el puerto 1883 por defecto; TLS opcional en el puerto 8883 con preflight de RootCA/hoja/emisor/firmas y verificación de cadena Paho. Solo se suscribe y nunca publica.
 
 El paquete cliente no importa Home Assistant. Esto es lo que permite ejecutar las pruebas de la biblioteca sin Home Assistant (véase la sección 2).
 
@@ -22,11 +20,10 @@ El paquete cliente no importa Home Assistant. Esto es lo que permite ejecutar la
 
 - `coordinator.py`: un `DataUpdateCoordinator` que sondea con el intervalo configurado (60 segundos por defecto, `DEFAULT_POLL_INTERVAL_S` en `const.py`; rango de 10 a 300 segundos, `MIN_POLL_INTERVAL_S` y `MAX_POLL_INTERVAL_S`). Las llamadas bloqueantes del cliente se ejecutan en el ejecutor.
   - Un inicio de sesión por sesión. Los tipos de dispositivo no compatibles se omiten.
-  - Tras el inicio de sesión, el coordinador inicia el flujo MQTT si la respuesta contiene datos del broker. Los valores en vivo con más de 120 segundos (`MQTT_MAX_AGE_S`) dejan de utilizarse. Un flujo con fallos no detiene el sondeo. Si falla la solicitud de detalle de un dispositivo, este conserva sus últimos valores durante 120 segundos como máximo (`DETAIL_MAX_AGE_S`); después, el dispositivo sale del resultado y sus entidades muestran «no disponible».
+  - El coordinador usa únicamente consultas HTTPS a la nube y no abre ninguna conexión MQTT. Si falla la solicitud de detalle de un dispositivo, este conserva sus últimos valores durante 120 segundos como máximo (`DETAIL_MAX_AGE_S`); después, el dispositivo sale del resultado y sus entidades muestran «no disponible».
   - Si la nube rechaza la sesión (`AuthError`), el coordinador inicia sesión una vez más y repite la consulta.
   - Si el segundo intento también es rechazado, lanza `ConfigEntryAuthFailed`. Home Assistant inicia entonces el flujo de reautenticación.
   - Otros errores de API y de red lanzan `UpdateFailed`, de modo que las entidades quedan no disponibles hasta el siguiente sondeo exitoso.
-  - Un inicio de sesión rechazado detiene el flujo MQTT (`_auth_failed`), porque el flujo sigue usando el token rechazado. La reautenticación vuelve a cargar la entrada.
   - Los errores están aislados por dispositivo. Un error de API o datos inesperados en la respuesta de un dispositivo no detienen a los demás. Los datos inesperados se registran una vez por dispositivo.
   - Dispositivos compartidos (acceso de invitado o familiar): un fallo se registra una vez, a nivel informativo. La parte compartida no se vuelve a solicitar durante 10 minutos (`SHARED_RETRY_S` en `client/api.py`). Los dispositivos compartidos del último éxito se conservan durante 3600 segundos como máximo (`SHARED_CACHE_MAX_S`).
 - `config_flow.py`: solicita la cuenta y la contraseña, y comprueba el inicio de sesión y la lista de dispositivos con la clave incluida. También contiene el paso de reautenticación para una contraseña cambiada. En las entradas de versión 1 se elimina la copia de la clave si coincide con la integrada; las claves antiguas personalizadas y distintas se conservan por compatibilidad.

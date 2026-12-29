@@ -1,5 +1,7 @@
 # Authorization Cloud Key / App-Token Replacement Parity Plan
 
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+
 > English primary version: [APP_TOKEN_PARITY_PLAN.md](APP_TOKEN_PARITY_PLAN.md) · German: [APP_TOKEN_PARITY_PLAN.de.md](APP_TOKEN_PARITY_PLAN.de.md)
 >
 > Status: **investigation complete; live discovery/MQTT verified, HTTP replacement parity empirically rejected**

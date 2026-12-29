@@ -35,9 +35,6 @@ class FakeApi:
             token="fake-token",
             base_url="https://fake.invalid/v2/",
             user_id="user-1",
-            iot_url="",
-            iot_user="",
-            iot_password_enc="",
         )
 
     async def list_devices(self):

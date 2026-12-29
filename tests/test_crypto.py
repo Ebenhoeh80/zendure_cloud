@@ -7,7 +7,6 @@ from zendure_client.crypto import (
     RsaPublicKey,
     parse_spki_base64,
     pkcs1_encrypt,
-    pkcs1_public_decrypt,
     signature_header,
 )
 
@@ -55,13 +54,6 @@ class CryptoTest(unittest.TestCase):
         em = pow(int.from_bytes(cipher, "big"), D, N).to_bytes(PUB.size, "big")
         self.assertEqual(em[:2], b"\x00\x02")
         self.assertEqual(em[em.index(b"\x00", 2) + 1 :], message)
-
-    def test_public_decrypt_of_type1_block(self):
-        message = b"secret-ish"
-        k = PUB.size
-        em = b"\x00\x01" + b"\xff" * (k - len(message) - 3) + b"\x00" + message
-        cipher = pow(int.from_bytes(em, "big"), D, N).to_bytes(k, "big")
-        self.assertEqual(pkcs1_public_decrypt(PUB, cipher), message)
 
     def test_signature_header_is_base64_without_breaks(self):
         header = signature_header(PUB, "7.2.0", "auth/app/token", 1765350000, random.Random(2))

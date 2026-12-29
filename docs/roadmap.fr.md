@@ -14,7 +14,7 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 ## Terminé depuis 0.4.1 (dans 0.5.0)
 
-- **Mises à jour en direct via MQTT (lecture seule).** Le broker MQTT du cloud fournit des valeurs en direct pour le Smart Meter et le SolarFlow entre les interrogations toutes les 60 secondes. L'intégration ne fait que s'abonner et ne publie rien. Vérifié : couvert par des tests unitaires et d'intégration (`tests/test_mqtt_live.py`, `tests_ha/test_mqtt_integration.py`). Ce dépôt ne documente aucune comparaison des valeurs en direct avec l'application.
+- **Mises à jour en direct via MQTT (supprimées le 2026-12-29).** L'ancien flux MQTT en direct a été supprimé car le certificat du broker ne passe pas la vérification du nom d'hôte. L'intégration utilise uniquement l'interrogation HTTPS du cloud.
 - **Flux de la batterie nommés selon leur sens.** `outputPackPower` est la puissance de charge : confirmée par rapport à une valeur de l'application (11 W en charge), et des projets externes concordent. `packInputPower` est la puissance de décharge : déduite de projets externes et d'un événement de décharge mesuré, non comparée à l'application. La somme de puissance de la batterie (positive = charge) reste une hypothèse.
 - **Entités supprimées de retour sans redémarrage.** Une entité retirée du registre des entités est de nouveau créée à la mise à jour suivante, tant que l'appareil fournit sa valeur. Couvert par `tests_ha/test_sensor_platform.py`.
 
@@ -34,15 +34,15 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 1. Finaliser `v1.0.2` sur la branche TLS/documentation vérifiée, puis lancer les validations complètes.
 2. Traiter le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
-3. Ajouter les tests de migration, de soak live, de HACS/HAOS et de mesures non encore vérifiées.
-4. Évaluer une implémentation MQTT asynchrone pour atteindre les règles Platinum.
+3. Ajouter les tests de migration, de soak live de la variante HTTPS uniquement, de HACS/HAOS et de mesures non encore vérifiées.
+4. Conserver le transport par interrogation HTTPS uniquement ; ne pas réintroduire MQTT sans un certificat de broker conforme à la vérification du nom d'hôte et une revue de sécurité.
 
 ## Prochaines priorités
 
 1. Finaliser la branche TLS/documentation vérifiée comme `v1.0.2`, puis exécuter toutes les validations.
 2. Gestionner le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
-3. Ajouter les tests de migration, de soak live, HACS/HAOS et les preuves de mesures.
-4. Évaluer une implémentation MQTT asynchrone pour les règles Platinum.
+3. Ajouter les tests de migration, de soak live de la variante HTTPS uniquement, de HACS/HAOS et les preuves de mesures.
+4. Conserver le transport par interrogation HTTPS uniquement ; ne pas réintroduire MQTT sans un certificat de broker conforme à la vérification du nom d'hôte et une revue de sécurité.
 
 ## Ensuite
 
@@ -50,10 +50,10 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 2. **Vérification des canaux PV.** PV1 et PV3 ne correspondaient à l'appli que sur un relevé. PV2 et PV4 ne correspondaient qu'à 0 W (un relevé). Des mesures en plein jour, à des valeurs non nulles et comparées à l'appli, restent nécessaires pour tous les canaux ; elles diront si les valeurs sont réelles.
 3. **Configuration en invité seul.** Le compte invité fonctionne, mais une seconde entrée pour les mêmes appareils est refusée. Supprimer d'abord l'entrée du compte principal permettrait une configuration avec le compte invité seul. Cette décision revient au propriétaire de l'installation.
 4. **Unité de la température de la batterie.** Il existe trois lectures (kelvins, formule avec décalage, division simple par 10). Une comparaison avec l'application à une température connue tranchera.
-5. **Couverture des tests au-delà de 95 %.** Plusieurs modules sont en dessous de 95 % (coordinateur, cryptographie, flux MQTT).
-6. **Règles Platinum.** La dépendance asynchrone (paho-mqtt s'exécute dans son propre thread) et le typage strict ne sont pas encore traités.
+5. **Couverture des tests au-delà de 95 %.** Plusieurs modules sont en dessous de 95 % (coordinateur, cryptographie).
+6. **Règles Platinum.** Le soak live de la variante HTTPS uniquement n'est pas encore traité.
 7. **Relecture des traductions par des locuteurs natifs.** Les traductions sont automatiques et n'ont pas encore été relues par des locuteurs natifs.
-8. **Parité de remplacement par Authorization Cloud Key.** La découverte et MQTT sont vérifiés live, mais la parité HTTP Bearer/détail est rejetée empiriquement (`code=401`). La parité partagé/invité et expiration/révocation reste ouverte. Comparaison détaillée: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparaison entité par entité: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
+8. **Parité de remplacement par Authorization Cloud Key.** La parité basée sur MQTT n'est pas poursuivie ; l'intégration utilise uniquement l'interrogation HTTPS. Comparaison détaillée: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · comparaison entité par entité: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md).
 
 ## Hors périmètre
 

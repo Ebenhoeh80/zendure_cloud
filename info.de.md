@@ -13,8 +13,8 @@ Cloud-Dienst wie die Zendure-App. Status: 1.0.2 stabiles rein lesendes Release; 
 - **Eigene und freigegebene Geräte:** Geräte, die für dein Konto freigegeben sind (Gast- oder
   Familienzugang über das Home-System), werden ebenfalls gefunden. Ein Gastkonto funktioniert, wenn
   die Anlage ihm freigegeben ist.
-- **Live-Werte:** Der MQTT-Broker der Zendure-Cloud liefert Live-Werte für Smart Meter und SolarFlow,
-  zwischen den Abfragen (standardmäßig alle 60 Sekunden). Die Integration liest sie nur.
+- **Nur HTTPS-Abfrage:** Die Werte werden per HTTPS von der Zendure-Cloud abgefragt (standardmäßig
+  alle 60 Sekunden). Die Integration verbindet sich mit keinem MQTT-Broker.
 - Nicht bestätigte Werte (Hypothesen) werden angelegt, sind aber standardmäßig deaktiviert. Jeder
   Sensor hat das Attribut `evidence_status` (`verified`, `derived` oder `hypothesis`).
 
@@ -33,6 +33,6 @@ Cloud-Dienst wie die Zendure-App. Status: 1.0.2 stabiles rein lesendes Release; 
 - Die Werte sind nicht kalibriert. Nicht für Abrechnungen verwenden.
 - Sicherheit: Das Konto-Passwort und der App-Public-Key liegen im Klartext im Konfigurationseintrag
   von Home Assistant.
-- Sicherheit: Klartext-TCP auf Port 1883 bleibt der Kompatibilitätsstandard. Verifiziertes TLS auf Port 8883 pinnt die Zendure-EMQ-RootCA und prüft Leaf/Issuer sowie RSA-Signaturen. Das private Zertifikat hat keinen öffentlichen DNS-SAN; deshalb wird der öffentliche Hostnamenabgleich nach dem separaten Host-/Ketten-Preflight deaktiviert.
+- Sicherheit: Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen und verbindet sich nicht mit einem MQTT-Broker.
 
 Vollständige Dokumentation, Fehlersuche und Risiken: [README](https://github.com/Ebenhoeh80/zendure_cloud/blob/main/README.de.md).

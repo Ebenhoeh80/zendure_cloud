@@ -1,5 +1,7 @@
 # Zendure Login-Method Comparison: User/Password vs. App-Token
 
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+
 > English primary version: [LOGIN_METHOD_COMPARISON.md](LOGIN_METHOD_COMPARISON.md) · German: [LOGIN_METHOD_COMPARISON.de.md](LOGIN_METHOD_COMPARISON.de.md)
 >
 > Status: **Empirical live comparison, 2026-12-15**

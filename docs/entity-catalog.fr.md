@@ -2,7 +2,7 @@
 
 > English primary version: [entity-catalog.md](entity-catalog.md) · Deutsche Fassung: [entity-catalog.de.md](entity-catalog.de.md) · Version française: this page · Versión en español: [entity-catalog.es.md](entity-catalog.es.md)
 
-Cette page explique quels champs du cloud Zendure pour le SolarFlow 800 Pro2 deviennent des entités, et pourquoi les autres ne le deviennent pas. La correspondance faisant foi se trouve dans `custom_components/zendure_cloud/client/mapping.py`. Un test (`tests/test_mapping.py`, classe `FieldCoverageTest`) échoue si un nouveau champ du cloud apparaît sans être associé ni listé avec une raison. Les valeurs en direct du broker MQTT ont leur propre section ci-dessous.
+Cette page explique quels champs du cloud Zendure pour le SolarFlow 800 Pro2 deviennent des entités, et pourquoi les autres ne le deviennent pas. La correspondance faisant foi se trouve dans `custom_components/zendure_cloud/client/mapping.py`. Un test (`tests/test_mapping.py`, classe `FieldCoverageTest`) échoue si un nouveau champ du cloud apparaît sans être associé ni listé avec une raison.
 
 ## Valeurs de statut
 
@@ -31,7 +31,7 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 
 ## Sortie, réseau et limites
 
-`outputHomePower` (`sf_home_power_w`, « sortie vers la maison ») est `verified` (vérifié) par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 202 W et entité Home Assistant directe 203 W. C'est la sortie vers la maison, pas la consommation totale ni la puissance de la batterie seule ; cela ne confirme pas le sens du soutirage ou de l'injection réseau. Un événement antérieur affichait 799 W, correspondant à la sortie MQTT. La prise hors réseau `gridOffPower` (entité « Off-grid outlet ») est `derived` (dérivée) : l'appareil dispose d'une seule prise hors réseau et une énergie journalière de l'appli existe, mais aucun relevé de puissance n'a été comparé. `gridOffPower2` n'est pas présent sur cet appareil et n'est pas associé. `gridInputPower` (`sf_grid_input_w`) est `derived` (dérivé) : une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s affichait 1000 W contre environ 999,7 W à une prise de mesure. C'est l'entrée CA du SolarFlow, pas l'injection réseau ni le soutirage total du foyer ; la prise affiche des valeurs positives dans les deux sens. Pas de comparaison avec l'appli ni de validation des autres modes. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Les autres champs de sortie (`acOutputPower`, `dcOutputPower`, `invOutputPower`) ainsi que les puissances disponibles (`chargeAvailPower`, `dischargeAvailPower`) sont `hypothesis` (hypothèses). `outputLimit` et `inverseMaxPower` sont `derived` (dérivés).
+`outputHomePower` (`sf_home_power_w`, « sortie vers la maison ») est `verified` (vérifié) par une comparaison approximativement simultanée le 2026-12-11 vers 09 h 15 : appli 202 W et entité Home Assistant directe 203 W. C'est la sortie vers la maison, pas la consommation totale ni la puissance de la batterie seule ; cela ne confirme pas le sens du soutirage ou de l'injection réseau. Un événement antérieur affichait 799 W, correspondant à une mesure de sortie en direct antérieure. La prise hors réseau `gridOffPower` (entité « Off-grid outlet ») est `derived` (dérivée) : l'appareil dispose d'une seule prise hors réseau et une énergie journalière de l'appli existe, mais aucun relevé de puissance n'a été comparé. `gridOffPower2` n'est pas présent sur cet appareil et n'est pas associé. `gridInputPower` (`sf_grid_input_w`) est `derived` (dérivé) : une phase naturelle de charge le 2026-12-11 vers 16 h 38 min 20 s affichait 1000 W contre environ 999,7 W à une prise de mesure. C'est l'entrée CA du SolarFlow, pas l'injection réseau ni le soutirage total du foyer ; la prise affiche des valeurs positives dans les deux sens. Pas de comparaison avec l'appli ni de validation des autres modes. Activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. Les autres champs de sortie (`acOutputPower`, `dcOutputPower`, `invOutputPower`) ainsi que les puissances disponibles (`chargeAvailPower`, `dischargeAvailPower`) sont `hypothesis` (hypothèses). `outputLimit` et `inverseMaxPower` sont `derived` (dérivés).
 
 ## Énergie et temps
 
@@ -47,23 +47,6 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 
 `packState`, `gridState`, `faultLevel` : codes d'état, signification non établie (`hypothesis` (hypothèses), catégorie de diagnostic). Observations et verdicts : [FINDINGS.fr.md](FINDINGS.fr.md), section 13.
 
-## Valeurs en direct via MQTT
-
-Le broker MQTT du cloud envoie des messages en direct pour le compteur (smart meter) et pour le SolarFlow. L'intégration ne fait que s'y abonner et ne publie jamais rien. La correspondance se trouve dans `map_mqtt_report` et `map_mqtt_energy` dans `mapping.py`.
-
-| Message | Entité | Statut | Activée par défaut |
-|---|---|---|---|
-| Rapport du compteur (smart meter) | `meter_power_w`, `meter_energy_total_kwh`, `meter_phase1_w` à `meter_phase3_w` | comme les valeurs interrogées : `derived` (dérivé) | oui. Aucune nouvelle entité. |
-| Propriétés/énergie SolarFlow | SOC, limites SOC, PV, charge/décharge, entrée AC/réseau, sortie maison/off-grid, limite de sortie et temps restants | dérivé ou hypothèse selon le champ | entités existantes uniquement |
-| Données de pack SolarFlow | température, tension totale, tensions min/max des cellules et firmware | dérivé | entités existantes uniquement si un payload de pack est présent |
-| Énergie SolarFlow | `sf_output_power_w` (champ MQTT `outputPower`) | `hypothesis` (hypothèse) | non |
-| Énergie SolarFlow | `sf_charge_power_w` (champ MQTT `chargePower`) | `hypothesis` (hypothèse) | non |
-
-- Les entités du compteur (smart meter) sont les mêmes entités que celles issues des interrogations. Une valeur en direct remplace la valeur interrogée tant qu'elle a au plus 120 secondes.
-- Les deux entités SolarFlow sont créées à l'arrivée du premier message en direct, et non à la configuration. Elles n'ont pas de valeur interrogée. Après 120 secondes sans message en direct, elles affichent « unavailable ».
-- Le sens des deux valeurs n'est **pas encore validé**.
-- Le détail HTTP n'associe pas `outputPower` ni `chargePower`. Ils n'apparaissent qu'ici, à partir du message d'énergie MQTT.
-
 ## Non associés, avec la raison
 
 | Groupe | Champs (exemples) | Raison |
@@ -73,11 +56,11 @@ Le broker MQTT du cloud envoie des messages en direct pour le compteur (smart me
 | Identifiants et métadonnées | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Identifiants ou compteurs |
 | Horodatages | `createTime`, `updateTime` | Pas encore utilisés |
 | Doublons | pack `socLevel` (identique à `electricLevel`), pack `softVersion` (firmware sous forme de nombre, identique à la chaîne `version`) | Même information |
-| Incertain | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Signification non établie ; nul ou sans information dans les tests |
+| Incertain | `solarPower1`, `solarPower2`, `energyPower`, `outputPower`, `chargePower`, `outputInversePower`, `hyperTmp` | Signification non établie ; nul ou sans information dans les tests |
 | Absent de cet appareil | `gridOffPower2` | L'appareil n'a qu'une prise hors réseau ; le champ est toujours à 0 |
 | Champs texte | noms, numéros de série, données réseau | Pas des mesures ; jamais enregistrés comme entités |
 
-`outputPower` et `chargePower` ne sont pas associés depuis le détail HTTP. Le message d'énergie MQTT portant les mêmes noms de champs alimente les deux entités en direct ci-dessus.
+`outputPower` et `chargePower` ne sont pas associés depuis le détail HTTP ; ils figurent ci-dessus parmi les champs incertains.
 
 Les numéros de série, les clés d'appareil et les adresses réseau ne sont jamais exposés comme entités.
 
@@ -112,8 +95,5 @@ Le 2026-12-11, les valeurs des entités ci-dessous ont été comparées à l'app
 ## Points ouverts
 
 - PV2 et PV4 à des valeurs non nulles : pas encore comparés. D'autres comparaisons de la puissance PV totale, de la batterie et des champs de sortie sont nécessaires. L'ancien instantané à 11 W pour `solarInputPower` avec PV1–PV4 à 0 W reste inexpliqué ; la concordance à 09 h 15 ne prouve pas l'égalité avec les canaux. Les totaux journaliers ne sont pas encore comparés (voir [FINDINGS.fr.md](FINDINGS.fr.md), section 17).
-- Le sens des valeurs en direct `sf_output_power_w` et `sf_charge_power_w` doit être comparé à l'appli.
-- `sf_output_power_w` : un événement mesuré (800 W) indique une sortie vers la maison. Le statut reste `hypothesis` (hypothèse) pour l'instant, car le passer à `derived` (dérivé) activerait aussi l'entité par défaut. C'est une décision distincte.
 - Sens de la décharge : le confirmer par une décharge sous charge connue, en enregistrant l'état de charge.
 - `todayEnergy` : reproduire le bilan journalier de l'appli en Wh.
-- Les messages MQTT peuvent contenir des champs pas encore utilisés. Seuls les champs listés ci-dessus sont utilisés.

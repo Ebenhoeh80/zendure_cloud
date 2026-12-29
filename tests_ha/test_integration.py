@@ -67,9 +67,6 @@ class FakeApi:
             token="fake-token",
             base_url="https://fake.invalid/v2/",
             user_id=self.user_id,
-            iot_url="",
-            iot_user="",
-            iot_password_enc="",
         )
 
     async def list_devices(self):
@@ -522,9 +519,6 @@ async def test_reconfigure_unknown_error_for_missing_session_user_id(
                 token=session.token,
                 base_url=session.base_url,
                 user_id=missing_user_id,
-                iot_url=session.iot_url,
-                iot_user=session.iot_user,
-                iot_password_enc=session.iot_password_enc,
             )
 
     with _patch_api(MissingUserId):
@@ -658,7 +652,6 @@ EXPECTED_UNIQUE_IDS = sorted(
         "2_sf_fault_level",
         "2_sf_grid_input_w",
         "2_sf_grid_state",
-        "2_sf_hems_active",
         "2_sf_home_power_w",
         "2_sf_inverse_max_power_w",
         "2_sf_inverter_output_power_w",
@@ -697,9 +690,13 @@ EXPECTED_UNIQUE_IDS = sorted(
 async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    # 45 static sensor entities, one HEMS binary sensor, plus five pack readings.
-    assert len(entries) == 51
+    # 45 static sensor entities plus five pack readings.
+    assert len(entries) == 50
     assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
+    assert {e.domain for e in entries} == {"sensor"}
+    assert not hasattr(entry.runtime_data, "_live_feed")
+    assert not hasattr(entry.runtime_data, "_mqtt_credentials")
+    assert not hasattr(entry.runtime_data, "mqtt_tls")
 
 
 async def test_rejected_sign_in_during_polling_starts_reauth(hass, enable_custom_integrations):

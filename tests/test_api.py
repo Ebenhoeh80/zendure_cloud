@@ -1,5 +1,4 @@
 import asyncio
-import json
 from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -20,7 +19,6 @@ from zendure_client.api import (
     ZendureApi,
 )
 from zendure_client.crypto import parse_spki_base64
-from zendure_client.mqtt_feed import is_report_topic, parse_report
 
 from tests.test_crypto import PUB, build_spki_base64
 
@@ -67,8 +65,9 @@ async def test_login_keeps_region_and_hides_token_from_repr():
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         session = await api.login("a@example.invalid", "pw")
     assert session.base_url == "https://region.invalid/v2/"
+    assert session.user_id == "u1"
     assert "t0k3n" not in repr(session)
-    assert "pw" not in session.raw_login.values()
+    assert not hasattr(session, "iot_password_enc")
 
 
 async def test_401_in_body_raises_auth_error():
@@ -190,24 +189,6 @@ def test_device_ref_classification():
     sf = DeviceRef(2, 22, "O", "p", "d", "")
     assert meter.is_meter and not sf.is_meter
     assert sf.is_solarflow and not meter.is_solarflow
-
-
-def test_report_topics():
-    assert is_report_topic("/pk/dk/report")
-    assert is_report_topic("/pk/dk/read/reply")
-    assert not is_report_topic("/pk/dk/energy")
-
-
-def test_parse_report_extracts_properties_and_circuits():
-    raw = json.dumps({"properties": {"totalPower": 228}, "circuits": [{"phase": 1, "p": 45}]})
-    props, circuits = parse_report(raw)
-    assert props["totalPower"] == 228
-    assert circuits == [{"phase": 1, "p": 45}]
-
-
-def test_parse_report_rejects_non_json():
-    with pytest.raises(ValueError):
-        parse_report(b"not json")
 
 
 async def test_region_without_https_falls_back_to_default():

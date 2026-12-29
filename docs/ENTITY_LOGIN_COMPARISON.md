@@ -1,5 +1,7 @@
 # Entity-by-Entity Login Comparison: Password vs. Authorization Cloud Key
 
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+
 > English primary version: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md) · German: [ENTITY_LOGIN_COMPARISON.de.md](ENTITY_LOGIN_COMPARISON.de.md)
 
 Status: **live-verified for the authorized test account; not a guarantee for every Zendure model or firmware**

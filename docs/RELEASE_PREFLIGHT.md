@@ -13,9 +13,9 @@
 - [ ] **Local gates on the exact commit.** `ruff check .`, formatter check, `pytest` with the configured coverage floor (95 % in `pyproject.toml`), `mypy` strict. Record counts and date.
 - [ ] **HA/HACS gates.** Hassfest manifest validation and HACS validation are green on the same commit. Record run URLs and date.
 - [ ] **Security gates.** CodeQL green; no credential, token, account name, certificate key or device identifier in diffs, docs, diagnostics samples or logs; `diagnostics.py` redaction test passes.
-- [ ] **Runtime gates.** Read-only behavior unchanged: MQTT client subscribes only, no publish path; TLS chain pinning active, no encryption-only fallback; config-entry password handling documented.
+- [ ] **Runtime gates.** Read-only behavior unchanged: HTTPS cloud polling only, no MQTT connection or publish path, no third-party runtime dependency; config-entry password handling documented.
 - [ ] **Migration gate.** Regression for the `0.9 → 1.0` config-entry migration exists and passes; reload with options changes keeps entities stable.
-- [ ] **Live gate.** A dated, redacted HAOS readback of the exact candidate version exists (entry loaded, entities available, heartbeat/reload behavior). Absence is recorded as `unverified`, never as green.
+- [ ] **Live gate.** A dated, redacted HAOS readback of the exact candidate version exists (entry loaded, entities available, reload/outage behavior). Absence is recorded as `unverified`, never as green.
 - [ ] **Gremium entry.** Four perspectives (integration technology, live/HAOS maturity, security/API maturity, overall picture) with evidence levels are recorded. A missing entry is not approval.
 - [ ] **Catalog state.** One canonical HACS default submission is identified; duplicates are not created. Maintainer merge is recorded as external, not as local approval.
 - [ ] **Rollback note.** Previous tag and rollback steps are documented before publishing.

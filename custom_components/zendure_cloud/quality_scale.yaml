@@ -1,7 +1,7 @@
 # Home Assistant integration quality scale, status per rule.
 # Rules: https://contributors.home-assistant.io/core/quality-scale/rules/
 # Status: done, todo, or exempt (exempt needs a reason).
-# Reviewed on 2026-12-22 against the 1.0.2 Gold release gate and the WSL/HAOS 298-test run. Update on every release.
+# Reviewed on 2026-12-29 after removing the MQTT live feed (HTTPS polling only). Update on every release.
 rules:
   # Bronze
   action-setup:
@@ -9,7 +9,7 @@ rules:
     comment: The integration provides no actions.
   appropriate-polling:
     status: done
-    comment: Polls the cloud at the configured interval (default 60 seconds, 10 to 300 seconds); live values arrive over MQTT between polls.
+    comment: Polls the cloud over HTTPS at the configured interval (default 60 seconds, 10 to 300 seconds).
   brands:
     status: done
     comment: Brand assets are in the brand folder of the integration.
@@ -24,7 +24,7 @@ rules:
     comment: tests_ha/test_integration.py covers the flow, including error paths.
   dependency-transparency:
     status: done
-    comment: paho-mqtt is open source and published on PyPI; the manifest uses the Hassfest-compatible minimum paho-mqtt>=2.1.0 and the isolated test environment pins paho-mqtt 2.1.0.
+    comment: The integration has no third-party runtime dependencies beyond Home Assistant itself; it uses Home Assistant's shared aiohttp session.
   docs-actions:
     status: exempt
     comment: The integration provides no actions.
@@ -71,7 +71,7 @@ rules:
     comment: The integration provides no actions.
   config-entry-unloading:
     status: done
-    comment: async_unload_entry unloads the platforms and stops the MQTT feed.
+    comment: async_unload_entry unloads the platforms and stops the coordinator timer.
   docs-configuration-parameters:
     status: done
     comment: The polling interval options are documented in README, section Polling interval.
@@ -95,7 +95,7 @@ rules:
     comment: A rejected password creates a repair issue that starts the reauthentication flow.
   test-coverage:
     status: done
-    comment: 95-percent gates cover both the complete integration package and the client package; the 2026-12-22 WSL run passed 298 tests plus subtests and measured 97 percent for both package scopes.
+    comment: 95-percent gates cover both the complete integration package and the client package; the 2026-12-29 WSL run passed the full polling-only suite and measured the coverage gates above 95 percent.
 
   # Gold
   devices:
@@ -103,7 +103,7 @@ rules:
     comment: Entities are grouped in devices with model and name.
   diagnostics:
     status: done
-    comment: diagnostics.py redacts account/password/app-key fields, session/broker aliases and device identifiers; setup-retry diagnostics are covered.
+    comment: diagnostics.py redacts account/password/app-key fields, session token aliases and device identifiers; setup-retry diagnostics are covered.
   discovery:
     status: exempt
     comment: The devices are reached through the cloud; nothing is discovered on the network.
@@ -163,19 +163,18 @@ rules:
     comment: async_remove_config_entry_device removes a device only when the cloud no longer provides it; shrink/re-add and 120-second detail hold behavior are regression-tested.
 
   # Platinum
-  # 0.12.0 gate
   mqtt-security:
-    status: done
-    comment: TLS 8883 preflights the pinned Zendure EMQ RootCA chain, leaf/issuer validity and RSA signatures; plain TCP 1883 is not used for live MQTT credentials and TLS without verification is rejected.
+    status: exempt
+    comment: The integration does not connect to MQTT; it uses HTTPS cloud polling only.
   live-soak:
-    status: done
-    comment: Historical 12-cycle live HAOS MQTT reload/heartbeat evidence passed on 2026-12-16; repeatable 298-test HAOS/regression evidence and setup/reload/readd/stale tests are maintained locally.
-  async-dependency:
     status: todo
-    comment: paho-mqtt runs in its own thread, not asyncio.
+    comment: Historical 12-cycle live HAOS evidence from 2026-12-16 covered the earlier MQTT build; a live soak of the HTTPS-polling-only build is pending. Repeatable HAOS/regression setup/reload/readd/stale tests are maintained locally.
+  async-dependency:
+    status: done
+    comment: No third-party runtime dependencies; all network I/O uses Home Assistant's aiohttp session.
   inject-websession:
     status: done
     comment: Uses the web session of Home Assistant.
   strict-typing:
     status: done
-    comment: Core package passes mypy 2.4.1 on the 2026-12-16 source run; HA API schema mismatches are documented with narrow type ignores.
+    comment: Core package passes mypy 2.4.1 on the 2026-12-29 source run; HA API schema mismatches are documented with narrow type ignores.

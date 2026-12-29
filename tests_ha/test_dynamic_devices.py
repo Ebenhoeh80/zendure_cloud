@@ -5,7 +5,6 @@ The Zendure cloud is replaced by a fake with the same async interface as Zendure
 
 import json
 import pathlib
-from time import monotonic
 from unittest.mock import patch
 
 from homeassistant import config_entries
@@ -15,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.zendure_cloud import coordinator as coordinator_module
-from custom_components.zendure_cloud.client import ApiError, LIVE_ENERGY, DeviceRef, Session
+from custom_components.zendure_cloud.client import ApiError, DeviceRef, Session
 from custom_components.zendure_cloud.const import CONF_ACCOUNT, CONF_PASSWORD, DOMAIN
 from custom_components.zendure_cloud.coordinator import DETAIL_MAX_AGE_S
 
@@ -44,9 +43,6 @@ class FakeApi:
             token="fake-token",
             base_url="https://fake.invalid/v2/",
             user_id="user-1",
-            iot_url="",
-            iot_user="",
-            iot_password_enc="",
         )
 
     async def list_devices(self):
@@ -161,32 +157,6 @@ async def test_known_devices_are_polled_directly_when_device_list_omits_hems_mem
 
     assert set(coordinator.data) == {1, 2}
     assert coordinator.data[2].values["sf_soc_percent"].value == 10.0
-
-
-async def test_hems_binary_sensor_tracks_energy_heartbeat(hass, enable_custom_integrations):
-    """A recent properties/energy MQTT report makes HEMS active for that SolarFlow."""
-    FakeApi.devices = [METER, SOLARFLOW]
-    entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
-    entry.add_to_hass(hass)
-    with _PatchedApi():
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-
-    registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id("binary_sensor", DOMAIN, "2_sf_hems_active")
-    assert entity_id is not None
-    assert hass.states.get(entity_id).state == "off"
-
-    coordinator = entry.runtime_data
-    coordinator._async_apply_live(2, LIVE_ENERGY, {"properties": {}})
-    await hass.async_block_till_done()
-    assert hass.states.get(entity_id).state == "on"
-
-    coordinator._hems_seen[2] = monotonic() - 61
-    coordinator.data = coordinator._with_live_values(dict(coordinator.data))
-    coordinator.async_update_listeners()
-    await hass.async_block_till_done()
-    assert hass.states.get(entity_id).state == "off"
 
 
 async def test_device_registry_recovers_solarflow_after_reload_without_hems_list(
