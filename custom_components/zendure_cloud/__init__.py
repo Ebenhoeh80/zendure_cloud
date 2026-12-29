@@ -11,7 +11,6 @@ from .const import (
     APP_PUBLIC_KEY_B64,
     CONF_ACCOUNT,
     CONF_APP_KEY,
-    CONF_MQTT_TLS,
     DOMAIN,
 )
 from .coordinator import ZendureCoordinator, poll_interval_of
@@ -51,10 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZendureConfigEntry) -> b
 async def _async_options_updated(hass: HomeAssistant, entry: ZendureConfigEntry) -> None:
     coordinator = entry.runtime_data
     poll_changed = poll_interval_of(entry) != coordinator.update_interval
-    tls_changed = bool(entry.options.get(CONF_MQTT_TLS, False)) != getattr(
-        coordinator, "mqtt_tls", False
-    )
-    if poll_changed or tls_changed:
+    if poll_changed:
         await hass.config_entries.async_reload(entry.entry_id)
 
 

@@ -16,7 +16,6 @@ CONF_ACCOUNT: Final = "account"
 CONF_PASSWORD: Final = "password"
 CONF_APP_KEY: Final = "app_public_key"  # Legacy config-entry field; removed during v1 migration.
 CONF_POLL_INTERVAL_S: Final = "poll_interval_s"
-CONF_MQTT_TLS: Final = "mqtt_tls"
 
 DEFAULT_POLL_INTERVAL_S: Final = 60
 MIN_POLL_INTERVAL_S: Final = 10

@@ -55,12 +55,10 @@
     "step": {
       "init": {
         "data": {
-          "poll_interval_s": "Abfrage-Intervall",
-          "mqtt_tls": "Verschlüsseltes MQTT (TLS)"
+          "poll_interval_s": "Abfrage-Intervall"
         },
         "data_description": {
-          "poll_interval_s": "Abstand der Cloud-Abfrage in Sekunden (10 bis 300, Standard 60). Kürzere Abstände senden mehr Anfragen an die Zendure-Cloud.",
-          "mqtt_tls": "Verifiziertes MQTT auf Port 8883 verwenden. Die Integration prüft die eingebettete Zendure-EMQ-RootCA, Leaf-/Issuer-Gültigkeit und RSA-Signaturen. Klartext-TCP auf Port 1883 bleibt als Kompatibilitätsmodus verfügbar."
+          "poll_interval_s": "Abstand der Cloud-Abfrage in Sekunden (10 bis 300, Standard 60). Kürzere Abstände senden mehr Anfragen an die Zendure-Cloud. Live-MQTT verwendet immer verifiziertes TLS auf Port 8883."
         }
       }
     }

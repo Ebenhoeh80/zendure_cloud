@@ -17,7 +17,7 @@ from zendure_client.mqtt_live import (
     KEEPALIVE_S,
     LIVE_ENERGY,
     LIVE_REPORT,
-    MQTT_PORT,
+    MQTT_TLS_PORT,
     MqttCredentials,
     MqttTlsVerificationError,
     ZendureMqttFeed,
@@ -42,7 +42,13 @@ DEVICES = [
     DeviceRef(2, 22, "O", PK_SF, DK_SF, "solarflow"),
 ]
 CREDS = MqttCredentials(
-    host=HOST, port=MQTT_PORT, username=IOT_USER, password=IOT_PASSWORD, client_id=TOKEN
+    host=HOST,
+    port=8883,
+    username=IOT_USER,
+    password=IOT_PASSWORD,
+    client_id=TOKEN,
+    tls=True,
+    tls_verify=True,
 )
 
 
@@ -79,6 +85,7 @@ class FakeClient:
         self.calls = []
         self.tls = None
         self.tls_insecure = None
+        self.tls_context = None
 
     def username_pw_set(self, username, password):
         self.username = username
@@ -87,6 +94,9 @@ class FakeClient:
     def tls_set(self, cert_reqs=None, **kwargs):
         self.tls = cert_reqs
         self.tls_kwargs = kwargs
+
+    def tls_set_context(self, context):
+        self.tls_context = context
 
     def tls_insecure_set(self, value):
         self.tls_insecure = value
@@ -119,7 +129,8 @@ def _start(handler, devices=DEVICES):
         return client
 
     feed = ZendureMqttFeed(handler, client_factory=factory)
-    feed.start(CREDS, devices)
+    with patch("zendure_client.mqtt_live._verify_zendure_tls_certificate"):
+        feed.start(CREDS, devices)
     return feed, clients[0]
 
 
@@ -138,7 +149,7 @@ def test_password_is_decrypted_and_token_is_the_client_id():
 
 def test_broker_url_scheme_and_port_are_normalized():
     credentials = credentials_from_session(
-        _session(iot_url="mqtts://mqtt-eu.zen-iot.com:8883"), PUB, mqtt_tls=True
+        _session(iot_url="mqtts://mqtt-eu.zen-iot.com:8883"), PUB
     )
     assert credentials is not None
     assert credentials.host == "mqtt-eu.zen-iot.com"
@@ -147,7 +158,9 @@ def test_broker_url_scheme_and_port_are_normalized():
     credentials = credentials_from_session(_session(iot_url="mqtt://mqtt.zen-iot.com:1883"), PUB)
     assert credentials is not None
     assert credentials.host == "mqtt.zen-iot.com"
-    assert credentials.port == 1883
+    assert credentials.port == 8883
+    assert credentials.tls is True
+    assert credentials.tls_verify is True
 
 
 def test_missing_iot_data_gives_no_credentials():
@@ -161,7 +174,7 @@ def test_undecryptable_password_gives_no_credentials():
 
 
 def test_tls_credentials_select_tls_port_and_enable_certificate_verification():
-    credentials = credentials_from_session(_session(), PUB, mqtt_tls=True)
+    credentials = credentials_from_session(_session(), PUB)
     assert credentials is not None
     assert credentials.port == 8883
     assert credentials.tls is True
@@ -189,9 +202,10 @@ def test_verified_tls_start_pins_root_and_keeps_plain_port_available():
     with patch("zendure_client.mqtt_live._verify_zendure_tls_certificate") as verify:
         feed.start(credentials, DEVICES)
     verify.assert_called_once_with(HOST, 8883)
-    assert clients[0].tls == ssl.CERT_REQUIRED
-    assert clients[0].tls_kwargs.get("ca_certs") is not None
-    assert clients[0].tls_insecure is True
+    assert clients[0].tls_context is not None
+    assert clients[0].tls_context.check_hostname is False
+    assert clients[0].tls_context.verify_mode == ssl.CERT_REQUIRED
+    assert clients[0].tls_insecure is False
     assert clients[0].address == (HOST, 8883, KEEPALIVE_S)
 
 
@@ -290,7 +304,7 @@ def test_subscribes_only_to_property_topics_of_supported_devices():
     _, client = _start(lambda *args: None, DEVICES + [DeviceRef(3, 99, "", "pk-x", "dk-x", "")])
     _connect(client)
     assert sorted(client.subscribed) == sorted([METER_TOPIC, SF_TOPIC])
-    assert client.address == (HOST, MQTT_PORT, KEEPALIVE_S)
+    assert client.address == (HOST, MQTT_TLS_PORT, KEEPALIVE_S)
 
 
 def test_topics_with_wildcards_in_keys_are_not_subscribed():
@@ -396,8 +410,9 @@ def test_restart_disconnects_the_previous_client():
         return clients[-1]
 
     feed = ZendureMqttFeed(lambda *args: None, client_factory=factory)
-    feed.start(CREDS, DEVICES)
-    feed.start(CREDS, DEVICES)
+    with patch("zendure_client.mqtt_live._verify_zendure_tls_certificate"):
+        feed.start(CREDS, DEVICES)
+        feed.start(CREDS, DEVICES)
     assert clients[0].calls[-2:] == ["disconnect", "loop_stop"]
 
 
