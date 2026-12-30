@@ -11,9 +11,9 @@
 Eine nur lesende Home-Assistant-Integration, die Messwerte der Zendure-**Cloud** für Dashboards, Verlauf und Automationen bereitstellt.
 Sie nutzt ausschließlich HTTPS-Cloud-Abfragen - kein lokales Geräteprotokoll, kein MQTT und keine Steuerung.
 
-**Release-Status:** `1.0.3` ist das Kandidaten-Release für den stabilen rein lesenden Betrieb. Aktueller Stand und der Unterschied zu diesem lokalen Checkout stehen im [1.0.2-Release-Status](docs/RELEASE_STATUS_1_0_2.de.md); die datierte 1.0.1-Evidenz bleibt in der [1.0-Release-Reifeprüfung](docs/1.0_RELEASE_READINESS.de.md).
+**Release-Status:** `1.0.3` ist das aktuelle stabile rein lesende Release. Der frühere Stand steht im [1.0.2-Release-Status](docs/RELEASE_STATUS_1_0_2.de.md); die datierte 1.0.1-Evidenz bleibt in der [1.0-Release-Reifeprüfung](docs/1.0_RELEASE_READINESS.de.md).
 
-**Stabiles Rein-Lese-Release.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 1.0.2 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
+**Stabiles Rein-Lese-Release.** Die Cloud-Schnittstelle ist nicht offiziell dokumentiert. Release 1.0.3 steht in [`manifest.json`](custom_components/zendure_cloud/manifest.json); die Domain lautet `zendure_cloud`. Lizenz: Apache License 2.0. Keine Zugehörigkeit zu Zendure.
 
 ---
 

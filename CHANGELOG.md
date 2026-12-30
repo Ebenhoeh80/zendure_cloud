@@ -6,8 +6,7 @@
 
 - Removed the MQTT live feed, HEMS binary sensor and live-only `sf_output_power_w`/`sf_charge_power_w` entities after maintainer review because the broker certificate cannot pass hostname verification. The integration now uses HTTPS cloud polling only (`iot_class: cloud_polling`) and has no third-party runtime dependency. Removed entities may leave orphaned entity-registry entries for upgraders; delete them manually.
 - Added WSL setup and test wrappers for repeatable Linux/`fcntl` validation, including Python 3.14 and the compatible HAOS test dependency pin.
-- Added an MQTT feed-generation guard, live-value timeout callbacks, setup-retry diagnostics and migration/dynamic-device/TLS/diagnostic regression coverage.
-- Kept the manifest on the Hassfest-compatible `paho-mqtt>=2.1.0` minimum and pinned `paho-mqtt==2.1.0` only in the isolated WSL test environment; rejected MQTT TLS starts that disable certificate verification.
+- Added setup-retry diagnostics and migration/dynamic-device/diagnostic regression coverage.
 - Added integration-wide 95-percent coverage gates and a release preflight for manifest/tag and localized changelog consistency.
 - Documented read-only scope for the D0 and the HEMS-aware SolarFlow control review. The D0 is explicitly treated as a measuring device without write requests; `socSet`, `minSoc` and `inverseMaxPower` are identified only as future, separate control candidates. No runtime behavior changes.
 - Documentation-only follow-ups for the published `1.0.2`: current release status and a pre-tag preflight checklist.

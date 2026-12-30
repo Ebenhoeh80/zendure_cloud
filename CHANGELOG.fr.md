@@ -5,9 +5,11 @@
 ## [Unreleased]
 
 - Suppression du flux MQTT en direct, du capteur binaire HEMS et des entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` après la revue du mainteneur, car le certificat du broker ne passe pas la vérification du nom d'hôte. L'intégration utilise désormais uniquement l'interrogation HTTPS du cloud (`iot_class: cloud_polling`) et n'a aucune dépendance d'exécution tierce. Les entités supprimées peuvent laisser des entrées orphelines dans le registre des entités ; supprimez-les manuellement.
-- Efforts de documentation du périmètre en lecture seule pour le D0 et revue HEMS-aware du SolarFlow. Aucun changement d'exécution.
-- Runtimes WSL, gates de couverture, cohérence des release files et régressions migration/dynamic-device/TLS préparés.
-- Manifest conservé sur la minimum compatible Hassfest `paho-mqtt>=2.1.0`; `paho-mqtt==2.1.0` est épinglé seulement dans l'environnement WSL de test; démarrage MQTT TLS sans vérification rejeté.
+- Ajout des wrappers WSL pour une validation Linux/`fcntl` reproductible, avec Python 3.14 et le pin de dépendance de test HAOS compatible.
+- Ajout des diagnostics de setup retry et des régressions migration/dynamic-device/diagnostics.
+- Ajout des gates de couverture de 95 % pour toute l'intégration et d'une pré-vérification de release pour la cohérence manifest/tag et des journaux de modifications localisés.
+- Documentation du périmètre en lecture seule pour le D0 et de la revue de contrôle HEMS-aware du SolarFlow. Le D0 est explicitement traité comme un appareil de mesure sans requêtes d'écriture ; `socSet`, `minSoc` et `inverseMaxPower` ne sont identifiés que comme de futurs candidats de contrôle distincts. Aucun changement d'exécution.
+- Suivis documentaires uniquement pour la version publiée `1.0.2` : statut de release actuel et checklist de pré-tag.
 
 ## [1.0.3] - 2026-12-22
 

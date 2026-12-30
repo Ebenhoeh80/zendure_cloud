@@ -5,9 +5,11 @@
 ## [Unreleased]
 
 - Eliminados el feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` tras la revisión del mantenedor, porque el certificado del broker no supera la verificación del nombre de host. La integración usa ahora únicamente consultas HTTPS a la nube (`iot_class: cloud_polling`) y no tiene dependencias de ejecución de terceros. Las entidades eliminadas pueden dejar entradas huérfanas en el registro de entidades; elimínelas manualmente.
-- Documentado el alcance solo de lectura del D0 y la revisión HEMS-aware del SolarFlow. Sin cambios de ejecución.
-- Preparados runtimes WSL, gates de cobertura, consistencia de archivos de release y regresiones migration/dynamic-device/TLS.
-- Manifiesto mantenido con el mínimo compatible con Hassfest `paho-mqtt>=2.1.0`; `paho-mqtt==2.1.0` se fija solo en el entorno WSL de pruebas; arranque MQTT TLS sin verificación rechazado.
+- Añadidos wrappers WSL para validación Linux/`fcntl` repetible, con Python 3.14 y el pin compatible de dependencia de pruebas HAOS.
+- Añadidos diagnostics de setup retry y regresiones de migración/dispositivos dinámicos/diagnostics.
+- Añadidos gates de cobertura del 95 % para toda la integración y una preverificación de release para la coherencia manifest/tag y de registros de cambios localizados.
+- Documentado el alcance solo de lectura del D0 y la revisión HEMS-aware del control SolarFlow. El D0 se trata explícitamente como dispositivo de medición sin peticiones de escritura; `socSet`, `minSoc` e `inverseMaxPower` solo se identifican como futuros candidatos de control separados. Sin cambios de ejecución.
+- Seguimientos solo de documentación para la versión publicada `1.0.2`: estado actual de release y checklist previa al tag.
 
 ## [1.0.3] - 2026-12-22
 
