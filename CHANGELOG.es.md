@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
 - Eliminados el feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` tras la revisión del mantenedor, porque el certificado del broker no supera la verificación del nombre de host. La integración usa ahora únicamente consultas HTTPS a la nube (`iot_class: cloud_polling`) y no tiene dependencias de ejecución de terceros. Las entidades eliminadas pueden dejar entradas huérfanas en el registro de entidades; elimínelas manualmente.
 - Añadidos wrappers WSL para validación Linux/`fcntl` repetible, con Python 3.14 y el pin compatible de dependencia de pruebas HAOS.
 - Añadidos diagnostics de setup retry y regresiones de migración/dispositivos dinámicos/diagnostics.

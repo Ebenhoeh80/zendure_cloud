@@ -11,9 +11,9 @@
 Una integración de Home Assistant solo de lectura que lleva las **mediciones de la nube de Zendure** a paneles, historial y automatizaciones.
 Usa únicamente consultas HTTPS a la nube: ningún protocolo local, MQTT ni control de dispositivos.
 
-**Estado de release:** `1.0.3` es la versión estable actual publicada de solo lectura. El estado anterior está documentado en [el estado de release 1.0.2](docs/RELEASE_STATUS_1_0_2.md); la evidencia datada de 1.0.1 permanece en [la evaluación de preparación 1.0](docs/1.0_RELEASE_READINESS.md).
+**Estado de release:** `2.0.0` es la versión estable actual publicada de solo lectura. El estado anterior está documentado en [el estado de release 1.0.2](docs/RELEASE_STATUS_1_0_2.md); la evidencia datada de 1.0.1 permanece en [la evaluación de preparación 1.0](docs/1.0_RELEASE_READINESS.md).
 
-**Estable de solo lectura.** La interfaz de la nube no está documentada oficialmente. La versión 1.0.3 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
+**Estable de solo lectura.** La interfaz de la nube no está documentada oficialmente. La versión 2.0.0 está declarada en [`manifest.json`](custom_components/zendure_cloud/manifest.json); el dominio es `zendure_cloud`. Licencia: Apache License 2.0. No está afiliada a Zendure.
 
 ---
 

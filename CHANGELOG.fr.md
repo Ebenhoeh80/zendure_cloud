@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
 - Suppression du flux MQTT en direct, du capteur binaire HEMS et des entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` après la revue du mainteneur, car le certificat du broker ne passe pas la vérification du nom d'hôte. L'intégration utilise désormais uniquement l'interrogation HTTPS du cloud (`iot_class: cloud_polling`) et n'a aucune dépendance d'exécution tierce. Les entités supprimées peuvent laisser des entrées orphelines dans le registre des entités ; supprimez-les manuellement.
 - Ajout des wrappers WSL pour une validation Linux/`fcntl` reproductible, avec Python 3.14 et le pin de dépendance de test HAOS compatible.
 - Ajout des diagnostics de setup retry et des régressions migration/dynamic-device/diagnostics.
