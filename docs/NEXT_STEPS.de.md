@@ -2,19 +2,20 @@
 
 > Englische Primärfassung: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Stand: 29.12.2026
+Stand: 30.12.2026
 
 ## Aktueller Stand
 
 - Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w` / `sf_charge_power_w` wurden nach Maintainer-Review entfernt: Das Broker-Zertifikat hat kein öffentliches DNS-SAN, daher ist eine verifizierte Hostnamenprüfung nicht möglich. Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen, hat keine Laufzeit-Abhängigkeit von Drittanbietern und behält `iot_class: cloud_polling`.
 - Bestehende per Cloud abgefragte Entitäten, Gerätesuche, Reauth-Reparatur, dynamische Geräte, Migration und Diagnostics bleiben erhalten und sind regressionsabgedeckt.
 - Entfernte Entitäten können bei Upgrades verwaiste Entity-Registry-Einträge hinterlassen; sie können manuell gelöscht werden. Dies ist in den READMEs dokumentiert.
+- Die Polling-only-Änderung ist über PR #33 auf `main` gemergt (Merge-Commit `8c7c8d6`); alle lokalen und CI-Prüfungen auf dem exakten Baum sind grün. Der HACS-Default-Katalog-PR #16805 erhielt am 30.12.2026 die Review-Antwort mit Live-Post-Readback.
 
-## Priorität 0 — Polling-only-Branch mergen und HACS-Einreichung aktualisieren
+## Priorität 0 — Live-Gate vor jedem Release schließen
 
-1. Den Polling-only-Branch mergen, nachdem alle lokalen und CI-Gates grün sind.
-2. Den HACS-Default-Katalog-PR mit der Review-Antwort aktualisieren (Englisch primär plus deutsche Zusammenfassung) und Live-Post-Readback durchführen.
-3. Keinen Tag und kein Release erstellen, solange kein Vier-Perspektiven-Gremium und kein datierter Live-HAOS-Readback des Kandidatencommits vorliegen.
+1. Das Release im Entwurfsstatus halten: Das Vier-Perspektiven-Gremium vom 30.12.2026 empfiehlt, Tag/Release zurückzuhalten, bis ein datierter Live-HAOS-Readback des Polling-only-Kandidaten vorliegt.
+2. Keinen Tag und kein Release erstellen, solange dieser Live-Readback nicht abgeschlossen ist und kein frisches Gremium den exakten Release-Commit freigibt.
+3. `RELEASING.md` folgen: Das Entfernen von MQTT-Feed und Entitäten ist eine inkompatible Änderung, daher muss die Release-Version Semantic Versioning folgen (Major-Kandidat) und alle lokalisierten Changelog-, README-, `info.md`- und Doku-Fassungen müssen vor dem Tag abgeglichen sein.
 
 ## Priorität 1 — offene Evidenz-Gates schließen
 
