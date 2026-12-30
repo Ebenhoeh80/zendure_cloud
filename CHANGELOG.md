@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
 - Removed the MQTT live feed, HEMS binary sensor and live-only `sf_output_power_w`/`sf_charge_power_w` entities after maintainer review because the broker certificate cannot pass hostname verification. The integration now uses HTTPS cloud polling only (`iot_class: cloud_polling`) and has no third-party runtime dependency. Removed entities may leave orphaned entity-registry entries for upgraders; delete them manually.
 - Added WSL setup and test wrappers for repeatable Linux/`fcntl` validation, including Python 3.14 and the compatible HAOS test dependency pin.
 - Added setup-retry diagnostics and migration/dynamic-device/diagnostic regression coverage.

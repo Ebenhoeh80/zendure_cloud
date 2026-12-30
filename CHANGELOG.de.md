@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
 - MQTT-Live-Feed, HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` nach Maintainer-Review entfernt, weil das Broker-Zertifikat keine Hostnamenprüfung besteht. Die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen (`iot_class: cloud_polling`) und hat keine Laufzeit-Abhängigkeit von Drittanbietern. Entfernte Entitäten können bei Upgrades verwaiste Entity-Registry-Einträge hinterlassen; diese bitte manuell löschen.
 - WSL-Setup- und Testskripte für wiederholbare Linux-/`fcntl`-Prüfung ergänzt, einschließlich Python 3.14 und kompatibler HAOS-Test-Pin.
 - Setup-Retry-Diagnostics sowie Migration-/Dynamic-Device-/Diagnostics-Regressionen ergänzt.
