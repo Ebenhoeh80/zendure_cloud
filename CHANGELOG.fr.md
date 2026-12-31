@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
 - `sf_output_power_w` et `sf_charge_power_w` restaurés depuis les champs de détail HTTPS (`outputPower`/`chargePower`) comme capteurs de diagnostic `hypothesis` désactivés par défaut, car les lectures en direct montraient 0 alors que la batterie signalait une puissance de charge.
 - Ajout des capteurs en lecture seule des limites du système HEMS (`hems_charge_limit_w`, `hems_discharge_limit_w`, `hems_current_limit_a`) depuis `hems/system/detail` sur un appareil HEMS distinct ; les valeurs en direct correspondaient à l'application (limite de charge 1200 W, limite de décharge 800 W, 63 A). Une défaillance HEMS ne bloque pas l'interrogation du compteur ou du SolarFlow. L'ancien capteur binaire MQTT `sf_hems_active` reste indisponible sans équivalent HTTPS confirmé.
 
