@@ -71,6 +71,9 @@ class FakeApi:
     async def solarflow_detail(self, device):
         return SAMPLE_DETAIL
 
+    async def hems_system_details(self):
+        return []
+
 
 async def _setup_entry(hass, entry: MockConfigEntry) -> MockConfigEntry:
     entry.add_to_hass(hass)

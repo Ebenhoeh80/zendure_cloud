@@ -10,6 +10,7 @@ cloud service as the Zendure app. Status: 2.0.0 stable read-only release; the cl
 - **Smart Meter D0:** total power, power per phase, total energy and export, energy today.
 - **SolarFlow 800 Pro2:** battery state of charge and limits, battery temperature, output limit,
   maximum inverter power.
+- **HEMS system:** read-only maximum charge limit, maximum discharge limit and maximum current.
 - **Own and shared devices:** devices shared with your account (guest or family access through the
   home system) are found as well. A guest account works when the system is shared with it.
 - **HTTPS polling only:** values are read from the Zendure cloud by HTTPS polling (60 seconds by

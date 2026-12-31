@@ -54,6 +54,8 @@ SOLARFLOW_MAPPED_FIELDS = frozenset(
         "invOutputPower",
         "chargeAvailPower",
         "dischargeAvailPower",
+        "outputPower",
+        "chargePower",
         "todayEnergy",
         "remainOutTime",
         "remainInputTime",
@@ -178,8 +180,6 @@ SOLARFLOW_IGNORED_FIELDS: dict[str, str] = {
     "solarPower1": REASON_UNCLEAR,
     "solarPower2": REASON_UNCLEAR,
     "energyPower": REASON_UNCLEAR,
-    "outputPower": REASON_UNCLEAR,
-    "chargePower": REASON_UNCLEAR,
     "outputInversePower": REASON_UNCLEAR,
     "aceSolarPower": REASON_UNCLEAR,
     "hyperTmp": REASON_UNCLEAR,
@@ -572,6 +572,22 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
             "maximum discharge power the cloud reports",
         ),
         Measurement(
+            "sf_output_power_w",
+            _num(detail.get("outputPower")),
+            "W",
+            HYPOTHESIS,
+            "HTTPS detail field outputPower; direction not validated, "
+            "zero in fixtures and live reads so far",
+        ),
+        Measurement(
+            "sf_charge_power_w",
+            _num(detail.get("chargePower")),
+            "W",
+            HYPOTHESIS,
+            "HTTPS detail field chargePower; direction not validated, "
+            "zero in fixtures and live reads so far",
+        ),
+        Measurement(
             "sf_today_energy_kwh",
             _num(detail.get("todayEnergy")),
             "Wh",
@@ -644,6 +660,33 @@ def map_solarflow(detail: Mapping[str, Any]) -> list[Measurement]:
     ]
     measurements.extend(_pack_measurements(pack_list))
     return measurements
+
+
+def map_hems_system(detail: Mapping[str, Any]) -> list[Measurement]:
+    """HEMS system limits from hems/system/detail; read-only values, no control."""
+    return [
+        Measurement(
+            "hems_charge_limit_w",
+            _num(detail.get("chargeLimit")),
+            "W",
+            VERIFIED,
+            "hems/system/detail chargeLimit; matched the app display (1200 W) on 2026-12-10",
+        ),
+        Measurement(
+            "hems_discharge_limit_w",
+            _num(detail.get("dischargeLimit")),
+            "W",
+            VERIFIED,
+            "hems/system/detail dischargeLimit; matched the app display (800 W) on 2026-12-10",
+        ),
+        Measurement(
+            "hems_current_limit_a",
+            _num(detail.get("currentLimit")),
+            "A",
+            VERIFIED,
+            "hems/system/detail currentLimit; matched the app display (63 A) on 2026-12-10",
+        ),
+    ]
 
 
 def as_dict(measurements: Iterable[Measurement]) -> dict[str, dict[str, Any]]:

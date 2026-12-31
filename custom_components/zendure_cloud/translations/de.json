@@ -230,6 +230,21 @@
       "sf_fault_level": {
         "name": "Fehlerstufe"
       },
+      "sf_output_power_w": {
+        "name": "Ausgangsleistung"
+      },
+      "sf_charge_power_w": {
+        "name": "Ladeleistung"
+      },
+      "hems_charge_limit_w": {
+        "name": "Maximale Ladegrenze"
+      },
+      "hems_discharge_limit_w": {
+        "name": "Maximale Entladegrenze"
+      },
+      "hems_current_limit_a": {
+        "name": "Maximalstrom"
+      },
       "sf_pack1_soc_percent": {
         "name": "Batterypack 1 Ladestand"
       },

@@ -24,6 +24,7 @@ from .client import (
     DeviceRef,
     Measurement,
     ZendureApi,
+    map_hems_system,
     map_meter,
     map_solarflow,
     parse_spki_base64,
@@ -38,6 +39,7 @@ from .const import (
     DOMAIN,
     MAX_POLL_INTERVAL_S,
     MIN_POLL_INTERVAL_S,
+    MODEL_HEMS,
     MODEL_METER,
     MODEL_SOLARFLOW,
 )
@@ -48,6 +50,7 @@ _LOGGER = logging.getLogger(__name__)
 
 KIND_METER = "meter"
 KIND_SOLARFLOW = "solarflow"
+KIND_HEMS = "hems"
 
 # After a failed detail request, the last values of a device are kept for this long at most.
 DETAIL_MAX_AGE_S = 120
@@ -84,14 +87,14 @@ ENERGY_CHANNELS: tuple[tuple[str, str, tuple[str, ...], str, str], ...] = (
 
 @dataclass
 class DeviceData:
-    device_id: int
+    device_id: int | str
     kind: str
     model: str
     name: str
     values: dict[str, Measurement] = field(default_factory=dict)
 
 
-class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
+class ZendureCoordinator(DataUpdateCoordinator[dict[int | str, DeviceData]]):
     """Fetches all supported devices of the account once per interval."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -114,9 +117,9 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         self._account: str = entry.data[CONF_ACCOUNT]
         self._password: str = entry.data[CONF_PASSWORD]
         self._logged_in = False
-        self._cloud_data: dict[int, DeviceData] = {}
-        self._detail_seen: dict[int, float] = {}
-        self._malformed_devices: set[int] = set()
+        self._cloud_data: dict[int | str, DeviceData] = {}
+        self._detail_seen: dict[int | str, float] = {}
+        self._malformed_devices: set[int | str] = set()
         self._known_refs: dict[int, DeviceRef] = {}
         self._energy = EnergyTotals()
         self._energy_loaded = False
@@ -126,7 +129,7 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
         )
         entry.async_on_unload(self._async_save_energy)
 
-    async def _async_update_data(self) -> dict[int, DeviceData]:
+    async def _async_update_data(self) -> dict[int | str, DeviceData]:
         try:
             if not self._logged_in:
                 await self._async_login()
@@ -157,9 +160,9 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
             raise self._auth_failed() from err
         self._logged_in = True
 
-    async def _async_fetch(self) -> dict[int, DeviceData]:
+    async def _async_fetch(self) -> dict[int | str, DeviceData]:
         previous = self.data or {}
-        result: dict[int, DeviceData] = {}
+        result: dict[int | str, DeviceData] = {}
         if not self._energy_loaded:
             await self._async_load_energy()
         self._seed_known_refs_from_registry()
@@ -230,10 +233,54 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 name=device.name or model,
                 values=values,
             )
+        hems_details = await self._async_hems_details()
+        self._add_hems_devices(hems_details, previous, result)
         if self._energy_loaded:
             self._save_energy_if_due()
         self._cloud_data = dict(result)
         return dict(self._cloud_data)
+
+    async def _async_hems_details(self) -> list[dict[str, Any]] | None:
+        try:
+            return await self._api.hems_system_details()
+        except AuthError:
+            raise
+        except ApiError as err:
+            _LOGGER.debug("HEMS system detail request failed (code %s)", err.code)
+            return None
+
+    def _add_hems_devices(
+        self,
+        details: list[dict[str, Any]] | None,
+        previous: dict[int | str, DeviceData],
+        result: dict[int | str, DeviceData],
+    ) -> None:
+        if details is None:
+            for key, device in previous.items():
+                if device.kind == KIND_HEMS:
+                    self._keep_held_values(key, previous, result)
+            return
+        seen: set[str] = set()
+        for detail in details:
+            system_id = detail.get("id")
+            if system_id is None:
+                continue
+            key = f"hems_{system_id}"
+            values = {measurement.key: measurement for measurement in map_hems_system(detail)}
+            if all(measurement.value is None for measurement in values.values()):
+                continue
+            self._detail_seen[key] = monotonic()
+            seen.add(key)
+            result[key] = DeviceData(
+                device_id=key,
+                kind=KIND_HEMS,
+                model=MODEL_HEMS,
+                name="HEMS System",
+                values=values,
+            )
+        for key, device in previous.items():
+            if device.kind == KIND_HEMS and key not in seen:
+                self._keep_held_values(key, previous, result)
 
     def _seed_known_refs_from_registry(self) -> None:
         """Recover supported device IDs after a cloud-list gap or integration reload.
@@ -273,14 +320,17 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int, DeviceData]]):
                 )
 
     def _keep_held_values(
-        self, device_id: int, previous: dict[int, DeviceData], result: dict[int, DeviceData]
+        self,
+        device_id: int | str,
+        previous: dict[int | str, DeviceData],
+        result: dict[int | str, DeviceData],
     ) -> None:
         seen = self._detail_seen.get(device_id)
         if device_id in previous and seen is not None and monotonic() - seen <= DETAIL_MAX_AGE_S:
             result[device_id] = previous[device_id]
 
     def _energy_measurements(
-        self, device_id: int, values: dict[str, Measurement]
+        self, device_id: int | str, values: dict[str, Measurement]
     ) -> list[Measurement]:
         if not self._energy_loaded:
             # Without the stored totals a total would start at zero; the sensors stay unknown instead.

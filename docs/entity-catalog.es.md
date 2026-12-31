@@ -56,11 +56,15 @@ La cloud informa de cuatro entradas PV (`pvNum` = 4) con los campos `pvPower1` a
 | Identificadores y metadatos | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Identificadores o contadores |
 | Marcas de tiempo | `createTime`, `updateTime` | Todavía no se usan |
 | Duplicados | pack `socLevel` (igual que `electricLevel`), pack `softVersion` (firmware como número, igual que la cadena `version`) | Misma información |
-| Inciertos | `solarPower1`, `solarPower2`, `energyPower`, `outputPower`, `chargePower`, `outputInversePower`, `hyperTmp` | Significado no establecido; cero o sin información en las pruebas |
+| Inciertos | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Significado no establecido; cero o sin información en las pruebas |
 | No presente en este equipo | `gridOffPower2` | El equipo solo tiene una toma fuera de red; el campo siempre es 0 |
 | Campos de texto | nombres, números de serie, datos de red | No son mediciones; nunca se guardan como entidades |
 
-`outputPower` y `chargePower` no se asignan desde el detalle HTTP; figuran arriba entre los campos inciertos.
+`outputPower` y `chargePower` se asignan desde el detalle HTTPS a los sensores `sf_output_power_w` («Potencia de salida») y `sf_charge_power_w` («Potencia de carga») con estado `hypothesis`; son sensores de diagnóstico desactivados por defecto. Las lecturas en vivo y las fixtures mostraban `0` aunque la batería informaba potencia de carga; por tanto, la dirección y el significado práctico no están validados. El antiguo sensor binario MQTT `sf_hems_active` no tiene equivalente HTTPS confirmado y no se proporciona.
+
+## Límites del sistema HEMS
+
+El endpoint de solo lectura `hems/system/detail` proporciona ajustes a nivel de sistema en un dispositivo HEMS separado (`hems_<id>`): `chargeLimit` (límite máximo de carga, W), `dischargeLimit` (límite máximo de descarga, W) y `currentLimit` (corriente máxima, A). En lecturas en vivo `chargeLimit` era 1200 W y `dischargeLimit` 800 W; la app mostró los mismos valores el 2026-12-10 (`currentLimit` 63 A). Son valores de solo lectura; no se envía ninguna petición de control. Un fallo de HEMS no bloquea la consulta del medidor o del SolarFlow.
 
 Los números de serie, las claves del equipo y las direcciones de red nunca se muestran como entidades.
 

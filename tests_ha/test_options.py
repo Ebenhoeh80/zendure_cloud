@@ -53,6 +53,9 @@ class FakeApi:
     async def solarflow_detail(self, device):
         return SF_DETAIL
 
+    async def hems_system_details(self):
+        return []
+
 
 async def _setup_entry(hass) -> MockConfigEntry:
     entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")
@@ -122,6 +125,6 @@ async def test_interval_change_keeps_every_entity(hass, enable_custom_integratio
         )
         await hass.async_block_till_done()
     after = er.async_entries_for_config_entry(registry, entry.entry_id)
-    assert len(before) == 50
+    assert len(before) == 52
     assert len(after) == len(before)
     assert sorted(e.unique_id for e in after) == sorted(e.unique_id for e in before)

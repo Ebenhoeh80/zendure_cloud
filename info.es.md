@@ -8,6 +8,7 @@ Integración de Home Assistant solo de lectura para dispositivos Zendure de tu c
 
 - **Smart Meter D0:** potencia total, potencia por fase, energía total y exportación, energía de hoy.
 - **SolarFlow 800 Pro2:** estado de carga y límites de la batería, temperatura de la batería, límite de salida, potencia máxima del inversor.
+- **Sistema HEMS:** límite máximo de carga, límite máximo de descarga y corriente máxima en solo lectura.
 - **Dispositivos propios y compartidos:** también se encuentran los dispositivos compartidos con tu cuenta (acceso de invitado o acceso familiar a través del sistema del hogar). Una cuenta de invitado funciona cuando el sistema se comparte con ella.
 - **Solo consulta HTTPS:** los valores se leen de la nube de Zendure mediante consultas HTTPS (60 segundos por defecto). La integración no se conecta a ningún broker MQTT.
 - Los valores no confirmados (hipótesis) se crean, pero están desactivados por defecto. Cada sensor tiene el atributo `evidence_status` (`verified`, `derived` o `hypothesis`).

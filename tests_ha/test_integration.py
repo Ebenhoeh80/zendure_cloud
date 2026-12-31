@@ -80,6 +80,9 @@ class FakeApi:
             raise ApiError(500, "server")
         return SF_DETAIL
 
+    async def hems_system_details(self):
+        return []
+
 
 def _patch_api(api_cls=FakeApi):
     return _Both(api_cls)
@@ -647,6 +650,7 @@ EXPECTED_UNIQUE_IDS = sorted(
         "2_sf_cell_max_voltage_v",
         "2_sf_cell_min_voltage_v",
         "2_sf_charge_available_w",
+        "2_sf_charge_power_w",
         "2_sf_dc_output_power_w",
         "2_sf_discharge_available_w",
         "2_sf_fault_level",
@@ -657,6 +661,7 @@ EXPECTED_UNIQUE_IDS = sorted(
         "2_sf_inverter_output_power_w",
         "2_sf_off_grid_w",
         "2_sf_output_limit_w",
+        "2_sf_output_power_w",
         "2_sf_pack_charge_total_kwh",
         "2_sf_pack_discharge_total_kwh",
         "2_sf_pack_input_power_w",
@@ -690,8 +695,8 @@ EXPECTED_UNIQUE_IDS = sorted(
 async def test_setup_keeps_every_entity_and_unique_id(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     entries = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    # 45 static sensor entities plus five pack readings.
-    assert len(entries) == 50
+    # 45 static sensor entities, two restored HTTPS power hypotheses, and five pack readings.
+    assert len(entries) == 52
     assert sorted(e.unique_id for e in entries) == EXPECTED_UNIQUE_IDS
     assert {e.domain for e in entries} == {"sensor"}
     assert not hasattr(entry.runtime_data, "_live_feed")

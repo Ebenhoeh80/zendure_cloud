@@ -56,11 +56,15 @@ Le cloud signale quatre entrées PV (`pvNum` = 4) avec les champs `pvPower1` à 
 | Identifiants et métadonnées | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Identifiants ou compteurs |
 | Horodatages | `createTime`, `updateTime` | Pas encore utilisés |
 | Doublons | pack `socLevel` (identique à `electricLevel`), pack `softVersion` (firmware sous forme de nombre, identique à la chaîne `version`) | Même information |
-| Incertain | `solarPower1`, `solarPower2`, `energyPower`, `outputPower`, `chargePower`, `outputInversePower`, `hyperTmp` | Signification non établie ; nul ou sans information dans les tests |
+| Incertain | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Signification non établie ; nul ou sans information dans les tests |
 | Absent de cet appareil | `gridOffPower2` | L'appareil n'a qu'une prise hors réseau ; le champ est toujours à 0 |
 | Champs texte | noms, numéros de série, données réseau | Pas des mesures ; jamais enregistrés comme entités |
 
-`outputPower` et `chargePower` ne sont pas associés depuis le détail HTTP ; ils figurent ci-dessus parmi les champs incertains.
+`outputPower` et `chargePower` sont associés depuis le détail HTTPS aux capteurs `sf_output_power_w` (« Puissance de sortie ») et `sf_charge_power_w` (« Puissance de charge ») avec le statut `hypothesis` ; ce sont des capteurs de diagnostic désactivés par défaut. Les lectures en direct et les fixtures montraient `0` alors que la batterie signalait une puissance de charge ; la direction et la signification pratique ne sont donc pas validées. L'ancien capteur binaire MQTT `sf_hems_active` n'a pas d'équivalent HTTPS confirmé et n'est pas fourni.
+
+## Limites du système HEMS
+
+L'endpoint en lecture seule `hems/system/detail` fournit des réglages système sur un appareil HEMS distinct (`hems_<id>`) : `chargeLimit` (limite de charge maximale, W), `dischargeLimit` (limite de décharge maximale, W) et `currentLimit` (courant maximal, A). `chargeLimit` valait 1200 W et `dischargeLimit` 800 W lors des lectures en direct ; l'application affichait les mêmes valeurs le 2026-12-10 (`currentLimit` 63 A). Ce sont des valeurs en lecture seule ; aucune demande de contrôle n'est envoyée. Une défaillance HEMS ne bloque pas l'interrogation du compteur ou du SolarFlow.
 
 Les numéros de série, les clés d'appareil et les adresses réseau ne sont jamais exposés comme entités.
 

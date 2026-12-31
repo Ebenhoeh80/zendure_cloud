@@ -44,6 +44,9 @@ class FakeApi:
     async def solarflow_detail(self, device):
         return SNAPSHOT["solarflow_detail"]
 
+    async def hems_system_details(self):
+        return []
+
 
 async def _setup_entry(hass) -> MockConfigEntry:
     entry = MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1")

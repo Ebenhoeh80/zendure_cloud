@@ -184,6 +184,45 @@ async def test_guest_sees_devices_of_shared_home_and_duplicates_are_merged():
     assert {d.device_id: d.is_meter or d.is_solarflow for d in devices} == {7: True, 9: True}
 
 
+async def test_hems_system_details_reads_detail_for_each_system():
+    systems = {"code": 200, "data": [{"id": 101}, {"id": "home-2"}]}
+
+    async def detail(request: web.Request) -> web.Response:
+        body = await request.json()
+        return web.json_response(
+            {
+                "code": 200,
+                "data": {
+                    "id": body["id"],
+                    "chargeLimit": 1200,
+                    "dischargeLimit": 800,
+                    "currentLimit": 63,
+                },
+            }
+        )
+
+    routes = {"hems/system/list": _json(systems), "hems/system/detail": detail}
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        details = await api.hems_system_details()
+    assert [d["id"] for d in details] == [101, "home-2"]
+    assert details[0]["chargeLimit"] == 1200
+
+
+async def test_hems_system_details_rejects_malformed_detail():
+    routes = {
+        "hems/system/list": _json({"code": 200, "data": [{"id": "home-1"}]}),
+        "hems/system/detail": _json({"code": 200, "data": [1]}),
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with pytest.raises(ApiError) as ctx:
+            await api.hems_system_details()
+    assert ctx.value.code is None
+
+
 def test_device_ref_classification():
     meter = DeviceRef(1, 25, "D", "p", "d", "")
     sf = DeviceRef(2, 22, "O", "p", "d", "")

@@ -74,7 +74,7 @@ No se admite protocolo local, escritura en la nube, conexiones MQTT ni control d
 - No se usa acceso local a los dispositivos.
 - Las sesiones de la app y el uso compartido pueden afectar al inicio de sesión; véase **Cuentas y app de Zendure**.
 - Cuando **Añadir a HEMS** está desactivado en la app de Zendure, las listas de cuenta o de sistema pueden omitir temporalmente el SolarFlow. Las entradas existentes del registro de Home Assistant se conservan y el endpoint de detalle solo de lectura se consulta directamente.
-- La integración usa únicamente consultas HTTPS a la nube y no se conecta al broker MQTT de Zendure. Si usó una versión anterior con valores MQTT en vivo, las entidades eliminadas (`sf_hems_active`, `sf_output_power_w`, `sf_charge_power_w`) ya no se proporcionan; puede eliminar las entradas sobrantes del registro de entidades.
+- La integración usa únicamente consultas HTTPS a la nube y no se conecta al broker MQTT de Zendure. `sf_output_power_w` y `sf_charge_power_w` vuelven a proporcionarse desde campos de detalle HTTPS como sensores `hypothesis`, desactivados por defecto. El antiguo sensor binario MQTT `sf_hems_active` sigue sin proporcionarse porque no existe un equivalente HTTPS confirmado; puede eliminar su entrada sobrante del registro de entidades.
 
 ---
 
@@ -184,7 +184,8 @@ Los nombres de las entidades provienen de las traducciones de la integración. L
 | Salida y límites de SolarFlow | Potencia de entrada CA, límite de salida, potencia máxima del inversor, número de entradas PV | `derived` | sí |
 | SolarFlow, verificado o derivado | Salida a la casa (`verified`), toma fuera de red (`derived`, comparación de potencia pendiente), potencia FV total, entradas PV 1 y 3 (`verified`), entradas PV 2 y 4 (`derived`, solo 0 W) | `verified`, `derived` | sí |
 | SolarFlow, total de energía FV | Total de energía FV (calculado): suma de las cuatro entradas FV | `derived` | sí |
-| SolarFlow, no verificado | Potencia de la batería (suma), salida AC y DC, tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
+| SolarFlow, no verificado | Potencia de la batería (suma), salida AC y DC, potencia de salida/carga restaurada (HTTPS), tiempo de salida restante, energía del día (Wh), códigos de estado | `hypothesis` | no |
+| Sistema HEMS | Límite máximo de carga (`chargeLimit`, en vivo 1200 W), límite máximo de descarga (`dischargeLimit`, en vivo 800 W), corriente máxima (`currentLimit`, en vivo 63 A) | `verified` | sí |
 
 La potencia FV total (`solarInputPower`, `sf_pv_power_w`) está verificada mediante una comparación aproximadamente simultánea el 2026-12-11 hacia las 09:15: la app mostró 266 W y la entidad directa de Home Assistant 270 W (recorder a las 09:15:10). Está activada por defecto en instalaciones nuevas; las entradas existentes del registro conservan su ajuste. Esto no verifica la energía FV calculada ni resuelve la anterior discrepancia de 11 W con los canales.
 

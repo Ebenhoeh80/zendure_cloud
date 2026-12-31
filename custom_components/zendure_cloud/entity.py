@@ -11,7 +11,7 @@ from .const import DOMAIN, MANUFACTURER
 from .coordinator import DeviceData, ZendureCoordinator
 
 
-def make_unique_id(device_id: int, key: str) -> str:
+def make_unique_id(device_id: int | str, key: str) -> str:
     return f"{device_id}_{key}"
 
 

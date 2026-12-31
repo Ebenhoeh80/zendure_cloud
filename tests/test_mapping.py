@@ -5,6 +5,7 @@ import unittest
 from tests import _client  # noqa: F401  (loads the library)
 from zendure_client.mapping import (
     as_dict,
+    map_hems_system,
     map_meter,
     map_solarflow,
 )
@@ -282,6 +283,40 @@ class SolarflowMappingTest(unittest.TestCase):
         self.assertEqual(values["sf_remaining_input_min"]["status"], "hypothesis")
         self.assertEqual(values["sf_pack_num"]["value"], 2)
         self.assertEqual(values["sf_pack_num"]["status"], "derived")
+
+    def test_restored_power_fields_are_mapped_from_https_as_hypotheses(self):
+        detail = dict(_load()["solarflow_detail"])
+        detail["outputPower"] = 123
+        detail["chargePower"] = "45"
+        values = as_dict(map_solarflow(detail))
+        self.assertEqual(values["sf_output_power_w"]["value"], 123.0)
+        self.assertEqual(values["sf_output_power_w"]["unit"], "W")
+        self.assertEqual(values["sf_output_power_w"]["status"], "hypothesis")
+        self.assertEqual(values["sf_charge_power_w"]["value"], 45.0)
+        self.assertEqual(values["sf_charge_power_w"]["unit"], "W")
+        self.assertEqual(values["sf_charge_power_w"]["status"], "hypothesis")
+
+
+class HemsSystemMappingTest(unittest.TestCase):
+    def test_hems_limits_are_verified_and_scaled_in_their_units(self):
+        values = as_dict(
+            map_hems_system({"chargeLimit": 1200, "dischargeLimit": 800, "currentLimit": 63})
+        )
+        self.assertEqual(values["hems_charge_limit_w"]["value"], 1200.0)
+        self.assertEqual(values["hems_charge_limit_w"]["unit"], "W")
+        self.assertEqual(values["hems_charge_limit_w"]["status"], "verified")
+        self.assertEqual(values["hems_discharge_limit_w"]["value"], 800.0)
+        self.assertEqual(values["hems_discharge_limit_w"]["unit"], "W")
+        self.assertEqual(values["hems_discharge_limit_w"]["status"], "verified")
+        self.assertEqual(values["hems_current_limit_a"]["value"], 63.0)
+        self.assertEqual(values["hems_current_limit_a"]["unit"], "A")
+        self.assertEqual(values["hems_current_limit_a"]["status"], "verified")
+
+    def test_missing_or_invalid_hems_values_are_none(self):
+        values = as_dict(map_hems_system({"chargeLimit": True, "dischargeLimit": None}))
+        self.assertIsNone(values["hems_charge_limit_w"]["value"])
+        self.assertIsNone(values["hems_discharge_limit_w"]["value"])
+        self.assertIsNone(values["hems_current_limit_a"]["value"])
 
 
 class FieldCoverageTest(unittest.TestCase):
