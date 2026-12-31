@@ -56,11 +56,15 @@ The cloud reports four PV inputs (`pvNum` = 4) with the fields `pvPower1` to `pv
 | Identifiers and metadata | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Identifiers or counters |
 | Timestamps | `createTime`, `updateTime` | Not used yet |
 | Duplicates | pack `socLevel` (same as `electricLevel`), pack `softVersion` (firmware as a number, same as the string `version`) | Same information |
-| Unclear | `solarPower1`, `solarPower2`, `energyPower`, `outputPower`, `chargePower`, `outputInversePower`, `hyperTmp` | Meaning not established; zero or without information in the tests |
+| Unclear | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Meaning not established; zero or without information in the tests |
 | Not present on this device | `gridOffPower2` | Device has one off-grid outlet only; field always 0 |
 | Text fields | names, serial numbers, network data | Not measurements; never stored as entities |
 
-`outputPower` and `chargePower` are not mapped from the HTTP detail; they are listed as unclear fields above.
+`outputPower` and `chargePower` are mapped from the HTTPS detail to `sf_output_power_w` ("Output power") and `sf_charge_power_w` ("Charge power") as `hypothesis`, diagnostic sensors disabled by default. Live reads and fixtures showed `0` even while the battery reported charging power, so direction and practical meaning are not validated. The removed MQTT binary sensor `sf_hems_active` has no confirmed HTTPS equivalent and is not provided.
+
+## HEMS system limits
+
+The read-only `hems/system/detail` endpoint provides system-level settings on a separate HEMS device (`hems_<id>`): `chargeLimit` (maximum charge limit, W), `dischargeLimit` (maximum discharge limit, W) and `currentLimit` (maximum current, A). `chargeLimit` was 1200 W and `dischargeLimit` 800 W in live reads; the app showed the same values on 2026-12-10 (`currentLimit` 63 A). They are read-only values; no control request is sent. HEMS failures do not block meter or SolarFlow polling.
 
 Serial numbers, device keys and network addresses are never exposed as entities.
 

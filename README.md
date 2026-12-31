@@ -73,7 +73,7 @@ No local protocol, cloud write operation, MQTT connection or device control is s
 - No local access to devices is used.
 - The app session and account sharing behavior can affect sign-in; see **Accounts and the Zendure app** below.
 - When **Add to HEMS** is disabled in the Zendure app, account/device discovery lists may temporarily omit the SolarFlow. Existing HA device-registry entries are kept and the read-only detail endpoint is polled directly so the entities remain available while direct detail access continues to work.
-- The integration uses HTTPS cloud polling only and does not connect to the Zendure MQTT broker. If you used an earlier release with MQTT live values, the removed entities (`sf_hems_active`, `sf_output_power_w`, `sf_charge_power_w`) are no longer provided; you can delete leftover entity registry entries.
+- The integration uses HTTPS cloud polling only and does not connect to the Zendure MQTT broker. `sf_output_power_w` and `sf_charge_power_w` are provided again from HTTPS detail fields as `hypothesis` sensors, disabled by default. The removed MQTT binary sensor `sf_hems_active` is still not provided because no confirmed HTTPS equivalent exists; you can delete its leftover entity registry entry.
 
 ---
 
@@ -183,7 +183,8 @@ Entity names come from the integration's translations. The full list is in [docs
 | SolarFlow output and limits | AC input power, output limit, maximum inverter power, number of PV inputs | `derived` | yes |
 | SolarFlow, verified or derived | Output to home (`verified`), off-grid outlet (`derived`, power comparison open), PV total power, PV inputs 1 and 3 (`verified`), PV inputs 2 and 4 (`derived`, 0 W only) | `verified`, `derived` | yes |
 | SolarFlow PV energy total | PV energy total (calculated): sum of the four PV inputs | `derived` | yes |
-| SolarFlow, unverified | Battery power (sum), AC and DC output, remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| SolarFlow, unverified | Battery power (sum), AC and DC output, restored output/charge power (HTTPS), remaining output time, energy of the day (Wh), state codes | `hypothesis` | no |
+| HEMS system | Maximum charge limit (`chargeLimit`, live 1200 W), maximum discharge limit (`dischargeLimit`, live 800 W), maximum current (`currentLimit`, live 63 A) | `verified` | yes |
 
 PV total power (`solarInputPower`, `sf_pv_power_w`) is verified against one approximate comparison on 2026-12-11 around 09:15: the app showed 266 W and the direct Home Assistant entity 270 W (recorder at 09:15:10). It is enabled by default for new installations; existing registry entries keep their setting. This does not verify the calculated PV energy total or resolve the earlier 11 W discrepancy with the channels.
 

@@ -54,6 +54,9 @@ class FakeApi:
     async def solarflow_detail(self, device):
         return SF_DETAIL
 
+    async def hems_system_details(self):
+        return []
+
 
 class _PatchedApi:
     def __enter__(self):

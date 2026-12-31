@@ -10,6 +10,7 @@ Cloud-Dienst wie die Zendure-App. Status: 2.0.0 stabiles rein lesendes Release; 
 - **Smart Meter D0:** Gesamtleistung, Leistung je Phase, Gesamtenergie und Einspeisung, Energie heute.
 - **SolarFlow 800 Pro2:** Akku-Ladestand und Grenzen, Akku-Temperatur, Ausgangsgrenze,
   maximale Wechselrichterleistung.
+- **HEMS-System:** rein lesende maximale Ladegrenze, maximale Entladegrenze und Maximalstrom.
 - **Eigene und freigegebene Geräte:** Geräte, die für dein Konto freigegeben sind (Gast- oder
   Familienzugang über das Home-System), werden ebenfalls gefunden. Ein Gastkonto funktioniert, wenn
   die Anlage ihm freigegeben ist.

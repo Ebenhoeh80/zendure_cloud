@@ -8,6 +8,7 @@ from .mapping import (
     MAX_PACKS,
     VERIFIED,
     Measurement,
+    map_hems_system,
     map_meter,
     map_solarflow,
 )
@@ -26,6 +27,7 @@ __all__ = [
     "MAX_PACKS",
     "VERIFIED",
     "Measurement",
+    "map_hems_system",
     "map_meter",
     "map_solarflow",
 ]

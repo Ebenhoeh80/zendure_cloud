@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- Restaurados `sf_output_power_w` y `sf_charge_power_w` desde campos de detalle HTTPS (`outputPower`/`chargePower`) como sensores de diagnóstico `hypothesis` desactivados por defecto, porque las lecturas en vivo mostraban 0 aunque la batería informaba potencia de carga.
+- Añadidos sensores de solo lectura de límites del sistema HEMS (`hems_charge_limit_w`, `hems_discharge_limit_w`, `hems_current_limit_a`) desde `hems/system/detail` en un dispositivo HEMS separado; los valores en vivo coincidían con la app (límite de carga 1200 W, límite de descarga 800 W, 63 A). Un fallo de HEMS no bloquea la consulta del medidor o del SolarFlow. El antiguo sensor binario MQTT `sf_hems_active` sigue sin estar disponible sin un equivalente HTTPS confirmado.
+
 ## [2.0.0] - 2026-12-30
 
 - Eliminados el feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` tras la revisión del mantenedor, porque el certificado del broker no supera la verificación del nombre de host. La integración usa ahora únicamente consultas HTTPS a la nube (`iot_class: cloud_polling`) y no tiene dependencias de ejecución de terceros. Las entidades eliminadas pueden dejar entradas huérfanas en el registro de entidades; elimínelas manualmente.

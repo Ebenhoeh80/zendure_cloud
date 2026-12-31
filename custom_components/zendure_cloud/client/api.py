@@ -274,6 +274,17 @@ class ZendureApi:
             raise ApiError(None, "unexpected response data")
         return [s["id"] for s in systems if isinstance(s, dict) and s.get("id") is not None]
 
+    async def hems_system_details(self) -> list[dict[str, Any]]:
+        """Read the visible home systems with their details (read-only limits)."""
+        session = self._require()
+        details: list[dict[str, Any]] = []
+        for system_id in await self._home_system_ids(session):
+            payload = await self._post(
+                PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+            )
+            details.append(_detail_data(payload))
+        return details
+
     async def solarflow_detail(self, device: DeviceRef) -> dict[str, Any]:
         session = self._require()
         payload = await self._post(

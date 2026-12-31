@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+- `sf_output_power_w` et `sf_charge_power_w` restaurés depuis les champs de détail HTTPS (`outputPower`/`chargePower`) comme capteurs de diagnostic `hypothesis` désactivés par défaut, car les lectures en direct montraient 0 alors que la batterie signalait une puissance de charge.
+- Ajout des capteurs en lecture seule des limites du système HEMS (`hems_charge_limit_w`, `hems_discharge_limit_w`, `hems_current_limit_a`) depuis `hems/system/detail` sur un appareil HEMS distinct ; les valeurs en direct correspondaient à l'application (limite de charge 1200 W, limite de décharge 800 W, 63 A). Une défaillance HEMS ne bloque pas l'interrogation du compteur ou du SolarFlow. L'ancien capteur binaire MQTT `sf_hems_active` reste indisponible sans équivalent HTTPS confirmé.
+
 ## [2.0.0] - 2026-12-30
 
 - Suppression du flux MQTT en direct, du capteur binaire HEMS et des entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` après la revue du mainteneur, car le certificat du broker ne passe pas la vérification du nom d'hôte. L'intégration utilise désormais uniquement l'interrogation HTTPS du cloud (`iot_class: cloud_polling`) et n'a aucune dépendance d'exécution tierce. Les entités supprimées peuvent laisser des entrées orphelines dans le registre des entités ; supprimez-les manuellement.

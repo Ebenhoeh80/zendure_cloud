@@ -25,7 +25,13 @@ from homeassistant.util import dt as dt_util
 
 from . import ZendureConfigEntry
 from .client import DERIVED, HYPOTHESIS, MAX_PACKS, VERIFIED
-from .coordinator import KIND_METER, KIND_SOLARFLOW, DeviceData, ZendureCoordinator
+from .coordinator import (
+    KIND_HEMS,
+    KIND_METER,
+    KIND_SOLARFLOW,
+    DeviceData,
+    ZendureCoordinator,
+)
 from .entity import ZendureEntity, make_unique_id
 
 PARALLEL_UPDATES = 0
@@ -250,6 +256,13 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     _plain("sf_pack_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _plain("sf_grid_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _plain("sf_fault_level", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    # Restored removed MQTT entities from HTTPS detail fields; direction still unconfirmed.
+    _power("sf_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    _power("sf_charge_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
+    # HEMS system limits from hems/system/detail (read-only, app-confirmed).
+    _power("hems_charge_limit_w", KIND_HEMS, VERIFIED, DIAG),
+    _power("hems_discharge_limit_w", KIND_HEMS, VERIFIED, DIAG),
+    _current("hems_current_limit_a", KIND_HEMS, VERIFIED, DIAG),
 ) + tuple(
     description
     for pack_number in range(1, MAX_PACKS + 1)

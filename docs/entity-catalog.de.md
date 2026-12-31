@@ -56,11 +56,15 @@ Die Cloud meldet vier PV-Eingänge (`pvNum` = 4) mit den Feldern `pvPower1` bis 
 | Kennungen und Metadaten | `productType`, `bindId`, `clusterId`, `version`, `isDeleted` | Kennungen oder Zähler |
 | Zeitstempel | `createTime`, `updateTime` | Noch nicht genutzt |
 | Doppelte Werte | Pack-`socLevel` (gleich wie `electricLevel`), Pack-`softVersion` (Firmware als Zahl, gleich wie die Zeichenkette `version`) | Gleiche Information |
-| Unklar | `solarPower1`, `solarPower2`, `energyPower`, `outputPower`, `chargePower`, `outputInversePower`, `hyperTmp` | Bedeutung nicht gesichert; im Test null oder ohne Aussage |
+| Unklar | `solarPower1`, `solarPower2`, `energyPower`, `outputInversePower`, `hyperTmp` | Bedeutung nicht gesichert; im Test null oder ohne Aussage |
 | Am Gerät nicht vorhanden | `gridOffPower2` | Das Gerät hat nur eine Off-Grid-Steckdose; das Feld ist immer 0 |
 | Textfelder | Namen, Seriennummern, Netzwerkdaten | Keine Messwerte; werden nie als Entitäten gespeichert |
 
-`outputPower` und `chargePower` werden aus der HTTP-Detailabfrage nicht zugeordnet; sie sind oben unter den unklaren Feldern aufgeführt.
+`outputPower` und `chargePower` werden aus der HTTPS-Detailabfrage den Sensoren `sf_output_power_w` ("Ausgangsleistung") und `sf_charge_power_w` ("Ladeleistung") als `hypothesis` zugeordnet; sie sind Diagnose-Sensoren und standardmäßig deaktiviert. Live-Ablesungen und Fixtures zeigten `0`, obwohl der Akku Ladungsleistung meldete; Richtung und praktische Bedeutung sind daher nicht validiert. Der entfernte MQTT-Binärsensor `sf_hems_active` hat kein bestätigtes HTTPS-Äquivalent und wird nicht bereitgestellt.
+
+## HEMS-Systemgrenzen
+
+Der rein lesende Endpunkt `hems/system/detail` liefert Systemeinstellungen auf einem separaten HEMS-Gerät (`hems_<id>`): `chargeLimit` (maximale Ladegrenze, W), `dischargeLimit` (maximale Entladegrenze, W) und `currentLimit` (Maximalstrom, A). `chargeLimit` war 1200 W und `dischargeLimit` 800 W in Live-Ablesungen; die App zeigte am 2026-12-10 dieselben Werte (`currentLimit` 63 A). Es sind rein lesende Werte; es wird keine Steuerungsanfrage gesendet. HEMS-Fehler blockieren die Abfrage von Zähler oder SolarFlow nicht.
 
 Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten angezeigt.
 

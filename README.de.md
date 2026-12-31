@@ -74,7 +74,7 @@ Ein lokales Protokoll, Cloud-Schreibzugriffe, MQTT-Verbindungen oder Gerätesteu
 - Kein lokaler Gerätzugriff.
 - App-Sitzungen und Kontofreigaben können die Anmeldung beeinflussen; siehe **Konten und die Zendure-App**.
 - Wenn **Zum HEMS hinzufügen** in der Zendure-App deaktiviert ist, können Konto-/Gerätelisten den SolarFlow vorübergehend nicht auflisten. Bestehende Einträge im Home-Assistant-Geräteregister bleiben erhalten und der rein lesende Detail-Endpunkt wird direkt abgefragt, solange dieser Zugriff weiterhin funktioniert.
-- Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen und verbindet sich nicht mit dem Zendure-MQTT-Broker. Wer eine frühere Version mit MQTT-Livewerten genutzt hat: Die entfernten Entitäten (`sf_hems_active`, `sf_output_power_w`, `sf_charge_power_w`) werden nicht mehr bereitgestellt; übrig gebliebene Entitätsregister-Einträge können gelöscht werden.
+- Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen und verbindet sich nicht mit dem Zendure-MQTT-Broker. `sf_output_power_w` und `sf_charge_power_w` werden wieder aus HTTPS-Detailfeldern als `hypothesis`-Sensoren bereitgestellt und sind standardmäßig deaktiviert. Der entfernte MQTT-Binärsensor `sf_hems_active` wird weiterhin nicht bereitgestellt, weil kein bestätigtes HTTPS-Äquivalent existiert; sein übrig gebliebener Entitätsregister-Eintrag kann gelöscht werden.
 
 ---
 
@@ -184,7 +184,8 @@ Die Entitätennamen stammen aus den Übersetzungen der Integration. Die vollstä
 | SolarFlow-Ausgang und Grenzen | AC-Eingangsleistung, Ausgangsgrenze, maximale Wechselrichterleistung, Anzahl PV-Eingänge | `derived` | ja |
 | SolarFlow, verifiziert oder abgeleitet | Ausgang zum Haus (`verified`), Off-Grid-Steckdose (`derived`, Leistungsvergleich offen), PV-Gesamtleistung, PV-Eingänge 1 und 3 (`verified`), PV-Eingänge 2 und 4 (`derived`, nur 0 W) | `verified`, `derived` | ja |
 | SolarFlow, PV-Energie gesamt | PV-Energie gesamt (berechnet): Summe der vier PV-Eingänge | `derived` | ja |
-| SolarFlow, nicht bestätigt | Akku-Leistung (Summe), AC- und DC-Ausgang, verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| SolarFlow, nicht bestätigt | Akku-Leistung (Summe), AC- und DC-Ausgang, wiederhergestellte Ausgangs-/Ladeleistung (HTTPS), verbleibende Ausgangszeit, Energie heute (Wh), Zustandscodes | `hypothesis` | nein |
+| HEMS-System | Maximale Ladegrenze (`chargeLimit`, live 1200 W), maximale Entladegrenze (`dischargeLimit`, live 800 W), Maximalstrom (`currentLimit`, live 63 A) | `verified` | ja |
 
 Die PV-Gesamtleistung (`solarInputPower`, `sf_pv_power_w`) ist anhand eines ungefähr zeitgleichen Vergleichs am 2026-12-11 gegen 09:15 verifiziert: Die App zeigte 266 W, die direkte Home-Assistant-Entität 270 W (Recorder um 09:15:10). Bei Neuinstallationen ist sie standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Das bestätigt weder die berechnete PV-Energie noch löst es die frühere 11-W-Abweichung zu den Kanälen auf.
 
