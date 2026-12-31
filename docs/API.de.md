@@ -62,7 +62,7 @@ Die Pfade sind relativ zur Basis-URL. Die gelesenen Felder stehen in diesem Absc
 | `auth/app/token` | Anmeldung mit Konto und Passwort. | Konto, Passwort, App-Typ `Android`, Grant-Typ `password`, leerer Mandant. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Gleiche Anfrage für jeden Kontotyp. Kein eigener Codepfad. |
 | `productModule/device/queryDeviceListByConsumerId` | Geräte des Kontos. | Kein Körper. | Listeneinträge: `id`, `productType`, `standard`, `productKey`, `deviceKey` und eines von `name`, `deviceName`, `productName`. | Nicht separat beobachtet. Die Ergebnisse werden mit dem geteilten Pfad über die Geräte-ID zusammengeführt. |
 | `hems/system/list` | Heimsysteme, erste Seite. | `pageNum` 1, `pageSize` 50. | `records` (oder die Liste selbst): `id` jedes Systems. | Findet Systeme, die mit dem Konto geteilt sind. Maintainer-Test auf einer Live-Instanz: Gast- und Hauptkonto sehen dasselbe System. Im Repository nicht reproduzierbar. |
-| `hems/system/detail` | Geräte eines Heimsystems. | `id` (System-ID). | `deviceList`: `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` und Namensfelder. | Wie oben: im Maintainer-Test dieselben Geräte-IDs. |
+| `hems/system/detail` | Geräte und Einstellungen eines Heimsystems. | `id` (System-ID). | `id`, `chargeLimit`, `dischargeLimit`, `currentLimit` und `deviceList`: `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` und Namensfelder. | Wie oben: im Maintainer-Test dieselben Geräte-IDs. |
 | `device/solarFlow/detail` | Werte eines SolarFlow-Geräts. | `deviceId`. | Felder in Abschnitt 5. | Mit der Geräte-ID angefragt, für geteilte wie für eigene Geräte. Im Maintainer-Test als funktionierend für geteilte Geräte berichtet. Im Repository ist keine Antwort festgehalten (unbestätigt). |
 | `device/ct/circuit/detail` | Werte eines Smart Meters. | `deviceId`. | `totalPower`, `totalActiveEnergy`, `totalReverseEnergy`, `circuits` (Abschnitt 5). | Wie oben (unbestätigt). |
 
@@ -95,6 +95,8 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `packDataList[].maxTemp` | Durch 10 geteilt, angezeigt als °C. Höchster Wert über alle Packs. | `sf_pack_temperature_c` | abgeleitet (Einheit aus der lokalen Offset-Formel plausibel, nicht per App bestätigt) |
 | `outputLimit` | W | `sf_output_limit_w` | abgeleitet |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | abgeleitet |
+| `outputPower` | W | `sf_output_power_w` | hypothesis (am 31.12.2026 aus HTTPS wiederhergestellt; Live-Wert 0 während Ladung; Diagnose und standardmäßig deaktiviert) |
+| `chargePower` | W | `sf_charge_power_w` | hypothesis (am 31.12.2026 aus HTTPS wiederhergestellt; Live-Wert 0 während Ladung; Diagnose und standardmäßig deaktiviert) |
 | `pvNum` | Anzahl | `sf_pv_num` | abgeleitet |
 | `solarInputPower` | W | `sf_pv_power_w` | verifiziert (ein ungefähr zeitgleicher App-Vergleich am 2026-12-11 gegen 09:15: 266 W gegen direkte Entität 270 W; Recorder 09:15:10) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verifiziert (eine App-Ablesung, 2026-12-11) |
@@ -127,6 +129,17 @@ Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/
 | `packDataList[n].batcur` | Signierter 16-Bit-Rohwert geteilt durch 10, in A | `sf_pack<n>_current_a` | abgeleitet |
 | `packDataList[n].state` | 0 Standby, 1 Laden, 2 Entladen | `sf_pack<n>_state` | abgeleitet |
 | `packDataList[n].heatState` | 0 aus, 1 an | `sf_pack<n>_heat_state` | abgeleitet |
+
+### HEMS-System (`hems/system/detail`)
+
+| Feld | Rohe Einheit und Skalierung | Entitätsschlüssel | Status |
+|---|---|---|---|
+| `id` | System-ID zur Zuordnung des HEMS-Geräts | keine (nur Geräteidentifikator; keine Entität) | in der Live-Detailantwort verifiziert |
+| `chargeLimit` | W | `hems_charge_limit_w` | verifiziert (live 1200 W; entspricht der App-Ablesung vom 2026-12-10) |
+| `dischargeLimit` | W | `hems_discharge_limit_w` | verifiziert (live 800 W; entspricht der App-Ablesung vom 2026-12-10) |
+| `currentLimit` | A | `hems_current_limit_a` | verifiziert (live 63 A; entspricht der App-Ablesung vom 2026-12-10) |
+
+Die HEMS-Listenzusammenfassung enthält Nullwerte; die Integration liest diese Felder aus `hems/system/detail`. Nur diese drei Einstellungen werden als rein lesende Diagnosesensoren auf einem separaten HEMS-Gerät bereitgestellt; keine Identifikatoren, Tarif-, Standort- oder Schreibpfade werden exponiert.
 
 Der SolarFlow-AC-Eingang ist bei Neuinstallationen standardmäßig aktiv; bestehende Registereinträge behalten ihre Einstellung. Die Messsteckdose zeigt in beiden Richtungen positive Werte; die eine Ladebeobachtung bestätigt keine weiteren Betriebsarten.
 

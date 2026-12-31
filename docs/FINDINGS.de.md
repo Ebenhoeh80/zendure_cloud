@@ -1,6 +1,6 @@
 # Erkenntnisse: was die Zendure-Cloud-Daten zeigen
 
-> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen.
+> **Historische Evidenz:** Diese Seite dokumentiert den Stand zum ursprünglichen Datum. Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w`/`sf_charge_power_w` wurden am 2026-12-29 entfernt; die Integration nutzt jetzt ausschließlich HTTPS-Cloud-Abfragen. Nachtrag 31.12.2026: `sf_output_power_w` und `sf_charge_power_w` werden aus HTTPS-Detailfeldern (`outputPower`/`chargePower`) als standardmäßig deaktivierte `hypothesis`-Diagnosesensoren wiederhergestellt; die rein lesenden HEMS-Grenzen (`chargeLimit`, `dischargeLimit`, `currentLimit`) werden auf einem separaten HEMS-Gerät bereitgestellt.
 
 > English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: this page · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: [FINDINGS.es.md](FINDINGS.es.md)
 
@@ -212,7 +212,7 @@ Am 2026-12-10 gegen 16:31 wurden die Einstellungen der App von Hand mit den Clou
 | Fester Tarif 0,30 € je kWh | `fixPrice` | 0,3 | stimmt (`verified`) |
 | Überschüssige Energie exportieren: Aus | `energyExport`, `exportLimit` | 2 und 0 | wahrscheinlich aus (`derived`). Nicht umgeschaltet. |
 
-- Die Integration liest diese Einstellungen nicht als Entitäten.
+- Seit dem 31.12.2026 stellt die rein lesende Integration `chargeLimit`, `dischargeLimit` und `currentLimit` als Sensoren auf einem separaten HEMS-Gerät bereit; sie schreibt diese Einstellungen weiterhin nicht.
 - Auf dem Gerät sind `outputLimit` und `inverseMaxPower` beide 800 W, passend zur Entladegrenze.
 - **Warnung:** das `inputLimit` des Geräts ist 0. Es ist nicht die Ladegrenze. Die Ladegrenze ist `chargeLimit`.
 

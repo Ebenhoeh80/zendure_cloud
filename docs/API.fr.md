@@ -62,7 +62,7 @@ Les chemins sont relatifs à l'URL de base. Les champs lus sont listés dans cet
 | `auth/app/token` | Connexion avec le compte et le mot de passe. | Compte, mot de passe, type d'application `Android`, type de grant `password`, locataire vide. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Même requête pour chaque type de compte. Aucun chemin de code distinct. |
 | `productModule/device/queryDeviceListByConsumerId` | Appareils du compte. | Aucun corps. | Éléments de la liste : `id`, `productType`, `standard`, `productKey`, `deviceKey`, et l'un de `name`, `deviceName`, `productName`. | Non observé séparément. Les résultats sont fusionnés avec le chemin partagé par identifiant d'appareil. |
 | `hems/system/list` | Systèmes domestiques, première page. | `pageNum` 1, `pageSize` 50. | `records` (ou la liste elle-même) : `id` de chaque système. | Trouve les systèmes partagés avec le compte. Test du mainteneur sur une instance en service : le compte invité et le compte principal voient le même système. Non reproductible à partir du dépôt. |
-| `hems/system/detail` | Appareils d'un système domestique. | `id` (identifiant du système). | `deviceList` : `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` et champs de nom. | Comme ci-dessus : mêmes identifiants d'appareils dans le test du mainteneur. |
+| `hems/system/detail` | Appareils et réglages d'un système domestique. | `id` (identifiant du système). | `id`, `chargeLimit`, `dischargeLimit`, `currentLimit` et `deviceList` : `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` et champs de nom. | Comme ci-dessus : mêmes identifiants d'appareils dans le test du mainteneur. |
 | `device/solarFlow/detail` | Valeurs d'un appareil SolarFlow. | `deviceId`. | Champs de la section 5. | Demandé avec l'identifiant d'appareil, pour les appareils partagés comme pour les appareils propres. Signalé comme fonctionnel pour les appareils partagés dans un test du mainteneur. Aucune réponse n'est consignée dans le dépôt (non vérifié). |
 | `device/ct/circuit/detail` | Valeurs d'un smart meter. | `deviceId`. | `totalPower`, `totalActiveEnergy`, `totalReverseEnergy`, `circuits` (section 5). | Comme ci-dessus (non vérifié). |
 
@@ -95,6 +95,8 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `packDataList[].maxTemp` | Divisé par 10, affiché en °C. Valeur la plus élevée de tous les packs. | `sf_pack_temperature_c` | dérivé (unité plausible d'après la formule locale avec décalage, non confirmée par l'appli) |
 | `outputLimit` | W | `sf_output_limit_w` | dérivé |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | dérivé |
+| `outputPower` | W | `sf_output_power_w` | hypothesis (restauré depuis HTTPS le 2026-12-31 ; valeur en direct 0 pendant la charge ; diagnostic et désactivé par défaut) |
+| `chargePower` | W | `sf_charge_power_w` | hypothesis (restauré depuis HTTPS le 2026-12-31 ; valeur en direct 0 pendant la charge ; diagnostic et désactivé par défaut) |
 | `pvNum` | Nombre | `sf_pv_num` | dérivé |
 | `solarInputPower` | W | `sf_pv_power_w` | vérifié (une comparaison approximativement simultanée avec l'appli le 2026-12-11 vers 09 h 15 : 266 W contre 270 W pour l'entité directe ; recorder à 09 h 15 min 10 s) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | vérifié (un relevé de l'appli, 2026-12-11) |
@@ -126,6 +128,17 @@ Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `clie
 | `packDataList[n].batcur` | Valeur brute signée 16 bits divisée par 10, en A | `sf_pack<n>_current_a` | dérivé |
 | `packDataList[n].state` | 0 veille, 1 charge, 2 décharge | `sf_pack<n>_state` | dérivé |
 | `packDataList[n].heatState` | 0 arrêt, 1 marche | `sf_pack<n>_heat_state` | dérivé |
+
+### Système HEMS (`hems/system/detail`)
+
+| Champ | Unité brute et mise à l'échelle | Clé d'entité | Statut |
+|---|---|---|---|
+| `id` | Identifiant du système pour associer l'appareil HEMS | aucune (identifiant d'appareil uniquement, pas une entité) | vérifié dans la réponse de détail en direct |
+| `chargeLimit` | W | `hems_charge_limit_w` | vérifié (1200 W en direct ; correspond au relevé de l'appli du 2026-12-10) |
+| `dischargeLimit` | W | `hems_discharge_limit_w` | vérifié (800 W en direct ; correspond au relevé de l'appli du 2026-12-10) |
+| `currentLimit` | A | `hems_current_limit_a` | vérifié (63 A en direct ; correspond au relevé de l'appli du 2026-12-10) |
+
+Le résumé de la liste HEMS contient des valeurs nulles ; l'intégration lit ces champs dans `hems/system/detail`. Seuls ces trois réglages sont exposés comme capteurs de diagnostic en lecture seule sur un appareil HEMS séparé ; aucun identifiant, tarif, emplacement ou chemin d'écriture n'est exposé.
 
 L'entrée CA du SolarFlow est activée par défaut pour les nouvelles installations ; les entrées existantes du registre conservent leur réglage. La prise de mesure affiche des valeurs positives dans les deux sens ; cette seule observation de charge ne valide pas les autres modes.
 

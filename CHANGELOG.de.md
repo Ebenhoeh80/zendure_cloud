@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
 - `sf_output_power_w` und `sf_charge_power_w` aus HTTPS-Detailfeldern (`outputPower`/`chargePower`) als `hypothesis`-Diagnosesensoren wiederhergestellt, standardmäßig deaktiviert, weil Live-Ablesungen 0 zeigten, obwohl der Akku Ladungsleistung meldete.
 - Rein lesende HEMS-Systemgrenzen (`hems_charge_limit_w`, `hems_discharge_limit_w`, `hems_current_limit_a`) aus `hems/system/detail` auf einem separaten HEMS-Gerät ergänzt; Live-Werte stimmten mit der App überein (1200 W Ladegrenze, 800 W Entladegrenze, 63 A). HEMS-Fehler blockieren die Abfrage von Zähler oder SolarFlow nicht. Der entfernte MQTT-Binärsensor `sf_hems_active` bleibt ohne bestätigtes HTTPS-Äquivalent nicht verfügbar.
 
