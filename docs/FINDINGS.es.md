@@ -1,6 +1,6 @@
 # Hallazgos: lo que muestran los datos de la cloud de Zendure
 
-> **Evidencia histórica:** Esta página documenta el estado en su fecha original. El feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` se eliminaron el 2026-12-29; la integración usa ahora únicamente consultas HTTPS a la nube.
+> **Evidencia histórica:** Esta página documenta el estado en su fecha original. El feed MQTT en vivo, el sensor binario HEMS y las entidades solo en vivo `sf_output_power_w`/`sf_charge_power_w` se eliminaron el 2026-12-29; la integración usa ahora únicamente consultas HTTPS a la nube. Actualización del 2026-12-31: `sf_output_power_w` y `sf_charge_power_w` se restauran desde los campos de detalle HTTPS (`outputPower`/`chargePower`) como sensores de diagnóstico `hypothesis` desactivados por defecto; los límites HEMS de solo lectura (`chargeLimit`, `dischargeLimit`, `currentLimit`) se exponen en un dispositivo HEMS separado.
 
 > English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: [FINDINGS.fr.md](FINDINGS.fr.md) · Versión en español: this page
 
@@ -212,7 +212,7 @@ El 2026-12-10 hacia las 16:31, los ajustes mostrados en la app se compararon a m
 | Tarifa fija, 0,30 € por kWh | `fixPrice` | 0,3 | coincide: `verified` (verificado) |
 | Exportar energía sobrante: desactivado | `energyExport`, `exportLimit` | 2 y 0 | probablemente desactivado: `derived` (derivado). No se cambió. |
 
-- La integración no lee estos ajustes como entidades.
+- Desde el 2026-12-31, la integración de solo lectura expone `chargeLimit`, `dischargeLimit` y `currentLimit` como sensores en un dispositivo HEMS separado; sigue sin escribir estos ajustes.
 - En el equipo, `outputLimit` e `inverseMaxPower` son ambos 800 W, coincidiendo con el límite de descarga.
 - **Advertencia:** el `inputLimit` del equipo es 0. No es el límite de carga. El límite de carga es `chargeLimit`.
 

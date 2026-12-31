@@ -2,20 +2,22 @@
 
 > Englische Primärfassung: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Stand: 30.12.2026
+Stand: 31.12.2026
 
 ## Aktueller Stand
 
-- Der MQTT-Live-Feed, der HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w` / `sf_charge_power_w` wurden nach Maintainer-Review entfernt: Das Broker-Zertifikat hat kein öffentliches DNS-SAN, daher ist eine verifizierte Hostnamenprüfung nicht möglich. Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen, hat keine Laufzeit-Abhängigkeit von Drittanbietern und behält `iot_class: cloud_polling`.
-- Bestehende per Cloud abgefragte Entitäten, Gerätesuche, Reauth-Reparatur, dynamische Geräte, Migration und Diagnostics bleiben erhalten und sind regressionsabgedeckt.
-- Entfernte Entitäten können bei Upgrades verwaiste Entity-Registry-Einträge hinterlassen; sie können manuell gelöscht werden. Dies ist in den READMEs dokumentiert.
-- Die Polling-only-Änderung ist über PR #33 auf `main` gemergt (Merge-Commit `8c7c8d6`); alle lokalen und CI-Prüfungen auf dem exakten Baum sind grün. Der HACS-Default-Katalog-PR #16805 erhielt am 30.12.2026 die Review-Antwort mit Live-Post-Readback.
+- Release `2.0.0` hat den MQTT-Live-Feed, den HEMS-Binärsensor und die reinen Live-Entitäten `sf_output_power_w` / `sf_charge_power_w` nach Maintainer-Review entfernt: Das Broker-Zertifikat hat kein öffentliches DNS-SAN, daher ist eine verifizierte Hostnamenprüfung nicht möglich. Die Integration nutzt ausschließlich HTTPS-Cloud-Abfragen, hat keine Laufzeit-Abhängigkeit von Drittanbietern und behält `iot_class: cloud_polling`.
+- PR #36 (Merge-Commit `266477b`) hat `sf_output_power_w` und `sf_charge_power_w` aus HTTPS-Detailfeldern (`outputPower`/`chargePower`) als `hypothesis`-Diagnosesensoren wiederhergestellt und drei rein lesende HEMS-Sensoren auf einem separaten HEMS-Gerät ergänzt: `hems_charge_limit_w`, `hems_discharge_limit_w` und `hems_current_limit_a` aus `hems/system/detail`. `sf_hems_active` bleibt entfernt, weil kein bestätigtes HTTPS-Äquivalent existiert.
+- Release-Metadaten-PR #37 bereitet `2.1.0` in Manifest, allen vier Changelogs, READMEs, `info.*` und `quality_scale.yaml` vor.
+- Das Live-Gate für den exakten Laufzeitkandidaten (`cf80397`, 20 übereinstimmende Textdateien) war am 31.12.2026 nach dem vollständigen HAOS-Backup `ffe997a9` erfolgreich: Entry `loaded`, 55 Entitäten und 0 unavailable, HEMS-Werte `1200 W` / `800 W` / `63 A` mit `verified`, Reload stabil, Diagnostics `issues: []`, `last_update_success: true`, keine Zendure-Fehler im Systemlog. Die beiden wiederhergestellten SolarFlow-Sensoren sind mit `0.0` und `hypothesis` vorhanden; bestehende Registry-Einträge blieben aktiviert und sollten nicht für Automationen genutzt werden.
+- Bestehende per Cloud abgefragte Entitäten, Gerätesuche, Reauth-Reparatur, dynamische Geräte, Migration und Diagnostics bleiben erhalten und sind regressionsabgedeckt. Entfernte Entitäten können bei Upgrades verwaiste Entity-Registry-Einträge hinterlassen; sie können manuell gelöscht werden. Dies ist in den READMEs dokumentiert.
+- Der kanonische HACS-Default-Katalog-PR #16805 bleibt offen mit `CHANGES_REQUESTED`; der Maintainer-Merge ist extern.
 
-## Priorität 0 — Live-Gate vor jedem Release schließen
+## Priorität 0 - Release 2.1.0 abschließen
 
-1. Das Release im Entwurfsstatus halten: Das Vier-Perspektiven-Gremium vom 30.12.2026 empfiehlt, Tag/Release zurückzuhalten, bis ein datierter Live-HAOS-Readback des Polling-only-Kandidaten vorliegt.
-2. Keinen Tag und kein Release erstellen, solange dieser Live-Readback nicht abgeschlossen ist und kein frisches Gremium den exakten Release-Commit freigibt.
-3. `RELEASING.md` folgen: Das Entfernen von MQTT-Feed und Entitäten ist eine inkompatible Änderung, daher muss die Release-Version Semantic Versioning folgen (Major-Kandidat) und alle lokalisierten Changelog-, README-, `info.md`- und Doku-Fassungen müssen vor dem Tag abgeglichen sein.
+1. Release-Metadaten-PR #37 nach grünem CI und finaler Gremium-Bestätigung mergen, dann `v2.1.0` auf dem `main`-Merge-Commit taggen.
+2. Nach der Veröffentlichung durch den Tag-Workflow über HACS aktualisieren, Home Assistant neu starten und Version `2.1.0`, die 55 Entitäten, HEMS-Werte, Reload-Stabilität und Diagnostics readbacken.
+3. Den Rollback-Pfad auf `v2.0.0` und das vollständige Backup `ffe997a9` bis zum Abschluss des Post-Release-Readbacks bereithalten.
 
 ## Priorität 1 — offene Evidenz-Gates schließen
 

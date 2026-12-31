@@ -1,6 +1,6 @@
 # Entity-by-Entity Login Comparison: Password vs. Authorization Cloud Key
 
-> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+> **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only. Update 2026-12-31: `sf_output_power_w` and `sf_charge_power_w` are restored from HTTPS detail fields (`outputPower`/`chargePower`) as disabled-by-default `hypothesis` diagnostic sensors, and the read-only HEMS limits (`chargeLimit`, `dischargeLimit`, `currentLimit`) are exposed on a separate HEMS device.
 
 > English primary version: [ENTITY_LOGIN_COMPARISON.md](ENTITY_LOGIN_COMPARISON.md) · German: [ENTITY_LOGIN_COMPARISON.de.md](ENTITY_LOGIN_COMPARISON.de.md)
 
@@ -71,8 +71,8 @@ Evidence labels in this document:
 | `sf_pack_state` | hypothesis; diagnostic; disabled | Yes: `packState` | Public MQTT/native implementations report pack state | **No: 401** | Not observed; no current MQTT mapper. |
 | `sf_grid_state` | hypothesis; diagnostic; disabled | Yes: `gridState` | No current MQTT mapper | **No: 401** | Not observed; no current MQTT mapper. |
 | `sf_fault_level` | hypothesis; diagnostic; disabled | Yes: `faultLevel` | No current MQTT mapper | **No: 401** | Not observed; no current MQTT mapper. |
-| `sf_output_power_w` | hypothesis; diagnostic; disabled | No HTTP mapping | Yes: MQTT `properties.outputPower` | **No HTTP; live MQTT raw field verified** | Live App-Token MQTT observed `outputPower`; current integration has the mapper and can consume it. |
-| `sf_charge_power_w` | hypothesis; diagnostic; disabled | No HTTP mapping | Yes: MQTT `properties.chargePower` | **No HTTP; live MQTT raw field verified** | Live App-Token MQTT observed `chargePower`; current integration has the mapper and can consume it. |
+| `sf_output_power_w` | hypothesis; diagnostic; disabled | Yes: `outputPower` from SolarFlow detail | Yes: MQTT `properties.outputPower` | **Yes: HTTPS `outputPower`; live value 0 while charging; historical MQTT raw field verified** | Restored on 2026-12-31 from HTTPS SolarFlow detail as a disabled-by-default hypothesis; live HTTPS stayed at 0 while the battery reported charging power. |
+| `sf_charge_power_w` | hypothesis; diagnostic; disabled | Yes: `chargePower` from SolarFlow detail | Yes: MQTT `properties.chargePower` | **Yes: HTTPS `chargePower`; live value 0 while charging; historical MQTT raw field verified** | Restored on 2026-12-31 from HTTPS SolarFlow detail as a disabled-by-default hypothesis; live HTTPS stayed at 0 while the battery reported charging power. |
 
 ## Live Account Summary
 

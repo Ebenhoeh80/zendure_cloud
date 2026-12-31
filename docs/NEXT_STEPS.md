@@ -2,20 +2,22 @@
 
 > English primary version: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Status date: 2026-12-30
+Status date: 2026-12-31
 
 ## Current state
 
-- The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w` / `sf_charge_power_w` entities were removed after maintainer review: the broker certificate has no public DNS SAN, so verified hostname matching is impossible. The integration uses HTTPS cloud polling only, has no third-party runtime dependency and keeps `iot_class: cloud_polling`.
-- Existing cloud-polled entities, device discovery, reauth repair, dynamic devices, migration and diagnostics behavior remain in place and are covered by regression tests.
-- Removed entities may leave orphaned entity-registry entries for upgraders; they can be deleted manually. This is documented in the READMEs.
-- The polling-only change is merged on `main` via PR #33 (merge commit `8c7c8d6`); all local and CI checks on the exact tree are green. The HACS default catalog PR #16805 received the review response on 2026-12-30 with live post-readback.
+- Release `2.0.0` removed the MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w` / `sf_charge_power_w` entities after maintainer review: the broker certificate has no public DNS SAN, so verified hostname matching is impossible. The integration uses HTTPS cloud polling only, has no third-party runtime dependency and keeps `iot_class: cloud_polling`.
+- PR #36 (merge commit `266477b`) restored `sf_output_power_w` and `sf_charge_power_w` from HTTPS detail fields (`outputPower`/`chargePower`) as `hypothesis` diagnostic sensors and added three read-only HEMS sensors on a separate HEMS device: `hems_charge_limit_w`, `hems_discharge_limit_w` and `hems_current_limit_a` from `hems/system/detail`. `sf_hems_active` remains removed because no confirmed HTTPS equivalent exists.
+- Release metadata PR #37 prepares `2.1.0` in the manifest, all four changelogs, READMEs, `info.*` and `quality_scale.yaml`.
+- Live gate for the exact runtime candidate (`cf80397`, 20 matching text files) passed on 2026-12-31 after full HAOS backup `ffe997a9`: entry `loaded`, 55 entities and 0 unavailable, HEMS values `1200 W` / `800 W` / `63 A` with `verified`, reload stable, diagnostics `issues: []`, `last_update_success: true`, no Zendure errors in the system log. The two restored SolarFlow sensors are present with `0.0` and `hypothesis`; existing registry entries remained enabled, so they should not be used for automation.
+- Existing cloud-polled entities, device discovery, reauth repair, dynamic devices, migration and diagnostics behavior remain in place and are covered by regression tests. Removed entities may leave orphaned entity-registry entries for upgraders; they can be deleted manually. This is documented in the READMEs.
+- The canonical HACS default catalog PR #16805 remains open with `CHANGES_REQUESTED`; the maintainer merge is external.
 
-## Priority 0 — close the live gate before any release
+## Priority 0 - finish the 2.1.0 release
 
-1. Keep the release in draft status: the 2026-12-30 four-perspective Gremium recommends withholding the tag/release until a dated live HAOS readback of the polling-only candidate exists.
-2. Do not create a tag or release until that live readback is complete and a fresh Gremium approves the exact release commit.
-3. Follow `RELEASING.md`: removing the MQTT feed and entities is a breaking change, so the release version must follow Semantic Versioning (major version candidate) and all localized changelog, README, `info.md` and docs must be aligned before tagging.
+1. Merge release metadata PR #37 after green CI and final Gremium confirmation, then tag `v2.1.0` on the `main` merge commit.
+2. After the tag workflow publishes the release, update through HACS, restart Home Assistant and read back version `2.1.0`, the 55 entities, HEMS values, reload stability and diagnostics.
+3. Keep the rollback path to `v2.0.0` and full backup `ffe997a9` ready until the post-release readback is complete.
 
 ## Priority 1 — close the open evidence gates
 

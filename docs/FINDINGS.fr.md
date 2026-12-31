@@ -1,6 +1,6 @@
 # Constats : ce que montrent les données du cloud Zendure
 
-> **Preuve historique :** Cette page documente l'état à sa date d'origine. Le flux MQTT en direct, le capteur binaire HEMS et les entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` ont été supprimés le 2026-12-29 ; l'intégration utilise désormais uniquement l'interrogation HTTPS du cloud.
+> **Preuve historique :** Cette page documente l'état à sa date d'origine. Le flux MQTT en direct, le capteur binaire HEMS et les entités uniquement en direct `sf_output_power_w`/`sf_charge_power_w` ont été supprimés le 2026-12-29 ; l'intégration utilise désormais uniquement l'interrogation HTTPS du cloud. Mise à jour du 2026-12-31 : `sf_output_power_w` et `sf_charge_power_w` sont restaurés à partir des champs de détail HTTPS (`outputPower`/`chargePower`) comme capteurs de diagnostic `hypothesis` désactivés par défaut ; les limites HEMS en lecture seule (`chargeLimit`, `dischargeLimit`, `currentLimit`) sont exposées sur un appareil HEMS séparé.
 
 > English primary version: [FINDINGS.md](FINDINGS.md) · Deutsche Fassung: [FINDINGS.de.md](FINDINGS.de.md) · Version française: this page · Versión en español: [FINDINGS.es.md](FINDINGS.es.md)
 
@@ -212,7 +212,7 @@ Le 2026-12-10 vers 16:31, les réglages affichés dans l'appli ont été compar�
 | Tarif fixe, 0,30 € par kWh | `fixPrice` | 0,3 | correspond : `verified` (vérifié) |
 | Export de l'énergie excédentaire : désactivé | `energyExport`, `exportLimit` | 2 et 0 | probablement désactivé : `derived` (dérivé). Non commuté. |
 
-- L'intégration ne lit pas ces réglages comme entités.
+- Depuis le 2026-12-31, l'intégration en lecture seule expose `chargeLimit`, `dischargeLimit` et `currentLimit` comme capteurs sur un appareil HEMS séparé ; elle ne modifie toujours pas ces réglages.
 - Sur l'appareil, `outputLimit` et `inverseMaxPower` sont tous deux à 800 W, correspondant à la limite de décharge.
 - **Avertissement :** le `inputLimit` de l'appareil est à 0. Ce n'est pas la limite de charge. La limite de charge est `chargeLimit`.
 

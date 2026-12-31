@@ -62,7 +62,7 @@ Paths are relative to the base URL. The fields that are read are listed in this 
 | `auth/app/token` | Sign-in with account and password. | Account, password, app type `Android`, grant type `password`, empty tenant. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Same request for every account type. No separate code path. |
 | `productModule/device/queryDeviceListByConsumerId` | Devices of the account. | No body. | List items: `id`, `productType`, `standard`, `productKey`, `deviceKey`, and one of `name`, `deviceName`, `productName`. | Not observed separately. Results are merged with the shared path by device ID. |
 | `hems/system/list` | Home systems, first page. | `pageNum` 1, `pageSize` 50. | `records` (or the list itself): `id` of each system. | Finds systems shared with the account. Maintainer test on a live instance: guest and main account see the same system. Not reproducible from the repository. |
-| `hems/system/detail` | Devices of one home system. | `id` (system ID). | `deviceList`: `deviceId`, `productType`, `standard`, `productKey`, `deviceKey`, and name fields. | As above: same device IDs in the maintainer test. |
+| `hems/system/detail` | Devices and settings of one home system. | `id` (system ID). | `id`, `chargeLimit`, `dischargeLimit`, `currentLimit`, and `deviceList`: `deviceId`, `productType`, `standard`, `productKey`, `deviceKey`, and name fields. | As above: same device IDs in the maintainer test. |
 | `device/solarFlow/detail` | Values of a SolarFlow device. | `deviceId`. | Fields in section 5. | Requested with the device ID for shared and own devices alike. Reported as working for shared devices in a maintainer test. No response recorded in the repository (unverified). |
 | `device/ct/circuit/detail` | Values of a smart meter. | `deviceId`. | `totalPower`, `totalActiveEnergy`, `totalReverseEnergy`, `circuits` (section 5). | As above (unverified). |
 
@@ -95,6 +95,8 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `packDataList[].maxTemp` | Divided by 10, shown as °C. Highest value over all packs. | `sf_pack_temperature_c` | derived (unit plausible from the local offset formula, not app-confirmed) |
 | `outputLimit` | W | `sf_output_limit_w` | derived |
 | `inverseMaxPower` | W | `sf_inverse_max_power_w` | derived |
+| `outputPower` | W | `sf_output_power_w` | hypothesis (restored from HTTPS on 2026-12-31; live value 0 while charging; diagnostic and disabled by default) |
+| `chargePower` | W | `sf_charge_power_w` | hypothesis (restored from HTTPS on 2026-12-31; live value 0 while charging; diagnostic and disabled by default) |
 | `pvNum` | Count | `sf_pv_num` | derived |
 | `solarInputPower` | W | `sf_pv_power_w` | verified (one approximate app comparison on 2026-12-11 around 09:15: 266 W vs direct entity 270 W; recorder 09:15:10) |
 | `pvPower1`, `pvPower3` | W | `sf_pv1_power_w`, `sf_pv3_power_w` | verified (one app reading, 2026-12-11) |
@@ -127,6 +129,17 @@ Status values follow [entity-catalog.md](entity-catalog.md) and `client/mapping.
 | `packDataList[n].batcur` | Signed 16-bit raw divided by 10, in A | `sf_pack<n>_current_a` | derived |
 | `packDataList[n].state` | 0 standby, 1 charging, 2 discharging | `sf_pack<n>_state` | derived |
 | `packDataList[n].heatState` | 0 off, 1 on | `sf_pack<n>_heat_state` | derived |
+
+### HEMS system (`hems/system/detail`)
+
+| Field | Raw unit and scaling | Entity key | Status |
+|---|---|---|---|
+| `id` | System identifier used to match the HEMS device | none (device identifier only; not an entity) | verified in the live detail response |
+| `chargeLimit` | W | `hems_charge_limit_w` | verified (live 1200 W; matches the app reading from 2026-12-10) |
+| `dischargeLimit` | W | `hems_discharge_limit_w` | verified (live 800 W; matches the app reading from 2026-12-10) |
+| `currentLimit` | A | `hems_current_limit_a` | verified (live 63 A; matches the app reading from 2026-12-10) |
+
+The HEMS list summary contains zero values; the integration reads these fields from `hems/system/detail`. Only these three settings are mapped as read-only diagnostic sensors on a separate HEMS device; no identifiers, tariff, location or write paths are exposed.
 
 SolarFlow AC input is enabled by default for new installations; existing registry entries keep their setting. The measuring plug shows positive values in both directions; this one charging observation does not validate other operating modes.
 
