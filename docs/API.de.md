@@ -10,7 +10,7 @@ Diese Seite beschreibt den Teil der Zendure-Cloud-Schnittstelle, den die Integra
 
 ## 1. Umfang
 
-- Die Integration spricht nur die Zendure-Cloud an: HTTPS für Konto- und Gerätedaten und den MQTT-Broker der Cloud für Live-Werte.
+- Die Integration spricht die Zendure-Cloud ausschließlich über HTTPS für Konto-, Discovery- und Gerätedetaildaten an.
 - Die Cloud-Schnittstelle ist **nicht offiziell dokumentiert** von Zendure. Sie kann sich ohne Ankündigung ändern, und eine Änderung kann die Integration brechen.
 - Der Client folgt dem Aufbau der Anfragen der Zendure-Android-App. Die Integration nutzt die App selbst nicht.
 - **Die Integration ruft nur lesende Endpunkte auf.** Andere Endpunkte, auch solche, die Einstellungen ändern, sind hier nicht dokumentiert.
@@ -20,7 +20,7 @@ Diese Seite beschreibt den Teil der Zendure-Cloud-Schnittstelle, den die Integra
 
 - Alle HTTP-Anfragen nutzen HTTPS und die HTTP-Methode POST, mit leerem Körper oder mit einem JSON-Körper.
 - Standard-Basis-URL: `https://app.zendure.tech/v2/`. Der Pfad jedes Endpunkts wird angehängt.
-- Die Anmeldeantwort kann einen regionalen Server nennen (`serverNodeUrl`). Die Integration nutzt ihn nur, wenn er mit `https://` beginnt. Andernfalls bleibt die Standard-Basis-URL.
+- Die Anmeldeantwort kann einen regionalen Server nennen (`serverNodeUrl`). Die Integration nutzt ihn nur, wenn er mit `https://` beginnt. Andernfalls bleibt die Standard-Basis-URL. Aktuell gibt es keine Zendure-Host-Allowlist; das Regionhost-Vertrauen ist daher als Security-Openpunkt dokumentiert.
 - Timeout: 30 s je Anfrage (`REQUEST_TIMEOUT_S`).
 - Antworten werden als UTF-8 gelesen und müssen ein JSON-Objekt sein.
 
@@ -59,7 +59,7 @@ Die Pfade sind relativ zur Basis-URL. Die gelesenen Felder stehen in diesem Absc
 
 | Pfad | Zweck | Anfrage | Genutzte Antwortfelder | Gast- und geteilte Konten |
 |---|---|---|---|---|
-| `auth/app/token` | Anmeldung mit Konto und Passwort. | Konto, Passwort, App-Typ `Android`, Grant-Typ `password`, leerer Mandant. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Gleiche Anfrage für jeden Kontotyp. Kein eigener Codepfad. |
+| `auth/app/token` | Anmeldung mit Konto und Passwort. | Konto, Passwort, App-Typ `Android`, Grant-Typ `password`, leerer Mandant. | `accessToken`, `serverNodeUrl`, `userId`; alte IoT-Felder können zusätzlich erscheinen. | Gleiche Anfrage für jeden Kontotyp. Kein eigener Codepfad. |
 | `productModule/device/queryDeviceListByConsumerId` | Geräte des Kontos. | Kein Körper. | Listeneinträge: `id`, `productType`, `standard`, `productKey`, `deviceKey` und eines von `name`, `deviceName`, `productName`. | Nicht separat beobachtet. Die Ergebnisse werden mit dem geteilten Pfad über die Geräte-ID zusammengeführt. |
 | `hems/system/list` | Heimsysteme, erste Seite. | `pageNum` 1, `pageSize` 50. | `records` (oder die Liste selbst): `id` jedes Systems. | Findet Systeme, die mit dem Konto geteilt sind. Maintainer-Test auf einer Live-Instanz: Gast- und Hauptkonto sehen dasselbe System. Im Repository nicht reproduzierbar. |
 | `hems/system/detail` | Geräte und Einstellungen eines Heimsystems. | `id` (System-ID). | `id`, `chargeLimit`, `dischargeLimit`, `currentLimit` und `deviceList`: `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` und Namensfelder. | Wie oben: im Maintainer-Test dieselben Geräte-IDs. |
@@ -68,13 +68,13 @@ Die Pfade sind relativ zur Basis-URL. Die gelesenen Felder stehen in diesem Absc
 
 Die Anmeldeantwort enthält außerdem `userId`. Die Integration nutzt ihn als eindeutige ID des Konfigurationseintrags.
 
-Die Anmeldeantwort enthält `accessToken` (das Sitzungstoken) und `iotPassword`. Das Passwort für den MQTT-Broker kommt verschlüsselt zurück. Die Integration verarbeitet es mit dem eingebetteten öffentlichen RSA-Schlüssel aus dem Zendure-Android-App-Protokoll. Der Schlüssel ist ein öffentlicher Protokollwert, kein Kontozugang; das Verfahren ist hier nicht dokumentiert.
+Die Anmeldeantwort enthält `accessToken` (das Sitzungstoken) und `userId`. Sie kann außerdem alte IoT-Felder wie `iotUrl`, `iotUserName` oder `iotPassword` enthalten; die aktuelle reine HTTPS-Polling-Integration verwendet oder exportiert diese Felder nicht.
 
 ## 5. Feld-Referenz
 
 Die Statuswerte folgen [entity-catalog.de.md](entity-catalog.de.md) und `client/mapping.py`. „Roh“ bedeutet der Wert, wie ihn die Cloud sendet. Die Einheiten der Rohwerte ergeben sich aus der Skalierung im Code, sofern nicht anders angegeben.
 
-### Smart Meter (`device/ct/circuit/detail` und MQTT-Report)
+### Smart Meter (`device/ct/circuit/detail`)
 
 | Feld | Rohe Einheit und Skalierung | Entitätsschlüssel | Status |
 |---|---|---|---|
@@ -149,21 +149,12 @@ Spannungen werden nur aus dem ersten Pack gelesen. Jedes andere numerische oder 
 
 Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten gespeichert.
 
-## 6. MQTT-Broker
+## 6. Rein HTTPS-basierter Transport
 
-- **Verbindung.** Host aus `iotUrl`, Standard-Port 1883 für Klartext-TCP. Port 8883 ist optional verfügbar. Bei Aktivierung führt der Client einen Preflight für Positivliste, private RootCA, Leaf/Issuer und Signaturen aus und verlangt von Paho eine von der eingebetteten RootCA signierte Zertifikatskette. Da das Live-Zertifikat keinen öffentlichen DNS-SAN hat, wird der öffentliche Hostnamenabgleich nach dem separaten Preflight absichtlich deaktiviert.
-- **Anmeldung.** Benutzername aus `iotUserName`. Passwort aus `iotPassword`, entschlüsselt wie in Abschnitt 4 beschrieben. Die Client-ID ist das Sitzungstoken. Das Token wird damit im Klartext mit der Verbindung übertragen. Ob der Broker es protokolliert, ist unbestätigt.
-- **Keepalive und Wiederverbindung.** Keepalive 30 s. Nach einem Verbindungsverlust wartet paho zwischen 1 s und 300 s, bevor es erneut versucht.
-- **Richtung.** Die Integration abonniert nur. Sie veröffentlicht nie.
-- **Themen.** Sie werden aus dem Produktschlüssel und dem Gerätschlüssel jedes unterstützten Geräts der Geräte-Liste gebildet:
-  - Smart Meter: `/<productKey>/<deviceKey>/properties/report`
-  - SolarFlow: `/<productKey>/<deviceKey>/properties/energy`
-- **Nutzlast.** Ein JSON-Objekt. Die Integration liest:
-  - `properties`: ein Objekt mit den Werten. Smart Meter: `totalPower`, `totalActiveEnergy`. SolarFlow: Leistung, SOC, Limits, Restzeiten sowie PV-/Netz-/Haus-/Off-grid-Werte, wenn vorhanden.
-  - `packData`: eine Liste mit Batterypack-Objekten. Der erste Pack liefert Temperatur, Gesamtspannung, maximale/minimale Zellspannung und Firmware in unterstützten Zuordnungen.
-  - `circuits`: eine Liste von Objekten mit `phase` und `p` (nur Report des Smart Meters). Andere Einträge werden ignoriert.
-  - Andere Schlüssel werden ignoriert, sofern kein unterstütztes Mapping vorhanden ist.
-- **Fehler.** Eine Nachricht, die kein JSON oder kein JSON-Objekt ist, wird ignoriert.
+- Die Integration öffnet keine Netzwerkverbindung zu einem Zendure-MQTT-Broker.
+- Es werden keine Broker-Credentials verarbeitet, kein MQTT-Client gestartet und kein MQTT-Thema abonniert oder veröffentlicht.
+- IoT-Felder in der Anmeldeantwort sind Alt-/Legacy-Daten; die aktuelle Umsetzung verwendet sie nicht.
+- Konto, Discovery und Gerätedetails werden ausschließlich über signierte HTTPS-`POST`-Anfragen abgefragt.
 
 ## 7. Sitzungen
 
@@ -185,21 +176,20 @@ Seriennummern, Geräteschlüssel und Netzwerkadressen werden nie als Entitäten 
 | Punkt | Wert |
 |---|---|
 | Abstand der Cloud-Abfrage | Standard 60 s, einstellbar von 10 s bis 300 s (`DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S`) |
-| Anfragen je Abruf | Normal 2 + S + D. S ist die Anzahl der Heimsysteme auf der ersten Seite, D die Anzahl der unterstützten Geräte. Während der Pause des geteilten Pfads: 1 + D. |
+| Anfragen je Abruf | Normal 2 + S + D. S ist die Anzahl sichtbarer Heimsystem-Seiten/-Einträge, D die Anzahl unterstützter Geräte. Während der Pause des geteilten Pfads: 1 + D. |
 | Timeout je Anfrage | 30 s |
 | Gesamtzeit der Prüfung bei der Einrichtung | 65 s |
 | Pause des geteilten Pfads nach einem Fehler | 600 s |
 | Cache geteilter Geräte nach einem Fehler | Höchstens 3600 s |
 | Halten der Werte eines fehlgeschlagenen Geräts | Höchstens 120 s |
-| Altersgrenze der Live-MQTT-Werte | 120 s |
-| Wartezeit der MQTT-Wiederverbindung | Zwischen 1 s und 300 s |
+| MQTT-Livetransport | Nicht implementiert; keine Broker-Verbindung oder Live-Überlagerung |
 
 Der Abruf hat keinen eigenen Backoff. Nach einem fehlgeschlagenen Abruf folgt der nächste dem regulären Abstand. Die Anfragezahlen sind aus dem Code abgeleitet und nicht gemessen.
 
 ## 10. Bewusst nicht dokumentiert
 
 - **Andere Endpunkte.** Die Integration ruft nur lesende Endpunkte auf. Endpunkte zum Ändern von Geräteeinstellungen oder für andere Aktionen sind nicht dokumentiert.
-- **Kryptografische Details.** Die Signaturbildung und der Entschlüsselungsalgorithmus des Broker-Passworts sind nicht dokumentiert. Der eingebettete öffentliche Schlüssel ist oben beschrieben; private oder kontospezifische Schlüssel sind nicht enthalten.
+- **Kryptografische Details.** Die Bildung signierter Anfragen ist nicht vollständig dokumentiert. Der eingebettete öffentliche App-Schlüssel ist oben beschrieben; private oder kontospezifische Schlüssel sind nicht enthalten.
 - **Gerätesteuerung.** Das Steuern von Geräten gehört nicht zu dieser Integration und wird nicht beschrieben. Der D0 ist eine rein lesende Messquelle. SolarFlow-Schreibkandidaten und die HEMS-Arbitrierungsentscheidung stehen in [CONTROL_SCOPE.de.md](CONTROL_SCOPE.de.md).
 - **Prüfung der Schreibpfade (statisch, 2027-01-01, v2.1.0).** `client/api.py` definiert sechs Endpunkt-Konstanten: die Anmeldung und fünf Lese-Endpunkte. Die HTTP-Methode `POST` ist der Transport signierter Anfragen und keine Schreiboperation. Die Integration registriert keine Dienste, stellt nur Sensor-Entitäten bereit und hat keine Gerätebefehls-, MQTT-Publish- oder Schreibmethode. Mögliche künftige Schreibkandidaten stehen in [CONTROL_SCOPE.de.md](CONTROL_SCOPE.de.md).
 

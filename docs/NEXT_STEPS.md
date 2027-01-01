@@ -1,53 +1,52 @@
 # Next Steps
 
-> English primary version: [NEXT_STEPS.md](NEXT_STEPS.md) · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
+> English primary · Deutsche Fassung: [NEXT_STEPS.de.md](NEXT_STEPS.de.md)
 
-Status date: 2026-12-31
+Status date: 2027-01-01
 
 ## Current state
 
-- Release `2.0.0` removed the MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w` / `sf_charge_power_w` entities after maintainer review: the broker certificate has no public DNS SAN, so verified hostname matching is impossible. The integration uses HTTPS cloud polling only, has no third-party runtime dependency and keeps `iot_class: cloud_polling`.
-- PR #36 (merge commit `266477b`) restored `sf_output_power_w` and `sf_charge_power_w` from HTTPS detail fields (`outputPower`/`chargePower`) as `hypothesis` diagnostic sensors and added three read-only HEMS sensors on a separate HEMS device: `hems_charge_limit_w`, `hems_discharge_limit_w` and `hems_current_limit_a` from `hems/system/detail`. `sf_hems_active` remains removed because no confirmed HTTPS equivalent exists.
-- Release metadata PR #37 prepares `2.1.0` in the manifest, all four changelogs, READMEs, `info.*` and `quality_scale.yaml`.
-- Live gate for the exact runtime candidate (`cf80397`, 20 matching text files) passed on 2026-12-31 after full HAOS backup `ffe997a9`: entry `loaded`, 55 entities and 0 unavailable, HEMS values `1200 W` / `800 W` / `63 A` with `verified`, reload stable, diagnostics `issues: []`, `last_update_success: true`, no Zendure errors in the system log. The two restored SolarFlow sensors are present with `0.0` and `hypothesis`; existing registry entries remained enabled, so they should not be used for automation.
-- Existing cloud-polled entities, device discovery, reauth repair, dynamic devices, migration and diagnostics behavior remain in place and are covered by regression tests. Removed entities may leave orphaned entity-registry entries for upgraders; they can be deleted manually. This is documented in the READMEs.
-- The canonical HACS default catalog PR #16805 remains open with `CHANGES_REQUESTED`; the maintainer merge is external.
+- `v2.1.0` is the current published release. It uses HTTPS cloud polling only: no MQTT transport, no publish path and no device write path.
+- The HACS default-catalog PR [`hacs/default#16805`](https://github.com/hacs/default/pull/16805) was approved and merged on 2027-01-01 (merge `52c99dba44f8c54bb87c7634969c398baf586a17`). The repository is now in the default catalog; HACS installations may need one catalog refresh before direct discovery updates.
+- Live HAOS evidence on 2027-01-01: entry loaded, Manifest `2.1.0`, HACS installed `v2.1.0`, 55/55 entities available, Health `ok`, Diagnostics `issues: []`, HEMS `1200/800/63`, 0 system-log Zendure entries and 0 repairs.
+- HEMS-off live verification kept the integration stable for more than 14 hours with the app-side HEMS switch disabled. The app switch is user-reported; the HA readback is live evidence for the HTTPS fallback.
+- Existing regressions cover HEMS limits, HEMS-off direct polling, dynamic devices, outages, reauthentication and hypothesis-disable defaults.
 
-## Priority 0 - finish the 2.1.0 release
+## Priority 0 — protect the accepted state
 
-1. Merge release metadata PR #37 after green CI and final Gremium confirmation, then tag `v2.1.0` on the `main` merge commit.
-2. After the tag workflow publishes the release, update through HACS, restart Home Assistant and read back version `2.1.0`, the 55 entities, HEMS values, reload stability and diagnostics.
-3. Keep the rollback path to `v2.0.0` and full backup `ffe997a9` ready until the post-release readback is complete.
+1. Keep the HACS catalog merge and live install evidence in the project record.
+2. Do not publish a patch release unless code or security behavior changed. HACS acceptance does not justify a release without a gate.
+3. Keep the `v2.1.0` release asset, SHA-256 and HAOS rollback evidence intact.
 
-## Priority 1 — close the open evidence gates
+## Priority 1 — close remaining evidence gaps
 
-4. **Live HAOS readback and soak**
-   - Use `tools/live_soak.mjs` with a real config-entry ID on the candidate build.
-   - Cover reload, cloud outages, HTTP 401/reauth, stale values and device removal/re-add.
-   - Record dates, HAOS version and redacted results. Historical 2026-12-16 evidence covered the earlier MQTT build.
+4. **Independent 24-hour HTTPS soak**
+   - Verify HEMS-off and HEMS-on continuity in repeatable runs.
+   - Cover reload, cloud outage, HTTP 401/reauth and direct-device fallback.
+   - Use redacted data and retain evidence dates.
 
-5. **Upgrade and migration regression coverage**
-   - Verify `0.9.x -> ... -> 1.0.x` upgrades, legacy app-key compatibility, unique IDs and device/pack growth and shrink.
-   - Verify no duplicate or orphaned battery-pack entities after repeated reload/restart cycles.
+5. **App field comparisons**
+   - Independently compare `outputPower`/`chargePower`, battery direction, PV2/PV4 non-zero channels, `todayEnergy`, temperature units and grid modes.
+   - Keep `hypothesis` labels until evidence exists.
 
-6. **Independent measurement evidence**
-   - Compare battery charge/discharge direction, PV2/PV4 at non-zero values, battery temperature units, `todayEnergy` and grid input modes against the app.
+6. **Options hardening**
+   - Treat malformed stored poll intervals as the default 60 seconds.
+   - Add a regression test for invalid legacy option values.
 
-7. **HACS Marketplace verification**
-   - After the catalog PR is merged, verify discovery, update and rollback behavior in HAOS.
+7. **API contract completion**
+   - Keep [API.md](API.md), [ENGINEERING.md](ENGINEERING.md), endpoint field classifications and all translations aligned.
+   - Mark every historical MQTT statement as historical only.
 
-## Priority 2 — strengthen Gold and Platinum
+## Priority 2 — strengthen Gold/Platinum quality
 
-8. **Coverage per module**
-   - Keep the 95-percent coverage gates for the integration and client packages green.
+8. Keep integration/client coverage at or above 95%.
+9. Review user-facing German, French and Spanish strings by native review when available.
+10. Add a redacted public API contract test to detect endpoint removal or undocumented write methods.
 
-9. **Native-speaker translation review**
-   - Review German, French and Spanish user-facing strings and keep technical evidence labels consistent.
+## Public-write and release rule
 
-## Public-write approvals
-
-Public PR/issue comments, labels, review requests, merges and releases follow the project's risk-based approval rules and require live pre-check and post-action readback. Tags and releases additionally require the four-perspective Gremium.
+Public PR/issue comments, merges, tags and releases follow the project risk rules. A release needs the four-perspective Gremium, live gate and rollback evidence. Documentation-only PRs may proceed under the existing public-write approval if all checks and live pre/post readbacks are complete.
 
 ## Rollback rule
 
-Do not publish a tag or merge public state until Ruff, tests, Hassfest and HACS validation are green, the manifest version matches the tag, the release ZIP is verified and the prior release remains available for rollback.
+Do not publish or merge a public code release until code, tests, Hassfest, HACS validation, manifest/tag consistency, release ZIP and rollback evidence are green.

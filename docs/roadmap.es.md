@@ -32,16 +32,16 @@ Objetivo: la integración de la nube de Zendure de solo lectura más fiable para
 
 ## Próximas prioridades
 
-1. Finalizar `v1.0.2` en la rama TLS/documentación verificada y ejecutar todas las validaciones.
-2. Gestionar el PR HACS #16528 y eliminar o documentar el PR duplicado #16514.
-3. Añadir pruebas de migración, soak live de la variante solo-HTTPS, HACS/HAOS y mediciones aún no verificadas.
+1. Conservar `v2.1.0` y sus pruebas de asset, rollback y live HAOS.
+2. Considerar el PR HACS #16805 fusionado en el catálogo predeterminado y documentar solo una posible propagación del catálogo.
+3. Añadir pruebas de migración, soak HTTPS, HEMS desactivado, HACS/HAOS y mediciones aún no verificadas.
 4. Mantener el transporte de solo consulta HTTPS; no reintroducir MQTT sin un certificado de broker que supere la verificación del nombre de host y una revisión de seguridad.
 
 ## Próximas prioridades
 
-1. Finalizar la rama TLS/documentación verificada como `v1.0.2` y ejecutar todas las validaciones.
-2. Gestionar el PR HACS #16528 y eliminar o documentar el PR duplicado #16514.
-3. Añadir pruebas de migración, soak live de la variante solo-HTTPS, HACS/HAOS y evidencia de mediciones.
+1. Conservar la release `v2.1.0` y sus pruebas de asset, rollback y live HAOS.
+2. Considerar el PR HACS #16805 fusionado en el catálogo predeterminado.
+3. Añadir pruebas de migración, soak HTTPS, HEMS desactivado, HACS/HAOS y mediciones.
 4. Mantener el transporte de solo consulta HTTPS; no reintroducir MQTT sin un certificado de broker que supere la verificación del nombre de host y una revisión de seguridad.
 
 ## Siguiente

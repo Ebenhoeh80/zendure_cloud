@@ -173,7 +173,7 @@ In einer früheren Momentaufnahme zeigte `solarInputPower` 11 W, während alle v
 | `socSet` | Ziel-Ladestand | derived | Rohwert in 0,1-%-Schritten (1000 = 100 %), in allen Ablesungen konstant. Vier andere Projekte verwenden dieselbe Skala. |
 | `minSoc` | Untergrenze des Ladestands | derived | Rohwert in 0,1-%-Schritten (100 = 10 %), konstant. Das Entladeereignis lief zwischen 10 % und 11 %, daher hat der Wert es nicht gestoppt. Ob er eine harte Grenze ist, ist nicht geprüft. |
 | `totalVol` | Akku-Spannung | derived | Schritte von 0,01 V (Cloud-Dokumentation und drei andere Projekte). 47,70 V in der Momentaufnahme, 46,0 V am tiefsten Punkt des Entladeereignisses, 47,5 V nach der Erholung. |
-| `pack.maxTemp` | Akku-Temperatur | derived | Einheit aus der lokalen Offset-Formel plausibel. Nicht per App bestätigt (siehe unten). |
+| `pack.maxTemp` | Akku-Temperatur | derived | Die Implementierung teilt `maxTemp` durch 10 und bezeichnet das Ergebnis als °C. Nicht per App bestätigt (siehe unten). |
 | `remainOutTime` | verbleibende Ausgangszeit | hypothesis | Andere Projekte geben Minuten an. Nicht gegen Cloud oder App geprüft. 59940 ist ein Platzhalter für „keine Schätzung“. Werte im Fenster: 16, 35, 645, 1290 und 59940, ohne erkennbaren Grund wechselnd. |
 | `todayEnergy` | Energie heute (Wh) | hypothesis | Siehe Abschnitt 5. |
 | `chargePower` (live) | Live-Ladeleistung | hypothesis | Eine Spitze von 1084 W für 3 s ohne Änderung der Akkufelder. Integral 0,90 Wh über 10 Minuten. Nicht identifiziert. |
@@ -188,17 +188,15 @@ In einer früheren Momentaufnahme zeigte `solarInputPower` 11 W, während alle v
 
 ### Akku-Temperatur
 
-Drei Lesarten desselben Rohwerts sind im Umlauf:
+Die aktuelle Implementierung teilt `packDataList[].maxTemp` durch 10 und stellt das Ergebnis als °C bereit. Sie wendet keinen Kelvin-Offset an und markiert den Wert nicht als Hypothese.
 
-| Quelle | Formel | Rohwert 284,1 ergibt |
+| Implementierung | Formel | Rohwert 284,1 ergibt |
 |---|---|---|
-| Offizielle Cloud-Dokumentation | Wert in Kelvin | 10,95 °C |
-| Andere Projekte (acht Verweise) | (Wert - 2731) / 10 °C, Rohwert in 0,1 K | -244,7 °C |
-| Die Integration | Wert / 10 °C, ohne Offset | 28,41 °C |
+| Aktuelle Integration | `value / 10` °C | 28,41 °C |
 
-Der Test der Integration verwendet 284,1 und erwartet 28,41 °C. Die Quellen entscheiden nicht, welche Lesart richtig ist. Die Cloud liefert Dezimalwerte (284,1), die anderen Projekte verwenden ganze Zahlen. Das macht die Übertragung fragwürdig.
+Externe Kelvin- oder `(value - 2731) / 10`-Behauptungen werden vom Code nicht verwendet. Sie bleiben unbelegte Evidenz und dürfen nicht als Implementierungsverhalten dargestellt werden.
 
-> **Warnung.** Lies die Akku-Temperatur nicht als °C, bevor sie bei einer bekannten Temperatur mit der App verglichen wurde. Die Integration markiert sie seit 0.5.0 als `hypothesis`. Diese Seite stützt diesen Status für die Einheit nicht (Abschnitt 11).
+> **Warnung.** Die Einheit ist nicht per App bestätigt. Sie ist aus der Payload-Skalierung abgeleitet; ein App-Vergleich bei bekannter Temperatur ist vor einer kalibrierten Temperaturangabe nötig.
 
 ## 9. Einstellungen: App und Cloud
 

@@ -40,26 +40,26 @@ Goal: the most reliable read-only Zendure cloud integration for Home Assistant. 
 
 ## Next
 
-### Priority 0 — finish the release path
+### Priority 0 — protect the accepted HACS state
 
-1. Merge and release the verified TLS/documentation branch as `v1.0.2` after a manifest bump and green CI.
-2. Keep [hacs/default#16528](https://github.com/hacs/default/pull/16528) as the only active HACS submission; label assignment and HACS team review are external approval steps.
-3. Close or document obsolete [hacs/default#16514](https://github.com/hacs/default/pull/16514) as a duplicate/old submission.
-4. Upgrade a live HAOS instance to the final stable release and verify discovery, entities and rollback behavior.
+1. Keep `v2.1.0` and its release asset/rollback evidence intact.
+2. Treat [hacs/default#16805](https://github.com/hacs/default/pull/16805) as merged and cataloged; if discovery is delayed, document the catalog-refresh interval rather than rewriting the repository as pending.
+3. Do not publish a patch release without a code/security change and Gremium/live gate.
 
-### Priority 1 — close 1.0 evidence gates
+### Priority 1 — close remaining evidence gates
 
-5. Run repeatable live soak for reauth, cloud outages, stale values, shared-device changes and removal/re-add.
-6. Test migration from 0.9.x through 0.12.x and 1.0.x; preserve unique IDs and avoid orphaned pack entities.
-7. Complete app comparisons for battery direction, PV2/PV4, battery temperature, `todayEnergy` and grid input modes.
-8. Raise coverage for every module, not only for the client package, and keep WSL/CI parity explicit.
+4. Run repeatable HTTPS-only soak for reauth, cloud outages, stale values, HEMS-off direct polling and removal/re-add.
+5. Complete app comparisons for battery direction, PV2/PV4, battery temperature, `todayEnergy` and grid input modes.
+6. Harden malformed stored poll options and test legacy values.
+7. Keep this roadmap, API/engineering docs, changelogs and public README synchronized after every external event.
 
 ### Priority 2 — Gold/Platinum and product maturity
 
-9. Keep the HTTPS polling-only transport; do not reintroduce MQTT without a broker certificate that passes hostname verification and a maintainer security review.
-10. Review German, French and Spanish translations with native speakers.
-11. Do not pursue MQTT-based Authorization-Cloud-Key parity; the integration remains HTTPS polling only.
-12. Keep this roadmap, readiness documents, changelogs and public README synchronized after every release.
+8. Keep integration/client coverage at or above 95%.
+9. Review German, French and Spanish translations with native speakers.
+10. Keep HTTPS polling only unless a broker certificate and maintainer security review support a future transport change.
+11. Do not implement write candidates until a separate, explicitly authorized control project exists.
+12. Add an API-contract guard for endpoint, field and read-only-scope regressions.
 
 ## Out of scope
 

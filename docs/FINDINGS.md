@@ -173,7 +173,7 @@ In an earlier snapshot `solarInputPower` read 11 W while all four `pvPower` fiel
 | `socSet` | target charge state | derived | Raw value in 0.1 % steps (1000 = 100 %), constant in all readings. Four other projects use the same scale. |
 | `minSoc` | minimum state of charge | derived | Raw value in 0.1 % steps (100 = 10 %), constant. The discharge event ran between 10 % and 11 %, so the value did not stop it. Whether it is a hard limit is not tested. |
 | `totalVol` | battery voltage | derived | 0.01 V steps (cloud documentation and three other projects). 47.70 V in the snapshot, 46.0 V at the lowest point of the discharge event, 47.5 V after recovery. |
-| `pack.maxTemp` | battery temperature | derived | Unit plausible from the local offset formula. Not app-confirmed (see below). |
+| `pack.maxTemp` | battery temperature | derived | Implementation divides `maxTemp` by 10 and labels °C. Not app-confirmed (see below). |
 | `remainOutTime` | remaining output time | hypothesis | Other projects give minutes. Not checked against the cloud or the app. 59940 is a placeholder for "no estimate". Values seen in the window: 16, 35, 645, 1290 and 59940, changing without a visible reason. |
 | `todayEnergy` | energy of the day (Wh) | hypothesis | See section 5. |
 | `chargePower` (live) | live charge power | hypothesis | One spike of 1084 W for 3 s with no change in the battery fields. Integral 0.90 Wh over 10 minutes. Not identified. |
@@ -188,17 +188,15 @@ In an earlier snapshot `solarInputPower` read 11 W while all four `pvPower` fiel
 
 ### Pack temperature
 
-Three readings of the same raw value are in circulation:
+The integration implementation divides `packDataList[].maxTemp` by 10 and exposes the result as °C. It does not apply a Kelvin offset and does not infer the value as `hypothesis`.
 
-| Source | Formula | Raw value 284.1 becomes |
+| Implementation | Formula | Raw value 284.1 becomes |
 |---|---|---|
-| Official cloud documentation | value in Kelvin | 10.95 °C |
-| Other projects (eight references) | (value - 2731) / 10 °C, raw unit 0.1 K | -244.7 °C |
-| The integration | value / 10 °C, no offset | 28.41 °C |
+| Current integration | `value / 10` °C | 28.41 °C |
 
-The integration's test uses 284.1 and expects 28.41 °C. The sources do not decide which reading is right. The cloud sends decimals (284.1), while the other projects use integers, which makes the transfer questionable.
+External Kelvin or `(value - 2731) / 10` claims are not used by the code. They remain unresolved evidence and must not be presented as implementation behavior.
 
-> **Warning.** Do not read the pack temperature as °C until it has been compared with the app at a known temperature. The integration marks it `hypothesis` since 0.5.0. This page does not support that status for the unit (section 11).
+> **Warning.** The unit is not app-confirmed. It is derived from the payload scaling, and an app comparison at a known temperature is still required before treating it as a calibrated temperature.
 
 ## 9. Settings: app and cloud
 

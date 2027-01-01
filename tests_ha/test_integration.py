@@ -460,7 +460,7 @@ async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
         assert result["type"] == "form"
         assert CONF_APP_KEY not in {key.schema for key in result["data_schema"].schema}
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+            result["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD}
         )
         await hass.async_block_till_done()
     assert result["type"] == "abort"
@@ -468,24 +468,15 @@ async def test_reconfigure_updates_entry(hass, enable_custom_integrations):
     assert CONF_APP_KEY not in entry.data
 
 
-async def test_reconfigure_refuses_another_account(hass, enable_custom_integrations):
+async def test_reconfigure_schema_exposes_only_password(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
-
-    class OtherAccount(FakeApi):
-        user_id = "other-user"
-
-    with _patch_api(OtherAccount):
-        result = await hass.config_entries.flow.async_init(
-            DOMAIN,
-            context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
-        )
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
-        )
-        await hass.async_block_till_done()
-
-    assert result["type"] == "abort"
-    assert result["reason"] == "wrong_account"
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+    )
+    assert result["type"] == "form"
+    keys = {str(key) for key in result["data_schema"].schema}
+    assert keys == {CONF_PASSWORD}
 
 
 async def test_reconfigure_rejects_invalid_legacy_app_key(hass, enable_custom_integrations):
@@ -502,7 +493,7 @@ async def test_reconfigure_rejects_invalid_legacy_app_key(hass, enable_custom_in
             context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
         )
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+            result["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD}
         )
 
     assert result["type"] == "form"
@@ -530,7 +521,7 @@ async def test_reconfigure_unknown_error_for_missing_session_user_id(
             context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
         )
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+            result["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD}
         )
 
     assert result["type"] == "form"
@@ -550,7 +541,7 @@ async def test_reconfigure_unknown_error_for_api_error_code(hass, enable_custom_
             context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
         )
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {CONF_ACCOUNT: ACCOUNT, CONF_PASSWORD: GOOD_PASSWORD}
+            result["flow_id"], {CONF_PASSWORD: GOOD_PASSWORD}
         )
 
     assert result["type"] == "form"

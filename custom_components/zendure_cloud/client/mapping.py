@@ -31,6 +31,64 @@ REASON_TIME = "timestamp of the cloud record; not a measurement and not used yet
 
 MAX_PACKS = 8
 
+METER_MAPPED_FIELDS = frozenset(
+    {
+        "totalPower",
+        "totalActiveEnergy",
+        "totalReverseEnergy",
+        "circuit.circuitNo",
+        "circuit.gridPower",
+        "circuit.gridEnergy",
+        "circuit.reverseEnergy",
+    }
+)
+
+METER_IGNORED_FIELDS: dict[str, str] = {
+    "onlineFlag": REASON_FLAG,
+    "standard": REASON_ID,
+    "productType": REASON_ID,
+    "networkType": REASON_ID,
+    "smartMode": REASON_CONFIG,
+    "meterType": REASON_ID,
+    "protocolType": REASON_ID,
+    "slaveOnlineFlag": REASON_ID,
+    "lampSwitch": REASON_CONFIG,
+    "circuitType": REASON_CONFIG,
+    "net": REASON_ID,
+    "phaseMode": REASON_CONFIG,
+    "rs485": REASON_ID,
+    "phaseType": REASON_CONFIG,
+    "circuit.gridPowerCycle": REASON_CYCLE,
+    "circuit.gridEnergyCycle": REASON_CYCLE,
+    "circuit.electric": REASON_UNCLEAR,
+    "circuit.voltage": REASON_UNCLEAR,
+    "circuit.direction": REASON_FLAG,
+    "circuit.solarId": REASON_ID,
+    "circuit.circuitSwitch": REASON_CONFIG,
+    "circuit.smartMode": REASON_CONFIG,
+    "circuit.isDeleted": REASON_ID,
+    "circuit.createTime": REASON_TIME,
+    "circuit.updateTime": REASON_TIME,
+    "circuit.expStatus": REASON_FLAG,
+    "circuit.subCircuitName": REASON_ID,
+    "circuit.subGridPower": REASON_UNCLEAR,
+    "circuit.subElectric": REASON_UNCLEAR,
+    "circuit.subVoltage": REASON_UNCLEAR,
+    "circuit.subBindType": REASON_ID,
+    "circuit.subBindDeviceId": REASON_ID,
+    "circuit.sub": REASON_UNCLEAR,
+    "circuit.reverse": REASON_DUPLICATE,
+    "circuit.parentCircuitNo": REASON_ID,
+    "circuit.solarPower": REASON_UNCLEAR,
+    "circuit.onlineFlag": REASON_FLAG,
+    "circuit.solarData": REASON_CONFIG,
+    "circuit.subBindTypeName": REASON_ID,
+    "circuit.subBindDeviceName": REASON_ID,
+}
+
+HEMS_MAPPED_FIELDS = frozenset({"chargeLimit", "dischargeLimit", "currentLimit"})
+HEMS_IGNORED_FIELDS: dict[str, str] = {"id": REASON_ID}
+
 SOLARFLOW_MAPPED_FIELDS = frozenset(
     {
         "electricLevel",

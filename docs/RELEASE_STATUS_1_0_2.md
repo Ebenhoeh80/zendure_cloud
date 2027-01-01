@@ -1,6 +1,8 @@
 # 1.0.2 release status — 2026-12-20
 
 > **Historical evidence:** This page records the state at its original date. The MQTT live feed, the HEMS binary sensor and the live-only `sf_output_power_w`/`sf_charge_power_w` entities were removed on 2026-12-29; the integration now uses HTTPS cloud polling only.
+>
+> **2027-01-01 status addendum:** HACS PR `hacs/default#16805` was merged as merge commit `52c99dba44f8c54bb87c7634969c398baf586a17`; the repository is now in the HACS default catalog. This addendum does not change the historical 1.0.2 evidence.
 
 > German version: [RELEASE_STATUS_1_0_2.de.md](RELEASE_STATUS_1_0_2.de.md). Pre-tag checklist: [RELEASE_PREFLIGHT.md](RELEASE_PREFLIGHT.md). This file is documentation only; it performs no commit, tag, release, login or device action.
 

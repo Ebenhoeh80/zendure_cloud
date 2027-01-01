@@ -19,7 +19,7 @@ Elle utilise uniquement l'interrogation HTTPS du cloud — aucun protocole local
 
 ## Démarrage rapide
 
-1. Ouvrez Zendure Cloud via le [lien HACS direct](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration) ou recherchez **Zendure Cloud (read-only)** dans le Marketplace HACS. Jusqu'à la fin de l'examen du catalogue par défaut, ajoutez `Ebenhoeh80/zendure_cloud` comme dépôt personnalisé de catégorie **Intégration**.
+1. Ouvrez Zendure Cloud via le [lien HACS direct](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration) ou recherchez **Zendure Cloud (read-only)** dans le Marketplace HACS. Si votre installation HACS n'a pas encore reçu le dernier scan du catalogue par défaut, ajoutez `Ebenhoeh80/zendure_cloud` une seule fois comme dépôt personnalisé temporaire de catégorie **Intégration**.
 2. Installer **Zendure Cloud (lecture seule)** puis redémarrer Home Assistant.
 3. Ouvrir **Paramètres > Appareils et services**, sélectionner **Ajouter une intégration** et rechercher `Zendure Cloud (read-only)`.
 4. Saisir le compte et le mot de passe Zendure. L'intégration est en lecture seule : elle n'envoie aucune commande et ne se connecte à aucun broker MQTT.
@@ -90,10 +90,10 @@ Aucun protocole local, écriture cloud, connexion MQTT ou contrôle d'appareil n
 
 [Ouvrir Zendure Cloud dans HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ebenhoeh80&repository=zendure_cloud&category=integration), puis installez **Zendure Cloud (read-only)** et redémarrez Home Assistant.
 
-Tant que le dépôt n'est pas publié dans le catalogue par défaut HACS/Marketplace :
+Le dépôt a été approuvé dans le catalogue par défaut HACS/Marketplace via `hacs/default#16805`. La propagation du catalogue peut prendre du temps :
 
-1. Dans HACS, ouvrez le menu, choisissez **Dépôts personnalisés** et ajoutez `Ebenhoeh80/zendure_cloud` avec la catégorie **Intégration**.
-2. Installez **Zendure Cloud (read-only)** et redémarrez Home Assistant.
+1. Normalement, installez l'intégration directement via HACS comme décrit ci-dessus.
+2. Si l'entrée du catalogue n'est pas encore arrivée sur votre installation HACS, ajoutez une seule fois `Ebenhoeh80/zendure_cloud` comme dépôt personnalisé de catégorie **Intégration**, puis installez **Zendure Cloud (read-only)** et redémarrez Home Assistant.
 
 ### Manuelle
 

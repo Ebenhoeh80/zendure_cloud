@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- Endurecido el descubrimiento de dispositivos compartidos: un 401 sigue siendo un error de autenticación y activa reautenticación; los detalles HEMS/sistemas compartidos individuales fallidos o malformados ya no descartan sistemas correctos.
+- Añadida la paginación HEMS/sistemas domésticos compartidos hasta los indicadores de página/siguiente o el final de una página de 50 elementos.
+- Limitada la reconfiguración al password para que una cuenta existente no parezca editable cuando no se admite cambiar de cuenta.
+- Añadido respaldo seguro a 60 segundos para valores heredados malformados de las opciones.
+- Añadidas reglas de cobertura de campos contador/HEMS y corregida la documentación API/ingeniería, HEMS desactivado, HACS y temperatura.
+
 ## [2.1.0] - 2026-12-31
 
 - Restaurados `sf_output_power_w` y `sf_charge_power_w` desde campos de detalle HTTPS (`outputPower`/`chargePower`) como sensores de diagnóstico `hypothesis` desactivados por defecto, porque las lecturas en vivo mostraban 0 aunque la batería informaba potencia de carga.

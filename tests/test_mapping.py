@@ -348,6 +348,30 @@ class FieldCoverageTest(unittest.TestCase):
         self.assertEqual(sorted(self.mapped & set(self.ignored)), [])
 
 
+class MeterAndHemsFieldCoverageTest(unittest.TestCase):
+    def test_every_meter_payload_field_is_classified(self):
+        from zendure_client.mapping import METER_IGNORED_FIELDS, METER_MAPPED_FIELDS
+
+        detail = _load()["meter_detail"]
+        names = {k for k in detail if k != "circuits"}
+        for circuit in detail.get("circuits") or []:
+            names.update(f"circuit.{k}" for k in circuit)
+        unclassified = sorted(names - METER_MAPPED_FIELDS - set(METER_IGNORED_FIELDS))
+        self.assertEqual(unclassified, [], "new meter fields need a mapping or a reason")
+
+    def test_meter_mapped_and_ignored_names_do_not_overlap(self):
+        from zendure_client.mapping import METER_IGNORED_FIELDS, METER_MAPPED_FIELDS
+
+        self.assertEqual(sorted(METER_MAPPED_FIELDS & set(METER_IGNORED_FIELDS)), [])
+
+    def test_every_hems_payload_field_is_classified(self):
+        from zendure_client.mapping import HEMS_IGNORED_FIELDS, HEMS_MAPPED_FIELDS
+
+        names = {"id", "chargeLimit", "dischargeLimit", "currentLimit"}
+        unclassified = sorted(names - HEMS_MAPPED_FIELDS - set(HEMS_IGNORED_FIELDS))
+        self.assertEqual(unclassified, [])
+
+
 class MeterMappingMalformedCircuitTest(unittest.TestCase):
     def test_meter_skips_missing_and_invalid_circuit_numbers(self):
         detail = {

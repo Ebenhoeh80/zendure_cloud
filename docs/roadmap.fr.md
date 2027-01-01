@@ -32,16 +32,16 @@ Objectif : l'intégration cloud Zendure en lecture seule la plus fiable pour Hom
 
 ## Prochaines priorités
 
-1. Finaliser `v1.0.2` sur la branche TLS/documentation vérifiée, puis lancer les validations complètes.
-2. Traiter le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
-3. Ajouter les tests de migration, de soak live de la variante HTTPS uniquement, de HACS/HAOS et de mesures non encore vérifiées.
+1. Conserver `v2.1.0` et ses preuves d'asset, de rollback et de live HAOS.
+2. Considérer le PR HACS #16805 comme fusionné dans le catalogue par défaut; documenter uniquement une éventuelle propagation du catalogue.
+3. Ajouter des tests de migration, de soak HTTPS, de HEMS désactivé, de HACS/HAOS et de mesures non encore vérifiées.
 4. Conserver le transport par interrogation HTTPS uniquement ; ne pas réintroduire MQTT sans un certificat de broker conforme à la vérification du nom d'hôte et une revue de sécurité.
 
 ## Prochaines priorités
 
-1. Finaliser la branche TLS/documentation vérifiée comme `v1.0.2`, puis exécuter toutes les validations.
-2. Gestionner le PR HACS #16528 et supprimer ou documenter le PR dupliqué #16514.
-3. Ajouter les tests de migration, de soak live de la variante HTTPS uniquement, de HACS/HAOS et les preuves de mesures.
+1. Conserver la release `v2.1.0` et ses preuves d'asset, de rollback et de live HAOS.
+2. Considérer le PR HACS #16805 comme fusionné dans le catalogue par défaut.
+3. Ajouter des tests de migration, de soak HTTPS, de HEMS désactivé, de HACS/HAOS et de mesures.
 4. Conserver le transport par interrogation HTTPS uniquement ; ne pas réintroduire MQTT sans un certificat de broker conforme à la vérification du nom d'hôte et une revue de sécurité.
 
 ## Ensuite

@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- Geteilte Geräteerkennung gehärtet: Ein 401 bleibt Authentifizierungsfehler und löst die Reauthentisierung aus; fehlerhafte oder malformierte einzelne HEMS-/Shared-Systemdetails verwerfen keine erfolgreichen Systeme mehr.
+- HEMS-/Shared-Heimsystem-Paging bis zu API-Seiten-/Next-Indikatoren oder dem Ende der 50er-Seite ergänzt.
+- Neukonfiguration auf password-only umgestellt, damit ein bestehendes Konto nicht editierbar wirkt, obwohl kein Kontowechsel unterstützt wird.
+- Sicheres Zurücksetzen auf das 60-Sekunden-Pollintervall bei malformierten Legacy-Optionswerten ergänzt.
+- Meter-/HEMS-Feldabdeckung ergänzt und API-/Engineering-, HEMS-off-, HACS- und Temperatur-Evidenzdoku korrigiert.
+
 ## [2.1.0] - 2026-12-31
 
 - `sf_output_power_w` und `sf_charge_power_w` aus HTTPS-Detailfeldern (`outputPower`/`chargePower`) als `hypothesis`-Diagnosesensoren wiederhergestellt, standardmäßig deaktiviert, weil Live-Ablesungen 0 zeigten, obwohl der Akku Ladungsleistung meldete.

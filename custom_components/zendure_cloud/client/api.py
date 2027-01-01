@@ -222,6 +222,8 @@ class ZendureApi:
         if time.monotonic() >= self._shared_retry_at:
             try:
                 shared = await self._shared_devices(session)
+            except AuthError:
+                raise
             except ApiError as err:
                 # Shared devices are optional: the own devices stay available, and the shared
                 # part is not asked again until the retry time has passed. Until the cache
@@ -246,12 +248,26 @@ class ZendureApi:
 
     async def _shared_devices(self, session: Session) -> list[DeviceRef]:
         refs: dict[int, DeviceRef] = {}
+        attempted = 0
+        successful = 0
+        first_error: ApiError | None = None
         for system_id in await self._home_system_ids(session):
-            detail = await self._post(
-                PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
-            )
-            for ref in _parse_devices(_detail_data(detail).get("deviceList"), id_key="deviceId"):
+            attempted += 1
+            try:
+                payload = await self._post(
+                    PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+                )
+                detail = _detail_data(payload)
+            except AuthError:
+                raise
+            except ApiError as err:
+                first_error = first_error or err
+                continue
+            successful += 1
+            for ref in _parse_devices(detail.get("deviceList"), id_key="deviceId"):
                 refs.setdefault(ref.device_id, ref)
+        if attempted and not successful and first_error is not None:
+            raise first_error
         return list(refs.values())
 
     def _cached_shared_devices(self) -> list[DeviceRef]:
@@ -263,26 +279,64 @@ class ZendureApi:
         return self._shared_cache
 
     async def _home_system_ids(self, session: Session) -> list[Any]:
-        payload = await self._post(
-            PATH_HEMS_SYSTEM_LIST, {"pageNum": 1, "pageSize": 50}, session.token, session.base_url
-        )
-        data = payload.get("data")
-        systems = data.get("records") if isinstance(data, dict) else data
-        if systems is None:
-            return []
-        if not isinstance(systems, list):
-            raise ApiError(None, "unexpected response data")
-        return [s["id"] for s in systems if isinstance(s, dict) and s.get("id") is not None]
+        ids: list[Any] = []
+        seen: set[Any] = set()
+        page_num = 1
+        while True:
+            payload = await self._post(
+                PATH_HEMS_SYSTEM_LIST,
+                {"pageNum": page_num, "pageSize": 50},
+                session.token,
+                session.base_url,
+            )
+            data = payload.get("data")
+            systems = data.get("records") if isinstance(data, dict) else data
+            if systems is None:
+                break
+            if not isinstance(systems, list):
+                raise ApiError(None, "unexpected response data")
+
+            page_ids: list[Any] = []
+            for system in systems:
+                if not isinstance(system, dict):
+                    continue
+                system_id = system.get("id")
+                if system_id is None:
+                    continue
+                if system_id in seen:
+                    continue
+                seen.add(system_id)
+                page_ids.append(system_id)
+                ids.append(system_id)
+
+            if isinstance(data, dict):
+                pages = data.get("pages")
+                if isinstance(pages, int) and page_num >= pages:
+                    break
+                has_next = data.get("hasNext")
+                if isinstance(has_next, bool) and not has_next:
+                    break
+
+            if len(systems) < 50 or not page_ids:
+                break
+            page_num += 1
+        return ids
 
     async def hems_system_details(self) -> list[dict[str, Any]]:
         """Read the visible home systems with their details (read-only limits)."""
         session = self._require()
         details: list[dict[str, Any]] = []
         for system_id in await self._home_system_ids(session):
-            payload = await self._post(
-                PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
-            )
-            details.append(_detail_data(payload))
+            try:
+                payload = await self._post(
+                    PATH_HEMS_SYSTEM_DETAIL, {"id": system_id}, session.token, session.base_url
+                )
+                detail = _detail_data(payload)
+            except AuthError:
+                raise
+            except ApiError:
+                continue
+            details.append(detail)
         return details
 
     async def solarflow_detail(self, device: DeviceRef) -> dict[str, Any]:
