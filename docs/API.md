@@ -179,7 +179,7 @@ Serial numbers, device keys and network addresses are never stored as entities.
 - **Maintainer test (not reproducible from the repository):** the guest account and the main account see the same home system and the same device IDs.
 - **Failure of the shared path:** an authentication error on the shared path is treated as a failure of that path. It does not trigger a sign-in. Details are in [ENGINEERING.md](ENGINEERING.md), section 4.
 - **Duplicate protection:** the config flow refuses a second entry for devices that another entry already uses. The check runs in the user step only.
-- **HEMS-off discovery fallback:** when **Add to HEMS** is disabled, Zendure discovery may omit a previously known SolarFlow from the account or home-system lists. The coordinator merges the live list with supported devices recovered from the Home Assistant device registry and polls `device/solarFlow/detail` directly by device ID. This is read-only, uses no local protocol or MQTT write, and keeps existing entities only while direct detail access succeeds. The MQTT route also needs product/device keys and can remain unavailable even if HTTP detail polling succeeds.
+- **HEMS-off discovery fallback (re-verified live 2027-01-01 on v2.1.0):** when **Add to HEMS** is disabled in the Zendure app, Zendure discovery may omit a previously known SolarFlow from the account or home-system lists. The coordinator merges the live list with supported devices recovered from the Home Assistant device registry and polls `device/solarFlow/detail` directly by device ID. This is read-only, uses no local protocol and no write endpoint, and keeps existing entities only while direct detail access succeeds (the general hold limit is 120 s). In the 2027-01-01 readback, all 55 entities stayed available for more than 14 hours; SolarFlow and meter values updated, and `hems/system/detail` continued to supply the three HEMS limit values. The per-device HEMS switch state itself is user-reported from the app; the readback observes the Home Assistant result. See [HEMS_OFF_LIVE_VERIFICATION.md](HEMS_OFF_LIVE_VERIFICATION.md).
 
 ## 9. Limits and behaviour
 
@@ -202,6 +202,7 @@ The poll has no backoff of its own. After a failed poll the next poll follows th
 - **Other endpoints.** The integration only calls read endpoints. Endpoints for changing device settings or for other actions are not documented.
 - **Cryptographic details.** The signature construction and broker-password decryption algorithm are not documented. The bundled public key is described above; private or account-specific keys are not included.
 - **Device control.** Controlling devices is not part of this integration and is not described. The D0 is a read-only measuring source. SolarFlow write candidates and the HEMS arbitration decision are documented in [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
+- **Write path check (static, 2027-01-01, v2.1.0).** `client/api.py` defines six endpoint constants: sign-in and five read endpoints. The HTTP method `POST` is the transport for signed requests, not a write operation. The integration registers no services, exposes only sensor entities and has no device command, MQTT publish or write method. Possible future write candidates are reviewed in [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
 
 ## Related documents
 

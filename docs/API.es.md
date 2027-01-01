@@ -177,6 +177,7 @@ Los números de serie, las claves de dispositivo y las direcciones de red nunca 
 - **Prueba del mantenedor (no reproducible desde el repositorio):** la cuenta de invitado y la cuenta principal ven el mismo sistema doméstico y los mismos ID de dispositivo.
 - **Fallo de la ruta compartida:** un error de autenticación en la ruta compartida se trata como un fallo de esa ruta. No activa un inicio de sesión. Detalles en [ENGINEERING.es.md](ENGINEERING.es.md), sección 4.
 - **Protección contra duplicados:** el flujo de configuración rechaza una segunda entrada para dispositivos que ya usa otra entrada. La comprobación solo se ejecuta en el paso de usuario.
+- **Respaldo de descubrimiento con HEMS desactivado (reverificado en vivo el 2027-01-01 en v2.1.0):** cuando **Añadir a HEMS** está desactivado en la aplicación Zendure, el descubrimiento de Zendure puede omitir un SolarFlow conocido previamente de las listas de cuenta o sistemas domésticos. El coordinador combina la lista en vivo con dispositivos compatibles recuperados del registro de dispositivos de Home Assistant y consulta `device/solarFlow/detail` directamente por ID de dispositivo. Es solo lectura, no usa protocolo local ni punto de conexión de escritura y conserva las entidades existentes solo mientras el acceso directo al detalle funciona (límite general de retención: 120 s). En la lectura del 2027-01-01, las 55 entidades siguieron disponibles durante más de 14 horas; los valores de SolarFlow y del medidor se actualizaron y `hems/system/detail` siguió suministrando los tres valores límite de HEMS. El estado del interruptor HEMS por dispositivo es un dato indicado por el usuario en la aplicación; la lectura observa el resultado en Home Assistant. Véase [HEMS_OFF_LIVE_VERIFICATION.md](HEMS_OFF_LIVE_VERIFICATION.md).
 
 ## 9. Límites y comportamiento
 
@@ -199,6 +200,7 @@ La consulta no tiene un backoff propio. Tras una consulta fallida, la siguiente 
 - **Otros endpoints.** La integración solo llama a endpoints de lectura. Los endpoints para cambiar ajustes de dispositivos o para otras acciones no se documentan.
 - **Firma y gestión de claves.** No se documentan el procedimiento de firma, el descifrado de la contraseña del broker ni la gestión de la clave de la aplicación.
 - **Control de dispositivos.** El control de dispositivos no forma parte de esta integración y no se describe.
+- **Comprobación de rutas de escritura (estática, 2027-01-01, v2.1.0).** `client/api.py` define seis constantes de punto de conexión: el inicio de sesión y cinco puntos de conexión de lectura. El método HTTP `POST` es el transporte de las solicitudes firmadas, no una operación de escritura. La integración no registra servicios, solo expone entidades de sensor y no tiene comando de dispositivo, publicación MQTT ni método de escritura. Los posibles candidatos futuros de escritura se revisan en [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
 
 ## Documentos relacionados
 

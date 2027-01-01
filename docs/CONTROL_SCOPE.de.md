@@ -12,6 +12,17 @@ Dieses Dokument trennt das Lesen von Daten vom Ändern eines Geräts. Dadurch wi
 
 Die Integration **Zendure Cloud (read-only)** bleibt rein lesend. Sie veröffentlicht nichts über MQTT und ruft keine Schreib-Endpunkte auf. In diesem Repository ist keine Gerätesteuerung umgesetzt.
 
+## Prüfung der Schreibmöglichkeiten — 01.01.2027 (v2.1.0)
+
+Eine statische Prüfung des Integrationscodes v2.1.0 nach der Live-Nachprüfung mit deaktiviertem HEMS bestätigt, dass die Umsetzung weiterhin rein lesend ist:
+
+- `client/api.py` definiert sechs Endpunktpfade: Anmeldung `auth/app/token` und die Lese-Endpunkte `productModule/device/queryDeviceListByConsumerId`, `hems/system/list`, `hems/system/detail`, `device/solarFlow/detail` und `device/ct/circuit/detail`. Alle Anfragen nutzen HTTPS-`POST` mit signierten JSON-Bodies als Transport; der Client hat keine Schreib-, Setz-, Befehls- oder Löschmethode.
+- `coordinator.py` ruft nur Anmeldung, Gerätelisten und die drei Detail-/Lesemethoden auf. `__init__.py` reicht nur `Platform.SENSOR` weiter; die Integration registriert keine Home-Assistant-Dienste und stellt keine `number`-, `select`-, `switch`- oder `button`-Entitäten bereit.
+- Die HEMS-Limitsensoren (`hems_charge_limit_w`, `hems_discharge_limit_w`, `hems_current_limit_a`) sind rein lesende Diagnosesensoren aus `hems/system/detail`; sie sind keine Sollwerte. Ein Endpunktpfad zum Schreiben dieser Limits ist weder bekannt noch im Code vorhanden.
+- Seit v2.0.0 ist kein MQTT-Client und kein Publish-Pfad mehr in der Integration enthalten.
+
+Der Live-Readback vom 01.01.2027 belegt nur die Leseseite bei deaktiviertem HEMS-Schalter; er ist kein Live-Schreibtest. Es wurde keine Cloud-Schreibanfrage gesendet. Ob die Cloud Schreibvorgänge für SolarFlow-Felder akzeptiert, bleibt `unbekannt`. Künftige Kandidaten und Ablehnungen bleiben unverändert: Nur `socSet`, `minSoc` und mit niedrigerer Priorität `inverseMaxPower` bleiben Kandidaten für ein separates, ausdrücklich autorisiertes manuelles Steuerungsprojekt; D0- und HEMS-Arbitrierungsschreibvorgänge bleiben abgelehnt, und jeder Schreibtest braucht die oben genannten Voraussetzungen.
+
 ## Gremiumsentscheidung — 22.12.2026
 
 Das Gremium hat Integrationstechnik, Live-HEMS-Verhalten und Security-/API-Reife bewertet.

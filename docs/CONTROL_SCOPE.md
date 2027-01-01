@@ -12,6 +12,17 @@ This document separates reading data from changing a device. It prevents a read-
 
 The **Zendure Cloud (read-only)** integration remains read-only. It does not publish MQTT and does not call any write endpoint. No device control is implemented in this repository.
 
+## Write-capability check — 2027-01-01 (v2.1.0)
+
+A static review of the v2.1.0 integration code after the live HEMS-off verification confirmed that the implementation is still read-only:
+
+- `client/api.py` defines six endpoint paths: sign-in `auth/app/token` and the read endpoints `productModule/device/queryDeviceListByConsumerId`, `hems/system/list`, `hems/system/detail`, `device/solarFlow/detail` and `device/ct/circuit/detail`. All requests use HTTPS `POST` with signed JSON bodies as the transport; the client has no write, set, command or delete method.
+- `coordinator.py` calls only sign-in, device lists and the three detail/read methods. `__init__.py` forwards only `Platform.SENSOR`; the integration registers no Home Assistant services and exposes no `number`, `select`, `switch` or `button` entities.
+- The HEMS limit sensors (`hems_charge_limit_w`, `hems_discharge_limit_w`, `hems_current_limit_a`) are read-only diagnostic sensors mapped from `hems/system/detail`; they are not setpoints. No endpoint path for writing these limits is known or present in the code.
+- No MQTT client or publish path remains in the integration since v2.0.0.
+
+The live 2027-01-01 readback proves only the read side under the disabled HEMS switch; it is not a live write test. No cloud write request was sent. Whether the cloud accepts writes for SolarFlow fields remains `unknown`. Future candidates and rejection decisions remain unchanged: only `socSet`, `minSoc` and, with lower priority, `inverseMaxPower` remain candidates for a separate, explicitly authorized manual control project; D0 and HEMS arbitration writes remain rejected, and every write test needs the prerequisites listed above.
+
 ## Gremium decision — 2026-12-22
 
 The panel reviewed integration architecture, live HEMS behavior and security/API maturity.

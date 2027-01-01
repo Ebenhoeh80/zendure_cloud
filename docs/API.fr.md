@@ -177,6 +177,7 @@ Les numéros de série, les clés d'appareil et les adresses réseau ne sont jam
 - **Test du mainteneur (non reproductible à partir du dépôt) :** le compte invité et le compte principal voient le même système domestique et les mêmes identifiants d'appareils.
 - **Échec du chemin partagé :** une erreur d'authentification sur le chemin partagé est traitée comme un échec de ce chemin. Elle ne déclenche pas de connexion. Détails dans [ENGINEERING.fr.md](ENGINEERING.fr.md), section 4.
 - **Protection contre les doublons :** le flux de configuration refuse une seconde entrée pour des appareils déjà utilisés par une autre entrée. La vérification n'a lieu que dans l'étape utilisateur.
+- **Fallback de découverte HEMS désactivé (revérifié en direct le 2027-01-01 sur la v2.1.0) :** lorsque **Ajouter au HEMS** est désactivé dans l'application Zendure, la découverte Zendure peut omettre un SolarFlow précédemment connu des listes de compte ou de systèmes domestiques. Le coordinateur fusionne la liste active avec les appareils pris en charge récupérés du registre d'appareils de Home Assistant et interroge `device/solarFlow/detail` directement par ID d'appareil. Ce processus est en lecture seule, n'utilise ni protocole local ni point de terminaison d'écriture et ne conserve les entités existantes que tant que l'accès direct au détail réussit (limite générale de maintien : 120 s). Lors du readback du 2027-01-01, les 55 entités sont restées disponibles pendant plus de 14 heures ; les valeurs SolarFlow et compteur se sont mises à jour et `hems/system/detail` a continué de fournir les trois valeurs limites HEMS. L'état de l'interrupteur HEMS par appareil provient de l'application et est déclaré par l'utilisateur ; le readback observe le résultat dans Home Assistant. Voir [HEMS_OFF_LIVE_VERIFICATION.md](HEMS_OFF_LIVE_VERIFICATION.md).
 
 ## 9. Limites et comportement
 
@@ -199,6 +200,7 @@ L'interrogation n'a pas de backoff propre. Après une interrogation échouée, l
 - **Autres points de terminaison.** L'intégration n'appelle que des points de terminaison en lecture. Les points de terminaison qui modifient les réglages des appareils ou servent à d'autres actions ne sont pas documentés.
 - **Détails cryptographiques.** La construction de la signature et l'algorithme de déchiffrement du mot de passe du broker ne sont pas documentés. La clé publique intégrée est décrite ci-dessus ; aucune clé privée ou propre à un compte n'est incluse.
 - **Commande des appareils.** La commande des appareils ne fait pas partie de cette intégration et n'est pas décrite.
+- **Vérification des chemins d'écriture (statique, 2027-01-01, v2.1.0).** `client/api.py` définit six constantes de point de terminaison : la connexion et cinq points de terminaison de lecture. La méthode HTTP `POST` est le transport des requêtes signées, pas une opération d'écriture. L'intégration n'enregistre aucun service, n'expose que des entités capteur et ne comporte ni commande d'appareil, ni publication MQTT, ni méthode d'écriture. Les futurs candidats d'écriture possibles sont examinés dans [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
 
 ## Documents associés
 
