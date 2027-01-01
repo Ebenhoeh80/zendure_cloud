@@ -9,6 +9,7 @@ Diese Übersicht verweist auf die gepflegte öffentliche Dokumentation der rein 
 - [Englische Entitätenübersicht](entity-catalog.md)
 - [Befunde und Evidenz](FINDINGS.de.md)
 - [API-Notizen](API.de.md)
+- [Live-Verifikation bei deaktiviertem HEMS](HEMS_OFF_LIVE_VERIFICATION.de.md)
 - [Lese- und Steuerungsumfang](CONTROL_SCOPE.de.md)
 - [14-Tageplan](DAILY_PLAN.de.md)
 - [Gold-Standard-Umsetzungsplan](../GOLD_STANDARD_PLAN.de.md)

@@ -9,6 +9,7 @@ This index links the maintained public documentation for the Zendure Cloud (read
 - [German entity catalog](entity-catalog.de.md)
 - [Findings and evidence](FINDINGS.md)
 - [API notes](API.md)
+- [HEMS-off live verification](HEMS_OFF_LIVE_VERIFICATION.md)
 - [Read and control scope](CONTROL_SCOPE.md)
 - [German read and control scope](CONTROL_SCOPE.de.md)
 - [14-day D0 and HEMS-aware control evidence plan](DAILY_PLAN.md)
