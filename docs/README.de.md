@@ -18,6 +18,7 @@ Diese Übersicht verweist auf die gepflegte öffentliche Dokumentation der rein 
 - [Englisches 1.0.3-Livegate](1.0.3_LIVE_GATE.md)
 - [Nächste Schritte](NEXT_STEPS.de.md)
 - [Engineering-Notizen](ENGINEERING.de.md)
+- [Lessons Learned](LESSONS_LEARNED.de.md)
 - [Roadmap](roadmap.de.md)
 - [Fehlerbehebung und Support](../SUPPORT.md)
 - [Freigabestatus](1.0_RELEASE_READINESS.de.md)

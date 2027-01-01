@@ -51,7 +51,6 @@ STEP_USER_SCHEMA = vol.Schema(
 STEP_REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR})
 STEP_RECONFIGURE_SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_ACCOUNT): TextSelector(),
         vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
     }
 )
@@ -150,12 +149,12 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Change account credentials, preserving a legacy per-entry key when present."""
+        """Change only the password of the existing account."""
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
             user_id, errors = await self._async_validate(
-                user_input[CONF_ACCOUNT],
+                entry.data[CONF_ACCOUNT],
                 user_input[CONF_PASSWORD],
                 entry.data.get(CONF_APP_KEY),
             )
@@ -164,17 +163,13 @@ class ZendureConfigFlow(ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="wrong_account")
                 return self.async_update_reload_and_abort(
                     entry,
-                    title=_title_for(user_input[CONF_ACCOUNT]),
-                    data_updates={
-                        CONF_ACCOUNT: user_input[CONF_ACCOUNT],
-                        CONF_PASSWORD: user_input[CONF_PASSWORD],
-                    },
+                    data_updates={CONF_PASSWORD: user_input[CONF_PASSWORD]},
                     reason="reconfigure_successful",
                 )
-        suggested = {CONF_ACCOUNT: entry.data[CONF_ACCOUNT]}
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(STEP_RECONFIGURE_SCHEMA, suggested),  # type: ignore[arg-type]
+            data_schema=STEP_RECONFIGURE_SCHEMA,  # type: ignore[arg-type]
+            description_placeholders={"account": entry.data[CONF_ACCOUNT]},
             errors=errors,
         )
 

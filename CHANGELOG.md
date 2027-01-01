@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- Hardened shared-device discovery: a 401 now remains an authentication error and reauthentication is not skipped; malformed or failed individual HEMS/shared system details no longer discard successful systems.
+- Added HEMS/shared home-system pagination until the API's page/next indicators or the 50-item page end are reached.
+- Changed reconfiguration to password-only so the existing account cannot appear editable while account switching is rejected.
+- Added safe fallback to the 60-second poll interval for malformed legacy option values.
+- Added meter/HEMS field-coverage guards and corrected API/engineering, HEMS-off, HACS and temperature-evidence documentation.
+
 ## [2.1.0] - 2026-12-31
 
 - Restored `sf_output_power_w` and `sf_charge_power_w` from HTTPS detail fields (`outputPower`/`chargePower`) as `hypothesis` diagnostic sensors disabled by default, because live reads showed 0 while the battery reported charging power.

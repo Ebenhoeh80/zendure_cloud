@@ -256,7 +256,7 @@ SENSORS: tuple[ZendureSensorDescription, ...] = (
     _plain("sf_pack_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _plain("sf_grid_state", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _plain("sf_fault_level", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
-    # Restored removed MQTT entities from HTTPS detail fields; direction still unconfirmed.
+    # Recovered HTTPS detail fields; battery-flow directions remain unconfirmed.
     _power("sf_output_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     _power("sf_charge_power_w", KIND_SOLARFLOW, HYPOTHESIS, DIAG),
     # HEMS system limits from hems/system/detail (read-only, app-confirmed).

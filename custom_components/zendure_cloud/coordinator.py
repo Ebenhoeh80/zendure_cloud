@@ -389,7 +389,15 @@ class ZendureCoordinator(DataUpdateCoordinator[dict[int | str, DeviceData]]):
 
 
 def poll_interval_of(entry: ConfigEntry) -> timedelta:
-    seconds = entry.options.get(CONF_POLL_INTERVAL_S, DEFAULT_POLL_INTERVAL_S)
+    raw = entry.options.get(CONF_POLL_INTERVAL_S, DEFAULT_POLL_INTERVAL_S)
+    if isinstance(raw, bool) or not isinstance(raw, (int, str)):
+        return timedelta(seconds=DEFAULT_POLL_INTERVAL_S)
+    try:
+        seconds = int(raw)
+    except (TypeError, ValueError, OverflowError):
+        return timedelta(seconds=DEFAULT_POLL_INTERVAL_S)
+    if isinstance(raw, str) and str(seconds) != raw.strip():
+        return timedelta(seconds=DEFAULT_POLL_INTERVAL_S)
     return timedelta(seconds=min(max(seconds, MIN_POLL_INTERVAL_S), MAX_POLL_INTERVAL_S))
 
 

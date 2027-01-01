@@ -173,7 +173,7 @@ En una instantánea anterior, `solarInputPower` marcó 11 W mientras los cuatro 
 | `socSet` | estado de carga objetivo | `derived` (derivado) | Valor bruto en pasos de 0,1 % (1000 = 100 %), constante en todas las lecturas. Otros cuatro proyectos usan la misma escala. |
 | `minSoc` | estado de carga mínimo | `derived` (derivado) | Valor bruto en pasos de 0,1 % (100 = 10 %), constante. El evento de descarga transcurrió entre 10 % y 11 %, así que el valor no lo detuvo. No se ha probado si es un límite duro. |
 | `totalVol` | tensión de la batería | `derived` (derivado) | Pasos de 0,01 V (documentación de la cloud y tres otros proyectos). 47,70 V en la instantánea, 46,0 V en el punto más bajo del evento de descarga, 47,5 V tras la recuperación. |
-| `pack.maxTemp` | temperatura de la batería | `derived` (derivado) | Unidad plausible según la fórmula local con desfase. No confirmada por la app (véase abajo). |
+| `pack.maxTemp` | temperatura de la batería | `derived` (derivado) | La implementación divide `maxTemp` entre 10 y muestra °C. No confirmada por la app (véase abajo). |
 | `remainOutTime` | tiempo de salida restante | `hypothesis` (hipótesis) | Otros proyectos dan minutos. No comprobado frente a la cloud ni a la app. 59940 es un valor de sustitución para «sin estimación». Valores vistos en la ventana: 16, 35, 645, 1290 y 59940, que cambian sin motivo visible. |
 | `todayEnergy` | energía del día (Wh) | `hypothesis` (hipótesis) | Véase la sección 5. |
 | `chargePower` (en vivo) | potencia de carga en vivo | `hypothesis` (hipótesis) | Un pico de 1084 W durante 3 s sin cambios en los campos de la batería. Integral de 0,90 Wh en 10 minutos. No identificado. |
@@ -188,17 +188,15 @@ En una instantánea anterior, `solarInputPower` marcó 11 W mientras los cuatro 
 
 ### Temperatura del pack
 
-Circulan tres lecturas del mismo valor bruto:
+La implementación actual divide `packDataList[].maxTemp` entre 10 y expone el resultado como °C. No aplica ningún desfase Kelvin ni marca el valor como hipótesis.
 
-| Fuente | Fórmula | El valor bruto 284,1 resulta en |
+| Implementación | Fórmula | El valor bruto 284,1 resulta en |
 |---|---|---|
-| Documentación oficial de la cloud | valor en kelvin | 10,95 °C |
-| Otros proyectos (ocho referencias) | (valor - 2731) / 10 °C, unidad bruta 0,1 K | -244,7 °C |
-| La integración | valor / 10 °C, sin desfase | 28,41 °C |
+| Integración actual | `value / 10` °C | 28,41 °C |
 
-La prueba de la integración usa 284,1 y espera 28,41 °C. Las fuentes no deciden cuál lectura es la correcta. La cloud envía decimales (284,1), mientras que los otros proyectos usan enteros, lo que hace dudoso el traslado.
+Las afirmaciones externas sobre Kelvin o `(value - 2731) / 10` no las usa el código. Siguen siendo evidencia no establecida y no deben presentarse como comportamiento implementado.
 
-> **Advertencia.** No lea la temperatura del pack como °C hasta que se haya comparado con la app a una temperatura conocida. La integración la marca como `hypothesis` (hipótesis) desde la 0.5.0. Esta página no respalda ese estado para la unidad (sección 11).
+> **Advertencia.** La unidad no está confirmada por la app. Se deriva del escalado de la carga útil; se necesita una comparación con una temperatura conocida antes de usarla como temperatura calibrada.
 
 ## 9. Ajustes: app y cloud
 

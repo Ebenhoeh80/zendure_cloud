@@ -10,7 +10,7 @@ Cette page décrit la partie de l'interface cloud de Zendure que l'intégration 
 
 ## 1. Périmètre
 
-- L'intégration ne communique qu'avec le cloud Zendure : HTTPS pour les données de compte et d'appareils, et le broker MQTT du cloud pour les valeurs en direct.
+- L'intégration ne communique avec le cloud Zendure que via HTTPS pour les données de compte, la découverte et les détails des appareils.
 - L'interface cloud n'est **pas documentée officiellement** par Zendure. Elle peut changer sans préavis, et un changement peut casser l'intégration.
 - Le client suit la structure des requêtes de l'application Android de Zendure. L'intégration n'utilise pas l'application elle-même.
 - **L'intégration n'appelle que des points de terminaison en lecture.** Les autres points de terminaison, y compris ceux qui modifient des réglages, ne sont pas documentés ici.
@@ -20,7 +20,7 @@ Cette page décrit la partie de l'interface cloud de Zendure que l'intégration 
 
 - Toutes les requêtes HTTP utilisent HTTPS et la méthode POST, avec un corps vide ou un corps JSON.
 - URL de base par défaut : `https://app.zendure.tech/v2/`. Le chemin de chaque point de terminaison y est ajouté.
-- La réponse de connexion peut désigner un serveur régional (`serverNodeUrl`). L'intégration ne l'utilise que si elle commence par `https://`. Sinon, l'URL de base par défaut est conservée.
+- La réponse de connexion peut désigner un serveur régional (`serverNodeUrl`). L'intégration ne l'utilise que si elle commence par `https://`. Sinon, l'URL de base par défaut est conservée. Il n'existe actuellement aucune allowlist de hôtes Zendure ; la confiance dans l'hôte régional reste donc un point de sécurité ouvert.
 - Délai : 30 s par requête (`REQUEST_TIMEOUT_S`).
 - Les réponses sont lues en UTF-8 et doivent être un objet JSON.
 
@@ -59,7 +59,7 @@ Les chemins sont relatifs à l'URL de base. Les champs lus sont listés dans cet
 
 | Chemin | Rôle | Requête | Champs de réponse utilisés | Comptes invités et partagés |
 |---|---|---|---|---|
-| `auth/app/token` | Connexion avec le compte et le mot de passe. | Compte, mot de passe, type d'application `Android`, type de grant `password`, locataire vide. | `accessToken`, `serverNodeUrl`, `userId`, `iotUrl`, `iotUserName`, `iotPassword`. | Même requête pour chaque type de compte. Aucun chemin de code distinct. |
+| `auth/app/token` | Connexion avec le compte et le mot de passe. | Compte, mot de passe, type d'application `Android`, type de grant `password`, locataire vide. | `accessToken`, `serverNodeUrl`, `userId`; d'anciens champs IoT peuvent aussi apparaître. | Même requête pour chaque type de compte. Aucun chemin de code distinct. |
 | `productModule/device/queryDeviceListByConsumerId` | Appareils du compte. | Aucun corps. | Éléments de la liste : `id`, `productType`, `standard`, `productKey`, `deviceKey`, et l'un de `name`, `deviceName`, `productName`. | Non observé séparément. Les résultats sont fusionnés avec le chemin partagé par identifiant d'appareil. |
 | `hems/system/list` | Systèmes domestiques, première page. | `pageNum` 1, `pageSize` 50. | `records` (ou la liste elle-même) : `id` de chaque système. | Trouve les systèmes partagés avec le compte. Test du mainteneur sur une instance en service : le compte invité et le compte principal voient le même système. Non reproductible à partir du dépôt. |
 | `hems/system/detail` | Appareils et réglages d'un système domestique. | `id` (identifiant du système). | `id`, `chargeLimit`, `dischargeLimit`, `currentLimit` et `deviceList` : `deviceId`, `productType`, `standard`, `productKey`, `deviceKey` et champs de nom. | Comme ci-dessus : mêmes identifiants d'appareils dans le test du mainteneur. |
@@ -68,13 +68,13 @@ Les chemins sont relatifs à l'URL de base. Les champs lus sont listés dans cet
 
 La réponse de connexion fournit aussi `userId`. L'intégration l'utilise comme identifiant unique de l'entrée de configuration.
 
-La réponse de connexion contient `accessToken` (le jeton de session) et `iotPassword`. Le mot de passe du broker MQTT est renvoyé chiffré. L'intégration le traite avec la clé RSA publique intégrée du protocole de l'application Android Zendure. Cette clé est une donnée publique du protocole, pas un identifiant de compte ; la méthode n'est pas documentée ici.
+La réponse de connexion contient `accessToken` (le jeton de session) et `userId`. Elle peut aussi contenir d'anciens champs IoT comme `iotUrl`, `iotUserName` ou `iotPassword`; l'intégration actuelle fondée uniquement sur l'interrogation HTTPS ne consomme ni n'expose ces champs.
 
 ## 5. Référence des champs
 
 Les valeurs de statut suivent [entity-catalog.md](entity-catalog.fr.md) et `client/mapping.py`. « Brut » désigne la valeur telle qu'envoyée par le cloud. Les unités des valeurs brutes sont déduites de la mise à l'échelle dans le code, sauf indication contraire.
 
-### Smart meter (`device/ct/circuit/detail`, et le rapport MQTT)
+### Smart meter (`device/ct/circuit/detail`)
 
 | Champ | Unité brute et mise à l'échelle | Clé d'entité | Statut |
 |---|---|---|---|
@@ -148,20 +148,12 @@ Les tensions ne sont lues que dans le premier pack. Tout autre champ numérique 
 
 Les numéros de série, les clés d'appareil et les adresses réseau ne sont jamais enregistrés comme entités.
 
-## 6. Broker MQTT
+## 6. Transport exclusivement HTTPS
 
-- **Liaison.** Hôte issu de `iotUrl`, port 1883 par défaut en TCP clair. Le port 8883 est facultatif. Lorsqu'il est activé, le client fait un preflight de l'hôte, de la RootCA privée, du leaf/issuer et des signatures, puis exige une chaîne signée par la RootCA Zendure épinglée. Comme le certificat live n'a pas de SAN DNS public, la vérification publique du nom d'hôte est désactivée après le preflight séparé.
-- **Identifiants.** Nom d'utilisateur issu de `iotUserName`. Mot de passe issu de `iotPassword`, déchiffré comme décrit à la section 4. L'identifiant client est le jeton de session. Le jeton est donc transmis en clair avec la connexion. Le fait que le broker le journalise n'est pas vérifié.
-- **Keepalive et reconnexion.** Keepalive de 30 s. Après une perte de connexion, paho attend entre 1 s et 300 s avant de réessayer.
-- **Sens.** L'intégration ne fait que s'abonner. Elle ne publie jamais.
-- **Topics.** Construits à partir de la clé de produit et de la clé d'appareil de chaque appareil pris en charge dans la liste d'appareils :
-  - Smart meter : `/<productKey>/<deviceKey>/properties/report`
-  - SolarFlow : `/<productKey>/<deviceKey>/properties/energy`
-- **Charge utile.** Un objet JSON. L'intégration lit deux clés :
-  - `properties` : un objet avec les valeurs. Smart meter : `totalPower`, `totalActiveEnergy`. Topic énergie de SolarFlow : `outputPower`, `chargePower`.
-  - `circuits` : une liste d'objets avec `phase` et `p` (rapport du smart meter uniquement). Les autres entrées sont ignorées.
-  - Les autres clés d'un message sont ignorées.
-- **Échec.** Un message qui n'est pas du JSON ou pas un objet JSON est ignoré.
+- L'intégration n'ouvre aucune connexion réseau vers un broker MQTT Zendure.
+- Aucun identifiant de broker n'est consommé, aucun client MQTT n'est démarré et aucun topic MQTT n'est abonné ou publié.
+- Les champs IoT de la réponse de connexion sont des données historiques ; l'implémentation actuelle ne les utilise pas.
+- Compte, découverte et détails d'appareils utilisent uniquement des requêtes HTTPS `POST` signées.
 
 ## 7. Sessions
 
@@ -184,21 +176,20 @@ Les numéros de série, les clés d'appareil et les adresses réseau ne sont jam
 | Élément | Valeur |
 |---|---|
 | Intervalle d'interrogation du cloud | 60 s par défaut, réglable de 10 s à 300 s (`DEFAULT_POLL_INTERVAL_S`, `MIN_POLL_INTERVAL_S`, `MAX_POLL_INTERVAL_S`) |
-| Requêtes par interrogation | Normalement 2 + S + D. S est le nombre de systèmes domestiques de la première page, D le nombre d'appareils pris en charge. Pendant la pause du chemin partagé : 1 + D. |
+| Requêtes par interrogation | Normalement 2 + S + D. S est le nombre de pages/entrées visibles de systèmes domestiques, D le nombre d'appareils pris en charge. Pendant la pause du chemin partagé : 1 + D. |
 | Délai par requête | 30 s |
 | Durée totale de la validation de la configuration | 65 s |
 | Pause du chemin partagé après un échec | 600 s |
 | Cache des appareils partagés après un échec | 3600 s au plus |
 | Conservation des valeurs d'un appareil en échec | 120 s au plus |
-| Limite d'âge des valeurs MQTT en direct | 120 s |
-| Délai de reconnexion MQTT | Entre 1 s et 300 s |
+| Transport MQTT en direct | Non implémenté ; aucune connexion broker ni surcouche live |
 
 L'interrogation n'a pas de backoff propre. Après une interrogation échouée, la suivante suit l'intervalle habituel. Les nombres de requêtes sont déduits du code et non mesurés.
 
 ## 10. Volontairement non documenté
 
 - **Autres points de terminaison.** L'intégration n'appelle que des points de terminaison en lecture. Les points de terminaison qui modifient les réglages des appareils ou servent à d'autres actions ne sont pas documentés.
-- **Détails cryptographiques.** La construction de la signature et l'algorithme de déchiffrement du mot de passe du broker ne sont pas documentés. La clé publique intégrée est décrite ci-dessus ; aucune clé privée ou propre à un compte n'est incluse.
+- **Détails cryptographiques.** La construction des requêtes signées n'est pas entièrement documentée. La clé publique intégrée est décrite ci-dessus ; aucune clé privée ou propre à un compte n'est incluse.
 - **Commande des appareils.** La commande des appareils ne fait pas partie de cette intégration et n'est pas décrite.
 - **Vérification des chemins d'écriture (statique, 2027-01-01, v2.1.0).** `client/api.py` définit six constantes de point de terminaison : la connexion et cinq points de terminaison de lecture. La méthode HTTP `POST` est le transport des requêtes signées, pas une opération d'écriture. L'intégration n'enregistre aucun service, n'expose que des entités capteur et ne comporte ni commande d'appareil, ni publication MQTT, ni méthode d'écriture. Les futurs candidats d'écriture possibles sont examinés dans [CONTROL_SCOPE.md](CONTROL_SCOPE.md).
 

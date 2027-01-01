@@ -40,26 +40,26 @@ Ziel: die zuverlässigste rein lesende Zendure-Cloud-Integration für Home Assis
 
 ## Als Nächstes
 
-### Priorität 0 — Releaseweg abschließen
+### Priorität 0 — akzeptierten HACS-Zustand schützen
 
-1. Verified-TLS-/Dokumentationsbranch als `v1.0.2` nach Manifestbump und grünem CI zusammenführen und veröffentlichen.
-2. [hacs/default#16528](https://github.com/hacs/default/pull/16528) als einzigen aktiven HACS-Einreichungs-PR behalten; Labelsetzung und HACS-Team-Review sind externe Freigabeschritte.
-3. Veraltete [hacs/default#16514](https://github.com/hacs/default/pull/16514) als Duplikat/eingestellten alten Einreichungs-PR schließen oder dokumentieren.
-4. Eine laufende HAOS-Instanz auf das finale stabile Release aktualisieren und Discovery, Entitäten und Rollback prüfen.
+1. `v2.1.0` und sein Release-Asset/Rollback-Nachweis erhalten.
+2. [hacs/default#16805](https://github.com/hacs/default/pull/16805) als gemergt und katalogisiert behandeln; Verzögerungen als Katalog-Refresh dokumentieren statt das Repository wieder als anhängig umzudeuten.
+3. Kein Patch-Release ohne Code-/Security-Änderung und Gremium-/Live-Gate.
 
-### Priorität 1 — 1.0-Evidenz schließen
+### Priorität 1 — verbleibende Evidenz-Gates schließen
 
-5. Wiederholbaren Live-Soak für Reauth, Cloud-Ausfälle, Stale-Values, Shared-Geräte und Geräteslöschung/-wiederhinzufügen durchführen.
-6. Migration von 0.9.x über 0.10.x/0.11.x/0.12.x bis 1.0.x testen; Unique IDs erhalten und doppelte/verwaiste Pack-Entitäten vermeiden.
-7. Akku-Richtung, PV2/PV4, Batterietemperatur-Einheit, `todayEnergy` und Grid-Input in mehreren Betriebsarten mit der App vergleichen.
-8. Coverage für jedes Modul auf über 95 Prozent erhöhen und WSL-/CI-Parität ausdrücklich prüfen.
+4. Wiederholbaren HTTPS-Only-Soak für Reauth, Cloud-Ausfälle, Stale-Values, HEMS-off-Direct-Polling und Geräteslöschung/-wiederhinzufügen durchführen.
+5. Batterie-Richtung, PV2/PV4, Batterietemperatur, `todayEnergy` und Grid-Input unabhängig mit der App vergleichen.
+6. Fehlformatierte gespeicherte Polloptionen härten und Altwerte testen.
+7. Roadmap, API-/Engineering-Doku, Changelogs und öffentliche README nach jedem externen Ereignis synchron halten.
 
 ### Priorität 2 — Gold/Platinum und Produktreife
 
-9. Den HTTPS-Polling-only-Transport beibehalten; MQTT nicht ohne Broker-Zertifikat mit bestandener Hostnamenprüfung und Maintainer-Sicherheitsreview wieder einführen.
-10. Deutsche, französische und spanische Endnutzertexte von Muttersprachlern prüfen.
-11. Keine MQTT-basierte Authorization-Cloud-Key-Parität weiterverfolgen; die Integration bleibt reines HTTPS-Polling.
-12. Roadmap, Reifeprüfung, Changelogs und öffentliche README nach jedem Release synchron halten.
+8. Integrations-/Client-Coverage mindestens 95 % halten.
+9. Deutsche, französische und spanische Endnutzertexte muttersprachlich prüfen.
+10. HTTPS-Polling nur wechseln, wenn ein Broker-Zertifikat und Maintainer-Security-Review einen zukünftigen Transport tragen.
+11. Schreibkandidaten erst in einem separaten, ausdrücklich autorisierten Steuerungsprojekt implementieren.
+12. Einen API-Vertragstest gegen Endpoint-, Feld- und read-only-Scope-Regressionen ergänzen.
 
 ## Nicht im Umfang
 

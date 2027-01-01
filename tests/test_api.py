@@ -210,7 +210,79 @@ async def test_hems_system_details_reads_detail_for_each_system():
     assert details[0]["chargeLimit"] == 1200
 
 
-async def test_hems_system_details_rejects_malformed_detail():
+async def test_hems_system_details_paginates_home_systems():
+    async def systems(request: web.Request) -> web.Response:
+        body = await request.json()
+        page = body["pageNum"]
+        records = [{"id": 100 + n} for n in range(50)] if page == 1 else [{"id": 151}]
+        return web.json_response({"code": 200, "data": {"records": records}})
+
+    async def detail(request: web.Request) -> web.Response:
+        body = await request.json()
+        return web.json_response(
+            {
+                "code": 200,
+                "data": {
+                    "id": body["id"],
+                    "chargeLimit": 1200,
+                    "dischargeLimit": 800,
+                    "currentLimit": 63,
+                },
+            }
+        )
+
+    routes = {"hems/system/list": systems, "hems/system/detail": detail}
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        details = await api.hems_system_details()
+    assert len(details) == 51
+    assert details[-1]["id"] == 151
+
+
+async def test_hems_detail_failure_does_not_drop_other_system_details():
+    systems = {"code": 200, "data": [{"id": 101}, {"id": 102}]}
+
+    async def detail(request: web.Request) -> web.Response:
+        body = await request.json()
+        if body["id"] == 101:
+            return web.json_response({"code": 500, "msg": "one system failed"})
+        return web.json_response(
+            {
+                "code": 200,
+                "data": {
+                    "id": 102,
+                    "chargeLimit": 1200,
+                    "dischargeLimit": 800,
+                    "currentLimit": 63,
+                },
+            }
+        )
+
+    routes = {"hems/system/list": _json(systems), "hems/system/detail": detail}
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        details = await api.hems_system_details()
+    assert [detail["id"] for detail in details] == [102]
+
+
+async def test_shared_system_401_triggers_auth_error_instead_of_optional_fallback():
+    own = {"code": 200, "data": [{"id": 7, "productType": 25, "standard": "D", "name": "Zähler"}]}
+    systems = {"code": 200, "data": [{"id": "home-1"}]}
+    routes = {
+        "productModule/device/queryDeviceListByConsumerId": _json(own),
+        "hems/system/list": _json(systems),
+        "hems/system/detail": _json({"code": 401, "msg": "session"}),
+    }
+    async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
+        api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
+        api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
+        with pytest.raises(AuthError):
+            await api.list_devices()
+
+
+async def test_hems_system_details_isolates_malformed_detail():
     routes = {
         "hems/system/list": _json({"code": 200, "data": [{"id": "home-1"}]}),
         "hems/system/detail": _json({"code": 200, "data": [1]}),
@@ -218,9 +290,8 @@ async def test_hems_system_details_rejects_malformed_detail():
     async with aiohttp.ClientSession() as http, TestServer(_app(routes)) as server:
         api = ZendureApi(http, PUB, base_url=str(server.make_url("/v2/")))
         api._session = type("S", (), {"token": "t", "base_url": str(server.make_url("/v2/"))})()
-        with pytest.raises(ApiError) as ctx:
-            await api.hems_system_details()
-    assert ctx.value.code is None
+        details = await api.hems_system_details()
+    assert details == []
 
 
 def test_device_ref_classification():
@@ -294,7 +365,6 @@ async def test_detail_with_list_data_is_api_error(method, path):
 
 
 SHARED_FAILURES = {
-    "rejected": {"hems/system/list": _json({"code": 401, "msg": "x"})},
     "server_error": {"hems/system/list": _json({"code": 500, "msg": "x"})},
     "records_not_a_list": {"hems/system/list": _json({"code": 200, "data": {"records": 5}})},
     "detail_not_an_object": {

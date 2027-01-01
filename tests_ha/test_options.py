@@ -21,6 +21,7 @@ from custom_components.zendure_cloud.const import (
     CONF_POLL_INTERVAL_S,
     DOMAIN,
 )
+from custom_components.zendure_cloud.coordinator import poll_interval_of
 
 FIXTURE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "snapshot.json"
 METER_DETAIL = json.loads(FIXTURE.read_text(encoding="utf-8"))["meter_detail"]
@@ -69,6 +70,17 @@ async def _setup_entry(hass) -> MockConfigEntry:
 async def test_default_poll_interval_is_60_seconds(hass, enable_custom_integrations):
     entry = await _setup_entry(hass)
     assert entry.runtime_data.update_interval == timedelta(seconds=60)
+
+
+@pytest.mark.parametrize("value", [None, True, "bad", "30.0", [], {}])
+def test_malformed_stored_poll_interval_falls_back_to_default(value):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=CONFIG,
+        unique_id="user-1",
+        options={CONF_POLL_INTERVAL_S: value},
+    )
+    assert poll_interval_of(entry) == timedelta(seconds=60)
 
 
 async def test_options_form_defaults_to_60_seconds(hass, enable_custom_integrations):
