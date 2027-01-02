@@ -9,6 +9,7 @@
 - Neukonfiguration auf password-only umgestellt, damit ein bestehendes Konto nicht editierbar wirkt, obwohl kein Kontowechsel unterstützt wird.
 - Sicheres Zurücksetzen auf das 60-Sekunden-Pollintervall bei malformierten Legacy-Optionswerten ergänzt.
 - Meter-/HEMS-Feldabdeckung ergänzt und API-/Engineering-, HEMS-off-, HACS- und Temperatur-Evidenzdoku korrigiert.
+- Historische Fakten des Vorgängers `Zendure-HAOS` archiviert: Developer-Route-/MQTT-Mitschrift, ADB-Recherche und Migration zur HTTPS-only-Integration `zendure_cloud` sind dokumentiert; keine Zugangsdaten, Seriennummern oder Rohmitschnitte hinzugefügt.
 - Reset-Semantik für den SolarFlow-Tageswert `sf_today_energy_kwh` korrigiert: Die Entität verwendet jetzt `SensorStateClass.TOTAL` mit `last_reset` bei UTC-Midnight, konsistent mit den D0-Tageszählern. Live-HAOS-Verifikation am 28.12.2026 bestätigte das Reset-Attribut und verhindert, dass Rücksprünge als negative SolarFlow-Erzeugung interpretiert werden.
 
 ## [2.1.0] - 2026-12-31

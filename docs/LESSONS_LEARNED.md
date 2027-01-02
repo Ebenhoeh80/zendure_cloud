@@ -18,7 +18,13 @@ Status date: 2027-01-01.
 | Entity IDs are product compatibility | Renaming keys changes unique IDs and can orphan history. | Never rename entity keys; change display names or translation strings only. |
 | Stored energy totals need invalid-data handling | Corrupt `.storage` data must not create false counters or crash setup. | Reset and warn on malformed state, then count from the first valid post-reset sample. |
 
-## Verified Zendure outcomes
+## Archived predecessor and developer route
+
+- A local predecessor, `Zendure-HAOS`, existed before `zendure_cloud`. It used the account/password route and a public developer-route prototype to request MQTT access; it also contained Windows/PowerShell capture helpers. It was not a Home Assistant integration and is no longer maintained.
+- The developer route was not usable as the project basis: the test periods delivered no useful SolarFlow/D0 MQTT data, and developer credentials were stored outside the repository. Raw captures, serials and credentials were never added to `zendure_cloud` or this documentation.
+- `zendure_cloud_ro` was superseded by `zendure_cloud`. The current integration uses signed HTTPS polling, redacted diagnostics and read-only HEMS/D0/SolarFlow discovery. There is no MQTT live feed, developer credential, keyring, publish or device-write path in the current repository.
+- The predecessor's lessons remain: keep protocol evidence separate from live HA evidence, isolate transport changes, preserve old behavior as dated history and never retain credentials or raw captures in public repositories.
+
 
 - HACS default catalog PR `#16805` was merged on 2027-01-01.
 - `v2.1.0` uses HTTPS cloud polling only.

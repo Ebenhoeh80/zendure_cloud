@@ -16,6 +16,12 @@ Estado: 2027-01-01.
 - No renombrar claves de entidad: son identificadores únicos.
 - Reiniciar totales de energía inválidos con aviso, sin contador falso.
 
+## Predecesor archivado y ruta de desarrollador
+
+- Antes de `zendure_cloud`, existió el proyecto local `Zendure-HAOS`, que combinaba el inicio de sesión con cuenta/contraseña y un prototipo de ruta de desarrollador por MQTT. Incluía herramientas Windows/PowerShell de captura. No era una integración de Home Assistant y ya no se mantiene.
+- La ruta de desarrollador no proporcionó datos MQTT útiles de SolarFlow/D0 en los períodos de prueba. Las credenciales de desarrollador, capturas sin procesar y números de serie no se conservaron en `zendure_cloud` ni en esta documentación.
+- `zendure_cloud_ro` fue sustituido por `zendure_cloud`. La integración actual usa polling HTTPS firmado, diagnósticos redactados y descubrimiento de solo lectura de HEMS/D0/SolarFlow. El repositorio actual no contiene flujo MQTT en vivo, credenciales de desarrollador, keyring, publish ni escritura de dispositivo.
+
 ## Resultados verificados
 
 - PR HACS `#16805` fusionado el 2027-01-01.
