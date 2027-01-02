@@ -9,6 +9,7 @@
 - Limitada la reconfiguración al password para que una cuenta existente no parezca editable cuando no se admite cambiar de cuenta.
 - Añadido respaldo seguro a 60 segundos para valores heredados malformados de las opciones.
 - Añadidas reglas de cobertura de campos contador/HEMS y corregida la documentación API/ingeniería, HEMS desactivado, HACS y temperatura.
+- Archivados los hechos históricos del predecesor `Zendure-HAOS`: ruta de desarrollador/captura MQTT, reconocimiento ADB y migración a la integración HTTPS-only `zendure_cloud`, sin credenciales, números de serie ni capturas sin procesar.
 - Corregida la reiniciación diaria de la energía de SolarFlow `sf_today_energy_kwh`: la entidad utiliza ahora `SensorStateClass.TOTAL` con `last_reset` a medianoche UTC, igual que los contadores diarios D0. La verificación live de HAOS del 28 de diciembre de 2026 confirmó el atributo de reinicio y evitó que las caídas se interpretaran como producción negativa de SolarFlow.
 
 ## [2.1.0] - 2026-12-31

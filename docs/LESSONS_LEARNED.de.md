@@ -18,7 +18,13 @@ Stand: 01.01.2027.
 | Entity IDs sind Produktkompatibilität | Schlüsselumbenennung ändert Unique IDs und kann Historie verwaisen. | Entity Keys nie umbenennen; nur Anzeigenamen oder Übersetzungen ändern. |
 | Energy-Totals brauchen Invalid-Datenhandling | Beschädigte `.storage`-Daten dürfen keinen falschen Zählerlauf erzeugen oder Setup abbrechen lassen. | Bei ungültigem Zustand warnen und auf leere Totals zurücksetzen, danach ab erstem gültigen Wert zählen. |
 
-## Verifizierte Zendure-Ergebnisse
+## Archivierter Vorgänger und Developer-Route
+
+- Vor `zendure_cloud` gab es das lokale Projekt `Zendure-HAOS`. Es kombinierte Konto-/Passwort-Analysen mit einem öffentlichen Developer-Route-Prototyp für MQTT-Zugriff und enthielt Windows-/PowerShell-Mitschriftwerkzeuge. Es war keine Home-Assistant-Integration und wird nicht mehr gepflegt.
+- Die Developer-Route eignete sich nicht als Projektbasis: In den Testzeiträumen kamen keine brauchbaren SolarFlow-/D0-MQTT-Daten an, und Developer-Credentials wurden außerhalb des Repositorys verwahrt. Rohmitschnitte, Seriennummern und Zugangsdaten wurden weder in `zendure_cloud` noch in diese Dokumentation übernommen.
+- `zendure_cloud_ro` wurde durch `zendure_cloud` abgelöst. Die aktuelle Integration nutzt signiertes HTTPS-Polling, geschwärzte Diagnosen und rein lesende HEMS-/D0-/SolarFlow-Erkennung. Im aktuellen Repository gibt es keinen MQTT-Live-Feed, keine Developer-Credentials, keinen Keyring-Pfad, kein Publish und keinen Geräte-Write-Pfad.
+- Vorgänger-Lehren bleiben: Protokollevidenz von Live-HA-Evidenz trennen, Transportwechsel isolieren, altes Verhalten nur datiert als Historie erhalten und niemals Zugangsdaten oder Rohmitschnitte in öffentlichen Repositories aufbewahren.
+
 
 - HACS-Default-Katalog-PR `#16805` am 01.01.2027 gemergt.
 - `v2.1.0` nutzt ausschließlich HTTPS-Cloud-Polling.
