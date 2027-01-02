@@ -9,6 +9,7 @@
 - Changed reconfiguration to password-only so the existing account cannot appear editable while account switching is rejected.
 - Added safe fallback to the 60-second poll interval for malformed legacy option values.
 - Added meter/HEMS field-coverage guards and corrected API/engineering, HEMS-off, HACS and temperature-evidence documentation.
+- Fixed daily-energy reset semantics for the SolarFlow `sf_today_energy_kwh` value: it now uses `SensorStateClass.TOTAL` with `last_reset` at UTC midnight, consistent with the D0 daily counters. Live HAOS verification on 28 December 2026 confirmed the reset attribute and prevented reset drops from being interpreted as negative SolarFlow production.
 
 ## [2.1.0] - 2026-12-31
 

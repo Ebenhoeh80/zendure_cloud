@@ -344,7 +344,11 @@ class ZendureSensor(ZendureEntity, SensorEntity):
         self.entity_description = description
         self._attr_translation_key = description.key
         self._attr_entity_registry_enabled_default = description.status_default != HYPOTHESIS
-        if description.key in ("meter_energy_today_kwh", "meter_export_today_kwh"):
+        if description.key in (
+            "meter_energy_today_kwh",
+            "meter_export_today_kwh",
+            "sf_today_energy_kwh",
+        ):
             self._attr_last_reset = dt_util.utcnow().replace(
                 hour=0, minute=0, second=0, microsecond=0
             )
@@ -356,6 +360,7 @@ class ZendureSensor(ZendureEntity, SensorEntity):
         if self.entity_description.key in (
             "meter_energy_today_kwh",
             "meter_export_today_kwh",
+            "sf_today_energy_kwh",
         ):
             self._attr_last_reset = dt_util.utcnow().replace(
                 hour=0, minute=0, second=0, microsecond=0
