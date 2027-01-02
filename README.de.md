@@ -214,7 +214,7 @@ Trage sie im Akku-Bereich des Energie-Dashboards ein: die Summe „geladen“ al
 | `meter_energy_total_kwh` | Kumulierter Lebensdauer-Zähler für Netzbezug | Diagnose und Langzeithistorie, kein Periodenwert |
 | `meter_export_total_kwh` | Kumulierter Lebensdauer-Zähler für Einspeisung | Diagnose und Langzeithistorie, kein Periodenwert |
 
-Ein Wert wie `19859 kWh` ist ein kumulierter Zählerstand und entspricht `19,859 MWh` seit der Zählerbasis. Er ist kein Tages- oder Jahresverbrauch. Verwende für Periodenansichten nicht die kumulierten Zähler als Netzbezug/-einspeisung. Beide Tageswerte verwenden `TOTAL` mit UTC-Midnight-`last_reset` (01:00 CET / 02:00 CEST), damit der 1-Uhr-Reset als Reset statt als negativer Energiezuwachs behandelt wird. Die Einspeisung heute ist noch nicht vollständig gegen die Zendure-App bestätigt. Bereits gespeicherte negative Langzeitwerte werden nicht rückwirkend umgeschrieben.
+Ein Wert wie `19859 kWh` ist ein kumulierter Zählerstand und entspricht `19,859 MWh` seit der Zählerbasis. Er ist kein Tages- oder Jahresverbrauch. Verwende für Periodenansichten nicht die kumulierten Zähler als Netzbezug/-einspeisung. Beide Tageswerte verwenden `TOTAL` mit UTC-Midnight-`last_reset` (01:00 CET / 02:00 CEST), damit der 1-Uhr-Reset als Reset statt als negativer Energiezuwachs behandelt wird. Der separate SolarFlow-Hypothesenwert `sf_today_energy_kwh` verwendet ebenfalls `TOTAL` und UTC-Midnight-`last_reset`, bleibt aber bis zu einem reproduzierten App-Abgleich unbestätigt und standardmäßig deaktiviert. Die Einspeisung heute ist noch nicht vollständig gegen die Zendure-App bestätigt. Bereits gespeicherte negative Langzeitwerte werden nicht rückwirkend umgeschrieben.
 
 ## Evidenzstatus
 

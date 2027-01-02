@@ -213,7 +213,7 @@ Add them in the battery section of the Energy dashboard: the charged total as en
 | `meter_energy_total_kwh` | Lifetime cumulative grid-import counter | Diagnostics and long-term history; not a period value |
 | `meter_export_total_kwh` | Lifetime cumulative export counter | Diagnostics and long-term history; not a period value |
 
-A value such as `19859 kWh` is a lifetime counter value, equivalent to `19.859 MWh` since the counter basis. It is not a daily or yearly consumption value. Do not use lifetime counters as the grid-import source if you expect the dashboard to show periods and historical differences. Both daily sensors use `TOTAL` with a UTC-midnight `last_reset` (01:00 CET / 02:00 CEST), so the 1-hour reset is reported as a reset rather than negative energy. Export today is not yet confirmed against the Zendure app; existing negative long-term statistics are not retroactively rewritten.
+A value such as `19859 kWh` is a lifetime counter value, equivalent to `19.859 MWh` since the counter basis. It is not a daily or yearly consumption value. Do not use lifetime counters as the grid-import source if you expect the dashboard to show periods and historical differences. Both daily sensors use `TOTAL` with a UTC-midnight `last_reset` (01:00 CET / 02:00 CEST), so the 1-hour reset is reported as a reset rather than negative energy. The separate SolarFlow `sf_today_energy_kwh` hypothesis sensor also uses `TOTAL` and UTC-midnight `last_reset`; it remains unverified and disabled for new installations until app-reproduced. Export today is not yet confirmed against the Zendure app; existing negative long-term statistics are not retroactively rewritten.
 
 ## Evidence status
 

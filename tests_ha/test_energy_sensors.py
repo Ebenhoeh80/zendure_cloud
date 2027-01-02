@@ -129,6 +129,12 @@ async def test_d0_daily_reset_sensors_have_total_with_last_reset(hass, enable_cu
         assert description.state_class is SensorStateClass.TOTAL
 
 
+def test_solarflow_daily_energy_is_reset_aware_total() -> None:
+    description = next(d for d in SENSORS if d.key == "sf_today_energy_kwh")
+    assert description.status_default == "hypothesis"
+    assert description.state_class is SensorStateClass.TOTAL
+
+
 async def test_pv_total_is_enabled_visible_and_derived(hass, enable_custom_integrations):
     await _setup_entry(hass, MockConfigEntry(domain=DOMAIN, data=CONFIG, unique_id="user-1"))
     registry = er.async_get(hass)
